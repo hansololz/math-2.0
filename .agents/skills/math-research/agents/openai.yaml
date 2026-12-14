@@ -1,0 +1,4 @@
+interface:
+  display_name: "Math Research"
+  short_description: "Check known results and develop verified proofs"
+  default_prompt: "Use $math-research to check the status of this conjecture and work toward a proof or counterexample."
