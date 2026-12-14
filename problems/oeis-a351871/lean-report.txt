@@ -1,0 +1,11 @@
+'Orbit.sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Escape.tends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Return.noPeak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Return.returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PeriodBound.finiteHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Drift.alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mixed.frequent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mixed.geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mixed.periodic_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peak.twoPrimes' depends on axioms: [propext, Classical.choice, Quot.sound]
+

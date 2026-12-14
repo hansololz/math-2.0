@@ -1,0 +1,7 @@
+# Preserve exact bytes (including mixed line endings) in the evidence manifest.
+*.py -text
+*.cs -text
+*.ps1 -text
+*.txt -text
+.gitignore -text
+.gitattributes -text
