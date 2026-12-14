@@ -1,5 +1,13 @@
 # A351871 research report
 
+## Update of 14 December 2026 UTC
+
+**Neither half is settled.** The [continuation report](continuation.md) supersedes the research frontier below. The denominator 13 cases are complete. A hypothetical odd cycle requires M/gcd(y,M)>=15 at every maximum M with predecessor y. See the [updated scale proof](scale.md) and [general backward obstruction](backward.md).
+
+For mixed seeds under an eventual gcd cap of three, the [mark analysis](cap.md) excludes the 20 component, leaving only 02 with its two return words. The [local criterion](words.md) and [213 construction](balanced.md) distinguish arbitrarily long finite repetitions from an infinite trajectory. The prefix count is now O(N^(17/14)). There is no new Lean certification. See [verification](verification.md), [queue](queue.md), [resume](resume.md) and [log](log.md).
+
+## Previous report, preserved for reference
+
 13 December 2026, Pacific time. The session started at 16:53:31 (00:53:31 UTC on 14 December). The four-hour deadline was 20:53:31 (04:53:31 UTC), with the last 20 minutes assigned to verification and documentation. See [log](log.md) for checkpoints and the closing time.
 
 ## 1. Executive assessment

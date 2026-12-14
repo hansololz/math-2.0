@@ -1,5 +1,46 @@
 # A351871 verification guide
 
+## Checks for the 14 December 2026 continuation
+
+For a single quick cross-check from the campaign folder, run the project Python on [continuation_check.py](continuation_check.py) and compare the [output](continuation_check.txt). It reads saved summaries, checks both positive periodic exceptions and replays all 30 constructed examples. Use the independent checks below for the underlying calculations.
+
+See [continuation](continuation.md) for conclusions. All commands are run in Windows PowerShell from the project root, with the project interpreter, no optimization flags and no model or package downloads. On the observed 16-logical-processor host a mask of 3 selects processors 0 and 1. Use a fresh shell for the commands. The first five Python checks after inventory are compact. The last two are larger independent computations of the weighted graph bound.
+
+    (Get-Process -Id $PID).ProcessorAffinity=3
+    $env:OMP_NUM_THREADS='1'
+    $env:OPENBLAS_NUM_THREADS='1'
+    $env:MKL_NUM_THREADS='1'
+    $py=(Resolve-Path .\.local\venv\Scripts\python.exe).Path
+    Set-Location .\problems\oeis-a351871
+    foreach($test in @('inventory.py','scale13_audit.py','identity_audit.py','word_audit.py','cap_exit.py','long_control.py','cap_audit.py')){
+        & $py $test
+        if($LASTEXITCODE){throw $test}
+    }
+    & $py cap_count.py 715 3 14 550
+    if($LASTEXITCODE){throw 'cap_count.py'}
+
+| Argument | Expected evidence |
+|---|---|
+| [Scale](scale.md) | [CPU audit](scale13_audit.txt) gives 155402758544 window positions. It does not redo the full CUDA replay. For the two GPU runs see the last sections of the scale note. |
+| [Backward branches](backward.md) | [Symbolic audit](identity_audit.txt) confirms particular identities and small modular controls only. |
+| [Lattice](balanced.md) and [local criterion](words.md) | [Forward checks](word_audit.txt) agree with [inverse tests](local_words.txt). [Long controls](long_control.txt) include a 120-copy 18-step prefix. |
+| [Mixed returns](cap.md) | [Modular exits](cap_exit.txt) cover 474 vertices. [Independent graph](cap_audit.txt) is acyclic after contraction, with 510759 vertices and longest path 395. |
+| [Weighted count](cap.md) | [Upward-rounded computation](cap_count.txt) gives 996771798371 at step 321. The reverse graph with one final upward rounding gives 996771798140. Both are strictly below 10^12. |
+
+Additional commands in the same folder reproduce the initial calculations.
+
+    & $py cap_direct.py
+    & $py -c "from cap_core import check; check(20,[5,11,13]); check(2,[5,7,11])"
+    & $py local_words.py
+    & $py balanced.py
+    & $py balanced.py crt
+
+The graph and word audits read original UTF-16 transcripts written with Windows PowerShell Tee-Object. The first graph transcript includes timing in its last field. The commands above are read-only on the transcripts. To regenerate them, preserve the originals and the encoding. Never treat an unfinished line in [raw trials](balanced.txt) as an exclusion of seeds.
+
+No new theorem is being marked Lean-verified. The original [Proof.lean](Proof.lean) is unchanged. Its historical axiom report below pertains only to the older declarations. There is no need to run the optional local critique script to reproduce any mathematical claim.
+
+## Prior campaign verification
+
 Read [report.md](report.md) first. All files are local Windows campaign artifacts. The verified environment used project Python 3.15.2, SymPy 1.14.0, Z3 5.5.0, Lean 4.36.0 and the installed .NET compiler via Windows PowerShell. Do not use Python optimization flags. Several checks rely on assertions. No network request or installation is part of the mathematical reproductions.
 
 ## Native checks from C:\Users\david\math-2.0

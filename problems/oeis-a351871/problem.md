@@ -1,5 +1,11 @@
 ﻿# oeis-a351871
 
+## Current status, 14 December 2026 UTC
+
+**Unresolved.** The statement below is unchanged. [Continuation report](continuation.md), [verification guide](verification.md) and [log](log.md). The [tracker](https://lefttosolve.com/p/oeis-a351871) still reported the problem open at the recheck. [Santi's equation (2)](https://math.stackexchange.com/questions/4387881/a-singular-variant-of-the-oeis-sequence-a349576) agrees with the formula here.
+
+The denominator threshold of 13 is superseded by 15 at all heights. A fixed reduced peak fraction that admitted cycles with unbounded maxima would require a nonperiodic backward branch. Under an eventual mixed gcd cap of three, only the component of marks (0,2) and (0,1) modulo three remains possible. The existence of an individual infinite path there and the general mixed escape problem remain unresolved. See [scale](scale.md), [backward](backward.md), [cap](cap.md) and [words](words.md). No new Lean declarations are claimed.
+
 Source https://lefttosolve.com/p/oeis-a351871
 Recorded 2026-12-13
 

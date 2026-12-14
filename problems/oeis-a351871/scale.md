@@ -101,3 +101,45 @@ The [restart test](restart_check.py) compared the count and maximum exceptional 
 
 Therefore an odd cycle with reduced denominator exactly 13 requires u=1 or 11. The corresponding 109 and 105 windows have 13323037026 and 142078575253 positions respectively, with overlaps. These are pending, not verified overshoots. To continue use reconstruct(13,u) in rebuild_windows.py for each of these two numerators, preserving the existing m<=11 data. Do not interpret the absence of a printed window from scale_filter.py at m=13 as exclusion. Its output guard is m<=11.
 
+
+## All heights at denominator 13, 14 December 2026 UTC
+
+The pending cases from the preceding section are now **excluded**. Combining this with the previous m<=11 computation gives M/gcd(y,M)>=15 in any odd cycle, for every maximum M and immediately preceding term y. This is computer-assisted, without a period bound, and has no Lean certification.
+
+The large formerly untested windows are overwhelmingly due to nodes with one zero slope. For example the first u=1 row when sorted by size has 13138658333 positions and x=198021803. The first u=11 row has 141736194611 and x=62681237. Instead of assuming the previous coprimality tests are exact, test **every** position, including overlaps and extraneous positions. Use the backward argument and independent height cutoff 1000000 above. The old [restart check](restart_check.txt) supplies the zero counts for 3 and 5 and the small forward checks for 7 and 9.
+
+| u | Rows | Positions | Post-peak updates summed | Maximum updates |
+|---:|---:|---:|---:|---:|
+| 1 | 109 | 13323037026 | 29551402065 | 332 |
+| 3 | 0 | 0 | 0 | n/a |
+| 5 | 0 | 0 | 0 | n/a |
+| 7 | 6 | 662 | 1370 | 37 |
+| 9 | 6 | 1145603 | 2495579 | 149 |
+| 11 | 105 | 142078575253 | 945893415474 | 340 |
+
+Here an update count starts from (mt,t+m+u) and stops at the first new term above mt. Each position is a scale in a specific window and may duplicate a scale from another window. All totals in the two largest rows matched in two different integer algorithms.
+
+* [First implementation](gpu_peak.py) uses [reconstruct](rebuild_windows.py), ascending progressions and a binary gcd on odd values. On subtraction strip all powers of two, which preserves the odd gcd. Counts, sum and maximum are combined by warp. [Pilot](gpu_pilot.txt) compared the GPU counts with Python arbitrary-precision arithmetic on partial and full warps, and 100003 positions at each end of each dominant row. See [u=1](gpu_13_1.txt) and [u=11](gpu_13_11.txt).
+* [Second implementation](gpu_euclid.py) regenerates windows with linear congruence inverses, checks equality including multiplicity with the first method, traverses in descending order from (ut,mt), applies Euclid remainders and sums the two quotients separately. A shared-memory block reduction checks the coverage, step sum and maximum. It discounts the initial update from the counts. See [u=1](euclid_13_1.txt), [u=7](euclid_13_7.txt), [u=9](euclid_13_9.txt) and [u=11](euclid_13_11.txt).
+* The algorithms share the backward mathematics, the same GPU and [local CUDA bindings](cuda_local.py). Inputs have positive odd t, positive even strides and mt<2^61 in the first implementation, mt<2^62 in the second. While iterating both inputs are at most mt, and the output is at most 2mt+1 by (g-1)(X+Y-g)>=0. Thus unsigned 64-bit arithmetic suffices. Positions are batched and strides are checked. Upper limits of 1000 and 2048 updates respectively abort on any unresolved position. Neither triggered. Reproduction requires the final complete or verified line with zero skipped positions, as in the logs.
+
+Run from the campaign with the project interpreter, assertions enabled, on the recorded RTX 5080 installation with local NVRTC 13. No package installation is part of the check. Set process affinity before starting. Each command is sequential. The audit reads the original first-run transcripts for its final comparison.
+
+    (Get-Process -Id $PID).ProcessorAffinity=3
+    $py='..\..\.local\venv\Scripts\python.exe'
+    & $py gpu_peak.py
+    & $py gpu_peak.py 13 1 300
+    & $py gpu_peak.py 13 11 600
+    foreach($u in @(7,9,1,11)){ & $py gpu_euclid.py 13 $u 1500 }
+
+The [overlapping divisor tree](divisor_tree.py) was an alternative to GPU traversal. Small thresholds hit a node cap. It is not used as evidence for any bound. The first open denominator is now 15. At u=1 alone there are more than four quadrillion positions under the old backward cutoff, motivating a structural change.
+
+### Additional CPU audit of the denominator-13 result
+
+[scale13_audit.py](scale13_audit.py) directly starts at every (ut,13t) with t positive odd, 13t<=1000000 and u in {1,3,5,7,9,11}. All 230772 overshoot. This removes the need to import a height-search result in the m=13 case itself. Beyond the cutoff it compares the backward counts and maxima, verifies every transcript row's progress and compares the two GPU step sums grouped by window length to handle ties in traversal order. It also replays both small sets exhaustively and tests endpoints, midpoints and deterministic samples in all nonempty sets. The [audit transcript](scale13_audit.txt) records 155402758544 total window positions and 975447314488 post-peak updates. In contrast, the m<=11 results above still use earlier campaign data.
+
+There is a useful modular redundancy in the largest u=1 window. The source branch requires simultaneous coprimality of the following pairs, among others, in its inverse steps.
+
+    (5t+358,7t-361),  (t+403768,8t-370330),  (10t+13641,11t-6159).
+
+For t congruent to 1, 2 and 0 modulo three, respectively, one of these pairs has both entries divisible by three. The GPU test still covered this window in its entirety. This observation is specific to a branch of the inverse calculation, not an exclusion of every parameter in all other branches.
