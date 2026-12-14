@@ -1,6 +1,8 @@
+> Historical record. See the [README](../README.md) for current commands.
+
 # Math 2.0 research plan
 
-For current setup and verification, follow the [readiness guide](README.md#check-an-existing-installation). The milestones and dated entries below preserve earlier decisions and environment states.
+For current setup and verification, follow the [readiness guide](../README.md#check-an-existing-installation). The milestones and dated entries below preserve earlier decisions and environment states.
 
 Recorded 2026-12-13 from [Plan open problem solving](codex://threads/01a270bd-7eab-7b63-af42-93f5407690c0), [Explain Docker’s purpose](codex://threads/01a27191-f9c5-7222-814b-12a03acb9c92) and the workspace files. Several earlier replies were truncated in the available history. This record covers the recoverable plans and flags open decisions.
 
@@ -22,28 +24,28 @@ The local model defaults to 8B. Compare both models before assigning more work t
 
 ## Architecture and decision history
 
-The initial discussion considered Ubuntu under WSL2. The later setup plan uses WSL2 as Docker Desktop's backend with no separate Ubuntu installation. This is the configuration implemented in [setup.ps1](setup.ps1), [lab.ps1](lab.ps1) and [compose.yaml](compose.yaml).
+The initial discussion considered Ubuntu under WSL2. The later setup plan uses WSL2 as Docker Desktop's backend with no separate Ubuntu installation. This is the configuration implemented in [setup.ps1](../setup.ps1), [lab.ps1](../lab.ps1) and compose.yaml.
 
 - Keep Ollama native on Windows. `Ask` and `Benchmark` use its local API. `New` and `List` use PowerShell alone.
-- Keep computation and proof checking separate so their dependencies can be reproduced and updated independently. The [compute image](docker/compute/Dockerfile) uses SageMath 10.10, Z3 5.5.0.0 and JupyterLab 4.6.7. It can write problem files. The [Lean image](docker/lean/Dockerfile) uses Mathlib v4.36.0 and its specified Lean toolchain. It reads problem files through a read-only mount.
+- Keep computation and proof checking separate so their dependencies can be reproduced and updated independently. The compute image uses SageMath 10.10, Z3 5.5.0.0 and JupyterLab 4.6.7. It can write problem files. The Lean image uses Mathlib v4.36.0 and its specified Lean toolchain. It reads problem files through a read-only mount.
 - Review publisher notices and dependency changes before upgrades. Rebuild and repeat the demos after changes. The version pins do not freeze all indirect dependencies.
 
 **Open alternative discussed on 2026-12-13.** Running the tools directly in Ubuntu on WSL2 could reduce background services. No migration was agreed or performed. It would require managing dependencies, replacing the Docker calls in setup and in `Run`, `Verify`, `Index` and `Notebook`, and checking the same demos and file access behavior. The resource savings have not been measured.
 
 ## Implementation milestones
 
-The scripts and sample files exist. Installation and test results remain unconfirmed. Follow the [setup instructions](README.md) for the commands. The earlier conversation also discussed installing components individually.
+The scripts and sample files exist. Installation and test results remain unconfirmed. Follow the [setup instructions](../README.md) for the commands. The earlier conversation also discussed installing components individually.
 
 1. **Check the host.** Use `setup.ps1 Check` to inventory WinGet, Git, WSL, Docker, Ollama and NVIDIA tooling. Check what is already installed before repeating installation.
 2. **Prepare Windows.** For the current configuration, install or update WSL2 without a separate distribution, restart if requested, then install Git, Docker Desktop and Ollama. Start Docker in Linux container mode and start Ollama. Reopen PowerShell.
 3. **Build the lab.** The Build stage initializes Git if needed, validates Compose, builds both images and runs both demos. Keep the results of each step.
 4. **Prepare local inference.** The Models stage pulls both Qwen3 sizes. Budget roughly 15 GB for models plus separate space for images and Mathlib. Check GPU use with `ollama ps` after inference.
-5. **Verify the setup.** The Test stage repeats both demos and writes `.local/benchmark.csv`. Expect the [computation](problems/demo/check.py) to check 0 through 999 and both parity classes. Inspect the [Lean proof](problems/demo/Proof.lean) of divisibility of n(n+1) by 2 for every natural number, including its axioms. This is a known theorem.
+5. **Verify the setup.** The Test stage repeats both demos and writes `.local/benchmark.csv`. Expect the [computation](../problems/demo/check.py) to check 0 through 999 and both parity classes. Inspect the [Lean proof](../problems/demo/Proof.lean) of divisibility of n(n+1) by 2 for every natural number, including its axioms. This is a known theorem.
 6. **Start the first research problem.** Choose a candidate using the cycle below. Confirm that the notes are searchable and that another session can reproduce the first result.
 
 ## Research cycle
 
-Follow [AGENTS.md](AGENTS.md) and the [research workflow](workflows/research.md). Start each session with `lab.ps1 List` and read the selected problem's `problem.md` and `log.md`.
+Follow [AGENTS.md](../AGENTS.md) and the research workflow. Start each session with `lab.ps1 List` and read the selected problem's `problem.md` and `log.md`.
 
 1. Compare the original source, recent papers and [Left to Solve](https://lefttosolve.com/join) attempts. Rank candidates by tractability and the value of partial results. Record competing formulations, dates, links, definitions and quantifiers. Use `lab.ps1 New <id> -Source <exact-https-url>`.
 2. Write `check.py` with a known example and explicit search limits. Run `lab.ps1 Run <id>`. Check every witness against all hypotheses. State the precise scope of a negative search.

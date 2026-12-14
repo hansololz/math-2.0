@@ -61,3 +61,13 @@ Python imports and pip check passed. PowerShell and Z3 both passed 1,000 cases a
 ## 2026-12-13 Launcher and documentation checks
 
 Check now finds Elan and Lake. Test passed the PowerShell solver, pip check, imports and Z3 demo, then exited 1 on Lake.olean access error 5. Benchmark separately returned True for both models. Solve returned 1, 3, 5, 7 for x squared minus one modulo 8. No formal verification. Does the installing user's PowerShell pass .\setup.cmd Test and print the expected axioms?
+
+## 2026-12-13 Solver dependency audit
+
+Reviewed tracked scripts and skills. lab.cmd List showed only demo. setup.cmd Check reported WinGet missing from PATH. setup.cmd Local passed offline tests and indexed two documents. lab.cmd Solve returned 1, 3, 5, 7 for x^2 - 1 modulo 8. Direct venv Python check.py and PowerShell each passed 1,000 cases and both parity classes. No Lean, model or Docker run. No mathematical failure or change to proof status. The repository builds the SQLite index but has no reader. Does anything outside the repository use it?
+
+## 2026-12-13 Native cleanup and Lean verification
+
+After removing Docker and indexing, lab.cmd List found demo. setup.cmd Check found no WinGet. Local passed the offline suite including both parity classes and 1,000 cases. Solve returned 1, 3, 5, 7 for x^2 - 1 modulo 8. The venv Z3 demo passed and installed optional imports worked. No model run or fresh installation.
+
+lab.cmd Verify demo hit sandbox error 5 opening Lake.olean. The approved retry outside the sandbox exited 0 with Lean v4.36.0. Proof.lean matches the exact target for every natural n including zero. The axiom report for consecutive_even lists propext, Classical.choice and Quot.sound. Lean-verified for this demo. Can the same checks pass on a fresh installation without Extras?

@@ -1,18 +1,14 @@
 param(
     [Parameter(Mandatory,Position=0)]
-    [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Index','Solve')]$Action,
+    [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Solve')]$Action,
     [Parameter(Position=1)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,63}$')][string]$Id='demo',
-    [string]$Source,[string]$Prompt,[switch]$Docker,[string]$Coefficients,[int]$Modulus,
+    [string]$Source,[string]$Prompt,[string]$Coefficients,[int]$Modulus,
     [ValidateSet('qwen3:8b','qwen3:14b')][string]$Model='qwen3:8b'
 )
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
 $dir="problems/$Id"
-function Invoke-LabContainer {
-    docker compose run --rm @args
-    if ($LASTEXITCODE) { throw 'Container check failed.' }
-}
 function Invoke-LocalMath($tag,$question) {
     $body=@{model=$tag;prompt=$question;stream=$false;think=$false;options=@{num_ctx=8192;num_predict=1024;temperature=0}} | ConvertTo-Json -Depth 4
     $timer=[Diagnostics.Stopwatch]::StartNew()
@@ -22,7 +18,7 @@ function Invoke-LocalMath($tag,$question) {
 }
 function Invoke-Experiment {
     $python="$PSScriptRoot/.local/venv/Scripts/python.exe"
-    if (!(Test-Path $python)) { throw 'Run setup.cmd Build first.' }
+    if (!(Test-Path $python)) { throw 'Run setup.cmd Python first.' }
     Push-Location problems
     try {
         & $python @args
@@ -44,29 +40,20 @@ switch ($Action) {
     }
     List { Get-ChildItem problems -Directory | Select-Object -ExpandProperty Name }
     Run {
-        if ($Docker) { Invoke-LabContainer compute -python "$Id/check.py" }
-        elseif (Test-Path "$dir/check.ps1") { & "./$dir/check.ps1" }
+        if (Test-Path "$dir/check.ps1") { & "./$dir/check.ps1" }
         else { Invoke-Experiment "$Id/check.py" }
     }
     Verify {
-        if ($Docker) { Invoke-LabContainer lean "/work/$Id/Proof.lean" }
-        else {
-            $proof=(Resolve-Path "$dir/Proof.lean").Path
-            . "$PSScriptRoot/local-lean.ps1"
-            Push-Location .local/mathlib
-            try {
-                lake env lean $proof
-                if ($LASTEXITCODE) { throw 'Lean failed' }
-            } finally { Pop-Location }
-        }
+        $proof=(Resolve-Path "$dir/Proof.lean").Path
+        . "$PSScriptRoot/local-lean.ps1"
+        Push-Location .local/mathlib
+        try {
+            lake env lean $proof
+            if ($LASTEXITCODE) { throw 'Lean failed' }
+        } finally { Pop-Location }
     }
     Notebook {
-        if ($Docker) { Invoke-LabContainer --service-ports compute -python -m jupyterlab --ip=0.0.0.0 --port=8888 --no-browser }
-        else { Invoke-Experiment -m jupyterlab --ip=127.0.0.1 --no-browser }
-    }
-    Index {
-        if ($Docker) { Invoke-LabContainer compute -python index.py }
-        else { Invoke-Experiment index.py }
+        Invoke-Experiment -m jupyterlab --ip=127.0.0.1 --no-browser
     }
     Ask {
         if (!$Prompt) { throw 'Provide -Prompt' }
@@ -85,4 +72,3 @@ switch ($Action) {
 }
 
 } finally { Pop-Location }
-

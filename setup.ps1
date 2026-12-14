@@ -1,4 +1,4 @@
-param([ValidateSet('Check','Install','Build','Python','Lean','Models','Test','Offline','Local')]$Stage='Check')
+param([ValidateSet('Check','Install','Build','Python','Extras','Lean','Models','Test','Offline','Local')]$Stage='Check')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/local-lean.ps1"
 Push-Location $PSScriptRoot
@@ -6,6 +6,11 @@ function Invoke-Step {
     param($Program)
     & $Program @args
     if ($LASTEXITCODE) { throw "$Program failed ($LASTEXITCODE)" }
+}
+function Initialize-LabPython {
+    if (!(Test-Path .local/venv/Scripts/python.exe)) {
+        Invoke-Step python -m venv .local/venv
+    }
 }
 try {
     switch ($Stage) {
@@ -24,10 +29,7 @@ try {
         }
         Local {
             & ./setup.ps1 Offline
-            if (!(Test-Path .local/venv/Scripts/python.exe)) {
-                Invoke-Step python -m venv .local/venv
-            }
-            & ./lab.ps1 Index
+            Initialize-LabPython
         }
         Install {
             & ./setup.ps1 Offline
@@ -54,14 +56,17 @@ try {
             if ($failed.Count) { throw "Failed setup stages: $($failed -join ', ')" }
         }
         Python {
-            if (!(Test-Path .local/venv/Scripts/python.exe)) {
-                Invoke-Step python -m venv .local/venv
-            }
+            Initialize-LabPython
             $python='./.local/venv/Scripts/python.exe'
-            Invoke-Step $python -m pip install sympy z3-solver jupyterlab
-            Invoke-Step $python -c 'import sympy,z3,jupyterlab'
+            Invoke-Step $python -m pip install z3-solver
+            Invoke-Step $python -c 'import z3'
             Invoke-Step $python problems/demo/check.py
-            & ./lab.ps1 Index
+        }
+        Extras {
+            Initialize-LabPython
+            $python='./.local/venv/Scripts/python.exe'
+            Invoke-Step $python -m pip install sympy jupyterlab
+            Invoke-Step $python -c 'import sympy,jupyterlab'
         }
         Lean {
             $elanBin = Join-Path $HOME '.elan\bin'
@@ -93,7 +98,7 @@ try {
         Test {
             & ./setup.ps1 Offline
             Invoke-Step ./.local/venv/Scripts/python.exe -m pip check
-            Invoke-Step ./.local/venv/Scripts/python.exe -c 'import sympy,z3,jupyterlab'
+            Invoke-Step ./.local/venv/Scripts/python.exe -c 'import z3'
             Invoke-Step ./.local/venv/Scripts/python.exe problems/demo/check.py
             & ./lab.ps1 Verify demo
             $results=& ./lab.ps1 Benchmark
