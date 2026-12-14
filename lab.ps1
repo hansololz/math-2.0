@@ -3,14 +3,15 @@ param(
     [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Solve')]$Action,
     [Parameter(Position=1)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,63}$')][string]$Id='demo',
     [string]$Source,[string]$Prompt,[string]$Coefficients,[int]$Modulus,
-    [ValidateSet('qwen3:8b','qwen3:14b')][string]$Model='qwen3:8b'
+    [ValidateSet('gpt-oss:20b')][string]$Model='gpt-oss:20b',
+    [ValidateSet('low','medium','high')][string]$Effort='medium'
 )
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
 $dir="problems/$Id"
 function Invoke-LocalMath($tag,$question) {
-    $body=@{model=$tag;prompt=$question;stream=$false;think=$false;options=@{num_ctx=8192;num_predict=1024;temperature=0}} | ConvertTo-Json -Depth 4
+    $body=@{model=$tag;prompt=$question;stream=$false;think=$Effort;options=@{num_ctx=8192;num_predict=4096;temperature=0}} | ConvertTo-Json -Depth 4
     $timer=[Diagnostics.Stopwatch]::StartNew()
     $r=Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:11434/api/generate' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 600
     if (!$r.done -or !$r.response) { throw 'No completed response' }
@@ -60,14 +61,12 @@ switch ($Action) {
         Invoke-LocalMath $Model $Prompt
     }
     Benchmark {
-        $results=foreach ($tag in 'qwen3:8b','qwen3:14b') {
-            $result=Invoke-LocalMath $tag 'Return only the integer remainder of 2^100 modulo 17.'
-            $correct = $result.answer -eq '16' -or $result.answer -match '\\boxed\{16\}\s*\$*\s*$'
-            $result | Add-Member -NotePropertyName correct -NotePropertyValue $correct -PassThru
-        }
+        $result=Invoke-LocalMath $Model 'Return only the integer remainder of 2^100 modulo 17.'
+        $correct = $result.answer -eq '16' -or $result.answer -match '\\boxed\{16\}\s*\$*\s*$'
+        $result | Add-Member -NotePropertyName correct -NotePropertyValue $correct
         New-Item -Force -ItemType Directory .local | Out-Null
-        $results | Export-Csv .local/benchmark.csv -NoTypeInformation
-        $results
+        $result | Export-Csv .local/benchmark.csv -NoTypeInformation
+        $result
     }
 }
 

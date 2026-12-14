@@ -93,7 +93,7 @@ try {
             & ./lab.ps1 Verify demo
         }
         Models {
-            foreach ($model in 'qwen3:8b','qwen3:14b') { Invoke-Step ollama pull $model }
+            Invoke-Step ollama pull gpt-oss:20b
         }
         Test {
             & ./setup.ps1 Offline

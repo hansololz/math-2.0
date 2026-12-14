@@ -12,7 +12,7 @@ ollama list
 $LASTEXITCODE
 ```
 
-Check reports executable paths. Local tests the solver and prepares the Python environment. Look for both `qwen3:8b` and `qwen3:14b` in Ollama. Test checks PowerShell, Python dependencies and the Z3 import, the Z3 demo, Lean and finally both models. Expect exit code 0. Read the Lean warnings and printed axioms before accepting a proof. A demo pass only verifies the demo.
+Check reports executable paths. Local tests the solver and prepares the Python environment. Look for `gpt-oss:20b` in Ollama. Test checks PowerShell, Python dependencies and the Z3 import, the Z3 demo, Lean and finally GPT-OSS 20B. Expect exit code 0. Read the Lean warnings and printed axioms before accepting a proof. A demo pass only verifies the demo.
 
 Test stops at the first error. Run any remaining checks separately.
 
@@ -21,7 +21,7 @@ Test stops at the first error. Run any remaining checks separately.
 | Python dependencies | `.\.local\venv\Scripts\python.exe -m pip check` |
 | Z3 demo | `.\.local\venv\Scripts\python.exe problems/demo/check.py` |
 | Lean and Mathlib | `.\lab.cmd Verify demo` |
-| Local models | `.\lab.cmd Benchmark` and inspect both `correct` values |
+| Local model | `.\lab.cmd Benchmark` and inspect the `correct` value |
 
 The launchers look for Elan under the installing user's home directory. If opening `Lake.olean` fails with Windows error 5, retry Verify in that user's PowerShell. Record verification as blocked until it passes. An access error alone does not justify reinstalling or changing permissions.
 
@@ -58,7 +58,7 @@ Run each stage separately with network access. If WinGet is unavailable, check [
 .\setup.cmd Test
 ```
 
-Install checks for Git, Python, Elan and Ollama. Build creates a Python environment under .local, installs Z3, fetches Mathlib v4.36.0 and checks the Lean demo. Models downloads both Qwen3 models (roughly 15 GB). Test includes the Python and Lean demos and writes the arithmetic benchmark to .local/benchmark.csv. Inspect the Lean warnings and printed axioms before accepting a proof.
+Install checks for Git, Python, Elan and Ollama. Build creates a Python environment under .local, installs Z3, fetches Mathlib v4.36.0 and checks the Lean demo. Models downloads only `gpt-oss:20b` (roughly 14 GB). Test includes the Python and Lean demos and writes the arithmetic benchmark to .local/benchmark.csv. Inspect the Lean warnings and printed axioms before accepting a proof.
 
 ## Research
 
@@ -66,11 +66,11 @@ Install checks for Git, Python, Elan and Ollama. Build creates a Python environm
 .\lab.cmd List
 # For a new problem, replace both the example ID and URL before running.
 # .\lab.cmd New example-1 -Source https://example.org/problem/1
-.\lab.cmd Ask -Model qwen3:14b -Prompt "Suggest edge cases for divisibility by two."
+.\lab.cmd Ask -Effort low -Prompt "Suggest edge cases for divisibility by two."
 .\lab.cmd Verify demo
 ```
 
-Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the problems directory.
+Ask uses only `gpt-oss:20b`. Choose `-Effort low`, `medium` (default) or `high`. Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the problems directory.
 
 ## Optional symbolic math and notebooks
 

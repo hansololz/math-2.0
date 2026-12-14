@@ -41,25 +41,23 @@ Keep checks proportionate for routine exercises. For status-only requests procee
 
 ## Delegate a bounded question
 
-Check `ollama list`. Keep the main reasoning, source assessment and decisions with Codex. Delegate when checking the output costs less than doing the task directly.
+Use only `gpt-oss:20b` through local Ollama for delegated work. Check `ollama list` first. If unavailable, report it and continue with Codex and exact tools without substituting another model. Never automatically pull models, make paid requests, submit results or send private data externally.
 
-- Use qwen3:8b for search synonyms, boundary cases, examples or extracting hypotheses from a short excerpt.
-- Use qwen3:14b for a short lemma draft, a competing approach or a critique of one inference. For independent review, give the premises and ask what follows before sharing the proposed answer.
-- A smaller available model may perform the same bounded work when authorized and free of extra charges. Prefer local execution. Never automatically make paid requests, submit results or send private data externally. If models are unavailable, continue directly.
+Keep strategy, source assessment and final judgment with Codex. Use exact tools directly for deterministic calculations. Delegate only when checking the result costs less than doing the work directly. Choose `-Effort low` for examples and search terms, `medium` for drafts and experiments, and `high` for lemma development, Lean drafts and proof criticism.
 
 Give one self-contained task with precise assumptions and an expected output.
 
 ```powershell
-.\lab.cmd Ask -Model qwen3:8b -Prompt "For every natural n including zero, 2 divides n(n+1). Suggest two boundary or parity tests with expected products. Give two lines only."
+.\lab.cmd Ask -Effort low -Prompt "For every natural n including zero, 2 divides n(n+1). Suggest two boundary or parity tests with expected products. Give two lines only."
 ```
 
 Inspect the answer and completion reason. Recompute examples, open citations and check each inference independently. If a draft fails, isolate the error and change strategy. Avoid repeated calls for agreement.
 
-Route by difficulty. Use exact tools directly for deterministic calculations. Start simple drafting with 8B. Escalate to 14B when the task requires connecting lemmas or evaluating a subtle case. Take over with Codex when a model misses a hypothesis, repeats a mistake or proposes a step as hard to check as to derive. Skip delegation for trivial work.
+Take over with Codex when a model misses a hypothesis, repeats a mistake or proposes a step as hard to check as to derive. Skip delegation for trivial work.
 
 ## Challenge a proposed proof
 
-Before accepting a nontrivial argument, use a fresh local call, preferably with a different model from the drafter. First ask what follows from the premises alone when useful. Then give the exact claim and argument without the author's confidence or prior verdict. Ask for the first unjustified inference, a minimal counterexample or a missing hypothesis. Check the objection independently and record the resolution. If no critic is available, perform a separate adversarial pass and disclose that it was a self-review. Silence or agreement adds no proof evidence.
+Before accepting a nontrivial argument, use a fresh high-effort call to `gpt-oss:20b` without prior conversation history. Treat this as same-model review when it also drafted the argument. First ask what follows from the premises alone when useful. Then give the exact claim and argument without the author's confidence or prior verdict. Ask for the first unjustified inference, a minimal counterexample or a missing hypothesis. Check the objection independently and record the resolution. If no critic is available, perform a separate adversarial pass and disclose that it was a self-review. Silence or agreement adds no proof evidence.
 
 ## Develop and verify
 
