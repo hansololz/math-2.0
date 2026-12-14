@@ -72,6 +72,20 @@ Install checks for Git, Python, Elan and Ollama. Build creates a Python environm
 
 Ask uses only `gpt-oss:20b`. Choose `-Effort low`, `medium` (default) or `high`. Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the problems directory.
 
+### Sleep during timed research
+
+The math-research workflow asks Windows to prevent automatic idle sleep until the session deadline. The display can turn off and you can still put the computer to sleep manually. The hidden PowerShell helper releases its request when stopped or when the deadline arrives. It leaves your power plan unchanged.
+
+To manage a request manually, use the problem ID and an absolute UTC deadline. For example, these commands request two hours and check the helper. They do not start research.
+
+```powershell
+$deadline = [DateTime]::UtcNow.AddHours(2).ToString('yyyy-MM-ddTHH:mm:ssZ')
+.\lab.cmd Awake oeis-a256174 -UntilUtc $deadline
+.\lab.cmd AwakeStatus oeis-a256174
+```
+
+To release the request early, run `.\lab.cmd StopAwake oeis-a256174`. If the agent disconnects, the helper can remain active until the deadline.
+
 ## Optional symbolic math and notebooks
 
 Run `.\setup.cmd Extras` to install and check SymPy and JupyterLab. Start JupyterLab with `.\lab.cmd Notebook` and use the localhost token URL. Stop it with Ctrl+C.

@@ -1,10 +1,11 @@
 param(
     [Parameter(Mandatory,Position=0)]
-    [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Solve')]$Action,
+    [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Solve','Awake','AwakeStatus','StopAwake')]$Action,
     [Parameter(Position=1)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,63}$')][string]$Id='demo',
     [string]$Source,[string]$Prompt,[string]$Coefficients,[int]$Modulus,
     [ValidateSet('gpt-oss:20b')][string]$Model='gpt-oss:20b',
-    [ValidateSet('low','medium','high')][string]$Effort='medium'
+    [ValidateSet('low','medium','high')][string]$Effort='medium',
+    [string]$UntilUtc
 )
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
@@ -27,6 +28,9 @@ function Invoke-Experiment {
     } finally { Pop-Location }
 }
 switch ($Action) {
+    { $_ -in 'Awake','AwakeStatus','StopAwake' } {
+        & "$PSScriptRoot/research-awake.ps1" -Action $Action -Id $Id -UntilUtc $UntilUtc
+    }
     Solve {
         $roots=@(& ./solve.ps1 -Coefficients $Coefficients -Modulus $Modulus)
         if ($roots.Count) { $roots } else { 'No solutions' }

@@ -23,6 +23,12 @@ For autonomous research, accept plain language such as "Research A351871 for 2.5
 4. Check the clock before and after substantial operations and during long runs. Save progress at least every 10 to 15 minutes where feasible and before expensive work. Include elapsed and remaining time, completed bounds, failed approaches, queued tasks and exact restart commands. Use the closing portion of the budget for verification and the final report, following any user-specified reserve.
 5. At the deadline, stop research workers safely and report actual elapsed time, results and unfinished work. Respect user stop requests immediately. If a hard blocker, quota or interruption prevents further useful work, save a handoff as soon as possible and explain the early stop. Never claim automatic continuation or completion without evidence.
 
+### Prevent idle sleep during timed research
+
+Unless the user opts out, start the temporary Windows sleep request as soon as the problem ID and deadline are known. From the project root, run `.\lab.cmd Awake <id> -UntilUtc <deadline>` with the session's actual UTC deadline in `yyyy-MM-ddTHH:mm:ssZ` format. Confirm the active message. This covers gaps between commands. Skip it for short checks.
+
+Check `.\lab.cmd AwakeStatus <id>` at checkpoints and on resumption. If inactive and time remains, restart with the original deadline. If a request fails, record and report the limitation and continue useful work. Never change the power plan. On completion, pause, cancellation or early exit run `.\lab.cmd StopAwake <id>` and confirm it is inactive. The helper also exits automatically at the deadline.
+
 ## Limit local resource use
 
 - Keep all research work combined at or below **30% of total machine CPU capacity** at a time. Share this budget across concurrent jobs, child processes, library threads, GPU preparation, Lean, solvers and Ollama. Check for existing workloads before starting or resuming. Leave extra headroom when the computer is busy.
