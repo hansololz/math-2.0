@@ -7,6 +7,29 @@ description: Investigate math problems in this workspace, check whether they are
 
 Run `.\lab.cmd List` from the project root. This launcher calls lab.ps1. Read the matching problem.md and log.md before continuing. Respect narrower requests like a status check only or an offline exercise.
 
+## Work on one problem at a time
+
+Keep exactly one research problem active across analysis, searches, local model requests, verification and background jobs. Follow the user's chosen primary problem or resume the current one. If several are listed without a priority, start with the first. Related lemmas and independent checks must directly advance that problem. Reading earlier notes for reusable results is fine.
+
+Keep backups paused. Do not switch automatically when a problem is solved, stalls or runs out of productive approaches. Record the outcome and remaining gaps. Switch only on the user's explicit instruction. Before switching, checkpoint the current campaign, finish or safely pause its jobs, verify that none of its workers remain active and save restart instructions. Never stop unrelated user processes.
+
+## Run research by elapsed hours
+
+For autonomous research, accept plain language such as "Research A351871 for 2.5 hours". Use the requested duration or explicit deadline. Default to **4 hours** for an autonomous session with no duration. A short request for status, proof review or a specific check does not start a timed session.
+
+1. Read the actual clock at the start. Record the start, duration and absolute UTC deadline in the campaign log and resume.md. For a duration in hours, add hours times 3600 seconds to the start. On resuming an interrupted session, keep its original deadline unless the user grants more time or starts a new session.
+2. Keep working on the active problem until the deadline. **No attempt count ends the session.** After each attempt, record what changed, check the time remaining and start the next useful step without asking whether to continue. If a method stalls, change strategy, isolate a smaller lemma, test an obstruction, or challenge an assumption. If the target appears solved, use remaining time for independent verification, counterexample checks, formalization and documentation on the same problem.
+3. Bound each process by the remaining time, leaving time to checkpoint and report. A tool timeout, retry limit, search bound or incomplete model reply ends only that operation. Resume from saved progress, adjust the batch or use a different approach. Keep per-operation safeguards, resource limits and exact verification requirements. Never repeat an unchanged failure or idle to consume time.
+4. Check the clock before and after substantial operations and during long runs. Save progress at least every 10 to 15 minutes where feasible and before expensive work. Include elapsed and remaining time, completed bounds, failed approaches, queued tasks and exact restart commands. Use the closing portion of the budget for verification and the final report, following any user-specified reserve.
+5. At the deadline, stop research workers safely and report actual elapsed time, results and unfinished work. Respect user stop requests immediately. If a hard blocker, quota or interruption prevents further useful work, save a handoff as soon as possible and explain the early stop. Never claim automatic continuation or completion without evidence.
+
+## Limit local resource use
+
+- Keep all research work combined at or below **30% of total machine CPU capacity** at a time. Share this budget across concurrent jobs, child processes, library threads, GPU preparation, Lean, solvers and Ollama. Check for existing workloads before starting or resuming. Leave extra headroom when the computer is busy.
+- For substantial computation, check for an available GPU and compatible installed software first. Prefer GPU execution when a small representative benchmark shows a benefit. Check precision and overflow against exact CPU controls. Independently verify witnesses and preserve exact coverage for exhaustive claims. If acceleration is unavailable or unsuitable, use the same capped CPU budget. Do not install software or change global settings.
+- Prefer a shared OS CPU quota for the research process tree where available. Otherwise bound worker counts and nested thread pools before launch, serialize heavy jobs and throttle in small batches. Monitor aggregate CPU during the pilot and throughout long runs. Reduce concurrency or pause promptly if usage approaches the ceiling. Worker counts and low priority alone do not guarantee a hard cap. If the limit cannot be maintained, defer the heavy run and continue with lighter work. Disclose any enforcement limitations.
+- Reuse verified results, prune before enumeration, bound RAM and GPU memory, and avoid unnecessary disk writes, polling and duplicate runs. For heavy runs, log the device, CPU controls, observed usage when measurable, and any fallback or interruption. Checkpoint partial coverage before stopping.
+
 ## Use the native Windows environment
 
 Use the project launchers from PowerShell. On first use or after an environment change, run `.\setup.cmd Check` and `.\setup.cmd Local`. Check lists executables only. Local runs the offline solver tests and prepares the Python environment. For the full environment use `.\setup.cmd Test` with Ollama running. Inspect each result and the exit code. If a step fails, test independent components separately using the [readiness guide](../../../README.md#check-an-existing-installation). Never install packages or pull models as a side effect of a research request.
