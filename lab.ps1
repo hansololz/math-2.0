@@ -5,12 +5,27 @@ param(
     [string]$Source,[string]$Prompt,[string]$Coefficients,[int]$Modulus,
     [ValidateSet('gpt-oss:20b')][string]$Model='gpt-oss:20b',
     [ValidateSet('low','medium','high')][string]$Effort='medium',
-    [string]$UntilUtc
+    [string]$UntilUtc,
+    [string]$Title
 )
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
-$dir="campaigns/$Id"
+function Get-CampaignFolder([string]$Key) {
+    if (Test-Path -LiteralPath "campaigns/$Key" -PathType Container) { return $Key }
+    # Only a complete public ID may stand in for a titled OEIS or MSE folder.
+    if ($Key -match '^(oeis|mse)(-|$)' -and $Key -notmatch '^(oeis-a|mse-)\d+$') { return }
+    $folders = @(Get-ChildItem -LiteralPath campaigns -Directory -Filter "$Key-*" |
+        Select-Object -ExpandProperty Name)
+    if ($folders.Count -gt 1) { throw "Ambiguous campaign '$Key'. Use a full folder name from lab.cmd List." }
+    if ($folders.Count -eq 1) { return $folders[0] }
+}
+
+if ($Action -in 'Run','Verify','Awake','AwakeStatus','StopAwake') {
+    $folder = Get-CampaignFolder $Id
+    if (!$folder) { throw "Unknown campaign '$Id'. Run lab.cmd List." }
+    $dir = "campaigns/$folder"
+}
 function Invoke-LocalMath($tag,$question) {
     $body=@{model=$tag;prompt=$question;stream=$false;think=$Effort;options=@{num_ctx=8192;num_predict=4096;temperature=0}} | ConvertTo-Json -Depth 4
     $timer=[Diagnostics.Stopwatch]::StartNew()
@@ -29,7 +44,7 @@ function Invoke-Experiment {
 }
 switch ($Action) {
     { $_ -in 'Awake','AwakeStatus','StopAwake' } {
-        & "$PSScriptRoot/research-awake.ps1" -Action $Action -Id $Id -UntilUtc $UntilUtc
+        & "$PSScriptRoot/research-awake.ps1" -Action $Action -Id $folder -UntilUtc $UntilUtc
     }
     Solve {
         $roots=@(& ./solve.ps1 -Coefficients $Coefficients -Modulus $Modulus)
@@ -37,7 +52,18 @@ switch ($Action) {
     }
     New {
         if ($Source -notmatch '^https://[^\s]+$') { throw 'Provide -Source https://...' }
-        if (Test-Path -LiteralPath $dir) { throw 'Campaign already exists.' }
+        $folder = $Id.ToLowerInvariant()
+        if ($PSBoundParameters.ContainsKey('Title')) {
+            $slug = ($Title.ToLowerInvariant() -replace '[^a-z0-9]+','-').Trim('-')
+            if (!$slug) { throw 'Provide a short title containing letters or numbers.' }
+            $folder = "$folder-$slug"
+        }
+        if ($folder.Length -gt 64) { throw 'Shorten the campaign name to 64 characters or fewer.' }
+        $key = $Id -replace '^((?:oeis-a|mse-)\d+)-.+$', '$1'
+        if ((Get-CampaignFolder $key) -or (Test-Path -LiteralPath "campaigns/$folder")) {
+            throw "Campaign already exists for $key."
+        }
+        $dir = "campaigns/$folder"
         New-Item -ItemType Directory -Path $dir | Out-Null
         @("# $Id","","Source $Source","Recorded $(Get-Date -Format yyyy-MM-dd)","","## Exact statement","","## Status and references","","## Definitions and quantifiers") | Set-Content "$dir/problem.md" -Encoding UTF8
         @('# Research log','','## Attempts and evidence','','## Gaps and failed approaches','','## Next step') | Set-Content "$dir/log.md" -Encoding UTF8
@@ -51,7 +77,7 @@ switch ($Action) {
     List { Get-ChildItem campaigns -Directory | Select-Object -ExpandProperty Name }
     Run {
         if (Test-Path "$dir/check.ps1") { & "./$dir/check.ps1" }
-        else { Invoke-Experiment "$Id/check.py" }
+        else { Invoke-Experiment "$folder/check.py" }
     }
     Verify {
         $proof=(Resolve-Path "$dir/Proof.lean").Path

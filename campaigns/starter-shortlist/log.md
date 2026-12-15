@@ -33,7 +33,7 @@ Alternative whole [square packing problem](https://lefttosolve.com/p/mse-2049089
 
 ## 2026-12-15 18:23 UTC - Left to Solve status check
 
-Codex checked all ten original shortlist IDs and the two later campaign additions against the [Left to Solve API](https://lefttosolve.com/api/solved). Every individual problem endpoint returned open with no root solution. Eight shortlist-only candidates received a tracker check only. For steps and PR details see [packing](../mse-2049089/log.md), [Boomerang Fractions](../oeis-a256174/log.md), [coalescence](../oeis-a269304/log.md) and [GCD recurrence](../oeis-a351871/log.md).
+Codex checked all ten original shortlist IDs and the two later campaign additions against the [Left to Solve API](https://lefttosolve.com/api/solved). Every individual problem endpoint returned open with no root solution. Eight shortlist-only candidates received a tracker check only. For steps and PR details see [packing](../mse-2049089-square-packing/log.md), [Boomerang Fractions](../oeis-a256174-boomerang-fractions/log.md), [coalescence](../oeis-a269304-sequence-coalescence/log.md) and [GCD recurrence](../oeis-a351871-gcd-recurrence/log.md).
 
 Status only. lab.cmd List and setup.cmd Check and Local passed. Web page access failed in the search tool, direct HTTPS succeeded. Raw GitHub requests returned 404 for statement paths at the tracker revision and 429 for reductions. Used tracker statements and GitHub main instead. No new proof checks, delegation, campaign switch or submission.
 

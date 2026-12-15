@@ -52,7 +52,7 @@ The latest log supersedes the initial task outline. Elapsed 12 min, remaining 7 
 Elapsed 28 min, 7 h 32 min remaining. The four-run square condition is verified in Proof.lean. [Projection.lean, later merged into Proof.lean](Proof.lean) now checks independently and proves the fixed-cofactor, fixed-length bound for all prime powers. Integrate later with .\lab.cmd Verify oeis-a256174. Scratch check in the capped shell from root:
 
     $env:Path="$HOME\.elan\bin;$env:Path"
-    $f=(Resolve-Path campaigns/oeis-a256174/Projection.lean).Path
+    $f=(Resolve-Path campaigns/oeis-a256174-boomerang-fractions/Projection.lean).Path
     Push-Location .local/mathlib
     try { lake env lean $f } finally { Pop-Location }
 
@@ -101,7 +101,7 @@ Elapsed 2 h 20 min, ~5 h 40 min remaining to 16:52:09 UTC. No active jobs. See l
 
 ## 11:21 UTC checkpoint
 
-~2 h 29 min elapsed, 5 h 31 min left to 16:52:09 UTC. Preliminary pilot through 200 now excludes every multiplier. This still needs independent checking before acceptance. Use BF_DIRECT=1 BF_SQUARE='195,7' with .\lab.cmd Run oeis-a256174 for the controls. B=175 special call (add lab integration later) via .\.local\venv\Scripts\python.exe after sys.path.insert(0,'campaigns/oeis-a256174'): import squares as a, contiguous as c. fee=c.high_costs(). tab,_=a.atomplan(175,120,5,3,24,112,lambda w:a.variance_energy(w)<=95748 and fee(w),wall=85,cap=250000). Then a.walk(tab,175,120,5,-1,3,24,112,lambda w:a.energy(w)<=95748 and fee(w),48,wall=60,trace=True,tie=True). Expected None after 5832 visits. See log for coarse alternative, next independent checker and writeup. Keep B=104 separate.
+~2 h 29 min elapsed, 5 h 31 min left to 16:52:09 UTC. Preliminary pilot through 200 now excludes every multiplier. This still needs independent checking before acceptance. Use BF_DIRECT=1 BF_SQUARE='195,7' with .\lab.cmd Run oeis-a256174 for the controls. B=175 special call (add lab integration later) via .\.local\venv\Scripts\python.exe after sys.path.insert(0,'campaigns/oeis-a256174-boomerang-fractions'): import squares as a, contiguous as c. fee=c.high_costs(). tab,_=a.atomplan(175,120,5,3,24,112,lambda w:a.variance_energy(w)<=95748 and fee(w),wall=85,cap=250000). Then a.walk(tab,175,120,5,-1,3,24,112,lambda w:a.energy(w)<=95748 and fee(w),48,wall=60,trace=True,tie=True). Expected None after 5832 visits. See log for coarse alternative, next independent checker and writeup. Keep B=104 separate.
 
 ## 11:38 UTC checkpoint
 
@@ -123,7 +123,7 @@ Elapsed ~3 h 14 min, remaining 4 h 46 min to the original 16:52:09 UTC deadline.
 
 Deadline expired during an interruption following the 12:16 UTC scratch check. No campaign workers running. Time remaining zero. Continue only in a new session. Read the last log entry. In addition to the canonical checks above, [Quarter.lean](Quarter.lean) has a separate Lean proof of prefix_quarter. Rebuild the cached module before checking it against current Proof.lean. In the capped PowerShell shell at project root use
 
-    $root = (Resolve-Path campaigns/oeis-a256174).Path
+    $root = (Resolve-Path campaigns/oeis-a256174-boomerang-fractions).Path
     $env:LEAN_PATH = (Resolve-Path .local/bf-dec14).Path
     $env:Path = "$HOME\.elan\bin;$env:Path"
     Push-Location .local/mathlib

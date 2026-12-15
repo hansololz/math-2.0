@@ -11,7 +11,7 @@ From the project root, PowerShell
     .\lab.cmd List
     (Get-Process -Id $PID).ProcessorAffinity=3
     $py=(Resolve-Path .\.local\venv\Scripts\python.exe).Path
-    Set-Location .\campaigns\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871-gcd-recurrence
     & $py inventory.py
     & $py scale13_audit.py
     & $py word_audit.py
@@ -25,7 +25,7 @@ For a quick check without a GPU run the project interpreter on continuation_chec
 
 ## Previous handoff, superseded
 
-The user's current priority is exclusively A351871. The backup is parked with a separate [handoff](../oeis-a269304/resume.md). This session has no automatic continuation. The scheduled research window was 13 December 2026 16:53:31 to 20:53:31 PST. See the final line of [log.md](log.md) for actual close. Older ongoing-job instructions below have expired.
+The user's current priority is exclusively A351871. The backup is parked with a separate [handoff](../oeis-a269304-sequence-coalescence/resume.md). This session has no automatic continuation. The scheduled research window was 13 December 2026 16:53:31 to 20:53:31 PST. See the final line of [log.md](log.md) for actual close. Older ongoing-job instructions below have expired.
 
 ## Start here
 
@@ -35,7 +35,7 @@ From C:\Users\david\math-2.0 use
 
     .\lab.cmd List
     .\lab.cmd Verify oeis-a351871
-    Set-Location .\campaigns\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871-gcd-recurrence
     $py='..\..\.local\venv\Scripts\python.exe'
     & $py inventory.py
     & $py last_checks.py
@@ -56,7 +56,7 @@ Session Dec 13 2026 PST 16:53:31 to 20:53:31, verification reserve 20:33:31. Che
 
     .\lab.cmd Run oeis-a351871
     .\lab.cmd Verify oeis-a351871
-    Push-Location campaigns/oeis-a351871
+    Push-Location campaigns/oeis-a351871-gcd-recurrence
     ..\..\.local\venv\Scripts\python.exe drift.py
     ..\..\.local\venv\Scripts\python.exe neutral.py
     ..\..\.local\venv\Scripts\python.exe -c "from neutral import enumerate_period;[enumerate_period(p) for p in (8,9,10)]"
@@ -72,7 +72,7 @@ Lean requires user environment due to sandbox Lake.olean access. No package chan
 18:19. Read uniform.md and logs. Reproduce using low.py, low_audit.py, low_ties.py, high.py 10000, high_audit.py from campaign. Check still-running programs before repeating.
 18:28. Completed period 11, see short.md. Check strips_odd.txt and strip_run.txt for 12. Reproduce via strips_odd.py, strip_run.py, neutral_mixed.py, ray_exact.py with project interpreter from this campaign. Latest theorem in rays.md. Pending sum descent, verification, period 12, long backup runs.
 18:38. Period 12 mixed only complete. Odd pending. Stopped older 3 slow redundant odd programs. New branch on 1,3 gcd process. Backup has new sieve proof and 10^17 distinct, deep.py active.
-18:50. Priority reread bounded.md for new theorem, single.md independent restricted theorem, classgraph.py cap10 / odd11, then verify analytic and group arguments. Session reserve 20:33:31 PST. Status of budget and time from Get-Date. Check ongoing terminal files strips_odd.txt, neutral_mixed.txt, ray_exact.txt, mixedlong.txt, and ../oeis-a269304/{deep,nine,witness}.txt. Reproduce graph via ..\..\.local\venv\Scripts\python.exe -c "from classgraph import *;run(list(range(1,11)));run(list(range(1,12,2)))". See log for failures.
+18:50. Priority reread bounded.md for new theorem, single.md independent restricted theorem, classgraph.py cap10 / odd11, then verify analytic and group arguments. Session reserve 20:33:31 PST. Status of budget and time from Get-Date. Check ongoing terminal files strips_odd.txt, neutral_mixed.txt, ray_exact.txt, mixedlong.txt, and ../oeis-a269304-sequence-coalescence/{deep,nine,witness}.txt. Reproduce graph via ..\..\.local\venv\Scripts\python.exe -c "from classgraph import *;run(list(range(1,11)));run(list(range(1,12,2)))". See log for failures.
 19:14. Read slopes.md, bounded.md including Section 6, and finiteness.md. Pending final Lean finiteHeight. Current logs longplus.txt, certificate0.txt, certificate1.txt, certificates.txt, strips_odd.txt. Reproduce via ..\..\.local\venv\Scripts\python.exe certificates.py and same interpreter -c "from certificates import cycles;cycles(0);cycles(1)". Run no second copy until checking Get-Process. Latest backup results in upper.md and delay.md. Read log for details.
 19:32 PST. Lean finiteHeight passed. Independent low_weight_audit.py agrees on 12497500 inputs, max 150, total 374391057. Read uniform.md. Period 12 odd segments and backup deep/labels active. New task batch.py for first (1,1) deviation after index 3774 via q-binomial and chirp convolution modulo Q�1. See escape.md. Review all analytic arguments before reporting.
 19:40 PST. batch0 and batch1 completed 125 billion k each, gcds 1 and P. batch_order.py confirms exact first failure at update 249580077008. Independent replay.py active session 82049. after.py direct first 100 then transported norm for 15000 pairs from J=249580077006. Prepare tail.md and many.md (Brun bands r=4 first 4 then +2, z=N^.104, length N^.1). Both original problems open.
@@ -88,7 +88,7 @@ This supersedes all old task lists above. Four-hour deadline 20:53:31 PST. Do no
     .\lab.cmd List
     .\lab.cmd Run oeis-a351871
     .\lab.cmd Verify oeis-a351871
-    Set-Location .\campaigns\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871-gcd-recurrence
     $py='..\..\.local\venv\Scripts\python.exe'
     & $py last_checks.py
     & $py period_audit.py

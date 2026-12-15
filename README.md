@@ -27,7 +27,7 @@ The launchers look for Elan under the installing user's home directory. If openi
 
 ## Agent workflow
 
-[AGENTS.md](AGENTS.md) directs agents to the [research skill](.agents/skills/math-research/SKILL.md). Ask the agent to resume a campaign by ID or provide an exact problem URL. It checks earlier work, searches for known results, delegates bounded tasks, reviews claims and appends dated findings to `campaigns/<id>/log.md`. Running a lab command by itself does not write a research entry.
+[AGENTS.md](AGENTS.md) directs agents to the [research skill](.agents/skills/math-research/SKILL.md). Ask the agent to resume a campaign by ID or provide an exact problem URL. It checks earlier work, searches for known results, delegates bounded tasks, reviews claims and appends dated findings to `campaigns/<folder>/log.md`. Running a lab command by itself does not write a research entry.
 
 ## Windows quick start
 
@@ -64,7 +64,9 @@ Install checks for Git, Python, Elan and Ollama. Build creates a Python environm
 
 Each directory in [campaigns/](campaigns/) keeps one research record. [CURRENT.md](campaigns/CURRENT.md) identifies the default campaign for a request to continue. Specifying an ID takes precedence. Creating a campaign leaves the selection unchanged.
 
-`.\lab.cmd New` creates six files under `campaigns/<id>/`.
+Campaign folders use `<source>-<id>-<short-title>`, such as [oeis-a211384-divisibility-sequences](campaigns/oeis-a211384-divisibility-sequences/). Use the full folder name in paths. The launcher accepts the short ID or the full name for `Run`, `Verify`, `Awake`, `AwakeStatus` and `StopAwake`. An exact folder name takes precedence. If more than one folder matches a short ID, choose the full name from `.\lab.cmd List`.
+
+`.\lab.cmd New` creates six files. Use `-Title` to append a short description to the ID. The launcher lowercases the title and converts separators to hyphens. You can also supply the complete folder name directly. Keep the combined name within 64 characters.
 
 | File | Purpose |
 | --- | --- |
@@ -79,8 +81,10 @@ The two code files start with notices until you add an experiment or theorem. A 
 
 ```powershell
 .\lab.cmd List
-# For a new problem, replace both the example ID and URL before running.
-# .\lab.cmd New example-1 -Source https://example.org/problem/1
+.\lab.cmd Run oeis-a211384
+.\lab.cmd Run oeis-a211384-divisibility-sequences
+# For a new campaign, replace the example ID, title and source.
+# .\lab.cmd New example-1 -Title "Square packing" -Source https://example.org/problem/1
 .\lab.cmd Ask -Effort low -Prompt "Suggest edge cases for divisibility by two."
 .\lab.cmd Verify demo
 ```

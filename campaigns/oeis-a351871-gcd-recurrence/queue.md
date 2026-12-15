@@ -26,7 +26,7 @@ Updated 13 December 2026 PST. Only the primary is active. [Resume instructions](
 * Completed short-period search through 12, mixed seed grid through 4096, odd peak exclusion through 2000000, mixed height classification through 120000, and m<=11 exclusion at every height. See [report](report.md).
 * A simple monotone descent on primitive reset slopes is refuted. Reopen only with a new invariant.
 * Longer period and larger m searches are expensive. No extraction of a universal statement by extrapolation.
-* Separate backup parked by user request. Its existing [handoff](../oeis-a269304/resume.md) is for a future explicit change of scope only.
+* Separate backup parked by user request. Its existing [handoff](../oeis-a269304-sequence-coalescence/resume.md) is for a future explicit change of scope only.
 
 Closing refinement to item 1. The restart measurement completed. See [restart check](restart_check.txt). The pending m=13 branches are u=1 and 11 only. Begin with u=1 and store separate residual files.
 

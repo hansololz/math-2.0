@@ -11,7 +11,7 @@ See [continuation](continuation.md) for conclusions. All commands are run in Win
     $env:OPENBLAS_NUM_THREADS='1'
     $env:MKL_NUM_THREADS='1'
     $py=(Resolve-Path .\.local\venv\Scripts\python.exe).Path
-    Set-Location .\campaigns\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871-gcd-recurrence
     foreach($test in @('inventory.py','scale13_audit.py','identity_audit.py','word_audit.py','cap_exit.py','long_control.py','cap_audit.py')){
         & $py $test
         if($LASTEXITCODE){throw $test}
@@ -55,7 +55,7 @@ Run invokes check.py for initial controls, not the long searches. Verify checks 
 
 From the project root enter the campaign once and then run the listed commands in that folder. Use a fresh PowerShell session for the sequence below if necessary.
 
-    Set-Location .\campaigns\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871-gcd-recurrence
     $py='..\..\.local\venv\Scripts\python.exe'
     $tests=@('last_checks.py','proof_checks.py','zcheck.py','envelope_check.py','period_audit.py','batch_order.py','batch.py 0 32 41 0 1 1','batch.py 1 32 40 124790036000 151 1','replay.py 0 49 60 0 1','replay.py 1 51 70 124790035111 1','formulas.py')
     foreach ($entry in $tests) {

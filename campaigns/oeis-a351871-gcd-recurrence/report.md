@@ -16,7 +16,7 @@ For mixed seeds under an eventual gcd cap of three, the [mark analysis](cap.md) 
 
 My first recommendations for independent mathematical review are the fixed-period finiteness proof, the lower frequency of coprime pairs for odd inputs, and the proof candidate on the scarcity of trajectories with a uniform gcd bound. The precise first failure on the (1,1) orbit is a separate, reproducible computational result about this recurrence.
 
-The secondary campaign A269304 was investigated earlier and remained unresolved. Its work was stopped and [recorded separately](../oeis-a269304/resume.md) at the user's request. No backup worker was restarted for final verification. This report focuses on the primary.
+The secondary campaign A269304 was investigated earlier and remained unresolved. Its work was stopped and [recorded separately](../oeis-a269304-sequence-coalescence/resume.md) at the user's request. No backup worker was restarted for final verification. This report focuses on the primary.
 
 ### Main numerical conclusions
 
