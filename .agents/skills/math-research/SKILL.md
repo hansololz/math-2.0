@@ -72,6 +72,15 @@ Read the matching entries and check their assumptions, evidence and later correc
 
 Keep checks proportionate for routine exercises. For status-only requests check just the requested facts, record and report. For Left to Solve discovery, reconcile the original question, pinned Lean definitions, existing reductions and outstanding proofs. Check public failure records before repeating an approach and search for reusable lemmas before developing a missing helper. If a source is unavailable, state the limitation and continue independent work.
 
+## Prioritize existing open steps
+
+For proof or counterexample work, keep any step the user specified as the target. Within that scope, use this order when choosing what to work on.
+
+1. **Try existing open steps first.** Review unresolved steps in the campaign notes and, when applicable, Left to Solve reductions. Check how each step advances the target. Start with the most tractable step that removes a genuine obstacle.
+2. **Break down a difficult step.** Identify the missing inference, split it into smaller lemmas and show how they would establish the step. Work on the smallest useful gap.
+3. **Explore an independent approach** if no relevant step exists or the existing routes have stalled or appear unsound. Record the obstacle and why the new approach could overcome it.
+4. **Revisit open steps at checkpoints.** Check whether new results settle or simplify any recorded step. Return to a newly tractable step and record what remains.
+
 ## Choose a decisive test
 
 Write the exact negation before investing in a long proof. Check small, boundary and degenerate cases against both the original and formal definitions. Look for a family that forces failure by symmetry, factorization or congruence. For a proposed counterexample to a universal existence claim, certify that every allowed witness fails for the chosen input. If the counterexample only exploits a mistranslation, record the discrepancy and keep the original question open.
