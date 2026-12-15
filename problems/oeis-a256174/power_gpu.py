@@ -270,6 +270,12 @@ class Audit:
         for r in range(0,len(vals),9):
             pos,a,b,t,k,low,high,sign,p=vals[r:r+9]
             g=(low+(high<<32))*(1 if sign else -1)
+            if not control and getenv('BF_POWER_DETAIL')=='1':
+                n=k*t*(1+k*t*g)
+                A,B,D=quadratic(pos,k*a,k*b,n)
+                disc=B*B-4*A*D
+                print('Final check',pos,k*a,k*b,n,'coefficients',A,B,D,
+                      'disc',disc,'floor',isqrt(disc) if disc>=0 else None,flush=True)
             if integer_root(pos,a,b,t,k,g):
                 accepted.append((pos,a,b,t,k,g))
         return tests,found,accepted
@@ -341,7 +347,7 @@ def main():
     lo=int(getenv('BF_MFROM','1'))
     hi=int(getenv('BF_POWER_GPU'))
     cut=int(getenv('BF_CUT','5000000'))
-    assert 1<=lo<=hi<=1500 and 2*hi*hi<=cut<=5000000
+    assert 1<=lo<=hi<=3500 and 2*hi*hi<=cut<=40000000
     path=Path(__file__).with_name(f'power-gpu-{lo}-{hi}-{cut}.jsonl')
     save=getenv('BF_SAVE')=='1'
     if save and path.exists():

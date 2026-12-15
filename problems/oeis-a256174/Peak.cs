@@ -26,6 +26,7 @@ public sealed class Peak {
     readonly int[] price;
     readonly int[,] minGain,minNet;
     readonly int[][] credit;
+    readonly bool length285=Environment.GetEnvironmentVariable("BF_EXTRA285")=="1";
     readonly Stopwatch timer=Stopwatch.StartNew();
     long calls,offers,accepted,ints,atoms,peaks,saved,joins;
     int next;
@@ -61,6 +62,13 @@ public sealed class Peak {
         input=new int[lines.Length-2][];
         for(int i=0;i<input.Length;i++) {
             int[] r=Parse(lines[i+2]);
+            if(length285){
+                int c=2*r[0]-r[1];
+                if(B!=285||p!=19||lines[0]!="2 3 5 11 13 19"||c<336||c>400||
+                   Environment.GetEnvironmentVariable("BF_FEES_EXT")!="1")
+                    throw new Exception("length scope");
+                for(int j=8;j<=10;j++)r[1]=Math.Max(r[1],Math.Abs(r[j])+8);
+            }
             input[i]=r; s=Math.Max(s,r[0]); lim=Math.Max(lim,2*r[0]-r[1]);
         }
         if(input.Length==1&&input[0].Length==primes.Length+5)
@@ -100,6 +108,23 @@ public sealed class Peak {
             }
             if(total<0)throw new Exception("bad allocation");
             if(k>=0)credit[r][k]+=total;
+        }
+        if(Environment.GetEnvironmentVariable("BF_FEES_EXT")=="1") {
+            if(B!=285||p!=19||lines[0]!="2 3 5 11 13 19")throw new Exception("fee input");
+            foreach(int[] x in input)if(!length285&&2*x[0]-x[1]<=315)throw new Exception("prefix scope");
+            // See fees285.py. The 19 payment remains in the net price.
+            needs=new int[]{1,2,4,30,60,0};
+            if(length285)needs[2]=8;
+            for(int r=1;r<=s;r++) {
+                int room=r-1;
+                for(int i=0;i<primes.Length;i++){
+                    int a=primes[i];
+                    credit[r][i]=r%a==0?Math.Min(needs[i],r/a*(a-1)):0;
+                    if(length285&&r==65&&a==13)credit[r][i]=48;
+                    room-=credit[r][i];
+                }
+                if(room<0||r%p==0&&room<Math.Min(72,r/p*18))throw new Exception("allocation");
+            }
         }
         foreach(int z in needs)baseFee+=z;
         for(int i=1;i<=p;i++)dist[i]=INF;
@@ -163,15 +188,23 @@ public sealed class Peak {
         int a=0,b=0,sg=1,z=0;
         long area=0,eng=0,lin=0;
         for(int i=0;i<primes.Length;i++)fees[i]=needs[i];
-        foreach(char ch in w) {
-            int r=ch;
+        for(int index=0;index<j;index++) {
+            int r=w[index];
             int y=z+sg*r;
             if(sg==1)a+=r;else b+=r;
             eng+=sg*((long)y*y*y-(long)z*z*z);area+=r*(y+z);
             if(bounds!=null)lin+=3L*r*(y+z)*(2*(a+b)-r-m)+(long)sg*r*r*r;
             z=y;sg=-sg;
             int[] add=credit[r];
-            for(int i=0;i<primes.Length;i++)fees[i]-=add[i];
+            for(int i=0;i<primes.Length;i++) {
+                int amt=add[i];
+                if(length285&&amt>0&&(i==3||i==4)&&index>0&&index+1<j){
+                    int q=primes[i];
+                    if(r%(q*q)!=0&&w[index-1]%q!=0&&w[index+1]%q!=0)
+                        amt=(needs[i]+7)/8;
+                }
+                fees[i]-=amt;
+            }
         }
         if(a>sideLimit||b>sideLimit||anchor&&w[0]*2>s)return -1;
         long E=anchor ? eng+Math.Abs((long)z*z*z) : eng-3*area*area/(4*m);

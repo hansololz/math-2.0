@@ -28,6 +28,113 @@ public sealed class Window {
     readonly bool early13=Environment.GetEnvironmentVariable("BF_EARLY13")=="1";
     readonly bool near7=Environment.GetEnvironmentVariable("BF_NEAR7")=="1";
     readonly bool useContext=Environment.GetEnvironmentVariable("BF_CONTEXT")=="1";
+    readonly bool group285=Environment.GetEnvironmentVariable("BF_NET285")=="1";
+    readonly bool ray220=Environment.GetEnvironmentVariable("BF_RAY220")=="1";
+    // Projective costs for the 196 row at 220. f is twice the
+    // potential. Lines are (1,r) for 0 <= r < q, then (0,1).
+    readonly bool matrix220=Environment.GetEnvironmentVariable("BF_MATRIX220")=="1";
+    ProjectiveFee[] projective;
+    sealed class ProjectiveFee {
+        int q,b,eta,N;
+        int[] f,inv;
+        long precision;
+        public ProjectiveFee(int p,int price,int loss,int[] fx,int n,int[][] weights,int index){
+            q=p;b=price;f=fx;N=n;eta=(b+loss-1)/loss;
+            inv=new int[q];
+            for(int i=1;i<q;i++)for(int j=1;j<q;j++)if(i*j%q==1)inv[i]=j;
+            if(f.Length!=q+1||f[0]!=0||f[q]!=2*b||N%q!=0||N/q%q==0)throw new Exception("potential parameters");
+            for(int i=0;i<=q;i++) {
+                int j=i==q?0:i==0?q:q-inv[i];
+                if(f[i]+f[j]!=2*b||f[i]<0)throw new Exception("perpendicular");
+            }
+            for(int r=q;r<weights.Length;r+=q) {
+                int z=Fee(1,r/q,N/q,N/q,0);
+                if(z>weights[r][index])throw new Exception("high price");
+            }
+            precision=1;
+            while(precision<=(long.MaxValue/(N+weights.Length))/q)precision*=q;
+        }
+        int Id(int x,int y){
+            if(x==0&&y==0)throw new Exception("zero direction");
+            return x==0?q:y*inv[x]%q;
+        }
+        int Fee(int D,int a,int c,int d,int e){
+            a%=q;c%=q;d%=q;e%=q;
+            int v=0;
+            if((a*e-c*d)%q==0){
+                int l=a+d>0?Id(a,d):Id(c,e);
+                int r=a+c>0?Id(a,c):Id(d,e);
+                v=f[l]+f[r];
+            }else{
+                for(int i=0;i<=q;i++) {
+                    int j=i==q?Id(c,e):Id((a+i*c)%q,(d+i*e)%q);
+                    v=Math.Max(v,f[j]-f[i]);
+                }
+            }
+            return Math.Min(b,Math.Max(eta*D,(v+1)/2));
+        }
+        // Fast pass with individual high factors divided by q.
+        // A zero product modulo q needs a fresh higher precision evaluation.
+        public int Cost(string w) {
+            int a=1,c=0,d=0,e=1,D=0;
+            foreach(int r in w) {
+                if(r%q!=0){a=a*r%q;c=c*r%q;d=e=0;}
+                else {
+                    D++;
+                    int x=(r/q*a+N/q*d)%q,y=(r/q*c+N/q*e)%q;
+                    d=N/q*a%q;e=N/q*c%q;a=x;c=y;
+                }
+                if((a|c|d|e)==0)return Lift(w);
+            }
+            return Fee(D,a,c,d,e);
+        }
+        int Lift(string w) {
+            long a=1,c=0,d=0,e=1;
+            foreach(int r in w) {
+                long x=(r*a+N*d)%precision,y=(r*c+N*e)%precision;
+                d=N*a%precision;e=N*c%precision;a=x;c=y;
+            }
+            if((a|c|d|e)==0)return Exact(w);
+            int D=0;
+            while(a%q==0&&c%q==0&&d%q==0&&e%q==0){
+                a/=q;c/=q;d/=q;e/=q;D++;
+            }
+            return Fee(D,(int)(a%q),(int)(c%q),(int)(d%q),(int)(e%q));
+        }
+        public int Exact(string w) {
+            BigInteger a=1,c=0,d=0,e=1;
+            foreach(int r in w) {
+                BigInteger x=r*a+N*d,y=r*c+N*e;
+                d=N*a;e=N*c;a=x;c=y;
+            }
+            int D=0;
+            while(a%q==0&&c%q==0&&d%q==0&&e%q==0){
+                a/=q;c/=q;d/=q;e/=q;D++;
+            }
+            return Fee(D,(int)(a%q),(int)(c%q),(int)(d%q),(int)(e%q));
+        }
+    }
+    void SetupMatrix220(){
+        if(!ray220)throw new Exception("expected checked 220 settings");
+        projective=new ProjectiveFee[5];
+        projective[1]=new ProjectiveFee(5,16,16,new int[]{0,24,16,16,8,32},N,credit,1);
+        projective[2]=new ProjectiveFee(11,52,26,new int[]{0,64,44,60,40,60,84,44,64,20,40,104},N,credit,2);
+        projective[4]=new ProjectiveFee(17,32,25,new int[]{0,16,32,32,32,16,48,32,32,16,48,32,32,32,16,48,48,64},N,credit,4);
+        Random g=new Random(220194);
+        foreach(ProjectiveFee obj in projective)if(obj!=null){
+            for(int i=0;i<1500;i++){
+                char[] v=new char[g.Next(1,51)];
+                for(int j=0;j<v.Length;j++)v[j]=(char)(g.Next(3)==0?g.Next(1,197):new int[]{5,11,17,25,121,34}[g.Next(6)]);
+                string w=new string(v);
+                int h=g.Next(v.Length);
+                int fee=obj.Cost(w);
+                if(fee!=obj.Exact(w)||fee>obj.Cost(w.Substring(0,h))+obj.Cost(w.Substring(h)))throw new Exception("lift control");
+            }
+        }
+        Console.WriteLine("Matrix controls passed");
+    }
+    readonly int[][] distance;
+    readonly int[][,] stepRay;
     int[] context;
     readonly Stopwatch timer=Stopwatch.StartNew();
     long calls,offers,accepted,ints,atoms,peaks,saved,joins;
@@ -35,8 +142,11 @@ public sealed class Window {
     const int INF=999999;
     enum Kind { A,I,R,P,G }
     struct Cache {
+        public Lifted upper;
         public int z,area,energy,a,b,d,e;
         public long moment;
+        public int mod,tall;
+        public long paid;
     }
     Cache recent;
     struct Node {
@@ -69,7 +179,15 @@ public sealed class Window {
         string[] lines=File.ReadAllLines(path);
         primes=Parse(lines[0]); needs=Parse(lines[1]);
         input=new int[lines.Length-2][];
-        if(input.Length!=1)throw new Exception("single row only");
+        if(input.Length!=1&&!group285)throw new Exception("single row only");
+        if(group285){
+            if(B!=285||p!=19||lines[0]!="2 3 5 11 13 19"||input.Length==0||
+               Environment.GetEnvironmentVariable("BF_CYCLIC_FEE")!=null||
+               Environment.GetEnvironmentVariable("BF_ALLOC")!=null||
+               Environment.GetEnvironmentVariable("BF_DISCOUNTS")!=null)
+                throw new Exception("285 group settings");
+            needs=new int[]{1,2,8,30,60,0};
+        }
         sizeCap=int.Parse(Environment.GetEnvironmentVariable("BF_NODES")??"3000000");
         isolated=new int[primes.Length];
         partial=Parse(Environment.GetEnvironmentVariable("BF_PARTIAL"));
@@ -78,10 +196,15 @@ public sealed class Window {
             int q=primes[i],a=2;
             while(q%a!=0)++a;
             isolated[i]=q*a;
-            if(input.Length!=1||q>10000)throw new Exception("prime power");
+            if(q>10000)throw new Exception("prime power");
         }
         for(int i=0;i<input.Length;i++) {
             int[] r=Parse(lines[i+2]);
+            if(group285) {
+                if(r.Length!=11||2*r[0]-r[1]<336||2*r[0]-r[1]>502)
+                    throw new Exception("outside the 285 length test");
+                for(int u=8;u<11;u++)r[1]=Math.Max(r[1],Math.Abs(r[u])+8);
+            }
             input[i]=r; s=Math.Max(s,r[0]); lim=Math.Max(lim,2*r[0]-r[1]);
         }
         if(input.Length==1&&input[0].Length==primes.Length+5)
@@ -160,6 +283,46 @@ public sealed class Window {
             }
         }
         digitNet=new int[s+1];
+        if(ray220) {
+            if(B!=220||prime!=13||atEquality==null||input.Length!=1||s!=196||
+               input[0][1]<38||input[0][2]>50||lines[0]!="4 5 11 13 17"||
+               lines[1]!="4 16 52 0 32"||input[0][5]!=-59||input[0][6]!=22||
+               input[0][7]!=-12||input[0][8]!=-1||input[0][9]!=13)
+                throw new Exception("ray220 row");
+            distance=new int[primes.Length][];
+            stepRay=new int[primes.Length][,];
+            for(int i=1;i<primes.Length;i++)if(needs[i]>0){
+                int q=primes[i],u=N/q%q;
+                int[,] nextRay=stepRay[i]=new int[q+1,s+1];
+                int[] best=distance[i]=new int[q+1];
+                for(int h=1;h<=q;h++)best[h]=needs[i];
+                // y/(T*x) maps to 1/(r/q+T^2*y/(T*x)). q denotes infinity.
+                for(int x=0;x<q;x++)for(int r=q;r<=s;r+=q) {
+                    int z=(r/q+u*u*x)%q,y=q;
+                    if(z!=0)for(y=1;y<q&&y*z%q!=1;y++){}
+                    if(z!=0&&y==q)throw new Exception("not a unit");
+                    nextRay[x,r]=y;
+                }
+                for(int j=0;j<q;j++)for(int x=0;x<=q;x++)for(int r=q;r<=s;r+=q) {
+                    int y=nextRay[x,r];
+                    best[y]=Math.Min(best[y],best[x]+credit[r][i]);
+                }
+                if(best[q]!=needs[i])throw new Exception("shorter pole");
+                for(int x=0;x<=q;x++)for(int r=q;r<=s;r+=q)
+                    if(best[nextRay[x,r]]>best[x]+credit[r][i])throw new Exception("triangle");
+                if(q!=5&&atEquality[i]+baseOutside220(i)<=lim)throw new Exception("equality possible");
+            }
+        }
+        if(matrix220)SetupMatrix220();
+        if(group285){
+            for(int r=1;r<=s;r++) {
+                for(int i=0;i<primes.Length;i++){
+                    int q=primes[i];
+                    credit[r][i]=r%q==0?Math.Min((r/q)*(q-1),needs[i]):0;
+                }
+                if(r==65)credit[r][4]=48;
+            }
+        }
         moduli=new int[needs.Length]; tinv=new int[needs.Length];
         if(!string.IsNullOrEmpty(caps)) {
             closeCheck=true;
@@ -181,6 +344,8 @@ public sealed class Window {
             digitNet[r]=r-1;
             for(int i=0;i<needs.Length;i++)digitNet[r]-=Math.Min(needs[i],credit[r][i]);
             if(digitNet[r]<0)throw new Exception("net");
+            if(group285&&r%19==0&&digitNet[r]<18*Math.Min(4,r/19))
+                throw new Exception("separator price");
         }
         foreach(int z in needs)baseFee+=z;
         if(lim<baseFee)throw new Exception("trivial fees");
@@ -231,8 +396,18 @@ public sealed class Window {
     // Upper credit on a substring. For a pole, only open or vanishing
     // maximal high intervals count. For equality, prorate the total
     // payment for the necessary number of high / partially high digits.
+    int baseOutside220(int skip) {
+        int b=60; // 13, from the separate cyclic price
+        for(int i=1;i<needs.Length;i++)if(i!=skip)b+=needs[i];
+        return b;
+    }
     int Discount(string w,int i) {
         int q=primes[i],l=w.Length,eq=0,eligible=0;
+        if(matrix220){
+            if(i!=0)return projective[i].Cost(w);
+            foreach(int r in w)eligible+=credit[r][0];
+            return Math.Min(4,eligible);
+        }
         if(early13&&q==13) {
             int L=0,R=0;
             for(int t=0;t<l&&w[t]%13==0;t++)L+=credit[w[t]][i];
@@ -255,9 +430,249 @@ public sealed class Window {
                 y=x;x=z;
                 eq+=q-1;amt+=credit[r][i];
             }
-            if(a==0||t==l||x==0)eligible+=amt;
+            if(ray220&&i>0&&(a==0)!=(t==l)) {
+                int z=0;
+                if(a==0)for(int j=t-1;j>=a;j--)z=stepRay[i][z,w[j]];
+                else for(int j=a;j<t;j++)z=stepRay[i][z,w[j]];
+                eligible+=distance[i][z];
+            }else if(a==0||t==l||x==0)eligible+=amt;
         }
+        if(ray220&&(q==11||q==17))return eligible;
         return Math.Max(eligible,(eq*needs[i]+atEquality[i]-1)/atEquality[i]);
+    }
+    // Two projections onto color time and a packing bound on time variance.
+    readonly bool tilt=Environment.GetEnvironmentVariable("BF_TILT220")=="1";
+    bool Tilt(int m,long z,long area,long eng,long lin,int e) {
+        if(!ray220||M!=392||e!=899972)throw new Exception("tilted row");
+        long low=12L*bounds[1],high=12L*bounds[2];
+        bool plus=true,minus=true;
+        for(long a=-1;a<=1;a+=2) {
+            long n=m+a*z;
+            if(n==0)continue;
+            long U=area+a*z*z,V=eng+a*z*z*z;
+            long D=lin+a*(2*eng+3*z*(m*z-area)-2*e)+z*z*z;
+            long norm=V-(3*U*U+4*n-1)/(4*n);
+            long room=4L*(e-norm)*((long)M*M*M-n*n*n);
+            long p=Math.Max(0,Math.Max(low-D,D-high));
+            long q=Math.Max(0,Math.Max(low+D,-D-high));
+            if(p*p>room)plus=false;
+            if(q*q>room)minus=false;
+            if(!plus&&!minus)return false;
+            if(a==1?!plus:!minus)continue;
+            long T=(long)m*m+a*(2*m*z-area);
+            long B=(long)m*m*m+a*(6*m*m*z-lin-3*m*area)/2;
+            long v=(M-n)/2;
+            long t=T-2*v*v;
+            long lhs=4*M*(B+2*v*v*v)-3*t*t;
+            long rhs=(long)M*M*M*M-2*low*M;
+            if(lhs<=rhs)continue;
+            t=T+2*v*(2*m+v);
+            if(4*M*(B+2*v*(3*m*m+3*m*v+v*v))-3*t*t>rhs) {
+                if(a==1)plus=false;else minus=false;
+                if(!plus&&!minus)return false;
+            }
+        }
+        return true;
+    }
+    // The B=285 streaming pass needs only the matrix modulo p^2
+    // to determine the next branch. Refill exactly before losing this.
+    readonly bool fast285=Environment.GetEnvironmentVariable("BF_FAST285")=="1";
+    readonly bool check285=Environment.GetEnvironmentVariable("BF_TRACE285")=="1";
+    readonly int climb285=int.Parse(Environment.GetEnvironmentVariable("BF_CLIMB285")??"0");
+    const int Base285=893871739; // 19^7
+    readonly long[] stamps=new long[285];
+    long refresh285,trace285;
+
+    long Lost285(int a,int b,int c){
+        long loss=0;
+        if(b%11==0&&b%121!=0&&a%11!=0&&c%11!=0)
+            loss+=(long)(credit[b][3]-4)<<30;
+        if(b%13==0&&b%169!=0&&a%13!=0&&c%13!=0)
+            loss+=(long)(credit[b][4]-8)<<40;
+        return loss;
+    }
+    void Start285(){
+        if(!group285||!compact||bounds!=null||rigid!=0||p!=19||baseFee!=101||
+            s>=285||BigInteger.Pow(p,7)!=Base285||N!=81510)throw new Exception("stream settings");
+        for(int r=1;r<=s;r++)
+            for(int j=0;j<5;j++)stamps[r]+=(long)credit[r][j]<<(j*10);
+    }
+    // A residue has a low digit in radix 19^7 and, while available,
+    // a high digit of at most the same size. Top=1 means low only.
+    struct Lifted {
+        public int a,b,d,e,top;
+    }
+    int High285(BigInteger z){
+        BigInteger mod=(BigInteger)Base285*Base285;
+        z%=mod;
+        if(z<0)z+=mod;
+        return (int)(z/Base285);
+    }
+    Lifted High285(BigInteger a,BigInteger b,BigInteger d,BigInteger e){
+        return new Lifted{a=High285(a),b=High285(b),d=High285(d),e=High285(e),top=Base285};
+    }
+    // At most four products of two residues below the radix plus carry.
+    static long Lift285(int a,int b,int c,int d,int A,int B,int C,int D,int top){
+        long lo=(long)a*c+(long)b*d;
+        long hi=lo/Base285+(long)a*C+(long)b*D+(long)A*c+(long)B*d;
+        return lo%Base285+(hi%top)*Base285;
+    }
+    // Append the matrix [r N; N 0], keeping the two columns separately.
+    void Last285(ref long a,ref long d,int r,int top){
+        int u=(int)(a%Base285),v=(int)(d%Base285);
+        long l=r*(long)u+N*(long)v;
+        long h=l/Base285+r*(a/Base285)+N*(d/Base285);
+        long w=N*(long)u;
+        d=w%Base285+(w/Base285+N*(a/Base285))%top*Base285;
+        a=l%Base285+(h%top)*Base285;
+    }
+    void Product285(ref Cache x,ref Cache y,int r,bool rise,int den,int top,ref Cache z){
+        Lifted X=x.upper,Y=y.upper;
+        int k=rise?x.b:x.d,K=rise?X.b:X.d;
+        long a=Lift285(y.a,y.b,x.a,k,Y.a,Y.b,X.a,K,top);
+        long d=Lift285(y.d,y.e,x.a,k,Y.d,Y.e,X.a,K,top);
+        long b=0,e=0;
+        if(!rise){
+            b=Lift285(y.a,y.b,x.b,x.e,Y.a,Y.b,X.b,X.e,top);
+            e=Lift285(y.d,y.e,x.b,x.e,Y.d,Y.e,X.b,X.e,top);
+            if(r!=0)Last285(ref b,ref e,r,top);
+        }
+        if(r!=0)Last285(ref a,ref d,r,top);
+        if(rise){b=d;d=e=0;}
+        if(den>1&&(a%den!=0||b%den!=0||d%den!=0||e%den!=0))throw new Exception("carry alignment");
+        a/=den;b/=den;d/=den;e/=den;
+        z.a=(int)(a%Base285);z.b=(int)(b%Base285);
+        z.d=(int)(d%Base285);z.e=(int)(e%Base285);
+        z.mod=Base285;
+        z.upper=new Lifted{a=(int)(a/Base285),b=(int)(b/Base285),
+            d=(int)(d/Base285),e=(int)(e/Base285),top=top/den};
+    }
+    void Small285(ref Node x){
+        x.q.upper=High285(x.a,x.b,x.d,x.e);
+        x.q.mod=Base285;
+        for(int i=0;i<x.j;i++){
+            x.q.tall=Math.Max(x.q.tall,(int)x.w[i]);
+            x.q.paid+=stamps[x.w[i]];
+            if(i>0&&i+1<x.j)x.q.paid-=Lost285(x.w[i-1],x.w[i],x.w[i+1]);
+        }
+    }
+    int Mod285(BigInteger v){
+        int a=(int)(v%Base285);
+        return a<0?a+Base285:a;
+    }
+    void Fresh285(string w,int g,int sign,Kind k,ref Cache z,bool test){
+        BigInteger a=1,b=0,d=k==Kind.G?sign:0,e=k==Kind.G?0:1;
+        foreach(int r in w){
+            BigInteger h=r*a+N*d,i=r*b+N*e;
+            d=N*a;e=N*b;a=h;b=i;
+        }
+        BigInteger den=BigInteger.Pow(p,w.Length+g-(k==Kind.P?1:0));
+        if(k==Kind.G){b=d;d=e=0;}
+        if(a%den!=0||b%den!=0||d%den!=0||e%den!=0)throw new Exception("raw normalization");
+        int aa=Mod285(a/den),bb=Mod285(b/den),dd=Mod285(d/den),ee=Mod285(e/den);
+        Lifted hi=High285(a/den,b/den,d/den,e/den);
+        if(test){
+            if(aa%z.mod!=z.a||bb%z.mod!=z.b||dd%z.mod!=z.d||ee%z.mod!=z.e)
+                throw new Exception("residue control");
+            int t=z.upper.top;
+            if(t>1&&(hi.a%t!=z.upper.a||hi.b%t!=z.upper.b||hi.d%t!=z.upper.d||hi.e%t!=z.upper.e))
+                throw new Exception("carry control");
+            trace285++;
+        }else{
+            z.upper=hi;
+            z.mod=Base285;z.a=aa;z.b=bb;z.d=dd;z.e=ee;
+            refresh285++;
+        }
+    }
+    int Ray285(int a,int b){
+        a%=p;b%=p;
+        if(a==0&&b==0)throw new Exception("zero ray");
+        return b==0?p:a*inv[b]%p;
+    }
+
+    // Only joins in the large side of the split use this routine.
+    // An atom costs the same whether used on its own or inside an interval.
+    void Fast285(ref Node x,ref Node y,int r,int g,Kind kind,int extra){
+        int m=x.m+y.m+r,j=x.j+y.j+(r==0?0:1),c=m-j;
+        bool rise=kind==Kind.G;
+        bool reserve=kind==Kind.P||(rise&&g==x.g);
+        int top=maxC[g,j],E=maxE[g,j];
+        offers++;
+        int tallest=Math.Max(r,Math.Max(x.q.tall,y.q.tall));
+        if(c+(reserve?rho:0)>top||(long)tallest*tallest*tallest>2L*E)return;
+        if(rise){
+            int start=x.j>0?x.w[0]:y.j>0?y.w[0]:r;
+            if(2*start>s||2L*start*start*start>E)return;
+        }
+        long cash=x.q.paid+y.q.paid+stamps[r];
+        // Only the last digit of x and the first and last of y
+        // can become isolated interior multiples upon concatenation.
+        if(x.j>=2&&(y.j>0||r!=0))
+            cash-=Lost285(x.w[x.j-2],x.w[x.j-1],y.j>0?y.w[0]:r);
+        if(y.j>=1&&x.j>0&&(y.j>=2||r!=0))
+            cash-=Lost285(x.w[x.j-1],y.w[0],y.j>=2?y.w[1]:r);
+        if(y.j>=2&&r!=0)
+            cash-=Lost285(y.w[y.j-2],y.w[y.j-1],r);
+        int net=c-Math.Min(1,(int)(cash&1023))-Math.Min(2,(int)((cash>>10)&1023))
+             -Math.Min(8,(int)((cash>>20)&1023))-Math.Min(30,(int)((cash>>30)&1023))
+             -Math.Min(60,(int)((cash>>40)&1023));
+        if(net+baseFee+(reserve?rhoNet:0)>top)return;
+        accepted++;
+        if(Short(net)||net+extra+baseFee>lim)return;
+        string w=x.w+y.w;
+        if(r!=0)w+=(char)r;
+        Cache z=recent;
+        z.tall=tallest;z.paid=cash;
+        bool test=check285&&(trace285<2000||accepted%65537==0);
+        if(test){
+            if(Test(w,m,g,rise,reserve?rho:0)<0||lastNet!=net||
+               z.area!=recent.area||z.energy!=recent.energy||z.z!=recent.z)
+                throw new Exception("join control");
+            offers--;accepted--;
+        }
+        int mod=Math.Min(x.q.mod,y.q.mod);
+        if(mod<(r==0?p:p*p))throw new Exception("short precision");
+        int den=r==0?1:reserve?p:p*p;
+        int topDigits=Math.Min(x.q.upper.top,y.q.upper.top);
+        if(topDigits>1&&topDigits>=den){
+            if(mod!=Base285)throw new Exception("bad radix");
+            Product285(ref x.q,ref y.q,r,rise,den,topDigits,ref z);
+        }else{
+        z.upper=new Lifted{top=1};
+        z.mod=mod/den;
+        int k=rise?x.q.b:x.q.d;
+        long a=((long)y.q.a*x.q.a+(long)y.q.b*k)%mod;
+        long d=((long)y.q.d*x.q.a+(long)y.q.e*k)%mod;
+        long b=0,e=0;
+        if(!rise){
+            b=((long)y.q.a*x.q.b+(long)y.q.b*x.q.e)%mod;
+            e=((long)y.q.d*x.q.b+(long)y.q.e*x.q.e)%mod;
+        }
+        if(r!=0){
+            long u=(r*a+N*d)%mod,v=(r*b+N*e)%mod;
+            d=N*a%mod;e=N*b%mod;a=u;b=v;
+        }
+        if(rise){b=d;d=e=0;}
+        if(den>1&&(a%den!=0||b%den!=0||d%den!=0||e%den!=0))throw new Exception("lost digits");
+        z.a=(int)(a/den);z.b=(int)(b/den);z.d=(int)(d/den);z.e=(int)(e/den);
+        }
+        if(!rise)g=0;
+        if(test)Fresh285(w,g,x.sign,kind,ref z,true);
+        if(z.mod<p*p)Fresh285(w,g,x.sign,kind,ref z,false);
+        int key=rise?Ray285(z.a,z.b):kind==Kind.P?0:Ray285(p-z.b%p,z.a);
+        if(kind==Kind.A){
+            atoms++;
+            price[j]=Math.Min(price[j],c);
+        }
+        if(rise&&!reserve){
+            int side=x.sign<0?1:0;
+            minGain[side,g]=Math.Min(minGain[side,g],c);
+            minNet[side,g]=Math.Min(minNet[side,g],net+baseFee);
+            peaks++;
+        }
+        Node node=new Node(w,m,0,0,0,0,key,g,rise?x.sign:0);
+        node.q=z;node.net=net;
+        Large(kind,node);
     }
     int lastNet;
     int Test(string w,int m,int g,bool anchor,int reserve) {
@@ -292,7 +707,12 @@ public sealed class Window {
                 int q=primes[i];
                 // A singleton not at a boundary cannot witness a pole
                 // after a non-high unless its digit is divisible by p*q.
-                if(allDigits)fees[i]-=add[i];
+                if(group285) {
+                    int value=add[i];
+                    if((q==11||q==13)&&r%isolated[i]!=0&&t>0&&t+1<j&&
+                       w[t-1]%q!=0&&w[t+1]%q!=0)value=(needs[i]+7)/8;
+                    fees[i]-=value;
+                }else if(allDigits)fees[i]-=add[i];
                 else if(closeCheck) {
                     if(t>0&&w[t-1]%q==0)continue;
                     int u=t,x=1,prev=0,pay=0;
@@ -341,6 +761,7 @@ public sealed class Window {
             long norm=eng-(3*area*area+4*m-1)/(4*m);
             long dist=Math.Max(0,Math.Max(Math.Abs(lin)-12L*bounds[2],12L*bounds[1]-Math.Abs(lin)));
             if(dist*dist>4L*(e-norm)*((long)M*M*M-(long)m*m*m))return -1;
+            if(tilt&&!Tilt(m,z,area,eng,lin,e))return -1;
         }
         if(atEquality!=null) {
             for(int i=0;i<primes.Length;i++)if(needs[i]>0) {
@@ -367,7 +788,8 @@ public sealed class Window {
         x.net=x.j==0?0:lastNet;
         if(compact){
             if(x.j!=0)x.q=recent;
-            int mod=p*p;
+            int mod=fast285?Base285:p*p;
+            if(fast285)Small285(ref x);
             x.q.a=((int)(x.a%mod)+mod)%mod;
             x.q.b=((int)(x.b%mod)+mod)%mod;
             x.q.d=((int)(x.d%mod)+mod)%mod;
@@ -416,6 +838,7 @@ public sealed class Window {
         long ret=area+az*z,en=eng+az*az*az;
         if(!anchor)en-=3*ret*ret/(4*(m+az));
         if(en>e)return false;
+        if(fast285&&stream)recent=new Cache{z=z,area=(int)area,energy=(int)eng};
         if(bounds==null)return true;
         long norm=eng-(3*area*area+4*m-1)/(4*m);
         long dist=Math.Max(0,Math.Max(Math.Abs(lin)-12L*bounds[2],12L*bounds[1]-Math.Abs(lin)));
@@ -430,8 +853,8 @@ public sealed class Window {
     }
     int First(ref Node x,ref Node y,bool rise){
         int k=rise?x.q.b:x.q.d;
-        int a=(y.q.a*x.q.a+y.q.b*k)%(p*p);
-        int d=(y.q.d*x.q.a+y.q.e*k)%p;
+        int a=(int)(((long)y.q.a*x.q.a+(long)y.q.b*k)%(p*p));
+        int d=(int)(((long)y.q.d*x.q.a+(long)y.q.e*k)%p);
         if(a%p!=0||d==0)throw new Exception("compact alignment");
         return (p-d*(T%p)*inv[a/p]%p)%p;
     }
@@ -439,7 +862,7 @@ public sealed class Window {
     // of an R) and any integral atoms prepended by subsequent Cat.
     // Stop at rhoNet since a nonsingleton atom already costs that.
     void Context(){
-        if(!compact||!near7)throw new Exception("context needs compact negative climb");
+        if(!compact||!(near7||group285&&climb285>0))throw new Exception("context needs a climb");
         context=new int[p+1];
         for(int i=0;i<p;i++)context[i]=rhoNet;
         foreach(Node h in G)context[h.key]=Math.Min(context[h.key],h.net);
@@ -455,13 +878,14 @@ public sealed class Window {
         if(x.c+y.c>maxC[0,x.j+y.j])return;
         int extra=0;
         if(context!=null) {
-            int a0=(y.q.a*x.q.a+y.q.b*x.q.d)%p;
-            int b0=(y.q.a*x.q.b+y.q.b*x.q.e)%p;
+            int a0=(int)(((long)y.q.a*x.q.a+(long)y.q.b*x.q.d)%p);
+            int b0=(int)(((long)y.q.a*x.q.b+(long)y.q.b*x.q.e)%p);
             if(a0==0&&b0==0)throw new Exception("singular context");
             extra=context[a0==0?p:(p-b0)*inv[a0]%p];
             if(x.net+y.net+extra+baseFee>lim)return;
         }
         if(compact&&!Possible(ref x,ref y,0,0,false))return;
+        if(fast285&&stream){Fast285(ref x,ref y,0,0,Kind.I,extra);return;}
         string w=x.w+y.w;
         if(Test(w,m,0,false,0)<0||!Wanted())return;
         if(lastNet+extra+baseFee>lim)return;
@@ -496,6 +920,7 @@ public sealed class Window {
             if(digitNet[r]>slack-(ok?0:(!stream?0:rhoNet)))continue;
             if(!ok&&(c+r-1+rho>cap||x.net+y.net+digitNet[r]+rhoNet+baseFee>cap))continue;
             if(compact&&!Possible(ref x,ref y,r,ok?0:1,false))continue;
+            if(fast285&&stream){Fast285(ref x,ref y,r,ok?0:1,ok?Kind.A:Kind.P,0);continue;}
             string w=x.w+y.w+(char)r;
             if(Test(w,m+r,ok?0:1,false,ok?0:rho)<0)continue;
             if(!Wanted())continue;
@@ -561,6 +986,7 @@ public sealed class Window {
             if(digitNet[r]>slack-(ok?0:(!stream?0:rhoNet)))continue;
             if(!ok&&(c+r-1+rho>cap||x.net+y.net+digitNet[r]+rhoNet+baseFee>cap))continue;
             if(compact&&!Possible(ref x,ref y,r,x.g+(ok?1:0),true))continue;
+            if(fast285&&stream){Fast285(ref x,ref y,r,x.g+(ok?1:0),Kind.G,0);continue;}
             string w=x.w+y.w+(char)r;
             int g=x.g+(ok?1:0),net=Test(w,m+r,g,true,ok?0:rho);
             if(net<0||!Wanted())continue;
@@ -594,13 +1020,112 @@ public sealed class Window {
                 if(!Short(x.net+y.net))continue;
             }
             joins++;
+            if(branch!=null)
+                usage[(int)(k==Kind.G?(reverse?Kind.I:Kind.G):k==Kind.P?(reverse?Kind.I:Kind.P):(reverse?Kind.I:Kind.A)),(lim-baseFee-x.net)/21]++;
             Node l=reverse?y:x,r=reverse?x:y;
             if(k==Kind.I)Cat(l,r);
             else if(k==Kind.P)Wrap(l,r);
             else Ascend(l,r);
         }
     }
+    // Sample complete subtrees, never interpret as coverage.
+    long[,] branch,usage;
+    int[,] branchMax;
+    void Branch220(int count) {
+        if(!ray220||!compact||count<=0)throw new Exception("branch mode");
+        branch=new long[5,6];usage=new long[5,6];branchMax=new int[5,6];
+        foreach(Kind k in new Kind[]{Kind.A,Kind.P,Kind.G}){
+            List<Node> lhs=k==Kind.A?A:k==Kind.P?P:G;
+            List<Node> rhs=k==Kind.P?R:I;
+            long[] edges=new long[lhs.Count+1];
+            for(int i=0;i<lhs.Count;i++)
+                edges[i+1]=edges[i]+(k==Kind.G?byI[lhs[i].key].Count:rhs.Count);
+            Random rng=new Random(19331+(int)k);
+            double start=timer.Elapsed.TotalSeconds;
+            long first=calls,top=0;
+            for(int i=0;i<count;i++){
+                long slot=(long)(rng.NextDouble()*edges[lhs.Count]);
+                int lo=0,hi=lhs.Count;
+                while(hi-lo>1){int j=(lo+hi)/2;if(edges[j]<=slot)lo=j;else hi=j;}
+                Node x=lhs[lo],y=(k==Kind.G?byI[x.key]:rhs)[(int)(slot-edges[lo])];
+                long prior=calls;
+                if(x.m+y.m+(k==Kind.A?0:1)>M)continue;
+                if(k==Kind.A)Cat(x,y);
+                else if(k==Kind.P)Wrap(x,y);
+                else Ascend(x,y);
+                if(calls-prior>top&&calls-prior>50000)Console.WriteLine("maxbranch "+k+" "+(calls-prior)+" "+x.net+"+"+y.net+" "+string.Join(",",Array.ConvertAll(x.w.ToCharArray(),c=>(int)c))+" | "+string.Join(",",Array.ConvertAll(y.w.ToCharArray(),c=>(int)c)));
+                top=Math.Max(top,calls-prior);
+            }
+            Console.WriteLine("subtree {0} pop {1} trial {2} calls {3} peak {4} seconds {5:F3}",
+                k,edges[lhs.Count],count,calls-first,top,timer.Elapsed.TotalSeconds-start);
+        }
+        for(int i=0;i<5;i++)for(int j=0;j<6;j++)if(branch[i,j]>0)
+            Console.WriteLine("desc {0} slack/21 {1} count {2} max {3} joins {4}",(Kind)i,j,branch[i,j],branchMax[i,j],usage[i,j]);
+        Report("sampling only");
+    }
+    // Under rhoNet every additional atom is a singleton high. Outside
+    // a large integral word which does not feed a Wrap, use at most two
+    // small G, one central zero and one more gain than the opposite G.
+    readonly bool outer220=Environment.GetEnvironmentVariable("BF_OUTER220")=="1";
+    int[] fromHigh,through,addLen,oppLen;
+    int[,] highMap;
+    void Outer220() {
+        if(!ray220||!compact||rhoNet!=60||lim-baseFee!=250||input[0][3]!=-1)
+            throw new Exception("outer hypotheses");
+        int q=p+1;
+        fromHigh=new int[q];highMap=new int[q,s+1];
+        for(int i=0;i<=p;i++){
+            fromHigh[i]=i==p?0:rhoNet;
+            for(int r=p;r<=s;r+=p){
+                if(digitNet[r]<12)throw new Exception("low high");
+                highMap[i,r]=Ray((r/p)*(i==p?1:i)+T*(i==p?0:1),T*(i==p?1:i));
+            }
+        }
+        for(int h=0;h<p;h++)for(int i=0;i<=p;i++)for(int r=p;r<=s;r+=p){
+            int y=highMap[i,r];
+            fromHigh[y]=Math.Min(fromHigh[y],fromHigh[i]+digitNet[r]);
+        }
+        through=new int[p*p*p*p];
+        for(int a=0;a<p;a++)for(int b=0;b<p;b++)for(int d=0;d<p;d++)for(int e=0;e<p;e++){
+            if((a*e-b*d)%p==0)continue;
+            int best=rhoNet;
+            for(int i=0;i<=p;i++){
+                int x=i==p?1:i,y=i==p?0:1;
+                int k=Ray(-(d*x+e*y),a*x+b*y);
+                best=Math.Min(best,fromHigh[i]+fromHigh[k]);
+            }
+            through[((a*p+b)*p+d)*p+e]=best;
+        }
+        int[] head=new int[rhoNet];
+        addLen=new int[rhoNet];oppLen=new int[rhoNet];
+        foreach(Node g in G)if(g.net<rhoNet){
+            head[g.net]=Math.Max(head[g.net],g.j);
+            oppLen[g.net]=Math.Max(oppLen[g.net],g.j+g.g);
+        }
+        for(int i=0;i<rhoNet;i++){
+            if(i>0)oppLen[i]=Math.Max(oppLen[i],oppLen[i-1]);
+            if(i>=12)oppLen[i]=Math.Max(oppLen[i],1+oppLen[i-12]);
+            for(int j=0;j<=i;j++)addLen[i]=Math.Max(addLen[i],2+head[j]+oppLen[i-j]);
+        }
+        Console.WriteLine("left ray costs "+string.Join(" ",fromHigh));
+        Console.WriteLine("unwrapped outside "+string.Join(" ",addLen));
+    }
+    bool Exterior(Kind k,ref Node x){
+        int room=lim-baseFee-x.net;
+        if(room>=rhoNet)return true;
+        if(k==Kind.G)return x.j+2+oppLen[room]-x.g>=input[0][1];
+        if(x.j+addLen[room]>=input[0][1])return true;
+        if(k==Kind.I)return fromHigh[x.key]<=room;
+        if(k==Kind.A)return through[((x.q.a%p*p+x.q.b%p)*p+x.q.d%p)*p+x.q.e%p]<=room;
+        return true;
+    }
     void Large(Kind k,Node x) {
+        if(outer220&&!Exterior(k,ref x))return;
+        if(branch!=null){
+            int col=(lim-baseFee-x.net)/21;
+            branch[(int)k,col]++;
+            branchMax[(int)k,col]=Math.Max(branchMax[(int)k,col],x.j);
+        }
         if(k==Kind.A)Join(Kind.I,x,I,false);
         if(k==Kind.I) {
             ints++;
@@ -673,9 +1198,60 @@ public sealed class Window {
         bins.Clear();
         Report("small");
         Console.WriteLine("A={0} P={1} I={2} R={3} G={4}",A.Count,P.Count,I.Count,R.Count,G.Count);
+        if(Environment.GetEnvironmentVariable("BF_SAMPLE220")=="1") {
+            if(!ray220||!compact||Environment.GetEnvironmentVariable("BF_PREP")!="1")
+                throw new Exception("sampling mode");
+            Sample220(A,I,Kind.A);
+            Sample220(P,R,Kind.P);
+            Sample220(G,I,Kind.G);
+        }
         if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BF_DYADIC"))) {
             Dyadic("A",A); Dyadic("R",R); Dyadic("I",I); Dyadic("P",P); Dyadic("G",G);
         }
+    }
+    // A stratified pilot on the two-small joins. Never supplies an exclusion.
+    void Sample220(List<Node> lhs,List<Node> rhs,Kind k){
+        long population=0;
+        foreach(Node x in lhs)population+=k==Kind.G?byI[x.key].Count:rhs.Count;
+        Random rng=new Random(220+(int)k);
+        int sampled=0,mass=0,pre=0,kept=0,extend=0;
+        long[] min=new long[5];
+        // Probability proportional to the number of compatible right inputs.
+        long[] edges=new long[lhs.Count+1];
+        for(int i=0;i<lhs.Count;i++)
+            edges[i+1]=edges[i]+(k==Kind.G?byI[lhs[i].key].Count:rhs.Count);
+        if(population<=0||population!=edges[lhs.Count])throw new Exception("pilot");
+        double start=timer.Elapsed.TotalSeconds;
+        for(int i=0;i<300000;i++){
+            if(i%4096==0&&timer.Elapsed.TotalSeconds>seconds)throw new TimeoutException();
+            long slot=(long)(rng.NextDouble()*population);
+            int lo=0,hi=lhs.Count;
+            while(hi-lo>1){int j=(lo+hi)/2;if(edges[j]<=slot)lo=j;else hi=j;}
+            Node x=lhs[lo],y=(k==Kind.G?byI[x.key]:rhs)[(int)(slot-edges[lo])];
+            sampled++;
+            int m=x.m+y.m;
+            if(m+(k==Kind.A?0:1)>M)continue;
+            mass++;
+            int f=k==Kind.A?0:First(ref x,ref y,k==Kind.G);
+            int cap=k==Kind.A?0:Math.Min(s,M-m);
+            bool firstPass=false;
+            for(int r=k==Kind.A?0:1;r<=cap;r++){
+                if(r>0&&r%p==0)continue;
+                int reserve=r%p==f?0:rho;
+                int g=k==Kind.G?x.g+(reserve==0?1:0):(reserve==0?0:1);
+                if(x.net+y.net+digitNet[r]+baseFee+(reserve==0?0:rhoNet)>lim)continue;
+                if(!Possible(ref x,ref y,r,g,k==Kind.G))continue;
+                if(!firstPass){pre++;firstPass=true;}
+                string w=x.w+y.w+(r==0?"":((char)r).ToString());
+                if(Test(w,m+r,g,k==Kind.G,reserve)<0||Short(lastNet))continue;
+                kept++;
+                if(lastNet+baseFee+rhoNet<=lim)extend++;
+                int slack=lim-baseFee-lastNet;
+                min[Math.Min(4,slack/15)]++;
+            }
+        }
+        Console.WriteLine("pilot {0} pairs {1} sampled {2} mass {3} pre {4} outputs {5} room {6} slack {7} seconds {8:F2}",
+            k,population,sampled,mass,pre,kept,extend,string.Join(",",min),timer.Elapsed.TotalSeconds-start);
     }
     void Dyadic(string label,List<Node> list) {
         int[] best=new int[M+1],count=new int[M+1],total=new int[M+1];
@@ -752,15 +1328,24 @@ public sealed class Window {
     }
     public void Run() {
         next=30;
+        if(climb285!=0){
+            if(!group285||climb285<1||climb285>100||bounds!=null||rigid!=0||rhoNet!=72)
+                throw new Exception("climb envelope");
+            foreach(int[] r in input)if(Math.Abs(r[3])<climb285)throw new Exception("short climb");
+        }
+        if(fast285)Start285();
         Seed();
         if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BF_PREP"))) {
             Report("partial preparation only");return;
         }
         stream=true;
+        if(outer220)Outer220();
         if(useContext)Context();
         Comparison<Node> cmp=(x,y)=>x.net.CompareTo(y.net);
         A.Sort(cmp);I.Sort(cmp);P.Sort(cmp);R.Sort(cmp);G.Sort(cmp);
         for(int h=0;h<=p;h++){byI[h].Sort(cmp);byG[h].Sort(cmp);}
+        string samples=Environment.GetEnvironmentVariable("BF_BRANCH220");
+        if(!string.IsNullOrEmpty(samples)){Branch220(int.Parse(samples));return;}
         Seeds();
         foreach(Node x in A)foreach(Node y in I) {
             if(x.net+y.net+baseFee>lim)break;
@@ -771,6 +1356,15 @@ public sealed class Window {
         Report("wrap");
         foreach(Node x in G)Join(Kind.G,x,byI[x.key],false);
         Report("finished");
+        if(fast285)Console.WriteLine("285 refills {0} residue controls {1}",refresh285,trace285);
+        if(climb285!=0){
+            for(int h=0;h<2;h++){
+                Console.WriteLine("end {0} costs{1} net{2}",h,ListCosts(minGain,h,M),ListCosts(minNet,h,M));
+                if(minGain[h,climb285]<INF)throw new Exception("climb undecided");
+            }
+            Console.WriteLine("climb {0} excluded at both ends for {1} inputs",climb285,input.Length);
+            return;
+        }
         if(near7){
             Console.WriteLine("negative end costs"+ListCosts(minGain,1,M));
             Console.WriteLine("undecided {0} of 1",minGain[1,18]==INF?0:1);

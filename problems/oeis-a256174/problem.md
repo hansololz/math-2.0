@@ -14,18 +14,36 @@ Set N = B(B+1). Add B+1 times to reach (B+1)/B, invert to get B/(B+1), then add 
 
 The full lower bound remains open. The verified construction above supplies the upper bound. The following results concern the lower bound. A run is a maximal group of additions between reciprocal steps after normalization.
 
+For every integer \(N>s^2\), a balanced four-run return must satisfy **\(9N^{11}<s^{31}\)**. This [signed divisor argument](signed-index.md) is Lean-verified as `Boomerang.Four.signed_bound`. At \(N=B(B+1)\) it rules out four-run subtotals up to \((9N^{11})^{1/31}\), independently of the prime factors of \(B\) and \(B+1\).
+
+There is also an exclusion at the other end of the range. If a balanced four-run return at \(N=B(B+1)\) has subtotal \(s<B\), put \(t=B-s\). Then **\(t\ge41\)** by [two enumerations of a finite set](fixed-strip.md). The [quartic argument](top-gap.md) with [shifted coefficients](shift-gap.md) gives \(B<2^{261}(2t+1)^{88}\), so every fixed gap occurs at most finitely often. Lean verifies the two defining equations, the bounds on \(E,L\), the divisibility test and the integer factor obstructions at infinity. The size estimate and the computations are separate informal proofs.
+
+For \(S=\gcd(xy,s^2)\) the [shared-factor bound](shared.md) strengthens this to **\(9N^{11}S^4<s^{31}\)**. Both the inequality and the corresponding divisibilities of the endpoint divisors are Lean-verified.
+
+The quotient \(C=xy((s-x)(s-y))^2/N^2\) must be **composite** by an [informal proof with exact computations](prime-exclusion.md). Its [endpoint estimate](prime-gap.md) and polynomial certificate are separate from the Lean verification. The [square identity and preliminary prime restrictions](index-prime.md) are Lean-verified. A [separate computational proof](index-gap.md#strengthening-the-bound-on-the-denominator) gives **\(32768N<s^3\)**.
+
+If \(C\) is squarefree, [both endpoint divisors exceed 1](unit-exclusion.md) by a second polynomial certificate and two checks up to \(C=20000000\). A [weight-seven polynomial](conic.md) also gives **\(2N^5<s^{14}\)** for squarefree \(C\) without a subtotal cutoff. This bound and its extension using a divisor of \(C\) are Lean-verified as `Boomerang.Four.squarefree_bound` and `Boomerang.Four.conic_bound`.
+
+There are also [prime restrictions on the denominator](split-primes.md). If the outer runs \(a=s-y,\ b=s-x\) and \(s\) are pairwise coprime, \(N/\gcd(N,ab)\) has a prime factor congruent to 1 modulo 3. If \(C\) is squarefree and \(\gcd(s,N)=1\), then \(N\) has at least two such prime factors counting multiplicity. Both results are Lean-verified.
+
+The [numerator estimate](numerator.md) strengthens the pairwise coprime case to \(18N^2<q^2s^5\) for some \(q\mid N/\gcd(N,ab)\) supported on primes congruent to 1 modulo 3. If \(9\nmid N/\gcd(N,ab)\), then \(q\ge31\) and \(162N^2<q^2s^5\). Without coprimality, the [denominator estimate](denominator.md) gives \(2N^5<H^2s^{14}\) for any positive integer \(H\) with \(ab\mid HN\). Both estimates are Lean-verified.
+
+Write \(N/(ab)=K/H\) in lowest terms. Under the same pairwise coprimality assumption, the [quadratic argument](ratio.md) gives \(N^5<(3q)^{24}s^{11}\), with \(q\) replacing \(3q\) when \(9\nmid K\). The [rational approximation check](ratio-search.md) forces **\(q>100\)** if either \(N\le2^{2048}\) or \(H\le2^{256}\). Without coprimality, the [estimate for repeated prime powers](denominator.md#a-size-estimate-allowing-repeated-prime-powers) gives \(2^{21}N^{104}<48\cdot10^{16} H^{82}s^{291}\). These are informal results. The last two use exact computations.
+
+Every prime factor \(p\) of \(C\) satisfies **\(p<10^{16}(C/p)^{21}\)**. The [cofactor argument](quotient-factors.md) applies to composite quotients with repeated factors as well. This is an informal proof with an exact polynomial certificate.
+
 | Scope | Result | Evidence |
 |---|---|---|
 | \(1\le B\le300\) except 220 and 285 | Exact minimum at all lengths | [Earlier range](range219.md), [new finite computations](range271.md) and [272](case272.md) |
 | \(1\le B\le100000\) | A shorter return would require at least 13 runs | [Computational proof](twelve.md) |
-| \(1\le B\le40000001\) or a cofactor at most 1500 | No shorter return with at most four runs | [Range](wide.md) and [cofactor](power-large.md) computations |
+| \(1\le B\le60000041\) or a cofactor at most 3500 | No shorter return with at most four runs | [Range](wide.md), [last 40 subtotals](fixed-strip.md) and [cofactor](power-large.md) computations |
 | Cofactor at most 10, respectively at most 5 | At least six, respectively seven runs in a shorter return | [Five](five-family.md) and [six](parity.md) run checks |
 | Any fixed cofactor, outside an explicit finite set of prime bases | Exact minimum at every positive exponent | [Lean product criterion and lists for 3 through 7](prime-bases.md), [smaller lists at large primes](continuant.md) |
 | Cofactor 3 or 4 | Stronger results specific to these families | [Three](three-power.md), [four](four-cofactor.md), [base 19](base19.md) |
 
-A cofactor \(m\) here means \(B\) or \(B+1\) equals \(mp^e\) with \(p\) prime and \(e\ge1\). The remaining gaps through 300 are [220 at subtotal 196, with 38 to 50 runs](case220.md) and [285, with 730 multiplier rows still under review](case285.md). No shorter return has been found. See also the [fifth-count bound](endpoint5.md) and [circular sixth-count bound](moment6.md).
+A cofactor \(m\) here means \(B\) or \(B+1\) equals \(mp^e\) with \(p\) prime and \(e\ge1\). The remaining gaps through 300 are [220 at subtotal 196, with 40 to 50 runs](case220.md) and [285, with 137 multiplier rows still under review](case285.md). No shorter return has been found. See also the [fifth-count bound](endpoint5.md) and [circular sixth-count bound](moment6.md).
 
-The [cyclic prime-power test](cyclic.md) locates a maximal vanishing block, possibly crossing the original word boundary. The Lean-verified results in [Proof.lean](Proof.lean) include a general integer cost bound, the 76-unit estimate used at 275, the simultaneous prime-power estimate at 272 and the [prefix congruence in both orientations](prefix.md). The multiplier sieve and the final word searches are separate computations. The sections below record how earlier results evolved.
+The [cyclic prime-power test](cyclic.md) locates a maximal vanishing block, possibly crossing the original word boundary. The Lean-verified results in [Proof.lean](Proof.lean) include a general integer cost bound, the 76-unit estimate used at 275, the simultaneous prime-power estimate at 272 and the [prefix congruence in both orientations](prefix.md). The [two-unit bound](case285.md#two-units-at-a-prime-power) and its specialization at 5 for the input 285 are also Lean-verified. The multiplier sieve and the final word searches are separate computations. The sections below record how earlier results evolved.
 
 ## First milestone
 
@@ -175,3 +193,7 @@ The [infinite tail](four-cofactor.md#the-infinite-tail-at-base-19) now starts at
 ## Final base-19 cutoff · 2026-12-15
 
 The [cofactor-four proof](four-cofactor.md) now covers both signs at \(p=19\) for **every \(e\ge58\)**. Together with the separate smaller cases this leaves at most 101 inputs at 19. Including the three remaining cases at 61 gives at most **104 individual inputs** left by this argument for all prime bases \(p\ge19\) combined. This computational result is outside Lean.
+
+## Four-run divisor pair · 2026-12-15
+
+For a balanced four-run return at an integer \(N>s^2\), [the endpoint and divisor lemmas](outer-index.md) give \(28N<s^3\) and \((3N)^{21}<s^{62}\). Each inner run exceeds twice its neighboring endpoint. The integer \(C=xy(ab)^2/N^2\) is at least 3 and yields a pair of positive integers with product \(C^3\). These results are Lean-verified in [Proof.lean](Proof.lean), including `Boomerang.Four.power_bound`. The [finite exclusion of small quotients](index-gap.md) gives \(5200N<s^3\) by a separate computational proof.

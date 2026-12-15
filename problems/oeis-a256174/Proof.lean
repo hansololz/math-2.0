@@ -7937,4 +7937,5090 @@ theorem exclude31 (rs : List ℕ) (len : rs.length = 31)
 #print exclude31
 #print axioms exclude31
 
+theorem valuation_scale {p z : ℕ} (f : ℕ → Vec) (rs : List ℕ)
+    (u : ℤ) (hu : u ≠ 0) (image : col f rs (1,1) = (u,u))
+    (val : ValuationAt p z u (scale f rs)) :
+    (p : ℤ)^z ∣ scale f rs := by
+  obtain ⟨a,b,ha,hb,left|right⟩ := val
+  · apply (show IsCoprime ((p:ℤ)^z) a from ha.pow_left).dvd_of_dvd_mul_right
+    rw [← left]
+    exact dvd_mul_right _ _
+  · have h := characteristic f rs u image
+    have eq : (tr f rs-u) * p^z * a = (-1:ℤ)^rs.length * scale f rs * b := by
+      apply mul_left_cancel₀ hu
+      linear_combination ((p:ℤ)^z*a)*h - ((-1:ℤ)^rs.length*scale f rs)*right
+    have hd : (p:ℤ)^z ∣ (-1:ℤ)^rs.length * scale f rs := by
+      apply (show IsCoprime ((p:ℤ)^z) b from hb.pow_left).dvd_of_dvd_mul_right
+      rw [← eq]
+      exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
+    have hh := dvd_mul_of_dvd_left hd ((-1:ℤ)^rs.length)
+    rwa [mul_right_comm,← mul_pow,neg_one_mul,neg_neg,one_pow,one_mul] at hh
+
+private lemma evens_scale (rs : List ℕ) (T : ℕ) :
+    (2:ℤ)^evens rs * scale (Projection.norm 2 T) rs = (2*(T:ℤ))^rs.length := by
+  induction rs with
+  | nil => simp [evens,scale]
+  | cons i rs ih =>
+    have hd : (2:ℤ)^(if 2 ∣ i then 1 else 0 : ℕ) * den 2 i = 2 := by
+      have h := (den_one (by decide : 0 < 2) i)
+      have d := (Nat.dvd_prime (by decide : Nat.Prime 2)).mp (den_dvd 2 i)
+      split <;> norm_num <;> omega
+    have step : evens (i::rs) = (if 2 ∣ i then 1 else 0) + evens rs := rfl
+    have hs : scale (Projection.norm 2 T) (i::rs) =
+        den 2 i * (T:ℤ) * scale (Projection.norm 2 T) rs := by
+      simp [scale,Projection.norm]
+    rw [hs,step,pow_add,List.length_cons,pow_succ,← ih]
+    linear_combination (T:ℤ) * 2^evens rs * scale (Projection.norm 2 T) rs * hd
+
+private lemma evens_parity (rs : List ℕ) :
+    (evens rs + (totals rs).1 + (totals rs).2)%2 = rs.length%2 := by
+  induction rs with
+  | nil => decide
+  | cons i rs ih =>
+    have step : evens (i::rs) = (if 2 ∣ i then 1 else 0) + evens rs := rfl
+    rw [step,totals_cons,List.length_cons]
+    simp only
+    split <;> omega
+
+/-- At a simple factor 2, an even bound on the number of balanced
+runs has to exceed the absolute multiplier exponent by at least two. -/
+theorem even_cap {T K z : ℕ} (ht : 0 < T) (odd : IsCoprime (2:ℤ) (T:ℤ))
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ i ∈ rs, 0 < i)
+    (bal : (totals rs).1 = (totals rs).2) (len : rs.length ≤ K) (even : 2 ∣ K)
+    (ret : rs.foldr (fun (r : ℕ) (x : ℚ) => x⁻¹ + r/(2*T:ℕ)) 1 = 1)
+    (val : ValuationAt 2 z (rawTop (2*T) rs) (((2*T:ℕ):ℤ)^rs.length)) :
+    z+2 ≤ K := by
+  obtain ⟨u,hu,hcol,hv⟩ := normalized_return (by decide : 0 < 2) ht rs pos ret val
+  obtain ⟨i,hi,di⟩ := required_high (by decide : Nat.Prime 2)
+    (by decide : 2 = 2^1) ne hcol
+  have hpos : 1 ≤ evens rs := by
+    obtain ⟨l,r,rfl⟩ := List.append_of_mem hi
+    simp only [evens,List.map_append,List.map_cons,List.sum_append,List.sum_cons,ite_eq_left di]
+    omega
+  have hd := mul_dvd_mul (dvd_refl ((2:ℤ)^evens rs))
+    (valuation_scale _ _ u hu.ne' hcol hv)
+  change (2:ℤ)^evens rs * 2^z ∣ (2:ℤ)^evens rs * scale (Projection.norm 2 T) rs at hd
+  rw [← pow_add,evens_scale,mul_pow] at hd
+  have hc : IsCoprime ((2:ℤ)^(evens rs+z)) ((T:ℤ)^rs.length) :=
+    odd.pow_left.pow_right
+  have hn : (2:ℕ)^(evens rs+z) ∣ 2^rs.length := by
+    exact_mod_cast hc.dvd_of_dvd_mul_right hd
+  have hz := (Nat.pow_dvd_pow_iff_le_right (by decide : 1 < 2)).mp hn
+  have he := evens_parity rs
+  omega
+
+#print valuation_scale
+#print axioms valuation_scale
+#print even_cap
+#print axioms even_cap
+
 end Boomerang.Projection.Cyclic
+
+
+namespace Boomerang.Projection.Cyclic
+
+/-- Count one unit at q and two at larger multiples, for positive digits. -/
+def twoUnits (q r : ℕ) : ℕ := if q ∣ r then if r = q then 1 else 2 else 0
+
+private lemma short_units {p q e T : ℕ} (hp : p.Prime) (hq : q = p^e)
+    (plus : ¬(p:ℤ) ∣ 1+(T:ℤ)) (minus : IsCoprime (p:ℤ) (1-(T:ℤ)))
+    (rs : List ℕ) (small : (rs.map (twoUnits q)).sum < 2) :
+    let v := col (Projection.norm q T) rs (1,1)
+    (¬(p:ℤ) ∣ v.1) ∧ (rs ≠ [] → v.1 ≠ v.2) ∧
+      ((rs.map (twoUnits q)).sum = 0 → rs ≠ [] → (p:ℤ) ∣ v.2) := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  induction rs with
+  | nil => exact ⟨(Nat.prime_iff_prime_int.mp hp).not_dvd_one, by simp⟩
+  | cons r rs ih =>
+    rw [List.map_cons,List.sum_cons] at small
+    let v := col (Projection.norm q T) rs (1,1)
+    obtain ⟨unit,_,bot⟩ := ih (by omega)
+    change ¬(p:ℤ) ∣ v.1 at unit
+    by_cases hd : q ∣ r
+    · have he : r = q := by
+        by_contra ne
+        simp [twoUnits, hd, ne] at small
+        omega
+      subst r
+      have one : twoUnits q q = 1 := by simp [twoUnits]
+      have zero : (rs.map (twoUnits q)).sum = 0 := by omega
+      have mat : Projection.norm q T q = ((1:ℤ),(T:ℤ)) := by
+        simp [Projection.norm, num, den, Nat.div_self hq0]
+      change (¬(p:ℤ) ∣ (act (Projection.norm q T q) v).1) ∧
+        (q::rs ≠ [] → (act (Projection.norm q T q) v).1 ≠ (act (Projection.norm q T q) v).2) ∧ _
+      rw [mat]
+      refine ⟨?_,?_,?_⟩
+      · change ¬(p:ℤ) ∣ 1*v.1 + (T:ℤ)*v.2
+        rw [one_mul]
+        by_cases empty : rs = []
+        · subst rs
+          simpa [v,col] using plus
+        intro h
+        apply unit
+        have hbot : (p:ℤ) ∣ v.2 := bot zero empty
+        simpa only [add_sub_cancel_right] using
+          dvd_sub h (dvd_mul_of_dvd_right hbot (T:ℤ))
+      · intro _ eq
+        change 1*v.1 + (T:ℤ)*v.2 = (T:ℤ)*v.1 at eq
+        by_cases empty : rs = []
+        · subst rs
+          simp [v,col] at eq
+        apply unit
+        apply minus.dvd_of_dvd_mul_left
+        have aux : (1-(T:ℤ))*v.1 = -(T:ℤ)*v.2 := by linear_combination eq
+        rw [aux]
+        exact dvd_mul_of_dvd_right (bot zero empty) _
+      · simp [one]
+    · have hl : p ≤ den q r := by
+        by_contra! h
+        exact hd ((den_one hq0 r).mp ((below_prime hp hq r).mp h))
+      obtain ⟨a,b⟩ := light_coeff (T:=T) hp hq r hl
+      let w := act (Projection.norm q T r) v
+      have top : ¬(p:ℤ) ∣ w.1 := by
+        intro h
+        change (p:ℤ) ∣ (num q r:ℤ)*v.1 + den q r*(T:ℤ)*v.2 at h
+        apply unit
+        apply a.dvd_of_dvd_mul_left
+        simpa only [add_sub_cancel_right] using dvd_sub h (dvd_mul_of_dvd_left b v.2)
+      have bottom : (p:ℤ) ∣ w.2 := dvd_mul_of_dvd_left b v.1
+      exact ⟨top, fun _ eq => top ((show w.1 = w.2 from eq).symm ▸ bottom),
+        fun _ _ => bottom⟩
+
+theorem two_units {p q e T : ℕ} (hp : p.Prime) (hq : q = p^e) (ht : 0 < T)
+    (plus : ¬(p:ℤ) ∣ 1+(T:ℤ)) (minus : IsCoprime (p:ℤ) (1-(T:ℤ)))
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (ret : rs.foldr (fun (r : ℕ) (x : ℚ) => x⁻¹ + r/(q*T:ℕ)) 1 = 1) :
+    2 ≤ (rs.map (twoUnits q)).sum := by
+  by_contra! small
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  obtain ⟨_,hy,h⟩ := den_reps hq0 ht rs pos
+  rw [ret] at h
+  apply (short_units hp hq plus minus rs small).2.1 ne
+  apply Int.cast_injective (α:=ℚ)
+  exact (div_eq_one_iff_eq (by positivity)).mp h.symm
+
+#print two_units
+#print axioms two_units
+
+theorem five285 (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (ret : rs.foldr (fun (r : ℕ) (x : ℚ) => x⁻¹ + r/(285*286:ℕ)) 1 = 1) :
+    2 ≤ (rs.map (twoUnits 5)).sum := by
+  have hc : IsCoprime (5:ℤ) (1-(16302:ℤ)) := by
+    exact ⟨-3260,-1, by norm_num⟩
+  exact two_units (by decide : Nat.Prime 5) (by decide : 5 = 5^1)
+    (by decide : 0 < 16302) (by decide) hc rs ne pos ret
+
+#print five285
+#print axioms five285
+
+end Boomerang.Projection.Cyclic
+
+
+namespace Boomerang.Four
+
+private lemma edge {a b z : ℤ} (ha : 0 < a) (hb : 0 < b) (h : 2*a^2 ≤ b-a)
+    (hs : z^2 = (2*b)^2 * (((a+b)*(b-a))^2-2*a^3*(a+b))) : False := by
+  obtain ⟨v,hv⟩ := (IsIntegrallyClosed.pow_dvd_pow_iff (by decide : (2:ℕ) ≠ 0)).mp
+    (show (2*b)^2 ∣ z^2 from ⟨_,hs⟩)
+  rw [hv,mul_pow] at hs
+  have e := mul_left_cancel₀ (by positivity : (2*b)^2 ≠ 0) hs
+  let t := (a+b)*(b-a)
+  let m := t-|v|
+  have ht : 0 < t := mul_pos (by omega) (by nlinarith)
+  have eq : m*(t+|v|) = 2*a^3*(a+b) := by
+    dsimp only [m,t]
+    nlinarith only [e, sq_abs v]
+  have hm : 0 < m :=
+    pos_of_mul_pos_left (eq.symm ▸ (by positivity : 0 < 2*a^3*(a+b)))
+      (add_nonneg ht.le (abs_nonneg v))
+  have hu : m ≤ a := by
+    apply le_of_mul_le_mul_right _ (show 0 < t+|v| from add_pos_of_pos_of_nonneg ht (abs_nonneg v))
+    rw [eq]
+    dsimp [t]
+    nlinarith only [mul_le_mul_of_nonneg_left h (show 0 ≤ a*(a+b) by positivity),
+      mul_nonneg ha.le (abs_nonneg v)]
+  have hd : 2*(a+b) ∣ m^2 := by
+    refine ⟨m*(b-a)-a^3, ?_⟩
+    have hmt : m+|v| = t := by dsimp [m]; ring
+    dsimp only [t] at eq hmt
+    linear_combination m * hmt - eq
+  have := Int.le_of_dvd (sq_pos_of_pos hm) hd
+  nlinarith [mul_nonneg (sub_nonneg.mpr hu) (add_nonneg ha.le hm.le)]
+
+#print axioms edge
+
+private lemma thin_pos {s u v d n e : ℤ} (hd : 0 ≤ d) (hu : 0 < u)
+    (hun : u < n) (hv : 0 < v) (hv' : d^2+2*v < n) (hn : s^2 < n)
+    (he : e = 2*u-s^2) (eq : e*n^2 = u*(d*n+v)) :
+    0 < e ∧ 2*e ≤ d := by
+  have np := hu.trans hun
+  have hvn : v < n := by nlinarith [sq_nonneg d]
+  have epos := pos_of_mul_pos_left (eq.trans_gt
+    (mul_pos hu (by nlinarith : 0 < d*n+v))) (sq_nonneg n)
+  have ed : e < d+1 := by
+    apply lt_of_mul_lt_mul_right _ (sq_nonneg n)
+    rw [eq]
+    nlinarith only [mul_lt_mul_of_pos_left hvn hu,
+      mul_lt_mul_of_pos_right hun (show 0 < d*n+n by nlinarith)]
+  have : 2*e < d+1 := by
+    apply lt_of_mul_lt_mul_right _ (sq_nonneg n)
+    have ud : 2*u ≤ n+d := by omega
+    nlinarith only [eq, mul_le_mul_of_nonneg_right ud (mul_nonneg hd np.le),
+      mul_lt_mul_of_pos_right hun hv, mul_lt_mul_of_pos_right hv' np]
+  omega
+
+variable {N s x y : ℤ} (h : Four N s x y)
+include h
+
+theorem thin : 0 < |2*x*y-s^2| ∧ 2*|2*x*y-s^2| ≤ |x-y| := by
+  obtain ⟨hs,hn,hu,hun,hv,hvn⟩ := h.size
+  have hl := h.large
+  have eq := h.eqn
+  rcases le_or_gt y x with hd|hd
+  · have hsum : s < x+y := by
+      have hx := h.xp
+      have hy := h.yp
+      by_contra! hp
+      nlinarith [h.spread]
+    have hv' : (x-y)^2+2*((s-x)*(s-y)) < N := by
+      have h1 : 0 < s-x := sub_pos.mpr h.xs
+      have h2 : 0 < s-y := sub_pos.mpr h.ys
+      nlinarith [sq_lt_sq' (show -s < (s-x)+(s-y) by omega)
+        (show (s-x)+(s-y) < s by omega)]
+    obtain ⟨hp,hb⟩ := thin_pos (sub_nonneg.mpr hd) hu (hun.trans hl) hv hv' hl
+      (by ring : 2*x*y-s^2 = 2*(x*y)-s^2) eq
+    rw [abs_of_pos hp,abs_of_nonneg (sub_nonneg.mpr hd)]
+    exact ⟨hp,hb⟩
+  · have ht : (x-y)*N ≤ -N := by nlinarith
+    have he : 2*x*y-s^2 < 0 :=
+      neg_of_mul_neg_left (eq.trans_lt (mul_neg_of_pos_of_neg hu (by omega))) (sq_nonneg N)
+    rw [abs_of_neg he,abs_of_neg (sub_neg.mpr hd)]
+    refine ⟨neg_pos.mpr he,?_⟩
+    apply le_of_mul_le_mul_right _ (sq_pos_of_pos hn)
+    nlinarith only [eq,mul_pos hu hv, mul_pos
+      (show 0 < N-2*(x*y) by linarith) (mul_pos (sub_pos.mpr hd) hn)]
+
+#print thin
+#print axioms thin
+
+
+omit h in
+private lemma one_side {s x y z : ℤ} (hx : 0 < x) (hy : 0 < y) (hxs : x < s) (hys : y < s)
+    (ht : 2*|2*x*y-s^2| ≤ |x-y|)
+    (hz : z^2 = x*y*(x*y*(x-y)^2+4*(2*x*y-s^2)*((s-x)*(s-y)))) :
+    2*(s-x) < y := by
+  have ha := sub_pos.mpr hys
+  have hb := sub_pos.mpr hxs
+  have hm : s ≤ 2*y := by
+    by_contra! hh
+    have h1 : |x-y| < s := abs_lt.mpr ⟨by omega,by omega⟩
+    have h2 := neg_le_abs (2*x*y-s^2)
+    nlinarith only [ht,h1,h2,mul_le_mul_of_nonneg_left
+      (show 2*y ≤ s-1 by omega) hx.le,
+      mul_nonneg hb.le (show 0 ≤ s-1 by omega),hx]
+  have hn : 0 ≤ y-2*(s-x) := by
+    by_contra! h
+    have h1 : |x-y| < y := abs_lt.mpr ⟨by omega,by omega⟩
+    nlinarith only [ht,h1,neg_le_abs (2*x*y-s^2),sq_nonneg (s-y),
+      mul_le_mul_of_nonneg_left (show y-2*(s-x) ≤ -1 by omega) hy.le,hy]
+  by_contra! le
+  let a := s-y
+  let b := s-x
+  have ey : y = 2*b := by dsimp [b]; omega
+  have ex : x = a+b := by dsimp [a,b] at *; omega
+  have es : s = a+2*b := by dsimp [a,b] at *; omega
+  have he : 2*x*y-s^2 = -a^2 := by rw [ey,ex,es]; ring
+  rw [he,abs_neg,abs_of_nonneg (sq_nonneg a),ex,ey,
+    show a+b-2*b=a-b by ring] at ht
+  have hap : 0 < a := ha
+  have hbp : 0 < b := hb
+  have hd : a < b := by
+    by_contra! h
+    rw [abs_of_nonneg (sub_nonneg.mpr h)] at ht
+    nlinarith
+  rw [abs_of_neg (sub_neg.mpr hd)] at ht
+  apply edge (z:=z) hap hbp (by omega)
+  rw [hz,he,ex,ey,es]
+  ring
+
+
+/-- Each inner run exceeds twice the adjacent endpoint, and both endpoint
+squares are at least the mean of the inner runs. -/
+theorem outer_growth :
+    2*(s-y) < x ∧ 2*(s-x) < y ∧ x+y ≤ 2*(s-y)^2 ∧ x+y ≤ 2*(s-x)^2 := by
+  have ht := h.thin.2
+  have hx := h.xp
+  have hy := h.yp
+  let z := 2*(2*x*y-s^2)*N-x*y*(x-y)
+  have hz : z^2 = x*y*(x*y*(x-y)^2+4*(2*x*y-s^2)*((s-x)*(s-y))) := by
+    dsimp [z]
+    linear_combination 4*(2*x*y-s^2)*h.eqn
+  have hr := one_side hx hy h.xs h.ys ht hz
+  have hl : 2*(s-y) < x := by
+    apply one_side (z:=z) hy hx h.ys h.xs
+    · rwa [abs_sub_comm y x,show 2*y*x=2*x*y by ring]
+    · rw [hz]; ring
+  refine ⟨hl,hr,?_⟩
+  have ha := sub_pos.mpr h.ys
+  have hb := sub_pos.mpr h.xs
+  have he := le_abs_self (2*x*y-s^2)
+  rcases le_total y x with hxy|hxy
+  · rw [abs_of_nonneg (sub_nonneg.mpr hxy)] at ht
+    have hp : x+y ≤ 2*(s-x)^2 := by
+      nlinarith only [he,ht,mul_nonneg hx.le (show 0 ≤ x-2*(s-y)-1 by omega)]
+    exact ⟨by nlinarith [mul_nonneg (sub_nonneg.mpr hxy) (add_nonneg ha.le hb.le)],hp⟩
+  · rw [abs_of_nonpos (sub_nonpos.mpr hxy)] at ht
+    have hp : x+y ≤ 2*(s-y)^2 := by
+      nlinarith only [he,ht,mul_nonneg hy.le (show 0 ≤ y-2*(s-x)-1 by omega)]
+    exact ⟨hp,by nlinarith [mul_nonneg (sub_nonneg.mpr hxy) (add_nonneg ha.le hb.le)]⟩
+
+#print outer_growth
+#print axioms outer_growth
+
+end Boomerang.Four
+
+
+namespace Boomerang.Four
+
+private lemma integer_root {a z t k : ℤ} (ha : 0 < a) (hz : z^2 = a*t*z + a^2*k) :
+    a ∣ z := by
+  let g : ℤ := a.gcd z
+  have hg : 0 < g := by dsimp [g]; exact_mod_cast Int.gcd_pos_of_ne_zero_left z ha.ne'
+  obtain ⟨p,hp⟩ := Int.gcd_dvd_left a z
+  obtain ⟨q,hq⟩ := Int.gcd_dvd_right a z
+  change a = g*p at hp
+  change z = g*q at hq
+  let i := a.gcdA z
+  let j := a.gcdB z
+  have he : g = a*i+z*j := Int.gcd_eq_gcd_ab a z
+  have hdiv : a*g ∣ g*g := by
+    refine ⟨p*(i^2+k*j^2) + q*(2*i*j+t*j^2), ?_⟩
+    linear_combination (g+a*i+z*j)*he + j^2*hz + a*(i^2+k*j^2)*hp + a*(2*i*j+t*j^2)*hq
+  have h : a ∣ g := (mul_dvd_mul_iff_right hg.ne').mp hdiv
+  exact dvd_trans h (show g ∣ z from ⟨q,hq⟩)
+
+private lemma split_aux {a b A D C k T : ℤ} (ha : 0 < a)
+    (eq : A*(C*D) = (a*b)^4) (res : C+k*D = a^2*T) :
+    a^4 ∣ C^2*A := by
+  have hd : a^2 ∣ C*A := by
+    apply integer_root (t:=A*T) (k:=-k*A*b^4) (sq_pos_of_pos ha)
+    linear_combination C*A^2*res - k*A*eq
+  obtain ⟨u,hu⟩ := hd
+  refine ⟨u*T-k*b^4,?_⟩
+  linear_combination C*A*res - k*eq + a^2*T*hu
+
+private lemma combine_split {a b A D C u v : ℤ}
+    (ha : 0 < a) (hb : 0 < b) (eq : A*(C*D) = (a*b)^4)
+    (hu : C^2*A = a^4*u) (hv : C^2*D = b^4*v) : u*v = C^3 := by
+  apply mul_left_cancel₀ (show (a*b)^4 ≠ 0 by positivity)
+  calc
+    (a*b)^4*(u*v) = (a^4*u)*(b^4*v) := by ring
+    _ = (C^2*A)*(C^2*D) := by rw [hu,hv]
+    _ = A*(C*D)*C^3 := by ring
+    _ = _ := by rw [eq]
+
+private lemma cross_aux {a b A D C : ℤ} (ha : 0 < a) (hb : 0 < b)
+    (hp : 0 < A) (hc : 0 < C) (hab : b < a) (hlt : A < D)
+    (eq : A*(C*D) = (a*b)^4) (res : a^4 ∣ C^2*A) :
+    ¬IsCoprime a C := by
+  intro cop
+  have hd := Int.le_of_dvd hp ((cop.pow (m:=4) (n:=2)).dvd_of_dvd_mul_left res)
+  have hles : (a*b)^4 < A^2 := by
+    calc
+      (a*b)^4 < (a*a)^4 := pow_lt_pow_left₀ (mul_lt_mul_of_pos_left hab ha) (by positivity) (by decide)
+      _ = (a^4)^2 := by ring
+      _ ≤ A^2 := pow_le_pow_left₀ (by positivity) hd _
+  have hdc : D ≤ C*D := by nlinarith
+  nlinarith only [eq,hles,mul_lt_mul_of_pos_left (hlt.trans_le hdc) hp]
+
+variable {N s x y : ℤ} (f : Four N s x y)
+include f
+
+/-- The integer in the cubic bound divides the fourth power of the outer
+product, and shares a prime factor with the larger endpoint. Two positive integers whose product is
+its cube determine the factors attached to the endpoints. -/
+theorem outer_index :
+    ∃ C : ℤ, 0 < C ∧ x*y*((s-x)*(s-y))^2 = N^2*C ∧ C ∣ ((s-x)*(s-y))^4 ∧
+      ¬IsCoprime (max (s-y) (s-x)) C ∧
+      ∃ u v : ℤ, 0 < u ∧ 0 < v ∧ u*v = C^3 ∧
+        C^2*((x-2*(s-y))*N-(s-y)*(x+y-s)) = (s-y)^4*u ∧
+        C^2*((y-2*(s-x))*N+(s-x)*(x+y-s)) = (s-x)^4*v := by
+  obtain ⟨hs,hn,hu,_,hv,_⟩ := f.size
+  have hN := f.large
+  have hx := f.xp
+  have hy := f.yp
+  obtain ⟨hx2,hy2,_,_⟩ := f.outer_growth
+  let a := s-y
+  let b := s-x
+  let r := x+y-s
+  let e := 2*x*y-s^2
+  let d := x-y
+  let A := (x-2*a)*N-a*r
+  let D := (y-2*b)*N+b*r
+  let C := e*(a*b-d*N)+x*y*d^2
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have hr : 0 < r := by dsimp [r]; omega
+  have hm : (a+b)*r < N := by
+    have h : s = a+b+r := by dsimp [a,b,r]; ring
+    rw [h] at hN
+    nlinarith only [hN,sq_nonneg (a+b-r),sq_nonneg (a+b+r)]
+  have hp : 0 < A := by
+    have hi : 1 ≤ x-2*a := by dsimp [a]; omega
+    dsimp only [A]
+    nlinarith only [hm,mul_pos hb hr,mul_le_mul_of_nonneg_right hi hn.le]
+  have hq : 0 < D := by
+    have hi : 0 < y-2*b := by dsimp [b]; omega
+    exact add_pos (mul_pos hi hn) (mul_pos hb hr)
+  have hi : x*y*(a*b)^2 = N^2*C := by
+    dsimp [C,a,b,e,d]
+    linear_combination -((s-y)*(s-x)-(x-y)*N)*f.eqn
+  have hc : 0 < C :=
+    pos_of_mul_pos_right (hi ▸ mul_pos hu (sq_pos_of_pos (mul_pos ha hb))) (sq_nonneg N)
+  have heq : A*(C*D) = (a*b)^4 := by
+    have he : x*y*(A*D) = (a*b)^2*N^2 := by
+      dsimp [A,D,a,b,r]
+      linear_combination (x+y-s)^2*f.eqn
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn.ne')
+    linear_combination -(A*D)*hi + (a*b)^2*he
+  have hrev : D*(C*A) = (b*a)^4 := by rw [mul_comm b a,←heq]; ring
+  have hA : a^4 ∣ C^2*A := by
+    apply split_aux (k:=d*y) (T:=e+d*(N+s)) ha heq
+    dsimp [C,D,a,b,r,e,d]
+    ring
+  have hD : b^4 ∣ C^2*D := by
+    apply split_aux (k:=d*x) (T:=e+d*(N-s)) hb hrev
+    dsimp [C,A,a,b,r,e,d]
+    ring
+  have hdiff : D-A = (a-b)*N+(a+b)*r := by dsimp [A,D,a,b,r]; ring
+  rw [show (s-x)*(s-y) = a*b by dsimp [a,b]; ring]
+  refine ⟨C,hc,hi,⟨A*D,by rw [←heq]; ring⟩,?_,?_⟩
+  rotate_left
+  · obtain ⟨u,hu'⟩ := hA
+    obtain ⟨v,hv'⟩ := hD
+    have up : 0 < u := pos_of_mul_pos_right (hu' ▸ (by positivity : 0 < C^2*A)) (by positivity)
+    have vp : 0 < v := pos_of_mul_pos_right (hv' ▸ (by positivity : 0 < C^2*D)) (by positivity)
+    refine ⟨u,v,up,vp,?_,hu',hv'⟩
+    exact combine_split ha hb heq hu' hv'
+  change ¬IsCoprime (max a b) C
+  rcases lt_trichotomy b a with h|h|h
+  · rw [max_eq_left h.le]
+    have hlt : A < D := by
+      have := mul_pos (sub_pos.mpr h) hn
+      have := mul_pos (add_pos ha hb) hr
+      omega
+    exact cross_aux ha hb hp hc h hlt heq hA
+  · have ht := f.thin
+    have hh : x = y := by dsimp [a,b] at h; omega
+    rw [hh,sub_self,abs_zero] at ht
+    omega
+  · rw [max_eq_right h.le]
+    have hlt : D < A := by
+      have := mul_le_mul_of_nonneg_right (show a-b ≤ -1 by omega) hn.le
+      linarith only [this,hm,hdiff]
+    exact cross_aux hb ha hq hc h hlt hrev hD
+
+set_option pp.deepTerms false in
+set_option pp.deepTerms.threshold 45 in
+#print outer_index
+#print axioms outer_index
+
+
+theorem triple_square_bound : 3*N^2 ≤ x*y*((s-x)*(s-y))^2 := by
+  obtain ⟨C,hc,heq,_,hcop,_⟩ := f.outer_index
+  obtain ⟨hs,hn,_,_,hv,_⟩ := f.size
+  have hne : C ≠ 1 := by
+    rintro rfl
+    exact hcop ⟨0,1,by ring⟩
+  have htwo : C ≠ 2 := by
+    rintro rfl
+    let V := (s-x)*(s-y)
+    have hd : V^2 ∣ (2*N)^2 := ⟨2*(x*y),by dsimp [V]; linear_combination -2*heq⟩
+    obtain ⟨t,ht⟩ := (IsIntegrallyClosed.pow_dvd_pow_iff (by decide : (2:ℕ) ≠ 0)).mp hd
+    have ht0 : 0 < t := pos_of_mul_pos_right (ht ▸ (by positivity : 0 < 2*N)) hv.le
+    have ht2 : t^2 = 2*x*y := by
+      apply mul_left_cancel₀ (pow_ne_zero 2 hv.ne')
+      change V^2*t^2 = V^2*(2*x*y)
+      rw [←mul_pow,←ht]
+      dsimp [V]
+      linear_combination -2*heq
+    obtain ⟨hp,hlt⟩ := f.thin
+    rw [←ht2] at hp hlt
+    have hxy : |x-y| < s := abs_lt.mpr ⟨by linarith [f.xp,f.ys],by linarith [f.yp,f.xs]⟩
+    have hh := abs_lt.mp (show |t^2-s^2| < s by omega)
+    rcases lt_trichotomy t s with h|h|h
+    · nlinarith only [hh.1,mul_nonneg (show 0 ≤ s-t-1 by omega) (add_nonneg hs.le ht0.le),ht0]
+    · rw [h,sub_self,abs_zero] at hp
+      omega
+    · nlinarith only [hh.2,mul_nonneg (show 0 ≤ t-s-1 by omega) (add_nonneg hs.le ht0.le),ht0]
+  rw [heq,mul_comm (3:ℤ)]
+  exact mul_le_mul_of_nonneg_left (by omega) (sq_nonneg N)
+
+#print triple_square_bound
+#print axioms triple_square_bound
+
+
+omit f in
+private lemma cubic_shape {s t u v : ℤ} (hs : 0 < s) (ht : 0 < t)
+    (hv : 0 < v) (hts : t < 2*s) (hl : 2*s^2 < t^2)
+    (hu' : 4*u ≤ t^2) (hv' : 4*v ≤ (2*s-t)^2) :
+    784*(u*v^2) < 3*s^6 := by
+  let w := 2*s-t
+  have hw : 0 < w := sub_pos.mpr hts
+  have bound : 17*w ≤ 10*s := by
+    dsimp [w]
+    by_contra! h
+    nlinarith only [hl,sq_nonneg s,mul_pos (show 0 < 24*s-17*t by omega)
+      (show 0 < 24*s+17*t by positivity)]
+  have he : 4913*(t*w^2) ≤ 2400*s^3 := by
+    have hq : 0 ≤ 240*s^2+408*s*w-289*w^2 := by
+      nlinarith only [sq_nonneg s,mul_nonneg (show 0 ≤ 408*s-289*w by omega) hw.le]
+    have h := mul_nonneg (show 0 ≤ 10*s-17*w by omega) hq
+    dsimp [w] at h ⊢
+    linarith only [h]
+  have hl' : 64*(u*v^2) ≤ (t*w^2)^2 := by
+    calc
+      _ = (4*u)*(4*v)^2 := by ring
+      _ ≤ t^2*(w^2)^2 := mul_le_mul hu' (pow_le_pow_left₀ (by positivity) hv' 2)
+        (by positivity) (by positivity)
+      _ = _ := by ring
+  have h2 := pow_le_pow_left₀ (by positivity : 0 ≤ 4913*(t*w^2)) he 2
+  linarith only [hl',h2,show 0 < s^6 by positivity]
+
+/-- Strengthens the earlier bound 13*N < s³. -/
+theorem cubic28 : 28*N < s^3 := by
+  obtain ⟨hs,hn,hu,_,hv,_⟩ := f.size
+  have b := cubic_shape (u:=x*y) hs (add_pos f.xp f.yp) hv (by linarith [f.xs,f.ys]) f.spread
+    (by nlinarith [sq_nonneg (x-y)]) (by nlinarith [sq_nonneg (x-y)])
+  by_contra! hle
+  linarith only [b,f.triple_square_bound,pow_le_pow_left₀ (by positivity : 0 ≤ s^3) hle 2]
+
+#print cubic28
+#print axioms cubic28
+
+end Boomerang.Four
+
+
+namespace Boomerang.Four
+
+/-- Vanishes on the comparison curve obtained by replacing h by √(a²+b²). -/
+def gapPoly (q J : ℝ) : ℝ :=
+  (q^5+2*q^4-5*q^3+2*q^2+q+2-(4*q^2+12*q+1)*J)^2 -
+  32*q*(2*q+1)^2*(J^2-4)
+
+private lemma pell_integer {C E u v : ℤ} (hc : 0 < C) (he : E ≠ 0)
+    (hu : 0 < u) (hv : 0 < v) (hd : u ≠ v)
+    (hs : ¬IsSquare (2*C)) (m : ℤ) :
+    1 ≤ |m^2-2*C*(4*E*(2*E^2+C)*(v^2-u^2))^2| := by
+  let j := 4*E*(2*E^2+C)*(v^2-u^2)
+  have hn : v^2-u^2 ≠ 0 := by
+    rw [sq_sub_sq]
+    exact mul_ne_zero (by positivity) (sub_ne_zero.mpr hd.symm)
+  have hj : j ≠ 0 := mul_ne_zero (by positivity) hn
+  suffices m^2-2*C*j^2 ≠ 0 from Int.add_one_le_of_lt (abs_pos.mpr this)
+  intro h
+  have hm : m^2 = j^2*(2*C) := by linarith only [h]
+  obtain ⟨b,hb⟩ := (IsIntegrallyClosed.pow_dvd_pow_iff (by decide : (2:ℕ) ≠ 0)).mp
+    (show j^2 ∣ m^2 from ⟨_,hm⟩)
+  rw [hb,mul_pow] at hm
+  exact hs ⟨b,by rw [←sq]; exact (mul_left_cancel₀ (pow_ne_zero 2 hj) hm).symm⟩
+
+theorem separation {C E u v : ℤ} (hc : 0 < C) (he : E ≠ 0)
+    (hu : 0 < u) (hv : 0 < v) (hd : u ≠ v)
+    (hs : ¬IsSquare (2*C)) (hm : u*v=C^3) :
+    1 ≤ (C:ℝ)^10 * |gapPoly ((E:ℝ)^2/C) (((u:ℝ)^2+v^2)/C^3)| := by
+  let m := E^10 + 2*C*E^8 - 5*C^2*E^6 + 2*C^3*E^4 + C^4*E^2 + 2*C^5 -
+    (4*E^4+12*C*E^2+C^2)*(u^2+v^2)
+  have h := pell_integer hc he hu hv hd hs m
+  have hc' : 0 < (C:ℝ) := by exact_mod_cast hc
+  have hm' : (u:ℝ)*v=(C:ℝ)^3 := by exact_mod_cast hm
+  have hdiff : (((u:ℝ)^2+v^2)/C^3)^2-4 = (((v:ℝ)^2-u^2)/C^3)^2 := by
+    field_simp
+    linear_combination 4*((u:ℝ)*v+C^3)*hm'
+  rw [←abs_of_pos (pow_pos hc' 10),←abs_mul]
+  have eq : (C:ℝ)^10 * gapPoly ((E:ℝ)^2/C) (((u:ℝ)^2+v^2)/C^3) =
+      ((m^2-2*C*(4*E*(2*E^2+C)*(v^2-u^2))^2 : ℤ) : ℝ) := by
+    unfold gapPoly
+    rw [hdiff]
+    dsimp [m]
+    push_cast
+    field_simp
+    ring
+  rw [eq]
+  exact_mod_cast h
+
+#print gapPoly
+#print separation
+#print axioms separation
+
+
+def compareQ (w z : ℝ) := (w-2)*(w+1+z)
+def compareJ (w z : ℝ) :=
+  (w-1)*(w^5-5*w^3+5*w)+(w-2)*z*(w^4-3*w^2+1)
+
+set_option maxHeartbeats 800000 in
+theorem compare_zero {w z : ℝ} (hz : z^2 = w*(w+2)) :
+    gapPoly (compareQ w z) (compareJ w z) = 0 := by
+  unfold gapPoly compareQ compareJ
+  grind only
+
+set_option pp.deepTerms.threshold 25 in
+#print compare_zero
+#print axioms compare_zero
+
+end Boomerang.Four
+
+namespace Boomerang.Four
+
+set_option maxHeartbeats 1200000 in
+theorem comparison_identity {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t)
+    (he : t^2 = a^2+b^2) :
+    gapPoly ((t+a)*(t+b)*((a-b)/(a*b))^2)
+      ((a/b)^6*((t+a)/(t+b))+(b/a)^6*((t+b)/(t+a))) = 0 := by
+  let w := (a^2+b^2)/(a*b)
+  let z := (a+b)*t/(a*b)
+  have hz : z^2 = w*(w+2) := by
+    dsimp [w,z]
+    field_simp
+    grind only
+  have hq : (t+a)*(t+b)*((a-b)/(a*b))^2 = compareQ w z := by
+    dsimp [compareQ,w,z]
+    field_simp
+    grind only
+  have hj : (a/b)^6*((t+a)/(t+b))+(b/a)^6*((t+b)/(t+a)) = compareJ w z := by
+    dsimp [compareJ,w,z]
+    field_simp
+    grind only
+  rw [hq,hj]
+  exact compare_zero hz
+
+set_option pp.deepTerms.threshold 24 in
+#print comparison_identity
+#print axioms comparison_identity
+
+end Boomerang.Four
+
+namespace Boomerang.Four
+
+/-- An absolute bound for two values, together with a bound for their difference. -/
+private structure Box (H δ x y : ℝ) (d m : ℕ) : Prop where
+  fst : |x| ≤ m*H^d
+  snd : |y| ≤ m*H^d
+  gap : |x-y| ≤ m*H^d*d*δ
+
+namespace Box
+variable {H δ x y a b : ℝ} {d m n k : ℕ}
+
+private lemma add (h : Box H δ x y d m) (g : Box H δ a b d n) :
+    Box H δ (x+a) (y+b) d (m+n) := by
+  constructor
+  · push_cast
+    linarith only [abs_add_le x a,h.fst,g.fst]
+  · push_cast
+    linarith only [abs_add_le y b,h.snd,g.snd]
+  · rw [show x+a-(y+b)=x-y+(a-b) by ring]
+    push_cast
+    linarith only [abs_add_le (x-y) (a-b),h.gap,g.gap]
+
+private lemma sub (h : Box H δ x y d m) (g : Box H δ a b d n) :
+    Box H δ (x-a) (y-b) d (m+n) := by
+  have hn : Box H δ (-a) (-b) d n := by
+    constructor
+    · rw [abs_neg]; exact g.fst
+    · rw [abs_neg]; exact g.snd
+    · rw [neg_sub_neg,abs_sub_comm]; exact g.gap
+  simpa only [sub_eq_add_neg] using h.add hn
+
+private lemma mul (h : Box H δ x y d m) (g : Box H δ a b k n) :
+    Box H δ (x*a) (y*b) (d+k) (m*n) := by
+  have hx := mul_le_mul h.fst g.fst (abs_nonneg _) ((abs_nonneg _).trans h.fst)
+  have hy := mul_le_mul h.snd g.snd (abs_nonneg _) ((abs_nonneg _).trans h.snd)
+  have h1 := mul_le_mul h.gap g.fst (abs_nonneg _) ((abs_nonneg _).trans h.gap)
+  have h2 := mul_le_mul h.snd g.gap (abs_nonneg _) ((abs_nonneg _).trans h.snd)
+  constructor
+  · rw [abs_mul,pow_add,Nat.cast_mul]
+    linarith only [hx]
+  · rw [abs_mul,pow_add,Nat.cast_mul]
+    linarith only [hy]
+  · rw [show x*a-y*b=(x-y)*a+y*(a-b) by ring,pow_add,Nat.cast_mul,Nat.cast_add]
+    apply (abs_add_le _ _).trans
+    rw [abs_mul,abs_mul]
+    linarith only [h1,h2]
+
+private lemma up (h : Box H δ x y d m) (hh : 1 ≤ H) (he : 0 ≤ δ)
+    (k : ℕ) (hk : d ≤ k) : Box H δ x y k m := by
+  have hp := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hh hk) (Nat.cast_nonneg (α:=ℝ) m)
+  refine ⟨h.fst.trans hp,h.snd.trans hp,h.gap.trans ?_⟩
+  have hp' := (abs_nonneg x).trans (h.fst.trans hp)
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul hp (by exact_mod_cast hk) (by positivity) hp') he
+
+private lemma num (hh : 1 ≤ H) (he : 0 ≤ δ) (d m : ℕ) :
+    Box H δ m m d m := by
+  have h : Box H δ m m 0 m := by
+    constructor <;> simp
+  exact h.up hh he d (Nat.zero_le _)
+
+private lemma scale (h : Box H δ x y d m) (hh : 1 ≤ H) (he : 0 ≤ δ) (n : ℕ) :
+    Box H δ ((n:ℝ)*x) ((n:ℝ)*y) d (n*m) := by
+  simpa using (num hh he 0 n).mul h
+
+private lemma pow (h : Box H δ x y d m) (hh : 1 ≤ H) (he : 0 ≤ δ) (n : ℕ) :
+    Box H δ (x^n) (y^n) (d*n) (m^n) := by
+  induction n with
+  | zero => simpa using num hh he 0 1
+  | succ j ih =>
+    rw [pow_succ,pow_succ,pow_succ,Nat.mul_succ]
+    exact ih.mul h
+
+end Box
+
+
+private theorem polynomial_bound {H δ q p J I : ℝ} (hh : 1 ≤ H) (he : 0 ≤ δ)
+    (a : Box H δ q p 1 1) (b : Box H δ J I 3 1) :
+    |gapPoly q J - gapPoly p I| ≤ 2340*H^10*10*δ := by
+  have b1 := (a.pow hh he 5).add (((a.pow hh he 4).scale hh he 2).up hh he 5 (by decide))
+  have b2 := b1.sub (((a.pow hh he 3).scale hh he 5).up hh he 5 (by decide))
+  have b3 := b2.add (((a.pow hh he 2).scale hh he 2).up hh he 5 (by decide))
+  have b4 := (b3.add (a.up hh he 5 (by decide))).add (Box.num hh he 5 2)
+  have c1 := ((a.pow hh he 2).scale hh he 4).add ((a.scale hh he 12).up hh he 2 (by decide))
+  have c2 := (c1.add (Box.num hh he 2 1)).mul b
+  have d1 := (b4.sub c2).pow hh he 2
+  have d2 := (a.scale hh he 32).mul (((a.scale hh he 2).add (Box.num hh he 1 1)).pow hh he 2)
+  have d3 := d2.mul ((b.pow hh he 2).sub (Box.num hh he 6 4))
+  have top := (d1.sub (d3.up hh he 10 (by decide))).gap
+  unfold gapPoly
+  norm_num at top
+  exact top
+
+#print axioms polynomial_bound
+
+
+/-- A sufficient list of quantitative inequalities for the exponent bound. -/
+private theorem estimate_aux {s C q p J I : ℝ} (hs : 0 < s) (hc : 1 ≤ C)
+    (hq : |q| ≤ 256*C) (hp : |p| ≤ 256*C) (hj : |J| ≤ 16*C^3)
+    (hi : |I| ≤ 16*C^3) (he : s^2*|q-p| ≤ 9000*C^2)
+    (hf : s^2*|J-I| ≤ 10000*C^4) (hz : gapPoly p I = 0)
+    (hn : 1 ≤ C^10*|gapPoly q J|) :
+    s^2 ≤ 2^100*C^21 := by
+  have hc0 : 0 < C := by linarith
+  let H := 256*C
+  let δ := 36*C/s^2
+  have hh : 1 ≤ H := by dsimp [H]; linarith
+  have hd : 0 ≤ δ := by dsimp [δ]; positivity
+  have h1 : Box H δ q p 1 1 := by
+    refine ⟨by simpa [H] using hq,by simpa [H] using hp,?_⟩
+    dsimp [H,δ]
+    norm_num
+    field_simp
+    linarith only [he,sq_nonneg C]
+  have h2 : Box H δ J I 3 1 := by
+    constructor
+    · norm_num [H]; linarith only [hj,show 0 < C^3 by positivity]
+    · norm_num [H]; linarith only [hi,show 0 < C^3 by positivity]
+    · dsimp [H,δ]
+      norm_num
+      field_simp
+      linarith only [hf,show 0 < C^4 by positivity]
+  have h := polynomial_bound hh hd h1 h2
+  rw [hz,sub_zero] at h
+  have hb := hn.trans (mul_le_mul_of_nonneg_left h (show 0 ≤ C^10 by positivity))
+  dsimp [H,δ] at hb
+  field_simp at hb
+  linarith only [hb,show 0 < C^21 by positivity]
+
+theorem separation_estimate {s C q p J I : ℝ} (hs : 0 < s) (hc : 1 ≤ C)
+    (hq : |q| ≤ 256*C) (hp : |p| ≤ 256*C) (hj : |J| ≤ 16*C^3)
+    (hi : |I| ≤ 16*C^3) (he : s^2*|q-p| ≤ 9000*C^2)
+    (hf : s^2*|J-I| ≤ 10000*C^4) (hz : gapPoly p I = 0)
+    (hn : 1 ≤ C^10*|gapPoly q J|) :
+    s^2 ≤ 2^100*C^21 :=
+  estimate_aux hs hc hq hp hj hi he hf hz hn
+
+#print separation_estimate
+#print axioms separation_estimate
+
+
+set_option maxRecDepth 8000 in
+theorem power_of_separation {s C N : ℝ} (hs : 0 < s) (hc : 0 < C) (hn : 0 < N)
+    (hl : 784*N^2*C < 3*s^6) (hb : s^2 ≤ 2^100*C^21) :
+    (3*N)^21 < s^62 := by
+  have hp := pow_lt_pow_left₀ hl (by positivity) (show (21:ℕ) ≠ 0 by decide)
+  by_contra! H
+  have h1 := pow_le_pow_left₀ (by positivity : 0 ≤ s^62) H 2
+  have h2 := mul_le_mul_of_nonneg_right h1 (pow_nonneg hc.le 21)
+  have h3 := mul_le_mul_of_nonneg_left hb (pow_nonneg hs.le 124)
+  linarith only [h2,h3,hp,pow_pos hs 126]
+
+set_option maxRecDepth 8000 in
+set_option pp.deepTerms.threshold 24 in
+#print power_of_separation
+#print axioms power_of_separation
+
+end Boomerang.Four
+
+namespace Boomerang.Four
+
+namespace Geometry
+
+lemma ratios {a b h L C : ℝ} (ha : 0 < a) (hb : 0 < b) (hh : 0 < h)
+    (hc : 1 ≤ C) (hl : 1 ≤ 2*L)
+    (hk : (a/b)^6*((h+a)/(h+b))*L^2 ≤ C^3) :
+    (a/b)^6 ≤ 4*C^3 ∧ a^2 ≤ 2*C*b^2 := by
+  have hr : 0 < a/b := by positivity
+  have h6 : (a/b)^6 ≤ 4*C^3 := by
+    rcases le_total a b with ht|ht
+    · have h1 := pow_le_pow_left₀ hr.le ((div_le_one hb).mpr ht) 6
+      have h2 := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 1) hc 3
+      norm_num at h1 h2
+      linarith only [h1,h2]
+    have hg : 1 ≤ (h+a)/(h+b) := (one_le_div (by positivity)).mpr (by linarith)
+    have h1 := le_mul_of_one_le_right (show 0 ≤ (a/b)^6 by positivity) hg
+    have h2 := mul_le_mul h1 (show 1 ≤ 4*L^2 by nlinarith) (by norm_num)
+      (show 0 ≤ (a/b)^6*((h+a)/(h+b)) by positivity)
+    linarith only [h2,hk]
+  refine ⟨h6,?_⟩
+  have hi : (a/b)^2 ≤ 2*C := by
+    by_contra! hp
+    have ht := pow_lt_pow_left₀ hp (by linarith) (show (3:ℕ) ≠ 0 by decide)
+    linarith only [ht,h6,pow_pos (show 0 < C by linarith) 3]
+  rwa [div_pow, div_le_iff₀ (by positivity)] at hi
+
+lemma size_ordered {a b s C : ℝ} (ha : 0 < a) (hb : 0 < b) (hs : 0 < s)
+    (hs' : s ≤ 2*(a+b)) (_hc : 1 ≤ C) (h : b ≤ a) (hr : a^2 ≤ 2*C*b^2) :
+    (s*(a-b))^2 ≤ 32*C*(a*b)^2 ∧ s^4 ≤ 512*C*(a*b)^2 := by
+  have h4 : s ≤ 4*a := by linarith
+  have h1 := mul_le_mul_of_nonneg_left hr (sq_nonneg a)
+  have h2 := pow_le_pow_left₀ hs.le h4 4
+  have h3 := pow_le_pow_left₀ (mul_nonneg hs.le (sub_nonneg.mpr h))
+    (mul_le_mul h4 (show a-b ≤ a by linarith) (sub_nonneg.mpr h) (by positivity)) 2
+  constructor <;> linarith only [h1,h2,h3]
+
+lemma dimensions {a b s C N U : ℝ} (ha : 0 < a) (hb : 0 < b) (hs : 0 < s)
+    (hs' : s ≤ 2*(a+b)) (hc : 1 ≤ C) (hn : 0 < N)
+    (hr : a^2 ≤ 2*C*b^2) (hr' : b^2 ≤ 2*C*a^2)
+    (hu : s^2 ≤ 4*U) (eq : U*(a*b)^2 = N^2*C) :
+    (s*((a-b)/(a*b)))^2 ≤ 32*C ∧ s^3 ≤ 64*C*N := by
+  have bounds : (s*(a-b))^2 ≤ 32*C*(a*b)^2 ∧ s^4 ≤ 512*C*(a*b)^2 := by
+    rcases le_total b a with h|h
+    · exact size_ordered ha hb hs hs' hc h hr
+    obtain ⟨h1,h2⟩ := size_ordered hb ha hs (by linarith) hc h hr'
+    constructor <;> linarith only [h1,h2]
+  constructor
+  · rw [←mul_div_assoc,div_pow,div_le_iff₀ (by positivity)]
+    exact bounds.1
+  have hc' : 0 < C := by linarith
+  have h1 := mul_le_mul bounds.2 hu (sq_nonneg _) (by positivity)
+  by_contra! hp
+  have h2 := pow_lt_pow_left₀ hp (by positivity) (show (2:ℕ) ≠ 0 by decide)
+  linarith only [h1,h2,congrArg (fun x : ℝ => 2048*C*x) eq,sq_nonneg (C*N)]
+
+
+lemma q_size {s U W N C E : ℝ} (hs : 1 ≤ s) (_hu : 0 < U) (hu' : U ≤ s^2)
+    (hw : (s*W)^2 ≤ 32*C) (hn : s^2 ≤ N) (hc : 1 ≤ C)
+    (eq : E^2/C = U*(W+1/N)^2) :
+    |E^2/C| ≤ 256*C ∧ |E| ≤ 10*C := by
+  have hp : 0 < s := by linarith
+  have hn' : 0 < N := lt_of_lt_of_le (by positivity : 0 < s^2) hn
+  have hc' : 0 < C := by linarith
+  have hh : s*(1/N) ≤ 1 := by rw [←mul_div_assoc,div_le_iff₀ hn']; nlinarith
+  have hl := pow_le_pow_left₀ (by positivity : 0 ≤ s*(1/N)) hh 2
+  have ht := mul_le_mul_of_nonneg_right hu' (sq_nonneg (W+1/N))
+  have hb : E^2/C ≤ 66*C := by
+    linarith only [eq,ht,hw,hl,hc,sq_nonneg (s*W-s*(1/N))]
+  constructor
+  · rw [abs_of_nonneg (by positivity : 0 ≤ E^2/C)]
+    linarith
+  · rw [div_le_iff₀ hc'] at hb
+    by_contra! he
+    have h := pow_lt_pow_left₀ he (by positivity) (show (2:ℕ) ≠ 0 by decide)
+    rw [sq_abs] at h
+    nlinarith only [h,hb,sq_nonneg C]
+
+lemma q_difference {s U V W N C : ℝ} (hs : 1 ≤ s) (hu : 0 < U) (hu' : U ≤ s^2)
+    (hw : (s*W)^2 ≤ 32*C) (hn : s^2 ≤ N) (hc : 1 ≤ C)
+    (hbig : s^3 ≤ 64*C*N) (hd : |U-V| ≤ 30*C) :
+    s^2*|U*(W+1/N)^2 - V*W^2| ≤ 9000*C^2 := by
+  have hp : 0 < s := by linarith
+  have hn' : 0 < N := lt_of_lt_of_le (by positivity : 0 < s^2) hn
+  have hc' : 0 < C := by linarith
+  have h1 : |(U-V)*(s*W)^2| ≤ 30*C*(32*C) := by
+    rw [abs_mul,abs_of_nonneg (sq_nonneg (s*W))]
+    exact mul_le_mul hd hw (sq_nonneg _) (by positivity)
+  have h2 : |s^2/N| ≤ 1 := by
+    rw [abs_of_pos (by positivity),div_le_iff₀ hn']
+    linarith
+  have h3 : |s^3/N| ≤ 64*C := by
+    rwa [abs_of_pos (by positivity),div_le_iff₀ hn']
+  have h4 : |s*W| ≤ 8*C := by
+    by_contra! h
+    have h5 := pow_lt_pow_left₀ h (by positivity) (show (2:ℕ) ≠ 0 by decide)
+    rw [sq_abs] at h5
+    nlinarith
+  have h5 : |U/s^2| ≤ 1 := by
+    rw [abs_of_pos (by positivity),div_le_iff₀ (by positivity)]
+    linarith
+  have hm : |2*(s*W)*(s^3/N)+(s^2/N)^2| ≤ 2*(8*C)*(64*C)+1^2 := by
+    apply (abs_add_le _ _).trans
+    rw [abs_mul,abs_mul,abs_pow,abs_of_pos (by norm_num : (0:ℝ)<2)]
+    gcongr
+  rw [←abs_of_nonneg (sq_nonneg s),←abs_mul]
+  rw [show s^2*(U*(W+1/N)^2 - V*W^2) =
+    (U-V)*(s*W)^2+(U/s^2)*(2*(s*W)*(s^3/N)+(s^2/N)^2) by field_simp; ring]
+  apply (abs_add_le _ _).trans
+  rw [abs_mul (U/s^2)]
+  have ht := mul_le_mul h5 hm (abs_nonneg _) (by norm_num)
+  nlinarith only [ht,h1,hc,mul_self_le_mul_self (by norm_num : (0:ℝ) ≤ 1) hc]
+
+
+lemma height_change {s a b h t C : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (_hs : 0 < s) (hh : 0 < h) (ht : 0 < t) (hc : 1 ≤ C)
+    (h1 : s ≤ 2*(a+b)) (h2 : a+b ≤ 2*t) (h3 : a+b ≤ 2*h)
+    (he : |h^2-t^2| ≤ 10*C) :
+    s*|h-t| ≤ 20*C ∧ |(h+a)*(h+b)-(t+a)*(t+b)| ≤ 30*C := by
+  rw [sq_sub_sq,abs_mul,abs_of_pos (add_pos hh ht)] at he
+  have hm := mul_le_mul_of_nonneg_right (show a+b ≤ h+t by linarith) (abs_nonneg (h-t))
+  constructor
+  · linarith only [he,hm,mul_le_mul_of_nonneg_right h1 (abs_nonneg (h-t))]
+  · rw [show (h+a)*(h+b)-(t+a)*(t+b)=(h+t+a+b)*(h-t) by ring,
+      abs_mul,abs_of_pos (by positivity : 0 < h+t+a+b)]
+    linarith only [he,hm,hc]
+
+lemma ratio_difference {s a b h t C : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hs : 0 < s) (hh : a < h) (ht : a < t) (hc : 1 ≤ C)
+    (hl : s ≤ 4*h) (hg : s*|h-t| ≤ 20*C) :
+    s^2*|(h+a)/(h+b)-(t+a)/(t+b)| ≤ 80*C := by
+  have hh' := ha.trans hh
+  have ht' := ha.trans ht
+  rw [show (h+a)/(h+b)-(t+a)/(t+b)=(h-t)*(b-a)/((h+b)*(t+b)) by field_simp; ring,
+    abs_div,abs_mul,abs_of_pos (by positivity : 0 < (h+b)*(t+b)),
+    ←mul_div_assoc,div_le_iff₀ (by positivity)]
+  have hp : |b-a| ≤ t+b := abs_le.mpr ⟨by linarith,by linarith⟩
+  have hm : s ≤ 4*(h+b) := by linarith
+  calc
+    _ = (s*|h-t|)*s*|b-a| := by ring
+    _ ≤ (20*C)*(4*(h+b))*(t+b) := by gcongr
+    _ = _ := by ring
+
+lemma j_difference {s a b h t C L : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hs : 0 < s) (hh : a < h) (ht : a < t) (hc : 1 ≤ C)
+    (hl : s ≤ 4*h) (hg : s*|h-t| ≤ 20*C)
+    (h6 : (a/b)^6 ≤ 4*C^3) (hL : s^2*|L^2-1| ≤ 384*C) :
+    s^2*|(a/b)^6*((h+a)/(h+b))*L^2 - (a/b)^6*((t+a)/(t+b))| ≤ 4000*C^4 := by
+  have hp := ha.trans hh
+  have hgd := ratio_difference ha hb hs hh ht hc hl hg
+  let r := (a/b)^6
+  let g := (h+a)/(h+b)
+  let f := (t+a)/(t+b)
+  have hb' : |g| ≤ 2 := by
+    dsimp [g]
+    rw [abs_of_pos (by positivity),div_le_iff₀ (by positivity)]
+    linarith
+  change s^2*|r*g*L^2-r*f| ≤ _
+  rw [show r*g*L^2-r*f = r*(g*(L^2-1)+(g-f)) by ring,
+    abs_mul,abs_of_pos (by dsimp [r]; positivity : 0 < r)]
+  have hc' : 0 < C := by linarith
+  have ht' : s^2*|g*(L^2-1)+(g-f)| ≤ 852*C := by
+    have hu := mul_le_mul_of_nonneg_left (abs_add_le (g*(L^2-1)) (g-f)) (sq_nonneg s)
+    rw [abs_mul g] at hu
+    change s^2*|g-f| ≤ _ at hgd
+    linarith only [hu,hgd,hc,mul_le_mul hb' hL (by positivity) (by norm_num)]
+  change r ≤ _ at h6
+  linarith only [mul_le_mul h6 ht' (by positivity) (by positivity),pow_pos hc' 4]
+
+
+lemma multiplier_error {L s N C : ℝ} (_hs : 0 < s) (hn : 0 < N)
+    (hl : 1 ≤ L) (hl' : L ≤ 2) (hm : N*(L-1) ≤ 2*s)
+    (hb : s^3 ≤ 64*C*N) :
+    s^2*|L^2-1| ≤ 384*C ∧ s^2*|(1/L)^2-1| ≤ 384*C := by
+  have h0 : 0 < L := by linarith
+  have h1 : 1 ≤ L^2 := by nlinarith
+  have h2 : s^2*|L^2-1| ≤ 384*C := by
+    rw [abs_of_nonneg (sub_nonneg.mpr h1)]
+    apply le_of_mul_le_mul_left _ hn
+    have ht : L^2-1 ≤ 3*(L-1) := by nlinarith
+    linarith only [mul_le_mul_of_nonneg_left ht (show 0 ≤ N*s^2 by positivity),
+      mul_le_mul_of_nonneg_left hm (sq_nonneg s),hb]
+  refine ⟨h2,le_trans ?_ h2⟩
+  apply mul_le_mul_of_nonneg_left _ (sq_nonneg s)
+  rw [show (1/L)^2-1=-(L^2-1)/L^2 by field_simp; ring,abs_div,abs_neg,abs_of_pos (sq_pos_of_pos h0)]
+  exact div_le_self (abs_nonneg _) h1
+
+lemma j_size {a b t C : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : a < t)
+    (h6 : (a/b)^6 ≤ 4*C^3) :
+    |(a/b)^6*((t+a)/(t+b))| ≤ 8*C^3 := by
+  have hp := ha.trans ht
+  have h1 : (t+a)/(t+b) ≤ 2 := by rw [div_le_iff₀ (by positivity)]; linarith
+  rw [abs_of_pos (by positivity)]
+  linarith only [mul_le_mul_of_nonneg_left h1 (show 0 ≤ (a/b)^6 by positivity),h6]
+
+end Geometry
+
+end Boomerang.Four
+
+namespace Boomerang.Four
+namespace Geometry
+
+set_option maxHeartbeats 1600000 in
+lemma apply_bounds {s N C a b h E U L : ℝ} (hs : 1 ≤ s) (hn : s^2 < N)
+    (hc : 1 ≤ C) (ha : 0 < a) (hb : 0 < b) (hh : a < h) (hh' : b < h)
+    (hsum : s = a+b+h) (hs' : h ≤ a+b) (he : E = h^2-a^2-b^2)
+    (hu : U = (h+a)*(h+b)) (eq : U*(a*b)^2 = N^2*C)
+    (hq : E^2/C = U*((a-b)/(a*b)+1/N)^2)
+    (hl : 1 ≤ L) (hl' : L ≤ 2) (hm : N*(L-1) ≤ 2*s)
+    (hk : (a/b)^6*((h+a)/(h+b))*L^2 ≤ C^3)
+    (hk' : (b/a)^6*((h+b)/(h+a))*(1/L)^2 ≤ C^3)
+    (hgap : 1 ≤ C^10*|gapPoly (E^2/C)
+      ((a/b)^6*((h+a)/(h+b))*L^2 + (b/a)^6*((h+b)/(h+a))*(1/L)^2)|) :
+    s^2 ≤ 2^100*C^21 := by
+  have hsp : 0 < s := by linarith
+  have hnp : 0 < N := (sq_nonneg s).trans_lt hn
+  have hhp := ha.trans hh
+  have hlp : 0 < L := by linarith
+  have hcp : 0 < C := by linarith
+  have hup : 0 < U := by rw [hu]; positivity
+  have hub : U ≤ s^2 := by rw [hu,hsum]; nlinarith
+  have hul : s^2 ≤ 4*U := by
+    rw [hu]
+    nlinarith only [mul_le_mul (show s ≤ 2*(h+a) by linarith) (show s ≤ 2*(h+b) by linarith)
+      hsp.le (by positivity)]
+  have hli : 1 ≤ 2*(1/L) := by field_simp; linarith
+  obtain ⟨r1,e1⟩ := ratios ha hb hhp hc (by linarith) hk
+  obtain ⟨r2,e2⟩ := ratios hb ha hhp hc hli hk'
+  obtain ⟨hw,hnn⟩ := dimensions ha hb hsp (by linarith) hc hnp e1 e2 hul eq
+  obtain ⟨hq1,he1⟩ := q_size hs hup hub hw hn.le hc hq
+  let t := Real.sqrt (a^2+b^2)
+  have ht : t^2 = a^2+b^2 := Real.sq_sqrt (by positivity)
+  have ht0 : 0 < t := by dsimp [t]; positivity
+  have hta : a < t := by nlinarith
+  have htb : b < t := by nlinarith
+  have htt : t < a+b := by nlinarith
+  let V := (t+a)*(t+b)
+  have hv : V ≤ 4*s^2 := by
+    dsimp only [V]
+    have h1 := mul_le_mul (show t+a ≤ 2*s by linarith) (show t+b ≤ 2*s by linarith)
+      (by positivity) (by positivity)
+    linarith only [h1]
+  have hht : |h^2-t^2| ≤ 10*C := by rwa [show h^2-t^2=E by linarith only [he,ht]]
+  obtain ⟨hg,hv'⟩ := height_change ha hb hsp hhp ht0 hc
+    (by linarith) (by linarith) (by linarith) hht
+  rw [←hu] at hv'
+  have hqd := q_difference hs hup hub hw hn.le hc hnn hv'
+  rw [←hq] at hqd
+  have hqq : |V*((a-b)/(a*b))^2| ≤ 256*C := by
+    rw [abs_of_nonneg (by dsimp [V]; positivity)]
+    linarith only [mul_le_mul_of_nonneg_right hv (sq_nonneg ((a-b)/(a*b))),hw,hc]
+  obtain ⟨hL,hI⟩ := multiplier_error hsp hnp hl hl' hm hnn
+  have hJ1 := j_difference ha hb hsp hh hta hc (by linarith) hg r1 hL
+  have hJ2 := j_difference hb ha hsp hh' htb hc (by linarith) hg r2 hI
+  have hhg := comparison_identity ha hb ht0 ht
+  apply separation_estimate hsp hc hq1 hqq _ _ hqd _ hhg hgap
+  · rw [abs_of_nonneg (by positivity)]
+    linarith only [hk,hk',pow_pos hcp 3]
+  · apply (abs_add_le _ _).trans
+    linarith only [j_size ha hb hta r1,j_size hb ha htb r2]
+  · rw [add_sub_add_comm]
+    apply (mul_le_mul_of_nonneg_left (abs_add_le _ _) (sq_nonneg s)).trans
+    linarith only [hJ1,hJ2,pow_pos hcp 4]
+
+end Geometry
+
+end Boomerang.Four
+
+namespace Boomerang.Four
+namespace Geometry
+
+/-- Express the two factors via the returning multiplier. -/
+private lemma multiplier {a b h N E U : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hh : a < h) (_hh' : b < h) (hs : 2 ≤ a+b+h)
+    (hn : (a+b+h)^2 < N) (he : E = h^2-a^2-b^2)
+    (hu : U = (h+a)*(h+b)) (eq : E*N^2 = U*((a-b)*N+a*b)) :
+    ∃ L : ℝ, 1 ≤ L ∧ L ≤ 2 ∧ N*(L-1) ≤ 2*(a+b+h) ∧
+      (h+a)*((h-a)*N-a*h)*L = b^2*N ∧
+      (h+b)*((h-b)*N+b*h) = a^2*N*L := by
+  subst E U
+  let P := N-a
+  let F := N^2+(h+b)*(N+b)
+  let L := F/(N*P)
+  have hn' : 0 < N := (sq_nonneg _).trans_lt hn
+  have hp : 0 < P := by dsimp [P]; nlinarith
+  have h0 := ha.trans hh
+  have hl : 1 ≤ L := by
+    dsimp only [L]
+    rw [le_div_iff₀ (by positivity)]
+    dsimp [P,F]
+    nlinarith
+  have hm : N*(L-1) ≤ 2*(a+b+h) := by
+    dsimp only [L]
+    field_simp
+    dsimp [F,P]
+    have h1 : (h+b)*b < (a+b+h)^2 := by nlinarith
+    have h2 : 2*a*(a+b+h) < (a+b+h)^2 := by nlinarith
+    linarith only [h1,h2,hn,mul_le_mul_of_nonneg_right hs hn'.le]
+  have h2 : L ≤ 2 := by
+    apply le_of_mul_le_mul_left _ hn'
+    nlinarith only [hm,hn,mul_nonneg (sub_nonneg.mpr hs) (show 0 ≤ a+b+h by positivity)]
+  refine ⟨L,hl,h2,hm,?_,?_⟩
+  · dsimp only [L]
+    field_simp
+    dsimp [F,P]
+    linear_combination (h+N)*eq
+  · dsimp only [L]
+    field_simp
+    dsimp [F,P]
+    linear_combination eq
+
+private lemma divisor_ratio {a b h N L C A D u v : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hh : 0 < h) (_hn : 0 < N) (_hc : 0 < C) (hu : 0 < u) (hv : 0 < v)
+    (hL : 0 < L) (hA : C^2*A = a^4*u) (hD : C^2*D = b^4*v)
+    (h1 : (h+a)*A*L = b^2*N) (h2 : (h+b)*D = a^2*N*L) :
+    (a/b)^6*((h+a)/(h+b))*L^2 = v/u ∧
+    (b/a)^6*((h+b)/(h+a))*(1/L)^2 = u/v := by
+  have e1 : (h+a)*a^4*u*L = C^2*b^2*N := by
+    linear_combination -(h+a)*L*hA + C^2*h1
+  have e2 : (h+b)*b^4*v = C^2*a^2*N*L := by
+    linear_combination -(h+b)*hD + C^2*h2
+  have e : a^6*(h+a)*L^2*u = b^6*(h+b)*v := by
+    linear_combination a^2*L*e1 - b^2*e2
+  constructor <;> field_simp <;> linarith only [e]
+
+
+set_option maxHeartbeats 1200000 in
+lemma transfer {s N C a b h E U u v : ℝ} (hs : 2 ≤ s) (hn : s^2 < N)
+    (hc : 1 ≤ C) (ha : 0 < a) (hb : 0 < b) (hh : a < h) (hh' : b < h)
+    (hsum : s = a+b+h) (hs' : h ≤ a+b) (he : E = h^2-a^2-b^2)
+    (hu : U = (h+a)*(h+b)) (eq : U*(a*b)^2 = N^2*C)
+    (hr : E*N^2=U*((a-b)*N+a*b)) (h1 : 1 ≤ u) (h2 : 1 ≤ v)
+    (hm : u*v=C^3) (hA : C^2*((h-a)*N-a*h) = a^4*u)
+    (hD : C^2*((h-b)*N+b*h) = b^4*v)
+    (hgap : 1 ≤ C^10*|gapPoly (E^2/C) ((u^2+v^2)/C^3)|) :
+    s^2 ≤ 2^100*C^21 := by
+  have hcp : 0 < C := by linarith
+  have hnp : 0 < N := (sq_nonneg s).trans_lt hn
+  have hup : 0 < u := by linarith
+  have hvp : 0 < v := by linarith
+  have hhp := ha.trans hh
+  have hp : 0 < U := by rw [hu]; positivity
+  obtain ⟨L,hl,hl',hlm,hx,hy⟩ := multiplier ha hb hh hh' (by linarith) (by rwa [←hsum]) he hu hr
+  rw [←hsum] at hlm
+  obtain ⟨hk,hk'⟩ := divisor_ratio ha hb hhp hnp hcp hup hvp (by linarith) hA hD hx hy
+  have hq : E^2/C = U*((a-b)/(a*b)+1/N)^2 := by
+    rw [show (a-b)/(a*b)+1/N=((a-b)*N+a*b)/(a*b*N) by field_simp]
+    rw [show C=U*(a*b)^2/N^2 from (eq_div_iff (by positivity)).mpr (by linarith only [eq])]
+    field_simp
+    linear_combination (E*N^2+U*((a-b)*N+a*b))*hr
+  apply apply_bounds (by linarith) hn hc ha hb hh hh' hsum hs' he hu eq hq hl hl' hlm
+  · rw [hk,div_le_iff₀ hup,←hm]
+    nlinarith only [mul_le_mul_of_nonneg_right (show 1 ≤ u^2 by nlinarith) hvp.le]
+  · rw [hk',div_le_iff₀ hvp,←hm]
+    nlinarith only [mul_le_mul_of_nonneg_right (show 1 ≤ v^2 by nlinarith) hup.le]
+  · rw [hk,hk',show v/u+u/v=(u^2+v^2)/C^3 by rw [←hm]; field_simp; ring]
+    exact hgap
+
+end Geometry
+
+
+private lemma nonsquare {N s x y C : ℤ} (f : Four N s x y)
+    (heq : x*y*((s-x)*(s-y))^2 = N^2*C) : ¬IsSquare (2*C) := by
+  rintro ⟨z,hz⟩
+  obtain ⟨hs,_,_,_,hv,_⟩ := f.size
+  let V := (s-x)*(s-y)
+  have hd : V^2 ∣ (N*z)^2 :=
+    ⟨2*x*y,by dsimp [V]; linear_combination -2*heq - N^2*hz⟩
+  obtain ⟨t,ht⟩ := (IsIntegrallyClosed.pow_dvd_pow_iff (by decide : (2:ℕ) ≠ 0)).mp hd
+  have ht2 : |t|^2 = 2*x*y := by
+    rw [sq_abs]
+    apply mul_left_cancel₀ (pow_ne_zero 2 hv.ne')
+    change V^2*t^2 = V^2*(2*x*y)
+    rw [←mul_pow,←ht]
+    dsimp [V]
+    linear_combination -2*heq - N^2*hz
+  obtain ⟨hp,hlt⟩ := f.thin
+  rw [←ht2] at hp hlt
+  have hxy : |x-y| < s := abs_lt.mpr ⟨by linarith [f.xp,f.ys],by linarith [f.yp,f.xs]⟩
+  have hh := abs_lt.mp (show |(|t|^2)-s^2| < s by omega)
+  rcases lt_trichotomy |t| s with h|h|h
+  · nlinarith only [hh.1,mul_nonneg (show 0 ≤ s-|t|-1 by omega)
+      (add_nonneg hs.le (abs_nonneg t)),abs_nonneg t]
+  · rw [h,sub_self,abs_zero] at hp
+    omega
+  · nlinarith only [hh.2,mul_nonneg (show 0 ≤ |t|-s-1 by omega)
+      (add_nonneg hs.le (abs_nonneg t)),abs_nonneg t]
+
+private lemma distinct_factors {a b N h C u v : ℤ}
+    (ha : 0 < a) (hb : 0 < b) (hh : 0 < h) (hn : (a+b+h)^2 < N)
+    (hc : 0 < C) (hu : 0 < u) (hd : a ≠ b)
+    (hA : C^2*((h-a)*N-a*h) = a^4*u)
+    (hD : C^2*((h-b)*N+b*h) = b^4*v) : u ≠ v := by
+  intro eq
+  subst v
+  have hp := (sq_nonneg _).trans_lt hn
+  have ht : (a+b)*h < N := by nlinarith
+  rcases lt_or_gt_of_ne hd with h1|h1
+  · have h2 := mul_lt_mul_of_pos_right (pow_lt_pow_left₀ h1 ha.le (by decide : (4:ℕ) ≠ 0)) hu
+    have h3 : (h-b)*N+b*h < (h-a)*N-a*h := by
+      nlinarith only [ht,mul_nonneg (show 0 ≤ b-a-1 by omega) hp.le]
+    linarith only [hA,hD,h2,mul_lt_mul_of_pos_left h3 (sq_pos_of_pos hc)]
+  · have h2 := mul_lt_mul_of_pos_right (pow_lt_pow_left₀ h1 hb.le (by decide : (4:ℕ) ≠ 0)) hu
+    have h3 : (h-a)*N-a*h < (h-b)*N+b*h := by
+      nlinarith only [mul_pos (add_pos ha hb) hh,mul_pos (sub_pos.mpr h1) hp]
+    linarith only [hA,hD,h2,mul_lt_mul_of_pos_left h3 (sq_pos_of_pos hc)]
+
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 1400000 in
+private theorem exponent_proof {N s x y : ℤ} (f : Four N s x y) :
+    (3*N)^21 < s^62 := by
+  obtain ⟨C,hc,hi,_,_,u,v,hu,hv,hm,hA,hD⟩ := f.outer_index
+  obtain ⟨hs,hn,hU,_,hV,_⟩ := f.size
+  obtain ⟨hx,hy,_,_⟩ := f.outer_growth
+  obtain ⟨he,ht⟩ := f.thin
+  have hshape := cubic_shape (u:=x*y) hs (add_pos f.xp f.yp) hV (by linarith [f.xs,f.ys])
+    f.spread (by nlinarith [sq_nonneg (x-y)]) (by nlinarith [sq_nonneg (x-y)])
+  rw [hi,←mul_assoc (784:ℤ)] at hshape
+  have hns := nonsquare f hi
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  let U := x*y
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have hh : a < h := by dsimp [a,h]; omega
+  have hh' : b < h := by dsimp [b,h]; omega
+  have hsum : s = a+b+h := by dsimp [a,b,h]; ring
+  have hx' : x = h+a := by dsimp [a,h]; ring
+  have hy' : y = h+b := by dsimp [b,h]; ring
+  have hE : E = h^2-a^2-b^2 := by dsimp [a,b,h,E]; ring
+  have hUd : U = (h+a)*(h+b) := by rw [←hx',←hy']
+  have hlen : s^2 < N := f.large
+  have hs2 : 2 ≤ s := by omega
+  have heq : U*(a*b)^2=N^2*C := by dsimp [U,a,b]; rwa [mul_comm (s-y)]
+  have hr : E*N^2=U*((a-b)*N+a*b) := by
+    dsimp [E,U,a,b]
+    linear_combination f.eqn
+  have hd : a-b=x-y := by dsimp [a,b]; ring
+  have hne : a ≠ b := by
+    intro hab
+    rw [←hd,hab,sub_self,abs_zero] at ht
+    omega
+  have hlt : h ≤ a+b := by
+    have h1 : |a-b| ≤ a*b := by
+      apply abs_le.mpr
+      constructor <;> nlinarith only [mul_nonneg (show 0 ≤ a-1 by omega)
+        (show 0 ≤ b-1 by omega),ha,hb]
+    rw [hd] at h1
+    change 2*|E| ≤ _ at ht
+    by_contra! hl
+    nlinarith only [le_abs_self E,ht,h1,hE,mul_pos ha hb,
+      mul_pos (sub_pos.mpr hl) (show 0 < h+(a+b) by omega)]
+  have hA' : C^2*((h-a)*N-a*h)=a^4*u := by
+    dsimp [a,h]
+    linear_combination hA
+  have hD' : C^2*((h-b)*N+b*h)=b^4*v := by
+    dsimp [b,h]
+    linear_combination hD
+  have huv := distinct_factors ha hb (ha.trans hh) (show (a+b+h)^2 < N by rwa [←hsum])
+    hc hu hne hA' hD'
+  have hsep := separation hc (show E ≠ 0 from abs_pos.mp he) hu hv huv hns hm
+  have hreal : (s:ℝ)^2 ≤ 2^100*(C:ℝ)^21 := by
+    apply Geometry.transfer (a:=(a:ℝ)) (b:=(b:ℝ)) (N:=(N:ℝ)) (U:=(U:ℝ))
+      (h:=(h:ℝ)) (E:=(E:ℝ)) (u:=(u:ℝ)) (v:=(v:ℝ))
+    · exact_mod_cast hs2
+    · exact_mod_cast hlen
+    · exact_mod_cast (show 1 ≤ C by omega)
+    · exact_mod_cast ha
+    · exact_mod_cast hb
+    · exact_mod_cast hh
+    · exact_mod_cast hh'
+    · exact_mod_cast hsum
+    · exact_mod_cast hlt
+    · exact_mod_cast hE
+    · exact_mod_cast hUd
+    · exact_mod_cast heq
+    · exact_mod_cast hr
+    · exact_mod_cast (show 1 ≤ u by omega)
+    · exact_mod_cast (show 1 ≤ v by omega)
+    · exact_mod_cast hm
+    · exact_mod_cast hA'
+    · exact_mod_cast hD'
+    · exact hsep
+  have hfinal := power_of_separation (N:=(N:ℝ)) (by exact_mod_cast hs)
+    (by exact_mod_cast hc) (by exact_mod_cast hn) (by exact_mod_cast hshape) hreal
+  exact_mod_cast hfinal
+
+/-- A power saving over the cubic upper bound on the denominator of
+a balanced four-run return, with no factorization hypothesis. -/
+theorem power_bound {N s x y : ℤ} (f : Four N s x y) :
+    (3*N)^21 < s^62 := exponent_proof f
+
+#print power_bound
+#print axioms power_bound
+
+end Boomerang.Four
+
+
+
+
+
+namespace Boomerang.Four
+
+def signedGap (C E Y : ℝ) : ℝ :=
+  E^10 + 2*(C*E^8) - 5*(C^2*E^6) - 6*(C^3*E^4) - 23*(C^4*E^2)
+  - 4*(E^7*Y) - 6*(C*E^5*Y) + 10*(C^2*E^3*Y) + 6*(C^3*E*Y)
+  + 4*(E^4*Y^2) - 4*(C*E^2*Y^2) + C^2*Y^2
+
+set_option maxHeartbeats 900000 in
+theorem signed_product {C : ℝ} (hc : 0 < C) (E Y : ℝ) :
+    signedGap C E Y * signedGap C E (-Y) =
+      C^10 * gapPoly (E^2/C) (2+Y^2/C^3) := by
+  unfold signedGap gapPoly
+  field_simp
+  ring
+
+theorem signed_separation {C E u v : ℤ} (hc : 0 < C) (he : E ≠ 0)
+    (hu : 0 < u) (hv : 0 < v) (hd : u ≠ v)
+    (hs : ¬IsSquare (2*C)) (hm : u*v=C^3) :
+    1 ≤ |signedGap C E ((v:ℝ)-u)| := by
+  have h := separation hc he hu hv hd hs hm
+  have hc' : 0 < (C:ℝ) := by exact_mod_cast hc
+  have hm' : (u:ℝ)*v=(C:ℝ)^3 := by exact_mod_cast hm
+  have hj : ((u:ℝ)^2+v^2)/C^3 = 2+((v:ℝ)-u)^2/C^3 := by
+    field_simp
+    linear_combination 2*hm'
+  rw [hj,←abs_of_pos (pow_pos hc' 10),←abs_mul,←signed_product hc'] at h
+  have hne : signedGap C E ((v:ℝ)-u) ≠ 0 := by
+    intro h0
+    rw [h0,zero_mul,abs_zero] at h
+    norm_num at h
+  let Y := v-u
+  let m := E^10 + 2*(C*E^8) - 5*(C^2*E^6) - 6*(C^3*E^4) - 23*(C^4*E^2)
+    - 4*(E^7*Y) - 6*(C*E^5*Y) + 10*(C^2*E^3*Y) + 6*(C^3*E*Y)
+    + 4*(E^4*Y^2) - 4*(C*E^2*Y^2) + C^2*Y^2
+  have heq : signedGap C E ((v:ℝ)-u) = (m:ℝ) := by
+    dsimp [m,Y,signedGap]
+    push_cast
+    rfl
+  rw [heq] at hne ⊢
+  exact_mod_cast (Int.add_one_le_of_lt (abs_pos.mpr (show m ≠ 0 by exact_mod_cast hne)))
+
+theorem signed_scale (C E Y t : ℝ) :
+    signedGap (t^2*C) (t*E) (t^3*Y) = t^10 * signedGap C E Y := by
+  unfold signedGap
+  ring
+
+def signedCurve (q T : ℝ) : ℝ :=
+  4*T^2*q^2 - 4*T^2*q + T^2 - 4*T*q^3 - 6*T*q^2 + 10*T*q + 6*T +
+    q^4 + 2*q^3 - 5*q^2 - 6*q - 23
+
+lemma signedCurve_zero {w z : ℝ} (hz : z^2=w*(w+2)) :
+    signedCurve (compareQ w z) (w*z-w-1) = 0 := by
+  unfold signedCurve compareQ
+  ring_nf
+  simp only [show z^4 = (w*(w+2))^2 by rw [←hz]; ring,
+    show z^3 = (w*(w+2))*z by rw [←hz]; ring,hz]
+  ring
+
+lemma signed_reduce {C E Y q T : ℝ} (he : E^2=q*C) (hy : Y=E*C*T) :
+    signedGap C E Y = E^2*C^4*signedCurve q T := by
+  subst Y
+  unfold signedGap signedCurve
+  linear_combination (E^8 + (q+2)*C*E^6 + (q^2+2*q-5)*C^2*E^4 +
+    (q^3+2*q^2-5*q-6)*C^3*E^2 - 4*C*E^6*T - (4*q+6)*C^2*E^4*T +
+    (10-6*q-4*q^2)*C^3*E^2*T + 4*C^2*E^4*T^2 + (4*q-4)*C^3*E^2*T^2)*he
+
+set_option maxHeartbeats 900000 in
+theorem signed_comparison {a b t : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (he : t^2 = a^2+b^2) :
+    signedGap ((t+a)*(t+b)*(a*b)^2) ((t+a)*(t+b)*(a-b))
+      ((t+a)*(t+b)*(a^6*(t+a)-b^6*(t+b))) = 0 := by
+  let w := (a^2+b^2)/(a*b)
+  let z := (a+b)*t/(a*b)
+  have hz : z^2 = w*(w+2) := by
+    dsimp [w,z]
+    field_simp
+    grind only
+  have hq : ((t+a)*(t+b)*(a-b))^2 = compareQ w z * ((t+a)*(t+b)*(a*b)^2) := by
+    dsimp [compareQ,w,z]
+    field_simp
+    grind only
+  have hy : (t+a)*(t+b)*(a^6*(t+a)-b^6*(t+b)) =
+      (t+a)*(t+b)*(a-b)*((t+a)*(t+b)*(a*b)^2)*(w*z-w-1) := by
+    dsimp [w,z]
+    field_simp
+    grind only
+  rw [signed_reduce hq hy,signedCurve_zero hz,mul_zero]
+
+#print axioms signed_separation
+#print axioms signed_comparison
+
+
+set_option maxHeartbeats 800000 in
+private lemma gap_error {s δ C E Y D F Z : ℝ} (hs : 1 ≤ s) (hd : 0 ≤ δ)
+    (c : Box s δ C D 6 1) (e : Box s δ E F 3 1) (y : Box s δ Y Z 9 1) :
+    |signedGap C E Y - signedGap D F Z| ≤ 72*s^30*30*δ := by
+  have p1 := (e.pow hs hd 10).add ((c.mul (e.pow hs hd 8)).scale hs hd 2)
+  have p2 := p1.sub (((c.pow hs hd 2).mul (e.pow hs hd 6)).scale hs hd 5)
+  have p3 := p2.sub (((c.pow hs hd 3).mul (e.pow hs hd 4)).scale hs hd 6)
+  have p4 := p3.sub (((c.pow hs hd 4).mul (e.pow hs hd 2)).scale hs hd 23)
+  have p5 := p4.sub (((e.pow hs hd 7).mul y).scale hs hd 4)
+  have p6 := p5.sub (((c.mul (e.pow hs hd 5)).mul y).scale hs hd 6)
+  have p7 := p6.add ((((c.pow hs hd 2).mul (e.pow hs hd 3)).mul y).scale hs hd 10)
+  have p8 := p7.add ((((c.pow hs hd 3).mul e).mul y).scale hs hd 6)
+  have p9 := p8.add (((e.pow hs hd 4).mul (y.pow hs hd 2)).scale hs hd 4)
+  have p10 := p9.sub (((c.mul (e.pow hs hd 2)).mul (y.pow hs hd 2)).scale hs hd 4)
+  have top := (p10.add ((c.pow hs hd 2).mul (y.pow hs hd 2))).gap
+  unfold signedGap
+  norm_num at top
+  exact top
+
+private lemma Box.resize {s δ x y u v p : ℝ} {d m : ℕ} (h : Box s δ x y d m)
+    (hm : 0 < m) (hp : 0 ≤ p) (hk : p*m ≤ 1) (hx : u=p*x) (hy : v=p*y) :
+    Box s δ u v d 1 := by
+  subst u v
+  have red {a b : ℝ} (g : |a| ≤ m*b) : |p*a| ≤ b := by
+    rw [abs_mul,abs_of_nonneg hp]
+    have hb : 0 ≤ b := nonneg_of_mul_nonneg_right ((abs_nonneg _).trans g)
+      (by exact_mod_cast hm)
+    exact (mul_le_mul_of_nonneg_left g hp).trans (by nlinarith [mul_le_mul_of_nonneg_right hk hb])
+  constructor
+  · simpa using red h.fst
+  · simpa using red h.snd
+  · rw [←mul_sub]
+    simpa using red (a:=x-y) (b:=s^d*d*δ) (by linarith only [h.gap])
+
+#print axioms gap_error
+
+
+set_option maxHeartbeats 600000 in
+private lemma gap_pack {s δ a b h t L N U W : ℝ} (hs : 1 ≤ s) (hd : 0 ≤ δ)
+    (ha : Box s δ (2*a) (2*a) 1 1) (hb : Box s δ (2*b) (2*b) 1 1)
+    (hu : Box s δ (3*U/2) (3*W/2) 2 1)
+    (hr : Box s δ (2*(a-b+a*b/N)) (2*(a-b)) 1 1)
+    (hx : Box s δ ((h+a)*L) (t+a) 1 2) (hy : Box s δ ((h+b)/L) (t+b) 1 1) :
+    |signedGap (9*(U*(a*b)^2)) (3*(U*(a-b+a*b/N)))
+        (27*(U*(a^6*((h+a)*L)-b^6*((h+b)/L)))) -
+      signedGap (9*(W*(a*b)^2)) (3*(W*(a-b)))
+        (27*(W*(a^6*(t+a)-b^6*(t+b))))| ≤ 72*s^30*30*δ := by
+  apply gap_error hs hd
+  · apply (hu.mul ((ha.mul hb).pow hs hd 2)).resize (p:=9/24) (by decide)
+      (by norm_num) (by norm_num)
+    all_goals ring
+  · apply (hu.mul hr).resize (p:=1) (by decide) (by norm_num) (by norm_num)
+    all_goals ring
+  · have h1 := ((ha.pow hs hd 6).mul hx).sub ((hb.pow hs hd 6).mul hy)
+    apply (hu.mul h1).resize (p:=27/96) (by decide) (by norm_num) (by norm_num)
+    all_goals ring
+
+private lemma gap_lr {s N x z L : ℝ} (hs : 0 < s) (hn : 0 < N)
+    (hx : 0 ≤ x) (hx' : x ≤ s) (hz : 0 ≤ z) (hz' : z ≤ s)
+    (he : |x-z| ≤ s^2/N) (hl : 1 ≤ L) (hl' : L ≤ 2) (err : N*(L-1) ≤ 2*s) :
+    Box s (3*s/N) (x*L) z 1 2 ∧ Box s (3*s/N) (x/L) z 1 1 := by
+  have hL : 0 < L := by linarith
+  have h1 : x*L-x ≤ 2*s^2/N := by
+    rw [le_div_iff₀ hn]
+    nlinarith only [mul_le_mul_of_nonneg_left err hx,mul_le_mul_of_nonneg_left hx' hs.le]
+  have h2 : x ≤ x*L := by nlinarith
+  have h3 : x/L ≤ x := by rwa [div_le_iff₀ hL]
+  have h4 : x-x/L ≤ x*L-x := by
+    rw [sub_le_comm,le_div_iff₀ hL]
+    nlinarith only [mul_nonneg hx (sq_nonneg (L-1))]
+  have h5 : x*L ≤ 2*s := by nlinarith
+  have h6 : 0 ≤ x/L := by positivity
+  obtain ⟨he1,he2⟩ := abs_le.mp he
+  constructor <;> constructor
+  · rw [abs_of_nonneg (by positivity : 0 ≤ x*L)]
+    norm_num
+    exact h5
+  · rw [abs_of_nonneg hz]
+    norm_num
+    linarith
+  · norm_num
+    rw [show 2*s*(3*s/N)=6*(s^2/N) by ring]
+    apply abs_le.mpr
+    constructor <;> linarith only [h1,h2,he1,he2,show 2*s^2/N=2*(s^2/N) by ring]
+  · rw [abs_of_nonneg h6]
+    norm_num
+    exact h3.trans hx'
+  · simp [abs_of_nonneg hz,hz']
+  · norm_num
+    rw [show s*(3*s/N)=3*(s^2/N) by ring]
+    apply abs_le.mpr
+    constructor <;> linarith only [h1,h3,h4,he1,he2,show 2*s^2/N=2*(s^2/N) by ring]
+
+
+set_option maxHeartbeats 900000 in
+private lemma gap_dimensions {s N a b h t E U W : ℝ} (hs : 28 ≤ s) (hn : s^2 < N)
+    (ha : 1 ≤ a) (hb : 1 ≤ b) (hh : a < h) (hh' : b < h) (hsum : s=a+b+h)
+    (ht : 0 < t) (ht' : t^2=a^2+b^2) (he : E=h^2-a^2-b^2)
+    (hu : U=(h+a)*(h+b)) (hw : W=(t+a)*(t+b)) (eq : E*N=U*(a-b+a*b/N)) :
+    |h-t| ≤ s^2/N ∧ t+a ≤ s ∧ t+b ≤ s ∧
+    Box s (3*s/N) (3*U/2) (3*W/2) 2 1 ∧
+    Box s (3*s/N) (2*(a-b+a*b/N)) (2*(a-b)) 1 1 := by
+  have hs' : 0 < s := by linarith
+  have hn' := (sq_nonneg _).trans_lt hn
+  have ha' : 0 < a := by linarith
+  have hb' : 0 < b := by linarith
+  have hh0 := ha'.trans hh
+  have hp : 0 < U := by rw [hu]; positivity
+  have hp' : 0 < W := by rw [hw]; positivity
+  have hu' : U ≤ s^2 := by
+    rw [hu,hsum]; nlinarith
+  have hab : a*b ≤ s^2 := by rw [hsum]; nlinarith
+  have hx : 0 < a*b/N := by positivity
+  have hx' : a*b/N ≤ 1 := (div_le_one hn').mpr (hab.trans hn.le)
+  have hd : |2*(a-b+a*b/N)| ≤ s := abs_le.mpr ⟨by linarith,by linarith⟩
+  have he' : |E| *N ≤ s^3/2 := by
+    rw [←abs_of_pos hn',←abs_mul,eq,abs_mul,abs_of_pos hp]
+    have hd' : |a-b+a*b/N| ≤ s/2 := by
+      rw [abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)] at hd
+      linarith
+    nlinarith only [mul_le_mul hu' hd' (abs_nonneg _) (sq_nonneg s)]
+  have ht1 : a+b ≤ 2*t := by
+    by_contra! bad
+    nlinarith only [ht',sq_nonneg (a-b),mul_pos (sub_pos.mpr bad)
+      (show 0 < a+b+2*t by positivity)]
+  have hdif : |h-t| ≤ s^2/N := by
+    apply (le_div_iff₀ hn').mpr
+    apply le_of_mul_le_mul_left _ hs'
+    have id : |E| = |h-t| *(h+t) := by
+      rw [←abs_of_pos (by positivity : 0 < h+t),←abs_mul]
+      congr 1
+      linarith
+    rw [id] at he'
+    nlinarith only [he',mul_le_mul_of_nonneg_right (show s ≤ 2*(h+t) by linarith)
+      (mul_nonneg (abs_nonneg (h-t)) hn'.le)]
+  have he2 := abs_le.mp (hdif.trans ((div_le_one hn').mpr hn.le))
+  have ha1 : t+a ≤ s := by linarith
+  have hb1 : t+b ≤ s := by linarith
+  have hM : 3*U/2 ≤ s^2 := by
+    have he3 : E ≤ s/2 := by
+      apply (mul_le_mul_iff_left₀ hn').mp
+      nlinarith only [he',mul_le_mul_of_nonneg_right (le_abs_self E) hn'.le,
+        mul_le_mul_of_nonneg_left hn.le hs'.le]
+    have hI : 2*U = s^2+E := by rw [he,hu,hsum]; ring
+    nlinarith
+  have hm : 3*W/2 ≤ s^2 := by
+    have hI : 2*W=(a+b+t)^2 := by rw [hw]; nlinarith only [ht']
+    have h2 := pow_le_pow_left₀ (show 0 ≤ a+b+t by positivity)
+      (show a+b+t ≤ s+1 by linarith) 2
+    nlinarith only [hI,h2,hs,mul_nonneg (show 0 ≤ s-28 by linarith) hs'.le]
+  refine ⟨hdif,ha1,hb1,?_,?_⟩
+  · constructor
+    · simpa [abs_of_pos (by positivity : 0 < 3*U/2)] using hM
+    · simpa [abs_of_pos (by positivity : 0 < 3*W/2)] using hm
+    · have hdiff : |U-W| ≤ s^2/N*(2*s) := by
+        rw [show U-W=(h-t)*(h+t+a+b) by rw [hu,hw]; ring,abs_mul,
+          abs_of_pos (by positivity : 0<h+t+a+b)]
+        exact mul_le_mul hdif (by linarith) (by positivity) (by positivity)
+      rw [show 3*U/2-3*W/2=3/2*(U-W) by ring,abs_mul,
+        abs_of_pos (by norm_num : (0:ℝ)<3/2)]
+      norm_num
+      rw [show s^2*2*(3*s/N)=3*(s^2/N*(2*s)) by ring]
+      linarith only [hdiff,abs_nonneg (U-W)]
+  · constructor
+    · simpa using hd
+    · have hd0 : |2*(a-b)| ≤ s := abs_le.mpr ⟨by linarith,by linarith⟩
+      simpa using hd0
+    · rw [show 2*(a-b+a*b/N)-2*(a-b)=2*(a*b/N) by ring,abs_of_pos (by positivity)]
+      norm_num
+      field_simp
+      nlinarith only [hab,sq_nonneg s]
+
+
+set_option maxHeartbeats 600000 in
+private lemma gap_div {N a b h C L U u v : ℝ} (hn : 0 < N)
+    (ha : 0 < a) (hb : 0 < b) (hh : 0 < h) (hl : 0 < L)
+    (hu : U=(h+a)*(h+b)) (eq : U*(a*b)^2 = N^2*C)
+    (hA : C^2*((h-a)*N-a*h) = a^4*u)
+    (hD : C^2*((h-b)*N+b*h) = b^4*v)
+    (hx : (h+a)*((h-a)*N-a*h)*L = b^2*N)
+    (hy : (h+b)*((h-b)*N+b*h) = a^2*N*L) :
+    N^3*(v-u)=U*(a^6*((h+a)*L)-b^6*((h+b)/L)) := by
+  have hc : C=U*(a*b)^2/N^2 := (eq_div_iff (by positivity)).mpr (by linarith)
+  have hd : (h-b)*N+b*h=a^2*N*L/(h+b) := (eq_div_iff (by positivity)).mpr
+    (by rw [mul_comm]; exact hy)
+  have ha1 : (h-a)*N-a*h=b^2*N/((h+a)*L) := (eq_div_iff (by positivity)).mpr
+    (by linear_combination hx)
+  have hdv : v=C^2*((h-b)*N+b*h)/b^4 := (eq_div_iff (by positivity)).mpr (by linarith)
+  have hau : u=C^2*((h-a)*N-a*h)/a^4 := (eq_div_iff (by positivity)).mpr (by linarith)
+  rw [hdv,hau,hc,hd,ha1,hu]
+  field_simp
+
+private lemma shared_core {a b N E U G S : ℤ} (hg : 0 < G) (hs : 0 < S)
+    (ha : G ∣ a) (hb : G ∣ b) (he : S ∣ E) (hu : S ∣ U)
+    (hr : E*N^2 = U*((a-b)*N+a*b)) :
+    G*S ∣ E*N-U*(a-b) := by
+  obtain ⟨i,hi⟩ := ha
+  obtain ⟨j,hj⟩ := hb
+  obtain ⟨e,he⟩ := he
+  obtain ⟨w,hw⟩ := hu
+  rw [hi,hj,he,hw,mul_assoc,mul_assoc S] at hr
+  have h := mul_left_cancel₀ hs.ne' hr
+  have hz : G ∣ e*N := by
+    apply integer_root (t:=w*(i-j)) (k:=w*e*i*j) hg
+    linear_combination e*h
+  obtain ⟨k,hk⟩ := hz
+  refine ⟨k-w*(i-j),?_⟩
+  rw [hi,hj,he,hw]
+  linear_combination S*hk
+
+private lemma shared_eval {a b h N C E P u A D T k : ℤ} (ha : 0 < a)
+    (hp : C*N=P*(a*b)) (hd : C=E*(a*b)-(a-b)*P)
+    (hA : A=(h-a)*N-a*h) (hu : C^2*A=a^4*u)
+    (heq : A*(C*D)=(a*b)^4) (ht : C+k*D=a^2*T) :
+    u=((h-b)*P-h*E*b)*T-k*b^4 := by
+  have hz : C*A=a^2*((h-b)*P-h*E*b) := by
+    rw [hA]
+    linear_combination (h-a)*hp-a*h*hd
+  apply mul_left_cancel₀ (pow_ne_zero 4 ha.ne')
+  linear_combination -hu+C*A*ht-k*heq+a^2*T*hz
+
+private lemma shared_dvd {a b x y s h E P u T G S : ℤ}
+    (hxy : S ∣ x*y) (hss : S ∣ s^2) (he : S ∣ E)
+    (ha : G ∣ a) (hb : G ∣ b) (hbs : b=s-x) (hp : G*S ∣ P)
+    (hu : u=((h-b)*P-h*E*b)*T-(a-b)*y*b^4) : G*S ∣ u := by
+  have hd : S ∣ y*b^2 := by
+    rw [hbs, show y*(s-x)^2=y*s^2+(x-2*s)*(x*y) by ring]
+    exact dvd_add (dvd_mul_of_dvd_right hss _) (dvd_mul_of_dvd_right hxy _)
+  have hb' : G*S ∣ h*E*b := by
+    rw [show h*E*b=h*(b*E) by ring]
+    exact dvd_mul_of_dvd_right (mul_dvd_mul hb he) _
+  rw [hu, show (a-b)*y*b^4=((a-b)*(y*b^2))*b^2 by ring]
+  exact dvd_sub (dvd_mul_of_dvd_left (dvd_sub (dvd_mul_of_dvd_right hp _) hb') _)
+    (dvd_mul_of_dvd_left (mul_dvd_mul (dvd_sub ha hb) hd) _)
+
+set_option maxHeartbeats 1400000 in
+/-- Common factors of the lengths force common factors of the endpoint divisors. -/
+theorem shared_factors {N s x y C u v G S : ℤ} (f : Four N s x y)
+    (hi : x*y*((s-x)*(s-y))^2=N^2*C)
+    (hA : C^2*((x-2*(s-y))*N-(s-y)*(x+y-s)) = (s-y)^4*u)
+    (hD : C^2*((y-2*(s-x))*N+(s-x)*(x+y-s)) = (s-x)^4*v)
+    (hg : 0 < G) (hs : 0 < S) (ga : G ∣ s-y) (gb : G ∣ s-x)
+    (su : S ∣ x*y) (ss : S ∣ s^2) :
+    G*S ∣ (2*x*y-s^2)*N-x*y*(x-y) ∧ G^2*S ∣ C ∧ G*S ∣ u ∧ G*S ∣ v := by
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  let U := x*y
+  let P := E*N-U*(a-b)
+  let A := (h-a)*N-a*h
+  let D := (h-b)*N+b*h
+  have hn := (sq_nonneg _).trans_lt f.large
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have hd : a-b = x-y := by dsimp [a,b]; ring
+  have hV : U*(a*b)^2=N^2*C := by dsimp [a,b,U]; rwa [mul_comm (s-y)]
+  have hr : E*N^2=U*((a-b)*N+a*b) := by dsimp [a,b,E,U]; linear_combination f.eqn
+  have hA' : C^2*A=a^4*u := by dsimp [A,a,h]; linear_combination hA
+  have hD' : C^2*D=b^4*v := by dsimp [D,b,h]; linear_combination hD
+  have hc : C=E*(a*b)-(a-b)*P := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn.ne')
+    dsimp [P]
+    linear_combination -hV-(a*b-(a-b)*N)*hr
+  have hp : C*N=P*(a*b) := by
+    apply mul_left_cancel₀ hn.ne'
+    dsimp [P]
+    linear_combination -(a*b)*hr-hV
+  have heq : A*(C*D)=(a*b)^4 := by
+    have he : U*(A*D)=(a*b)^2*N^2 := by
+      dsimp [U,A,D,a,b,h]
+      linear_combination (x+y-s)^2*f.eqn
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn.ne')
+    linear_combination -(A*D)*hV+(a*b)^2*he
+  have he : S ∣ E := by
+    dsimp [E]
+    rw [mul_assoc]
+    exact dvd_sub (dvd_mul_of_dvd_right su _) ss
+  have sp : G*S ∣ P := shared_core hg hs ga gb he su hr
+  refine ⟨by rw [←hd]; exact sp,?_,?_,?_⟩
+  · rw [hc]
+    have gg : G^2 ∣ a*b := by rw [sq]; exact mul_dvd_mul ga gb
+    exact dvd_sub (by rw [mul_comm E]; exact mul_dvd_mul gg he)
+      (by rw [sq,mul_assoc G]; exact mul_dvd_mul (dvd_sub ga gb) sp)
+  · apply shared_dvd (h:=h) (T:=E+(a-b)*(N+s)) su ss he ga gb rfl sp
+    apply shared_eval ha hp hc rfl hA' heq
+    rw [hc]
+    dsimp [D,h,E,P,U,a,b]
+    ring
+  · apply dvd_neg.mp
+    apply shared_dvd (h:=h) (T:=E+(a-b)*(N-s)) (by rw [mul_comm]; exact su)
+      ss he gb ga rfl (dvd_neg.mpr sp)
+    have heq' : D*(C*A)=(b*a)^4 := by rw [mul_comm b a,←heq]; ring
+    have hu := shared_eval (N:=-N) (C:=C) (P:=-P) (E:=E) (A:=-D) (h:=h)
+      (a:=b) (b:=a) (D:=-A) (k:=(b-a)*x) (T:=E+(a-b)*(N-s)) (u:=-v)
+      hb (by linear_combination -hp) (by linear_combination hc)
+      (by dsimp [D]; ring) (by linear_combination -hD')
+      (by linear_combination heq') (by
+        rw [hc]
+        dsimp [A,h,E,P,U,a,b]
+        ring)
+    exact hu
+
+#print shared_factors
+#print axioms shared_factors
+
+private lemma signed_shared {C E u v S : ℤ} (hc : S ∣ C)
+    (he : S ∣ E) (hu : S ∣ u) (hv : S ∣ v)
+    (sep : 1 ≤ |signedGap C E ((v:ℝ)-u)|) :
+    (S:ℝ)^4 ≤ |signedGap C E ((v:ℝ)-u)| := by
+  obtain ⟨c,hc⟩ := hc
+  obtain ⟨e,he⟩ := he
+  obtain ⟨t,ht⟩ := dvd_sub hv hu
+  let m := S^6*e^10+2*S^5*c*e^8-5*S^4*c^2*e^6-6*S^3*c^3*e^4-23*S^2*c^4*e^2
+    -4*S^4*e^7*t-6*S^3*c*e^5*t+10*S^2*c^2*e^3*t+6*S*c^3*e*t
+    +4*S^2*e^4*t^2-4*S*c*e^2*t^2+c^2*t^2
+  have hi : signedGap C E ((v:ℝ)-u)=(S:ℝ)^4*(m:ℝ) := by
+    rw [← Int.cast_sub,ht,hc,he]
+    dsimp [signedGap,m]
+    push_cast
+    ring
+  rw [hi,abs_mul,abs_of_nonneg (show 0 ≤ (S:ℝ)^4 by positivity)] at sep ⊢
+  have hm : m ≠ 0 := by
+    intro bad
+    rw [bad] at sep
+    norm_num at sep
+  have hm' : 1 ≤ |(m:ℝ)| := by exact_mod_cast Int.add_one_le_of_lt (abs_pos.mpr hm)
+  exact le_mul_of_one_le_right (by positivity) hm'
+
+private lemma gap_final {s N C E Y J : ℝ} (hn : 0 < N) (hj : 0 < J)
+    (lo : J ≤ |signedGap C E Y|)
+    (hi : |signedGap ((3*N)^2*C) (3*N*E) ((3*N)^3*Y)| ≤ 72*s^30*30*(3*s/N)) :
+    9*N^11*J < s^31 := by
+  rw [signed_scale,abs_mul,abs_of_pos (by positivity : 0 < (3*N)^10)] at hi
+  have h1 : (3*N)^10*J ≤ 72*s^30*30*(3*s/N) := by
+    linarith only [hi,mul_le_mul_of_nonneg_left lo (show 0 ≤ (3*N)^10 by positivity)]
+  field_simp at h1
+  linarith only [h1,mul_pos (pow_pos hn 11) hj]
+
+
+set_option maxHeartbeats 1100000 in
+private theorem signed_transfer {s N C a b h E U u v J : ℝ} (hs : 28 ≤ s) (hn : s^2 < N)
+    (ha : 1 ≤ a) (hb : 1 ≤ b) (hh : a < h) (hh' : b < h)
+    (hsum : s = a+b+h) (he : E = h^2-a^2-b^2)
+    (hu : U = (h+a)*(h+b)) (eq : U*(a*b)^2 = N^2*C)
+    (hr : E*N^2=U*((a-b)*N+a*b))
+    (hA : C^2*((h-a)*N-a*h) = a^4*u)
+    (hD : C^2*((h-b)*N+b*h) = b^4*v)
+    (hj : 0 < J) (hgap : J ≤ |signedGap C E (v-u)|) :
+    9*N^11*J < s^31 := by
+  have hs' : 0 < s := by linarith
+  have hn' := (sq_nonneg _).trans_lt hn
+  have ha' : 0 < a := by linarith
+  have hb' : 0 < b := by linarith
+  have hh0 := ha'.trans hh
+  obtain ⟨L,hl,hl',hlm,hx,hy⟩ := Geometry.multiplier ha' hb' hh hh' (by linarith)
+    (by rwa [←hsum]) he hu hr
+  rw [←hsum] at hlm
+  let t := Real.sqrt (a^2+b^2)
+  let W := (t+a)*(t+b)
+  have ht : 0 < t := by dsimp [t]; positivity
+  have ht' : t^2=a^2+b^2 := Real.sq_sqrt (by positivity)
+  have he' : E*N=U*(a-b+a*b/N) := by field_simp; linarith only [hr]
+  obtain ⟨hd,hta,htb,hU,hd'⟩ := gap_dimensions (W:=W) hs hn ha hb hh hh' hsum ht ht' he hu rfl he'
+  have h1 := (gap_lr hs' hn' (show 0 ≤ h+a by positivity) (by linarith)
+    (show 0 ≤ t+a by positivity) hta (by simpa using hd) hl hl' hlm).1
+  have h2 := (gap_lr hs' hn' (show 0 ≤ h+b by positivity) (by linarith)
+    (show 0 ≤ t+b by positivity) htb (by simpa using hd) hl hl' hlm).2
+  have h3 : Box s (3*s/N) (2*a) (2*a) 1 1 := by
+    constructor <;> norm_num [abs_of_pos ha'] <;> first | positivity | linarith
+  have h4 : Box s (3*s/N) (2*b) (2*b) 1 1 := by
+    constructor <;> norm_num [abs_of_pos hb'] <;> first | positivity | linarith
+  have hi := gap_pack (by linarith) (by positivity) h3 h4 hU hd' h1 h2
+  have hzero : signedGap (9*(W*(a*b)^2)) (3*(W*(a-b)))
+      (27*(W*(a^6*(t+a)-b^6*(t+b)))) = 0 := by
+    have j := signed_scale (W*(a*b)^2) (W*(a-b)) (W*(a^6*(t+a)-b^6*(t+b))) 3
+    rw [show signedGap (W*(a*b)^2) (W*(a-b)) (W*(a^6*(t+a)-b^6*(t+b)))=0
+      from signed_comparison ha' hb' ht',mul_zero] at j
+    norm_num at j
+    exact j
+  have hY := gap_div hn' ha' hb' hh0 (show 0 < L by linarith) hu eq hA hD hx hy
+  rw [hzero,sub_zero,eq,←he',←hY] at hi
+  apply gap_final hn' hj hgap
+  rw [show (3*N)^2*C=9*(N^2*C) by ring,show 3*N*E=3*(E*N) by ring,
+    show (3*N)^3*(v-u)=27*(N^3*(v-u)) by ring]
+  exact hi
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 1400000 in
+theorem signed_shared_bound {N s x y S : ℤ} (f : Four N s x y)
+    (hS : 0 < S) (su : S ∣ x*y) (ss : S ∣ s^2) :
+    9*N^11*S^4 < s^31 := by
+  obtain ⟨C,hc,hi,_,_,u,v,hu,hv,hm,hA,hD⟩ := f.outer_index
+  obtain ⟨hs,_,_,_,_,_⟩ := f.size
+  obtain ⟨hx,hy,_,_⟩ := f.outer_growth
+  obtain ⟨he,ht⟩ := f.thin
+  have hs28 : 28 ≤ s := by
+    by_contra! bad
+    nlinarith only [mul_le_mul_of_nonneg_right bad.le (sq_nonneg s),f.cubic28,f.large]
+  have hns := nonsquare f hi
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  let U := x*y
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have hh : a < h := by dsimp [a,h]; omega
+  have hh' : b < h := by dsimp [b,h]; omega
+  have hsum : s = a+b+h := by dsimp [a,b,h]; ring
+  have hx' : x = h+a := by dsimp [a,h]; ring
+  have hy' : y = h+b := by dsimp [b,h]; ring
+  have hE : E = h^2-a^2-b^2 := by dsimp [a,b,h,E]; ring
+  have hUd : U = (h+a)*(h+b) := by rw [←hx',←hy']
+  have hlen : s^2 < N := f.large
+  have heq : U*(a*b)^2=N^2*C := by dsimp [U,a,b]; rwa [mul_comm (s-y)]
+  have hr : E*N^2=U*((a-b)*N+a*b) := by
+    dsimp [E,U,a,b]
+    linear_combination f.eqn
+  have hd : a-b=x-y := by dsimp [a,b]; ring
+  have hne : a ≠ b := by
+    intro hab
+    rw [←hd,hab,sub_self,abs_zero] at ht
+    omega
+  have hA' : C^2*((h-a)*N-a*h)=a^4*u := by
+    dsimp [a,h]
+    linear_combination hA
+  have hD' : C^2*((h-b)*N+b*h)=b^4*v := by
+    dsimp [b,h]
+    linear_combination hD
+  have huv := distinct_factors ha hb (ha.trans hh) (show (a+b+h)^2 < N by rwa [←hsum])
+    hc hu hne hA' hD'
+  have hsep := signed_separation hc (show E ≠ 0 from abs_pos.mp he) hu hv huv hns hm
+  obtain ⟨_,sc,uu,vv⟩ := f.shared_factors hi hA hD (show (0:ℤ)<1 by decide) hS
+    (one_dvd _) (one_dvd _) su ss
+  simp only [one_pow,one_mul] at sc uu vv
+  have se : S ∣ E := by
+    dsimp [E]
+    rw [mul_assoc]
+    exact dvd_sub (dvd_mul_of_dvd_right su _) ss
+  have hreal : 9*(N:ℝ)^11*(S:ℝ)^4 < (s:ℝ)^31 := by
+    apply signed_transfer (C:=(C:ℝ)) (a:=(a:ℝ)) (b:=(b:ℝ)) (N:=(N:ℝ)) (U:=(U:ℝ))
+      (h:=(h:ℝ)) (E:=(E:ℝ)) (u:=(u:ℝ)) (v:=(v:ℝ))
+    · exact_mod_cast hs28
+    · exact_mod_cast hlen
+    · exact_mod_cast (show 1 ≤ a by omega)
+    · exact_mod_cast (show 1 ≤ b by omega)
+    · exact_mod_cast hh
+    · exact_mod_cast hh'
+    · exact_mod_cast hsum
+    · exact_mod_cast hE
+    · exact_mod_cast hUd
+    · exact_mod_cast heq
+    · exact_mod_cast hr
+    · exact_mod_cast hA'
+    · exact_mod_cast hD'
+    · positivity
+    · exact signed_shared sc se uu vv hsep
+  exact_mod_cast hreal
+
+#print signed_shared_bound
+#print axioms signed_shared_bound
+
+theorem signed_bound {N s x y : ℤ} (f : Four N s x y) :
+    9*N^11 < s^31 := by
+  simpa using f.signed_shared_bound (S:=1) (by decide) (one_dvd _) (one_dvd _)
+
+#print signed_bound
+#print axioms signed_bound
+
+end Boomerang.Four
+
+namespace Boomerang.Four
+
+set_option maxRecDepth 8000 in
+theorem common_exponent {N s x y g : ℤ} (h : Four N s x y) (hg : 0 < g)
+    (hn : g ∣ N) (hs : g ∣ s) (hx : g ∣ x) (hy : g ∣ y) :
+    (3*N)^21*g^41 < s^62 := by
+  obtain ⟨N',rfl⟩ := hn
+  obtain ⟨s',rfl⟩ := hs
+  obtain ⟨x',rfl⟩ := hx
+  obtain ⟨y',rfl⟩ := hy
+  have ht := (descale hg h).power_bound
+  rw [mul_pow g s',show (3*(g*N'))^21*g^41=g^62*(3*N')^21 by ring]
+  exact mul_lt_mul_of_pos_left ht (pow_pos hg _)
+
+#print common_exponent
+#print axioms common_exponent
+
+set_option maxRecDepth 8000 in
+theorem common_signed {N s x y g : ℤ} (h : Four N s x y) (hg : 0 < g)
+    (hn : g ∣ N) (hs : g ∣ s) (hx : g ∣ x) (hy : g ∣ y) :
+    9*N^11*g^20 < s^31 := by
+  obtain ⟨N',rfl⟩ := hn
+  obtain ⟨s',rfl⟩ := hs
+  obtain ⟨x',rfl⟩ := hx
+  obtain ⟨y',rfl⟩ := hy
+  have ht := (descale hg h).signed_bound
+  rw [mul_pow g s',show 9*(g*N')^11*g^20=g^31*(9*N'^11) by ring]
+  exact mul_lt_mul_of_pos_left ht (pow_pos hg _)
+
+#print common_signed
+#print axioms common_signed
+end Boomerang.Four
+
+namespace Boomerang.Projection
+variable {p q e m b : ℕ}
+
+set_option maxRecDepth 8000 in
+private theorem four_scales (hp : p.Prime) (hq : q=p^e) (hm : 0 < m)
+    (form : b = m*q ∨ b+1 = m*q)
+    (rs : List ℕ) (ne : rs ≠ []) (len : rs.length ≤ 4)
+    (pos : ∀ i ∈ rs, 0 < i)
+    (bal : (totals rs).1 = (totals rs).2) (small : (totals rs).1 < b)
+    (ret : Boomerang.value (b*(b+1)) rs = 1) :
+    ∃ g D : ℕ, 0 < g ∧ 0 < D ∧ g*D=q ∧ D ≤ (2*m)^3 ∧
+      (3*(b*(b+1)))^21*g^41 < b^62 ∧ 9*(b*(b+1))^11*g^20 < b^31 := by
+  have hb : 0 < b := by omega
+  have hq0 := show 0 < q from hq.symm ▸ pow_pos hp.pos e
+  have hsq : (totals rs).1^2 < b*(b+1) := by nlinarith
+  obtain ⟨r,hr,hmax⟩ := Finset.exists_max_image rs.toFinset (den q) (by simpa using ne)
+  let g := r.gcd q
+  let D := den q r
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right r hq0
+  have hgd : g*D=q := Nat.mul_div_cancel' (Nat.gcd_dvd_right r q)
+  have hgq : g ∣ q := Nat.gcd_dvd_right _ _
+  have hgn : g ∣ b*(b+1) := by
+    apply hgq.trans
+    rcases form with h|h
+    · exact dvd_mul_of_dvd_left (by rw [h]; exact dvd_mul_left _ _) _
+    · exact dvd_mul_of_dvd_right (by rw [h]; exact dvd_mul_left _ _) _
+  have hd (i : ℕ) (hi : i ∈ rs) : g ∣ i := by
+    have hc : g ≤ i.gcd q := le_of_not_gt (fun h =>
+      (not_lt.mpr (hmax i (List.mem_toFinset.mpr hi))) ((gcd_drop hq0 r i).mpr h))
+    exact (chain_dvd hp (hq ▸ hgq) (show i.gcd q ∣ p^e by
+      rw [← hq]; exact Nat.gcd_dvd_right _ _) hc).trans (Nat.gcd_dvd_left _ _)
+  have hbound := pronic_denominator hp hq hm form rs pos bal small ret r (List.mem_toFinset.mp hr)
+  obtain ⟨a,x,y,c,rfl,hf,_⟩ := Boomerang.small_return (n:=b*(b+1)) rs ne len pos
+    ⟨bal,hsq⟩ ret
+  norm_num at hbound
+  have h1 : D ≤ (2*m)^3 := hbound
+  have h2 : x+c < b := by simp [totals] at small bal; omega
+  have hx := hd x (by simp)
+  have hy := hd y (by simp)
+  have hc := hd c (by simp)
+  have hs := dvd_add hx hc
+  refine ⟨g,D,hg,den_pos hq0 r,hgd,h1,?_,?_⟩
+  · apply lt_trans _ (Nat.pow_lt_pow_left h2 (by decide : (62:ℕ) ≠ 0))
+    exact_mod_cast hf.common_exponent (g:=(g:ℤ)) (by exact_mod_cast hg)
+      (by exact_mod_cast hgn) (by exact_mod_cast hs) (by exact_mod_cast hx) (by exact_mod_cast hy)
+  · apply lt_trans _ (Nat.pow_lt_pow_left h2 (by decide : (31:ℕ) ≠ 0))
+    exact_mod_cast hf.common_signed (g:=(g:ℤ)) (by exact_mod_cast hg)
+      (by exact_mod_cast hgn) (by exact_mod_cast hs) (by exact_mod_cast hx) (by exact_mod_cast hy)
+
+set_option maxRecDepth 8000 in
+theorem four_cofactor_exponent (hp : p.Prime) (hq : q=p^e) (hm : 0 < m)
+    (form : b = m*q ∨ b+1 = m*q)
+    (rs : List ℕ) (ne : rs ≠ []) (len : rs.length ≤ 4)
+    (pos : ∀ i ∈ rs, 0 < i)
+    (bal : (totals rs).1 = (totals rs).2) (small : (totals rs).1 < b)
+    (ret : Boomerang.value (b*(b+1)) rs = 1) :
+    (3*q)^21 < 2^123*m^143 := by
+  have hb : 0 < b := by omega
+  obtain ⟨g,D,hg,hD,hgd,h1,h3,_⟩ := four_scales hp hq hm form rs ne len pos bal small ret
+  have h4 : 3^21*g^41 < b^20 := by
+    apply lt_of_mul_lt_mul_left _ (pow_pos hb 42).le
+    calc
+      b^42*(3^21*g^41) = (3*b^2)^21*g^41 := by ring
+      _ ≤ (3*(b*(b+1)))^21*g^41 :=
+        Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by nlinarith) 21)
+      _ < b^62 := h3
+      _ = b^42*b^20 := by ring
+  have h5 : (3*g)^21 < (m*D)^20 := by
+    apply lt_of_mul_lt_mul_left _ (pow_pos hg 20).le
+    calc
+      g^20*(3*g)^21 = 3^21*g^41 := by ring
+      _ < b^20 := h4
+      _ ≤ (m*q)^20 := Nat.pow_le_pow_left (by omega) 20
+      _ = g^20*(m*D)^20 := by rw [← hgd]; ring
+  calc
+    (3*q)^21 = (3*g)^21*D^21 := by rw [← hgd]; ring
+    _ < (m*D)^20*D^21 := Nat.mul_lt_mul_of_pos_right h5 (pow_pos hD _)
+    _ = m^20*D^41 := by ring
+    _ ≤ m^20*((2*m)^3)^41 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h1 _)
+    _ = 2^123*m^143 := by ring
+
+#print four_cofactor_exponent
+#print axioms four_cofactor_exponent
+
+set_option maxRecDepth 8000 in
+theorem four_signed_cofactor (hp : p.Prime) (hq : q=p^e) (hm : 0 < m)
+    (form : b = m*q ∨ b+1 = m*q)
+    (rs : List ℕ) (ne : rs ≠ []) (len : rs.length ≤ 4)
+    (pos : ∀ i ∈ rs, 0 < i)
+    (bal : (totals rs).1 = (totals rs).2) (small : (totals rs).1 < b)
+    (ret : Boomerang.value (b*(b+1)) rs = 1) :
+    9*q^11 < 2^60*m^69 := by
+  have hb : 0 < b := by omega
+  obtain ⟨g,D,hg,hD,hgd,h1,_,h3⟩ := four_scales hp hq hm form rs ne len pos bal small ret
+  have h4 : 9*g^20 < b^9 := by
+    apply lt_of_mul_lt_mul_left _ (pow_pos hb 22).le
+    calc
+      b^22*(9*g^20) = 9*(b^2)^11*g^20 := by ring
+      _ ≤ 9*(b*(b+1))^11*g^20 := Nat.mul_le_mul_right _
+        (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by nlinarith) 11))
+      _ < b^31 := h3
+      _ = b^22*b^9 := by ring
+  have h5 : 9*g^11 < (m*D)^9 := by
+    apply lt_of_mul_lt_mul_left _ (pow_pos hg 9).le
+    calc
+      g^9*(9*g^11) = 9*g^20 := by ring
+      _ < b^9 := h4
+      _ ≤ (m*q)^9 := Nat.pow_le_pow_left (by omega) 9
+      _ = g^9*(m*D)^9 := by rw [← hgd]; ring
+  calc
+    9*q^11 = 9*g^11*D^11 := by rw [← hgd]; ring
+    _ < (m*D)^9*D^11 := Nat.mul_lt_mul_of_pos_right h5 (pow_pos hD _)
+    _ = m^9*D^20 := by ring
+    _ ≤ m^9*((2*m)^3)^20 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h1 _)
+    _ = 2^60*m^69 := by ring
+
+#print four_signed_cofactor
+#print axioms four_signed_cofactor
+end Boomerang.Projection
+
+
+namespace Boomerang.Four
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2000000 in
+private theorem jet_residual (w h V C : ℤ) :
+    let E := h^2-w^2+2*V
+    let U := h^2+w*h+V
+    let F := h*w*(w^2-2*V)-V*(w^2-V)
+    let G := h*w*(w^2-3*V)
+    let Q := (E*V-C)^2-C*U*(w^2-4*V)
+    V^3*(C*(w^2-4*V)*(h+w)^2+2*E*(h+w)*(h-w)*(E*V-C)+U*E^2*(h-w)^2
+      -(2*C^2+C*E^2+E^4))+ E*(C*(E*V-C)*F+C^2*G) =
+      (-2*V^3+E*(G-F))*Q := by
+  dsimp
+  ring
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2000000 in
+private theorem jet_root {w h V C E U d P Y : ℤ}
+    (hV : 0 < V) (he : E = h^2-w^2+2*V) (hu : U = h^2+w*h+V)
+    (hd : d^2 = w^2-4*V) (hp : P^2 = U*C) (ht : d*P = E*V-C)
+    (hy : V^3*Y = C*(E*V-C)*(h*w*(w^2-2*V)-V*(w^2-V))+C^2*(h*w*(w^2-3*V))) :
+    (C*d*(h+w)+P*E*(h-w))^2 = C*(2*C^2+C*E^2+E^4-E*Y) := by
+  have ht' : (E*V-C)^2-C*U*(w^2-4*V) = 0 := by
+    rw [← ht, ← hd, mul_pow, hp]
+    ring
+  have e := jet_residual w h V C
+  dsimp only at e
+  rw [← he, ← hu, ht', mul_zero, ← hy] at e
+  rw [← hd, ← ht] at e
+  apply mul_left_cancel₀ (pow_ne_zero 3 hV.ne')
+  linear_combination C*e + V^3*E^2*(h-w)^2*hp
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 1800000 in
+private theorem jet_equality {a b h N C E U u v : ℤ}
+    (hn : 0 < N) (hv : 0 < a*b) (he : E = h^2-(a+b)^2+2*(a*b))
+    (hu : U = h^2+(a+b)*h+a*b)
+    (hf : E*N^2 = U*((a-b)*N+a*b))
+    (hc : U*(a*b)^2 = N^2*C)
+    (ha : C^2*((h-a)*N-a*h) = a^4*u)
+    (hb : C^2*((h-b)*N+b*h) = b^4*v) :
+    (C*(a-b)*(h+(a+b))+(E*N-U*(a-b))*E*(h-(a+b)))^2 =
+      C*(2*C^2+C*E^2+E^4-E*(v-u)) := by
+  let P := E*N-U*(a-b)
+  let V := a*b
+  have hpn : P*N=U*V := by
+    dsimp [P,V]
+    linear_combination hf
+  have hpv : P*V=C*N := by
+    apply mul_left_cancel₀ hn.ne'
+    linear_combination V*hpn + hc
+  have hpp : P^2=U*C := by
+    apply mul_left_cancel₀ hn.ne'
+    linear_combination P*hpn + U*hpv
+  have hpt : (a-b)*P=E*V-C := by
+    apply mul_left_cancel₀ hn.ne'
+    have pe : P=E*N-U*(a-b) := rfl
+    linear_combination (a-b)*hpn + V*pe - hpv
+  have hy : V^3*(v-u) =
+      C*(E*V-C)*(h*(a+b)*((a+b)^2-2*V)-V*((a+b)^2-V))+
+      C^2*(h*(a+b)*((a+b)^2-3*V)) := by
+    rw [← hpt]
+    apply mul_left_cancel₀ hv.ne'
+    dsimp only [V] at *
+    linear_combination b^4*ha - a^4*hb -
+      C*(a-b)*(h*(a+b)*((a+b)^2-2*(a*b))-(a*b)*((a+b)^2-(a*b)))*hpv
+  have hh := jet_root hv he hu (show (a-b)^2=(a+b)^2-4*(a*b) by ring) hpp hpt hy
+  exact hh
+
+/-- A square obstruction on the signed difference of the endpoint divisors. -/
+theorem outer_square {N s x y C u v : ℤ} (f : Four N s x y)
+    (hi : x*y*((s-x)*(s-y))^2 = N^2*C)
+    (ha : C^2*((x-2*(s-y))*N-(s-y)*(x+y-s)) = (s-y)^4*u)
+    (hb : C^2*((y-2*(s-x))*N+(s-x)*(x+y-s)) = (s-x)^4*v) :
+    let E := 2*x*y-s^2
+    IsSquare (C*(2*C^2+C*E^2+E^4-E*(v-u))) := by
+  obtain ⟨_,hn,_,_,_,_⟩ := f.size
+  have hv : 0 < (s-y)*(s-x) := mul_pos (sub_pos.mpr f.ys) (sub_pos.mpr f.xs)
+  have he := jet_equality (h:=x+y-s) (U:=x*y) (C:=C) (E:=2*x*y-s^2) (u:=u) (v:=v)
+    hn hv (by ring) (by ring) (by linear_combination f.eqn) (by linear_combination hi)
+    (by linear_combination ha) (by linear_combination hb)
+  exact ⟨_,he.symm.trans (pow_two _)⟩
+
+#print outer_square
+#print axioms outer_square
+
+end Boomerang.Four
+
+
+namespace Boomerang.Four
+
+
+
+private theorem odd_quotient {p a b h N E U : ℤ} (hp : p%2=1)
+    (hf : E*N^2 = U*((a-b)*N+a*b))
+    (hc : p=E*(a*b-(a-b)*N)+U*(a-b)^2)
+    (he : E=h^2-(a+b)^2+2*(a*b))
+    (hu : U=h^2+(a+b)*h+a*b) :
+    E%8=7 := by
+  have check : ∀ a b h N : ZMod 2,
+      let E := h^2-(a+b)^2+2*(a*b)
+      let U := h^2+(a+b)*h+a*b
+      E*N^2 = U*((a-b)*N+a*b) →
+      1=E*(a*b-(a-b)*N)+U*(a-b)^2 →
+      a=1 ∧ b=1 ∧ h=1 := by decide
+  have hpp : (p:ZMod 2)=1 := by
+    apply sub_eq_zero.mp
+    rw [← Int.cast_one, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    omega
+  have hf' := congrArg (fun t : ℤ => (t:ZMod 2)) hf
+  have hc' := congrArg (fun t : ℤ => (t:ZMod 2)) hc
+  rw [he,hu] at hf' hc'
+  push_cast at hf' hc'
+  rw [hpp] at hc'
+  obtain ⟨ha,hb,hh⟩ := check a b h N hf' hc'
+  have odd : ∀ n : ℤ, (n:ZMod 2)=1 → n^2%8=1 := by
+    intro n hn
+    have ht := sub_eq_zero.mpr hn
+    rw [← Int.cast_one, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd] at ht
+    obtain ⟨k,hk⟩ := ht
+    have eq : n=2*k+1 := by omega
+    have t : 2 ∣ k*(k+1) := by
+      rcases (show 2 ∣ k ∨ 2 ∣ k+1 by omega) with h|h
+      · exact dvd_mul_of_dvd_left h _
+      · exact dvd_mul_of_dvd_right h _
+    obtain ⟨m,hm⟩ := t
+    have e : n^2=8*m+1 := by rw [eq]; linear_combination 4*hm
+    omega
+  have e : E=h^2-a^2-b^2 := by linear_combination he
+  have ea := odd a ha
+  have eb := odd b hb
+  have eh := odd h hh
+  omega
+
+private theorem square_test_sixteen {p E : ℤ}
+    (hp : p%8=5) (he : E%8=7)
+    (hs : IsSquare (p*(2*p^2+p*E^2+E^4-E*(1-p^3)))) : False := by
+  obtain ⟨z,hz⟩ := hs
+  have test : ∀ z : ZMod 16, (12:ZMod 16) ≠ z*z := by decide
+  have t := congrArg (fun n : ℤ => (n:ZMod 16)) hz
+  push_cast at t
+  have lift : ∀ n m : ℤ, 16 ∣ n-m → (n:ZMod 16)=(m:ZMod 16) := by
+    intro n m h
+    have u := (ZMod.intCast_zmod_eq_zero_iff_dvd (n-m) 16).mpr h
+    rwa [Int.cast_sub,sub_eq_zero] at u
+  have h1 : (p:ZMod 16)=5 ∨ (p:ZMod 16)=13 := by
+    rcases (show 16 ∣ p-5 ∨ 16 ∣ p-13 by omega) with h|h
+    · left; simpa using lift p 5 h
+    · right; simpa using lift p 13 h
+  have h2 : (E:ZMod 16)=7 ∨ (E:ZMod 16)=15 := by
+    rcases (show 16 ∣ E-7 ∨ 16 ∣ E-15 by omega) with h|h
+    · left; simpa using lift E 7 h
+    · right; simpa using lift E 15 h
+  apply test z
+  rw [← t]
+  rcases h1 with h1|h1 <;> rcases h2 with h2|h2 <;> rw [h1,h2] <;> decide
+
+private theorem root_minus_one {p : ℕ} (hp : Nat.Prime p)
+    (h3 : p%3=1) (t : ZMod p) (ht : t^2= -1) : p%4=1 := by
+  let : Fact (Nat.Prime p) := ⟨hp⟩
+  have h2 := hp.two_le
+  have hpp : p%2=1 := (hp.eq_two_or_odd.resolve_left (by omega))
+  have n : (2 : ZMod p) ≠ 0 := by
+    have h : ¬ (p:ℤ) ∣ (2:ℤ) := by
+      intro h
+      have := Int.le_of_dvd (by decide : (0:ℤ)<2) h
+      omega
+    simpa using mt (ZMod.intCast_zmod_eq_zero_iff_dvd 2 p).mp h
+  have h4 : t^4=1 := by
+    rw [show (4:ℕ)=2*2 by rfl,pow_mul,ht]
+    ring
+  have d := (congrArg (fun k : ℕ => t^k) (Nat.mod_add_div p 4)).trans (ZMod.pow_card t)
+  by_contra bad
+  rw [pow_add,pow_mul,h4,one_pow,mul_one,show p%4=3 by omega,
+    show (3:ℕ)=2+1 by rfl,pow_succ,ht,neg_one_mul] at d
+  apply n
+  linear_combination t*d + 2*ht
+
+private theorem negative_quartic {p : ℕ} (hp : Nat.Prime p) (h3 : p%3=1)
+    {E U s P : ℤ} (hP : P^2=U*p)
+    (he : E=2*U-s^2) (ht : (p:ℤ) ∣ E^3-1) : p%4=1 := by
+  have h := Nat.prime_iff_prime_int.mp hp
+  have a : (p:ℤ) ∣ P := h.dvd_of_dvd_pow (n:=2) (hP.symm ▸ dvd_mul_left _ _)
+  obtain ⟨k,hk⟩ := a
+  have hu : (p:ℤ) ∣ U := by
+    refine ⟨k^2, ?_⟩
+    apply mul_right_cancel₀ h.ne_zero
+    rw [← hP, hk]
+    ring
+  have c := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr ht
+  have b := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hu
+  rw [he] at c
+  push_cast at c
+  rw [b] at c
+  apply root_minus_one hp h3 ((s:ZMod p)^3)
+  linear_combination -c
+
+private theorem single_unit {p u v : ℤ} (hp : Prime p) (hu : 0 < u) (h : ¬ p ∣ u)
+    (k : ℕ) (he : u*v=p^k) : u=1 := by
+  induction k generalizing v with
+  | zero =>
+    rw [pow_zero] at he
+    exact Int.eq_one_of_dvd_one hu.le ⟨v,he.symm⟩
+  | succ k ih =>
+    have hd : p ∣ u*v := by rw [he,pow_succ]; exact dvd_mul_left p _
+    obtain ⟨w, hw⟩ := (hp.dvd_or_dvd hd).resolve_left h
+    apply ih (v:=w)
+    apply mul_left_cancel₀ hp.ne_zero
+    rw [hw,pow_succ] at he
+    linear_combination he
+
+private theorem prime_square_complement {p z : ℤ} (hp : Prime p) (hs : IsSquare (p*z)) :
+    p ∣ z := by
+  obtain ⟨n,hn⟩ := hs
+  have hd : p ∣ n*n := ⟨z,hn.symm⟩
+  obtain ⟨m,hm⟩ := or_self_iff.mp (hp.dvd_or_dvd hd)
+  refine ⟨m^2, ?_⟩
+  apply mul_left_cancel₀ hp.ne_zero
+  rw [hn,hm]
+  ring
+
+private theorem nontrivial_third {p : ℕ} (hp : Nat.Prime p) (z : ℤ)
+    (hz : (p:ℤ) ∣ z^3-1) (ht : ¬(p:ℤ) ∣ z-1) : p%3=1 := by
+  let : Fact (Nat.Prime p) := ⟨hp⟩
+  have a := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hz
+  have b := mt (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ht
+  push_cast at a b
+  have c := sub_eq_zero.mp a
+  have d := (congrArg (fun n : ℕ => (z:ZMod p)^n) (Nat.mod_add_div p 3)).trans (ZMod.pow_card (z:ZMod p))
+  by_contra bad
+  apply b
+  rw [pow_add,pow_mul,c,one_pow,mul_one] at d
+  rcases (show p%3=0 ∨ p%3=2 by omega) with hw|hw
+  · rw [hw,pow_zero] at d
+    exact sub_eq_zero.mpr d.symm
+  · rw [hw] at d
+    have t : (z:ZMod p)^3=(z:ZMod p) := by
+      rw [show (3:ℕ)=2+1 by rfl,pow_succ,d,←pow_two,d]
+    exact sub_eq_zero.mpr (t.symm.trans c)
+
+set_option maxHeartbeats 800000 in
+private theorem endpoint_unit {p M m h N E U : ℤ} (hp : Prime p)
+    (hu : p ∣ M^4) (hv : p ∣ (h-m)*N+m*h)
+    (hn : U*(M*m)^2=N^2*p) (he : E=h^2-M^2-m^2)
+    (hc : p=E*(M*m-(M-m)*N)+U*(M-m)^2) :
+    ¬p ∣ E := by
+  intro hE
+  have hm := hp.dvd_of_dvd_pow hu
+  have hN : p ∣ N := by
+    apply hp.dvd_of_dvd_pow (n:=2)
+    apply Int.dvd_of_mul_dvd_mul_left hp.ne_zero
+    rw [mul_comm p (N^2),← hn]
+    obtain ⟨a,ha⟩ := hm
+    exact ⟨U*(a*m)^2,by rw [ha]; ring⟩
+  have hm0 : p ∣ m*h := by
+    have h0 := dvd_sub hv (dvd_mul_of_dvd_right hN (h-m))
+    rwa [add_sub_cancel_left] at h0
+  have hm' : p ∣ m := by
+    rcases hp.dvd_or_dvd hm0 with q|q
+    · exact q
+    · apply hp.dvd_of_dvd_pow (n:=2)
+      rw [show m^2=h^2-M^2-E by linarith]
+      exact dvd_sub (dvd_sub (dvd_pow q (by decide)) (dvd_pow hm (by decide))) hE
+  obtain ⟨a,ha⟩ := hm
+  obtain ⟨b,hb⟩ := hm'
+  obtain ⟨e,he'⟩ := hE
+  apply hp.not_dvd_one
+  apply Int.dvd_of_mul_dvd_mul_left hp.ne_zero
+  rw [mul_one]
+  refine ⟨e*(p*a*b-(a-b)*N)+U*(a-b)^2, ?_⟩
+  conv_lhs => rw [hc]
+  rw [ha,hb,he']
+  ring
+
+set_option maxHeartbeats 1300000 in
+private theorem prime_interval {p : ℕ} (hp : Nat.Prime p) {u v e : ℤ}
+    (hu : 0 < u) (huv : u < v) (hm : u*v=(p:ℤ)^3)
+    (hz : IsSquare ((p:ℤ)*(2*(p:ℤ)^2+p*e^2+e^4-e*(v-u))))
+    (hf : u=1 → ¬ (p:ℤ) ∣ e) (he : 0 < e)
+    (lo : v-u<e^3+3*(p:ℤ)*e) (hi : e^3<2*v) :
+    p%3=1 ∧ u=1 ∧ v=(p:ℤ)^3 ∧ (p:ℤ) ∣ (-e)^3-1 := by
+  have h := Nat.prime_iff_prime_int.mp hp
+  have hp2 : 2 ≤ (p:ℤ) := by exact_mod_cast hp.two_le
+  have hv : 0 < v := hu.trans huv
+  have d := prime_square_complement h hz
+  have t : (p:ℤ) ∣ e*(e^3-(v-u)) := by
+    obtain ⟨k,hk⟩ := d
+    refine ⟨k-2*p-e^2, ?_⟩
+    linear_combination hk
+  have hne : ¬(p:ℤ) ∣ e := by
+    intro hd
+    have a := Int.le_of_dvd he hd
+    have b := pow_le_pow_left₀ (by omega : 0 ≤ (p:ℤ)) a 3
+    have he1 : u=1 := by
+      by_contra bad
+      nlinarith only [mul_le_mul_of_nonneg_right (show 2 ≤ u by omega) hv.le,hm,b,hi]
+    exact hf he1 hd
+  have t1 := (h.dvd_or_dvd t).resolve_left hne
+  have hv1 : (p:ℤ) ∣ v := by
+    by_contra bad
+    have a := single_unit h hv bad 3 (show v*u=(p:ℤ)^3 by rw [mul_comm,hm])
+    omega
+  have h1 : u=1 := by
+    apply single_unit h hu _ 3 hm
+    intro hd
+    apply hne
+    apply h.dvd_of_dvd_pow (n:=3)
+    have a := dvd_add t1 (dvd_sub hv1 hd)
+    rwa [sub_add_cancel] at a
+  rw [h1,one_mul] at hm
+  rw [h1,hm] at lo t1
+  rw [hm] at hi
+  have hlo : (p:ℤ)-1 < e := by
+    by_contra! bad
+    have a := pow_le_pow_left₀ he.le bad 3
+    nlinarith only [a,lo,mul_le_mul_of_nonneg_left bad (show 0 ≤ (p:ℤ) by omega)]
+  have hhi : e < 2*(p:ℤ)-1 := by
+    by_contra! bad
+    have a := pow_le_pow_left₀ (by omega : 0 ≤ 2*(p:ℤ)-1) bad 3
+    nlinarith only [a,hi,show 0 < 6*(p:ℤ)-1 by omega,
+      mul_nonneg (show 0 ≤ (p:ℤ)-2 by omega) (sq_nonneg (p:ℤ))]
+  have hh : (p:ℤ) ∣ (-e)^3-1 := by
+    obtain ⟨k,hk⟩ := t1
+    exact ⟨-k-(p:ℤ)^2,by linear_combination -hk⟩
+  refine ⟨nontrivial_third hp (-e) hh ?_,h1,hm,hh⟩
+  · intro ha
+    have hd : (p:ℤ) ∣ e+1-p := by
+      rw [show e+1-p= -(-e-1)-(p:ℤ) by ring]
+      exact dvd_sub (dvd_neg.mpr ha) (dvd_refl _)
+    have p1 := Int.le_of_dvd (by omega : 0 < e+1-p) hd
+    omega
+
+private theorem prime_bridge {p : ℕ} (hp : Nat.Prime p)
+    {M m h R E e U k u v : ℤ}
+    (hM : m < M) (hm : 0 < m) (hu : 0 < u) (hv : 0 < v)
+    (ord : M^4*u < m^4*v)
+    (huv : u*v=(p:ℤ)^3)
+    (ha : (p:ℤ) ∣ M^4*u) (hb : (p:ℤ)^2*((h-m)*R+m*h)=k*v)
+    (hn : U*(M*m)^2=R^2*p)
+    (he : E=h^2-M^2-m^2) (he' : e=E ∨ e= -E)
+    (hc : (p:ℤ)=E*(M*m-(M-m)*R)+U*(M-m)^2)
+    (hz : IsSquare ((p:ℤ)*(2*(p:ℤ)^2+p*e^2+e^4-e*(v-u))))
+    (ht : 0 < e ∧ e^3 < 2*v ∧ v-u < e^3+3*(p:ℤ)*e) :
+    p%3=1 ∧ u=1 ∧ v=(p:ℤ)^3 ∧ (p:ℤ) ∣ (-e)^3-1 := by
+  have pp := Nat.prime_iff_prime_int.mp hp
+  have order : u < v := by
+    by_contra! bad
+    exact ord.not_ge (mul_le_mul (pow_le_pow_left₀ hm.le hM.le 4) bad hv.le (by positivity))
+  apply prime_interval hp hu order huv hz _ ht.1 ht.2.2 ht.2.1
+  intro hu1
+  rw [hu1,mul_one] at ha
+  rw [hu1,one_mul] at huv
+  rw [huv] at hb
+  have ht0 : (p:ℤ) ∣ (h-m)*R+m*h := by
+    refine ⟨k,?_⟩
+    apply mul_left_cancel₀ (pow_ne_zero 2 pp.ne_zero)
+    linear_combination hb
+  have ht1 := endpoint_unit pp ha ht0 hn he hc
+  rcases he' with rfl|rfl
+  · exact ht1
+  · exact mt dvd_neg.mp ht1
+
+
+set_option maxHeartbeats 800000 in
+private theorem cube_box {M m h N U w : ℤ}
+    (hm : 1 ≤ m) (hM : m ≤ M) (hh : M < h)
+    (hn : 20*M ≤ N) (_hu : 0 < U)
+    (he : 2*(h^2-M^2-m^2) ≤ M) (he' : 2*(2*U-(h+M+m)^2) ≤ M)
+    (hw : 0 < w) (hw' : w ≤ (M-m)*N + M*m) :
+    U*w^2 < 2*M^4*N^2 := by
+  have hmp : 0 < m := by omega
+  have hMp : 0 < M := by omega
+  have hnp : 0 < N := by omega
+  have hhi : 4*h ≤ 4*M+3*m := by
+    by_contra! hb
+    nlinarith only [he, mul_le_mul_of_nonneg_right hM hmp.le,
+      mul_le_mul_of_nonneg_left hm hMp.le,
+      mul_pos (sub_pos.mpr hb) (show 0 < 4*h+4*M+3*m by omega),sq_nonneg m]
+  have hu' : 200*U ≤ (20*M+19*m)^2 := by
+    have h0 : 80*M+76*m-40*(h+M+m) ≥ 6*m := by omega
+    have h1 : 80*M+76*m+40*(h+M+m) ≥ 160*M := by omega
+    nlinarith only [hMp, he', mul_le_mul h0 h1 (by positivity) (by omega),
+      mul_le_mul_of_nonneg_right hm hMp.le]
+  have hw1 : 20*w ≤ (20*M-19*m)*N := by
+    nlinarith only [hw', mul_le_mul_of_nonneg_right hn hmp.le]
+  have hw2 : (20*M+19*m)*w < 20*M^2*N := by
+    nlinarith only [mul_le_mul_of_nonneg_left hw1 (show 0 ≤ 20*M+19*m by positivity),
+      show 0 < m^2*N by positivity]
+  nlinarith only [mul_le_mul_of_nonneg_right hu' (sq_nonneg w),
+    mul_pos (sub_pos.mpr hw2) (show 0 < 20*M^2*N+(20*M+19*m)*w by positivity)]
+
+set_option maxHeartbeats 800000 in
+private theorem cube_endpoint {M m h N U w D C v e : ℤ}
+    (hm : 1 ≤ m) (hM : m ≤ M) (hh : M < h)
+    (hn : 20*M ≤ N) (hu : 0 < U)
+    (he : 2*(h^2-M^2-m^2) ≤ M) (he' : 2*(2*U-(h+M+m)^2) ≤ M)
+    (hw : 0 < w) (hw' : w ≤ (M-m)*N + M*m) (hd : w ≤ D)
+    (hf : e*N^2=U*w) (hc : U*(M*m)^2=N^2*C) (hr : C^2*D=m^4*v) :
+    e^3 < 2*v := by
+  have hmp : 0 < m := by omega
+  have hMp : 0 < M := by omega
+  have hnp : 0 < N := by omega
+  have t := cube_box hm hM hh hn hu he he' hw hw'
+  have i : U^2*M^4*D=N^4*v := by
+    apply mul_left_cancel₀ (pow_ne_zero 4 hmp.ne')
+    calc
+      m^4*(U^2*M^4*D) = (U*(M*m)^2)^2*D := by ring
+      _ = N^4*(C^2*D) := by rw [hc]; ring
+      _ = _ := by rw [hr]; ring
+  apply lt_of_mul_lt_mul_right _ (show 0 ≤ N^6 by positivity)
+  calc
+    e^3*N^6 = (e*N^2)^3 := by ring
+    _ = U*w^2*(U^2*w) := by rw [hf]; ring
+    _ < 2*M^4*N^2*(U^2*w) := mul_lt_mul_of_pos_right t (by positivity)
+    _ = (2*M^4*N^2*U^2)*w := by ring
+    _ ≤ (2*M^4*N^2*U^2)*D := mul_le_mul_of_nonneg_left hd (by positivity)
+    _ = 2*N^2*(U^2*M^4*D) := by ring
+    _ = 2*v*N^6 := by rw [i]; ring
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 8000 in
+private theorem cube_residual (a b h C : ℤ) :
+    let V := a*b
+    let E := h^2-(a+b)^2+2*V
+    let U := h^2+(a+b)*h+V
+    let w := a+b
+    let F := h*w*(w^2-2*V)-V*(w^2-V)
+    let G := h*w*(w^2-3*V)
+    V^3*(E^3+3*C*E)-(C*(E*V-C)*F+C^2*G)
+      -C*(E*V*((a*(h-b))^2+(b*(h-a))^2)-C*(a*(h-b))*(b*(h-a))) =
+      E*V*((E*V-C)^2-C*U*(a-b)^2) := by
+  dsimp
+  ring
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2000000 in
+private theorem cube_difference {a b h N C E U u v : ℤ}
+    (hn : 0 < N) (hv : 0 < a*b) (he : E = h^2-(a+b)^2+2*(a*b))
+    (hu : U = h^2+(a+b)*h+a*b)
+    (hf : E*N^2 = U*((a-b)*N+a*b))
+    (hc : U*(a*b)^2 = N^2*C)
+    (ha : C^2*((h-a)*N-a*h) = a^4*u)
+    (hb : C^2*((h-b)*N+b*h) = b^4*v) :
+    (a*b)^3*(E^3+3*C*E-(v-u)) =
+      C*(E*(a*b)*((a*(h-b))^2+(b*(h-a))^2)-C*(a*(h-b))*(b*(h-a))) := by
+  let P := E*N-U*(a-b)
+  let V := a*b
+  have hpn : P*N=U*V := by
+    dsimp [P,V]
+    linear_combination hf
+  have hpv : P*V=C*N := by
+    apply mul_left_cancel₀ hn.ne'
+    linear_combination V*hpn + hc
+  have hpp : P^2=U*C := by
+    apply mul_left_cancel₀ hn.ne'
+    linear_combination P*hpn + U*hpv
+  have hpt : (a-b)*P=E*V-C := by
+    apply mul_left_cancel₀ hn.ne'
+    have pe : P=E*N-U*(a-b) := rfl
+    linear_combination (a-b)*hpn + V*pe - hpv
+  have hy : V^3*(v-u) =
+      C*(E*V-C)*(h*(a+b)*((a+b)^2-2*V)-V*((a+b)^2-V))+
+      C^2*(h*(a+b)*((a+b)^2-3*V)) := by
+    rw [← hpt]
+    apply mul_left_cancel₀ hv.ne'
+    dsimp only [V] at *
+    linear_combination b^4*ha - a^4*hb -
+      C*(a-b)*(h*(a+b)*((a+b)^2-2*(a*b))-(a*b)*((a+b)^2-(a*b)))*hpv
+  have hz : (E*V-C)^2-C*U*(a-b)^2=0 := by
+    rw [← hpt,mul_pow,hpp]
+    ring
+  have t := cube_residual a b h C
+  dsimp only at t
+  rw [← he, ← hu, hz, mul_zero, ← hy] at t
+  dsimp only [V] at t
+  linear_combination t
+
+set_option maxHeartbeats 1800000 in
+private theorem cube_interval {a b h N C E U u v : ℤ}
+    (h1 : 0 < a) (h2 : 0 < b) (h3 : a < h) (h4 : b < h)
+    (h5 : 20*a ≤ N) (h6 : 20*b ≤ N) (h7 : a*b < N) (h8 : 0 < C)
+    (h9 : b < a → 2*E ≤ a)
+    (he : E = h^2-(a+b)^2+2*(a*b))
+    (hu : U = h^2+(a+b)*h+a*b)
+    (hf : E*N^2 = U*((a-b)*N+a*b))
+    (hc : U*(a*b)^2 = N^2*C)
+    (ha : C^2*((h-a)*N-a*h) = a^4*u)
+    (hb : C^2*((h-b)*N+b*h) = b^4*v) :
+    (b < a → 0 < E ∧ E^3 < 2*v ∧ v-u < E^3+3*C*E) ∧
+    (a < b → E < 0 ∧ (-E)^3 < 2*u ∧ u-v < (-E)^3+3*C*(-E)) := by
+  have hn : 0 < N := by omega
+  have h0 : 0 < h := by omega
+  have hU : 0 < U := hu.symm ▸ (by positivity : 0 < h^2+(a+b)*h+a*b)
+  have hV : 0 < a*b := mul_pos h1 h2
+  have i : 0 < a*(h-b) := mul_pos h1 (by omega)
+  have j : 0 < b*(h-a) := mul_pos h2 (by omega)
+  have hs : 2*U-(h+a+b)^2=E := by rw [hu,he]; ring
+  have diff := cube_difference hn hV he hu hf hc ha hb
+  constructor
+  · intro ab
+    have w : 0 < (a-b)*N+a*b := add_pos (mul_pos (by omega) hn) hV
+    have ep : 0 < E := pos_of_mul_pos_left (hf.symm ▸ mul_pos hU w) (sq_nonneg N)
+    refine ⟨ep, ?_, ?_⟩
+    · have et : 2*E ≤ a := h9 ab
+      apply cube_endpoint (M:=a) (m:=b) (h:=h) _ ab.le h3 h5 hU _ _ w le_rfl _ hf hc hb
+      · omega
+      · nlinarith only [et,he]
+      · rw [hs]; exact et
+      · nlinarith only [mul_pos (sub_pos.mpr h3) (add_pos hn h2)]
+    · have z : C < E*(a*b) := by
+        apply lt_of_mul_lt_mul_left _ (sq_nonneg N)
+        have p := mul_pos (mul_pos hU hV) (mul_pos (sub_pos.mpr ab) hn)
+        nlinarith only [p,hc,congrArg (fun t => t*(a*b)) hf]
+      have e1 := mul_lt_mul_of_pos_right z (add_pos (sq_pos_of_pos i) (sq_pos_of_pos j))
+      have e2 := mul_nonneg h8.le (sq_nonneg (a*(h-b)-b*(h-a)))
+      have u1 : 0 < (a*b)^3*(E^3+3*C*E-(v-u)) := by
+        rw [diff]
+        apply mul_pos h8
+        nlinarith only [e1,e2,mul_pos h8 (mul_pos i j)]
+      exact sub_pos.mp (pos_of_mul_pos_right u1 (by positivity))
+  · intro ab
+    have w : 0 < (b-a)*N-b*a := by
+      nlinarith only [mul_le_mul_of_nonneg_right (show 1 ≤ b-a by omega) hn.le,h7]
+    have ew : (-E)*N^2=U*((b-a)*N-b*a) := by linear_combination -hf
+    have ep : E < 0 := neg_pos.mp (pos_of_mul_pos_left (ew.symm ▸ mul_pos hU w) (sq_nonneg N))
+    refine ⟨ep, ?_, ?_⟩
+    · rw [mul_comm a b] at hc
+      apply cube_endpoint (M:=b) (m:=a) (h:=h) _ ab.le h4 h6 hU _ _ w _ _ ew hc ha
+      · omega
+      · nlinarith only [ep,he,h2]
+      · nlinarith only [ep,hs,h2]
+      · nlinarith only [hV]
+      · nlinarith only [mul_pos (sub_pos.mpr h4) (show 0 < N-a by omega)]
+    · have u1 : (a*b)^3*(E^3+3*C*E-(v-u)) < 0 := by
+        rw [diff]
+        exact mul_neg_of_pos_of_neg h8 (sub_neg.mpr
+          (lt_trans (mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos ep hV)
+            (add_pos (sq_pos_of_pos i) (sq_pos_of_pos j))) (mul_pos (mul_pos h8 i) j)))
+      have u2 := neg_of_mul_neg_right u1 (by positivity : 0 ≤ (a*b)^3)
+      linarith
+
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 8000 in
+private theorem prime_cases {p : ℕ} (hp : Nat.Prime p)
+    {a b h N E U u v : ℤ}
+    (h1 : 0 < a) (h2 : 0 < b) (h3 : a < h) (h4 : b < h)
+    (h5 : 20*a ≤ N) (h6 : 20*b ≤ N) (h7 : a*b < N)
+    (h8 : (a+b)*h < N) (h9 : b < a → 2*E ≤ a) (hd : a ≠ b)
+    (he : E = h^2-(a+b)^2+2*(a*b))
+    (hu : U = h^2+(a+b)*h+a*b)
+    (hf : E*N^2 = U*((a-b)*N+a*b))
+    (hc : U*(a*b)^2 = N^2*p)
+    (ha : (p:ℤ)^2*((h-a)*N-a*h) = a^4*u)
+    (hb : (p:ℤ)^2*((h-b)*N+b*h) = b^4*v)
+    (hmu : 0 < u) (hmv : 0 < v) (huv : u*v=(p:ℤ)^3)
+    (hz : IsSquare ((p:ℤ)*(2*(p:ℤ)^2+p*E^2+E^4-E*(v-u)))) :
+    p%3=1 ∧ (a<b → p%24=1) := by
+  have hn : 0 < N := by omega
+  have pp : 0 < (p:ℤ) := by exact_mod_cast hp.pos
+  have hi := cube_interval h1 h2 h3 h4 h5 h6 h7 pp h9 he hu hf hc ha hb
+  have c : (p:ℤ)=E*(a*b-(a-b)*N)+U*(a-b)^2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn.ne')
+    linear_combination -hc - (a*b-(a-b)*N)*hf
+  rcases lt_or_gt_of_ne hd with ab|ab
+  · have ord : b^4*v < a^4*u := by
+      rw [← ha,← hb]
+      apply mul_lt_mul_of_pos_left _ (sq_pos_of_pos pp)
+      nlinarith only [h8,mul_nonneg (show 0 ≤ b-a-1 by omega) hn.le]
+    have hq := hi.2 ab
+    suffices hb1 : p%3=1 ∧ v=1 ∧ u=(p:ℤ)^3 ∧ (p:ℤ) ∣ (- -E)^3-1 by
+      obtain ⟨h3p,hv,hu',ht'⟩ := hb1
+      rw [neg_neg] at ht'
+      have hh : E=2*U-(a+b+h)^2 := by linear_combination he - 2*hu
+      have hp2 : (E*N-U*(a-b))^2=U*(p:ℤ) := by
+        rw [c]
+        linear_combination E*hf
+      have h4p := negative_quartic hp h3p hp2 hh ht'
+      have h7p := odd_quotient (by omega : (p:ℤ)%2=1) hf c he hu
+      rw [hv,hu'] at hz
+      refine ⟨h3p,fun _ => ?_⟩
+      by_contra bad
+      exact square_test_sixteen (by omega : (p:ℤ)%8=5) h7p hz
+    apply prime_bridge hp (h:=h) (R:= -N) (E:=E) (e:= -E) (U:=U) (k:= -a^4)
+      ab h1 hmv hmu ord _ _ _ _ _ (Or.inr rfl) _ _
+      ⟨neg_pos.mpr hq.1,hq.2⟩
+    · rwa [mul_comm]
+    · rw [← hb]
+      exact ⟨p*((h-b)*N+b*h),by ring⟩
+    · linear_combination -ha
+    · linear_combination hc
+    · linear_combination he
+    · linear_combination c
+    · convert hz using 1
+      ring
+  · have ord : a^4*u < b^4*v := by
+      rw [← ha,← hb]
+      apply mul_lt_mul_of_pos_left _ (sq_pos_of_pos pp)
+      nlinarith only [mul_pos (add_pos h1 h2) (show 0 < h by omega),mul_pos (sub_pos.mpr ab) hn]
+    refine ⟨?_,fun hab => False.elim ((not_lt_of_ge ab.le) hab)⟩
+    suffices hh : p%3=1 ∧ u=1 ∧ v=(p:ℤ)^3 ∧ (p:ℤ) ∣ (-E)^3-1 by exact hh.1
+    apply prime_bridge hp (h:=h) (R:=N) (E:=E) ab h2 hmu hmv ord huv _ hb hc _
+      (Or.inl rfl) c hz (hi.1 ab)
+    · rw [← ha]
+      exact ⟨p*((h-a)*N-a*h),by ring⟩
+    · linear_combination he
+
+set_option maxHeartbeats 1200000 in
+theorem outer_cubes {N s x y C u v : ℤ} (f : Four N s x y)
+    (hc : 0 < C) (hi : x*y*((s-x)*(s-y))^2 = N^2*C)
+    (ha : C^2*((x-2*(s-y))*N-(s-y)*(x+y-s)) = (s-y)^4*u)
+    (hb : C^2*((y-2*(s-x))*N+(s-x)*(x+y-s)) = (s-x)^4*v) :
+    let E := 2*x*y-s^2
+    (y < x → 0 < E ∧ E^3 < 2*v ∧ v-u < E^3+3*C*E) ∧
+    (x < y → E < 0 ∧ (-E)^3 < 2*u ∧ u-v < (-E)^3+3*C*(-E)) := by
+  obtain ⟨_,_,_,_,_,hv'⟩ := f.size
+  obtain ⟨hx,hy,_,_⟩ := f.outer_growth
+  obtain ⟨_,ht⟩ := f.thin
+  have hl := f.large
+  have hs28 : 28 ≤ s := by
+    by_contra! bad
+    nlinarith only [mul_le_mul_of_nonneg_right bad.le (sq_nonneg s),f.cubic28,hl]
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  have h1 : 0 < a := sub_pos.mpr f.ys
+  have h2 : 0 < b := sub_pos.mpr f.xs
+  have h3 : a < h := by dsimp [a,h]; omega
+  have h4 : b < h := by dsimp [b,h]; omega
+  have hw : a+b+h=s := by dsimp [a,b,h]; ring
+  have h5 : 20*a ≤ N := by nlinarith only [hl,hw,hs28,sq_nonneg (s-20),h1,h2,h3]
+  have h6 : 20*b ≤ N := by nlinarith only [hl,hw,hs28,sq_nonneg (s-20),h1,h2,h4]
+  have h7 : a*b < N := by rw [mul_comm]; exact hv'.trans hl
+  have h9 : b < a → 2*E ≤ a := by
+    intro ab
+    have hxy : y < x := by dsimp [a,b] at ab; omega
+    rw [abs_of_pos (sub_pos.mpr hxy)] at ht
+    have hh := le_abs_self (2*x*y-s^2)
+    dsimp [E,a]
+    have hxs := f.xs
+    omega
+  have e1 : E = h^2-(a+b)^2+2*(a*b) := by dsimp [E,h,a,b]; ring
+  have e2 : x*y = h^2+(a+b)*h+a*b := by dsimp [h,a,b]; ring
+  have e3 : E*N^2=x*y*((a-b)*N+a*b) := by
+    dsimp [E,a,b]
+    linear_combination f.eqn
+  have e4 : x*y*(a*b)^2=N^2*C := by rw [mul_comm a]; exact hi
+  have e5 : C^2*((h-a)*N-a*h)=a^4*u := by dsimp [h,a]; linear_combination ha
+  have e6 : C^2*((h-b)*N+b*h)=b^4*v := by dsimp [h,b]; linear_combination hb
+  have h0 := cube_interval h1 h2 h3 h4 h5 h6 h7 hc h9 e1 e2 e3 e4 e5 e6
+  exact ⟨fun hh => h0.1 (by dsimp [a,b]; omega),fun hh => h0.2 (by dsimp [a,b]; omega)⟩
+
+#print outer_cubes
+#print axioms outer_cubes
+
+set_option maxHeartbeats 1500000 in
+/-- For a prime quotient the negative E branch has a stronger restriction. -/
+theorem prime_index_ordered {N s x y : ℤ} {p : ℕ} (f : Four N s x y) (hp : Nat.Prime p)
+    (eq : x*y*((s-x)*(s-y))^2 = N^2*p) : p%3=1 ∧ (x<y → p%24=1) := by
+  obtain ⟨C,_,hi,_,_,u,v,hu,hv,hm,ha,hb⟩ := f.outer_index
+  obtain ⟨_,hn,_,_,_,hv'⟩ := f.size
+  obtain ⟨hx,hy,_,_⟩ := f.outer_growth
+  obtain ⟨he,ht⟩ := f.thin
+  have hl := f.large
+  have hs28 : 28 ≤ s := by
+    by_contra! bad
+    nlinarith only [mul_le_mul_of_nonneg_right bad.le (sq_nonneg s),f.cubic28,hl]
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  have h1 : 0 < a := sub_pos.mpr f.ys
+  have h2 : 0 < b := sub_pos.mpr f.xs
+  have h3 : a < h := by dsimp [a,h]; omega
+  have h4 : b < h := by dsimp [b,h]; omega
+  have hw : a+b+h=s := by dsimp [a,b,h]; ring
+  have h5 : 20*a ≤ N := by nlinarith only [hl,hw,hs28,sq_nonneg (s-20),h1,h2,h3]
+  have h6 : 20*b ≤ N := by nlinarith only [hl,hw,hs28,sq_nonneg (s-20),h1,h2,h4]
+  have h7 : a*b < N := by rw [mul_comm]; exact hv'.trans hl
+  have h9 : b < a → 2*E ≤ a := by
+    intro ab
+    have hxy : y < x := by dsimp [a,b] at ab; omega
+    rw [abs_of_pos (sub_pos.mpr hxy)] at ht
+    have hh := le_abs_self (2*x*y-s^2)
+    dsimp [E,a]
+    have hxs := f.xs
+    omega
+  have e1 : E = h^2-(a+b)^2+2*(a*b) := by dsimp [E,h,a,b]; ring
+  have e2 : x*y = h^2+(a+b)*h+a*b := by dsimp [h,a,b]; ring
+  have e3 : E*N^2=x*y*((a-b)*N+a*b) := by
+    dsimp [E,a,b]
+    linear_combination f.eqn
+  have e4 : x*y*(a*b)^2=N^2*C := by rw [mul_comm a]; exact hi
+  have e5 : C^2*((h-a)*N-a*h)=a^4*u := by dsimp [h,a]; linear_combination ha
+  have e6 : C^2*((h-b)*N+b*h)=b^4*v := by dsimp [h,b]; linear_combination hb
+  have h8 : (a+b)*h < N := by
+    rw [← hw] at hl
+    nlinarith only [hl,sq_nonneg (a+b-h),sq_nonneg (a+b+h)]
+  have hd : a ≠ b := by
+    intro e
+    have xy : x=y := by dsimp [a,b] at e; omega
+    rw [xy,sub_self,abs_zero] at ht
+    rw [xy] at he
+    omega
+  have hC := mul_left_cancel₀ (pow_ne_zero 2 hn.ne') (hi.symm.trans eq)
+  subst C
+  have r := prime_cases hp h1 h2 h3 h4 h5 h6 h7 h8 h9 hd e1 e2 e3 e4 e5 e6 hu hv hm
+    (f.outer_square hi ha hb)
+  exact ⟨r.1,fun hxy => r.2 (by dsimp [a,b]; omega)⟩
+
+#print prime_index_ordered
+#print axioms prime_index_ordered
+
+/-- If the quotient xy(ab)^2/N^2 is a prime p, it is 1 modulo 3. -/
+theorem prime_index {N s x y : ℤ} {p : ℕ} (f : Four N s x y) (hp : Nat.Prime p)
+    (eq : x*y*((s-x)*(s-y))^2 = N^2*p) : p%3=1 :=
+  (f.prime_index_ordered hp eq).1
+
+#print prime_index
+#print axioms prime_index
+
+end Boomerang.Four
+
+noncomputable section
+namespace Boomerang.Four
+
+def conicGap (C E Q R T : ℝ) : ℝ :=
+  -(14*(C^3*E)) - 6*(C^3*Q) - 9*(C^2*E^3) - 2*(C^2*E^2*Q) - 2*(C^2*E*Q^2)
+  - C^2*Q^3 - 2*(C*E^5) + 10*(C*E^4*Q) + 10*(C*E^3*Q^2) + 2*(C*E^2*Q^3)
+  + 6*(C*E*R*T) + 2*(C*Q*R*T) - 5*E^7 - 5*(E^6*Q) - E^5*Q^2
+  + 4*(E^3*R*T) + 2*(E^2*Q*R*T)
+
+set_option maxHeartbeats 1400000 in
+theorem conic_norm {C E Q R T : ℝ} (ht : T^2=2*C+E^2+E*Q)
+    (hr : R^2=(E^3-C*Q)^2+4*C^3) :
+    conicGap C E Q R T * conicGap C E Q R (-T) =
+    (2*C+3*E^2+3*E*Q+Q^2)^2 * signedGap C E (E^3-C*Q) := by
+  have h : R^2*T^2=((E^3-C*Q)^2+4*C^3)*(2*C+E^2+E*Q) := by rw [ht,hr]
+  unfold conicGap signedGap
+  linear_combination -(2*(C*(3*E+Q)+E^2*(2*E+Q)))^2*h
+
+theorem conic_scale (C E Q R T n : ℝ) :
+    conicGap (n^2*C) (n*E) (n*Q) (n^3*R) (n*T) = n^7*conicGap C E Q R T := by
+  unfold conicGap
+  ring
+
+private def conicRT (w z : ℝ) :=
+  (w^3-3*w)*((w-1)*w-z)+(w^3-w^2-2*w+1)*((w-1)*z-(w+2))
+
+private def conicCurve (q l m : ℝ) :=
+  -14-6*l+q*(-9-2*l-2*l^2-l^3)+q^2*(-2+10*l+10*l^2+2*l^3)
+   -q^3*(5+5*l+l^2)+(6+2*l)*m+(4+2*l)*q*m
+
+set_option maxHeartbeats 1500000 in
+private theorem conic_curve {w z : ℝ} (hz : z^2=w*(w+2)) :
+    conicCurve (compareQ w z) (w^2-1-2*z) (conicRT w z) = 0 := by
+  unfold conicCurve compareQ conicRT
+  ring_nf
+  simp only [show z^5 = (w*(w+2))^2*z by rw [←hz]; ring,
+    show z^4 = (w*(w+2))^2 by rw [←hz]; ring,
+    show z^3 = (w*(w+2))*z by rw [←hz]; ring,hz]
+  ring
+
+set_option maxHeartbeats 900000 in
+private lemma conic_reduce {C E Q R T q l m : ℝ}
+    (he : E^2=q*C) (hq : Q=E*l) (ht : R*T=C^2*m) :
+    conicGap C E Q R T = E*C^3*conicCurve q l m := by
+  subst Q
+  unfold conicGap conicCurve
+  linear_combination
+    (E*C^2*(-9-2*l-2*l^2-l^3) +
+      E*C*(E^2+q*C)*(-2+10*l+10*l^2+2*l^3) -
+      E*(E^4+q*C*E^2+q^2*C^2)*(5+5*l+l^2)+E*C^2*(4+2*l)*m)*he +
+      E*((6+2*l)*C+(4+2*l)*E^2)*ht
+
+set_option maxHeartbeats 2000000 in
+theorem conic_comparison {a b t : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (he : t^2=a^2+b^2) :
+    let W := (t+a)*(t+b)
+    conicGap (W*(a*b)^2) (W*(a-b))
+      ((W^2*(a-b)^3-a^6*(t+a)+b^6*(t+b))/(a*b)^2)
+      (W*(a^6*(t+a)+b^6*(t+b))) (W*((a-b)^2*t/(a*b)+t-a-b)) = 0 := by
+  let w := (a^2+b^2)/(a*b)
+  let z := (a+b)*t/(a*b)
+  let W := (t+a)*(t+b)
+  have hz : z^2 = w*(w+2) := by
+    dsimp [w,z]
+    field_simp
+    grind only
+  have hq : (W*(a-b))^2 = compareQ w z * (W*(a*b)^2) := by
+    dsimp [W,compareQ,w,z]
+    field_simp
+    grind only
+  have hy : (W^2*(a-b)^3-a^6*(t+a)+b^6*(t+b))/(a*b)^2 =
+      W*(a-b)*(w^2-1-2*z) := by
+    dsimp [W,w,z]
+    field_simp
+    grind only
+  have ht : W*(a^6*(t+a)+b^6*(t+b)) * (W*((a-b)^2*t/(a*b)+t-a-b)) =
+      (W*(a*b)^2)^2 * conicRT w z := by
+    generalize W = A
+    dsimp [conicRT,w,z]
+    field_simp
+    linear_combination A^2*(a^6+b^6)*((a-b)^2+a*b)*he
+  dsimp only
+  rw [conic_reduce hq hy ht,conic_curve hz,mul_zero]
+
+/-- Bounds on two coordinates and the difference between them. -/
+structure Near (δ x y K : ℝ) (j : ℕ) : Prop where
+  fst : |x| ≤ K
+  snd : |y| ≤ K
+  gap : |x-y| ≤ K*j*δ
+  step : 0 ≤ δ
+
+namespace Near
+variable {δ x y X Y K L : ℝ} {j k : ℕ}
+
+lemma nn (h : Near δ x y K j) : 0 ≤ K := (abs_nonneg _).trans h.fst
+
+lemma widen (h : Near δ x y K j) (hl : K ≤ L) (hj : j ≤ k) :
+    Near δ x y L k := by
+  exact ⟨h.fst.trans hl,h.snd.trans hl,h.gap.trans (mul_le_mul_of_nonneg_right
+     (mul_le_mul hl (by exact_mod_cast hj) (Nat.cast_nonneg _) (h.nn.trans hl)) h.step),h.step⟩
+
+lemma point (hd : 0 ≤ δ) (h : |x| ≤ K) : Near δ x x K 0 :=
+  ⟨h,h,by simp,hd⟩
+
+lemma neg (h : Near δ x y K j) : Near δ (-x) (-y) K j := by
+  refine ⟨by simpa using h.fst,by simpa using h.snd,?_,h.step⟩
+  rw [neg_sub_neg,abs_sub_comm]
+  exact h.gap
+
+lemma add (h : Near δ x y K j) (g : Near δ X Y L k) :
+    Near δ (x+X) (y+Y) (K+L) (max j k) := by
+  refine ⟨(abs_add_le _ _).trans (add_le_add h.fst g.fst),
+    (abs_add_le _ _).trans (add_le_add h.snd g.snd),?_,h.step⟩
+  rw [show x+X-(y+Y)=(x-y)+(X-Y) by ring]
+  have p := (h.widen le_rfl (le_max_left j k)).gap
+  have q := (g.widen le_rfl (le_max_right j k)).gap
+  exact (abs_add_le _ _).trans ((add_le_add p q).trans (le_of_eq (by ring)))
+
+lemma sub (h : Near δ x y K j) (g : Near δ X Y L k) :
+    Near δ (x-X) (y-Y) (K+L) (max j k) := by
+  simpa only [sub_eq_add_neg] using h.add g.neg
+
+lemma mul (h : Near δ x y K j) (g : Near δ X Y L k) :
+    Near δ (x*X) (y*Y) (K*L) (j+k) := by
+  constructor
+  · rw [abs_mul]; exact mul_le_mul h.fst g.fst (abs_nonneg _) h.nn
+  · rw [abs_mul]; exact mul_le_mul h.snd g.snd (abs_nonneg _) h.nn
+  · rw [show x*X-y*Y=(x-y)*X+y*(X-Y) by ring]
+    apply (abs_add_le _ _).trans
+    rw [abs_mul,abs_mul,Nat.cast_add]
+    have p := mul_le_mul h.gap g.fst (abs_nonneg _) ((abs_nonneg _).trans h.gap)
+    have q := mul_le_mul h.snd g.gap (abs_nonneg _) h.nn
+    linarith only [p,q]
+  · exact h.step
+
+lemma scale (h : Near δ x y K j) (c : ℝ) (hc : 0 ≤ c) :
+    Near δ (c*x) (c*y) (c*K) j := by
+  simpa only [zero_add] using (point h.step (abs_of_nonneg hc).le).mul h
+
+lemma pow (h : Near δ x y K j) (n : ℕ) : Near δ (x^n) (y^n) (K^n) (n*j) := by
+  induction n with
+  | zero => simpa using point h.step (show |(1:ℝ)| ≤ 1 by simp)
+  | succ n ih => simpa only [pow_succ,Nat.succ_mul] using ih.mul h
+
+end Near
+
+private def conicUnit (z C E Q R T : ℝ) : ℝ :=
+    -(14*(z^10*C^3*E))
+    - 6*(z^8*C^3*Q)
+    - 9*(z^8*C^2*E^3)
+    - 2*(z^6*C^2*E^2*Q)
+    - 2*(z^4*C^2*E*Q^2)
+    - (z^2*C^2*Q^3)
+    - 2*(z^6*C*E^5)
+    + 10*(z^4*C*E^4*Q)
+    + 10*(z^2*C*E^3*Q^2)
+    + 2*(C*E^2*Q^3)
+    + 6*(z^5*C*E*R*T)
+    + 2*(z^3*C*Q*R*T)
+    - 5*(z^4*E^7)
+    - 5*(z^2*E^6*Q)
+    - (E^5*Q^2)
+    + 4*(z^3*E^3*R*T)
+    + 2*(z*E^2*Q*R*T)
+
+set_option maxHeartbeats 2400000 in
+set_option maxRecDepth 6000 in
+private theorem conic_unit_error {δ α C E Q R T C₀ E₀ Q₀ R₀ T₀ : ℝ}
+    (z : Near δ α α 1 0)
+    (c : Near δ C C₀ (1/28) 6) (e : Near δ E E₀ (2/7) 3)
+    (q : Near δ Q Q₀ (5/4) 7) (r : Near δ R R₀ (1/50) 9)
+    (t : Near δ T T₀ (6/5) 3) :
+    |conicUnit α C E Q R T - conicUnit α C₀ E₀ Q₀ R₀ T₀| ≤ (51/1000)*33*δ := by
+  have p1 := ((((z.pow 10).mul (c.pow 3)).mul e).scale 14 (by norm_num)).neg
+  have p2 := p1.sub ((((z.pow 8).mul (c.pow 3)).mul q).scale 6 (by norm_num))
+  have p3 := p2.sub ((((z.pow 8).mul (c.pow 2)).mul (e.pow 3)).scale 9 (by norm_num))
+  have p4 := p3.sub (((((z.pow 6).mul (c.pow 2)).mul (e.pow 2)).mul q).scale 2 (by norm_num))
+  have p5 := p4.sub (((((z.pow 4).mul (c.pow 2)).mul e).mul (q.pow 2)).scale 2 (by norm_num))
+  have p6 := p5.sub (((z.pow 2).mul (c.pow 2)).mul (q.pow 3))
+  have p7 := p6.sub ((((z.pow 6).mul c).mul (e.pow 5)).scale 2 (by norm_num))
+  have p8 := p7.add (((((z.pow 4).mul c).mul (e.pow 4)).mul q).scale 10 (by norm_num))
+  have p9 := p8.add (((((z.pow 2).mul c).mul (e.pow 3)).mul (q.pow 2)).scale 10 (by norm_num))
+  have p10 := p9.add (((c.mul (e.pow 2)).mul (q.pow 3)).scale 2 (by norm_num))
+  have p11 := p10.add ((((((z.pow 5).mul c).mul e).mul r).mul t).scale 6 (by norm_num))
+  have p12 := p11.add ((((((z.pow 3).mul c).mul q).mul r).mul t).scale 2 (by norm_num))
+  have p13 := p12.sub (((z.pow 4).mul (e.pow 7)).scale 5 (by norm_num))
+  have p14 := p13.sub ((((z.pow 2).mul (e.pow 6)).mul q).scale 5 (by norm_num))
+  have p15 := p14.sub ((e.pow 5).mul (q.pow 2))
+  have p16 := p15.add (((((z.pow 3).mul (e.pow 3)).mul r).mul t).scale 4 (by norm_num))
+  have p17 := p16.add (((((z.mul (e.pow 2)).mul q).mul r).mul t).scale 2 (by norm_num))
+  exact (p17.widen (L:=51/1000) (k:=33) (by norm_num) (by decide)).gap
+
+set_option maxHeartbeats 1900000 in
+private theorem conic_unit_scale {s α : ℝ} (hs : 0 < s) (hz : 0 < α) (C E Q R T : ℝ) :
+    conicUnit α (C/(α^2*s^6)) (E/s^3) (α^2*Q/s^3) (R/s^9) (α*T/s^3) =
+      α^4 * conicGap C E Q R T / s^21 := by
+  unfold conicUnit conicGap
+  field_simp
+
+private theorem Near.fit {δ x y K L x' y' p : ℝ} {j k : ℕ} (h : Near δ x y K j)
+    (hp : 0 ≤ p) (hm : p*K ≤ L) (hj : j ≤ k) (hx : x'=p*x) (hy : y'=p*y) :
+    Near δ x' y' L k := by
+  rw [hx,hy]
+  exact (h.scale p hp).widen hm hj
+
+private lemma conic_C {δ s α m M V U W : ℝ} (hs : 0 < s) (hm : 0 < m)
+    (hM : m ≤ M) (hz : 0 < α) (hl : 2*M ≤ s) (ha : 2*m=α*s)
+    (hv : V=M*m) (hu : Near δ U W (9*s^2/16) 2) :
+    Near δ (U*V^2/(α^2*s^6)) (W*V^2/(α^2*s^6)) (1/28) 6 := by
+  have hb : 4*V ≤ α*s^2 := by
+    rw [hv]
+    nlinarith only [mul_le_mul_of_nonneg_right hl hm.le,congrArg (· * s) ha]
+  have hV : 0 < V := hv.symm ▸ mul_pos (hm.trans_le hM) hm
+  apply hu.fit (p:=V^2/(α^2*s^6)) (by positivity) _ (by decide)
+  · ring
+  · ring
+  · have h := pow_le_pow_left₀ (show 0 ≤ 4*V by positivity) hb 2
+    field_simp
+    nlinarith only [h,sq_nonneg V]
+
+private lemma conic_E {δ s M U W D d : ℝ} (hs : 0 < s) (hl : 2*M ≤ s)
+    (hu : Near δ U W (9*s^2/16) 2) (hd : Near δ D d M 1) :
+    Near δ (U*D/s^3) (W*d/s^3) (2/7) 3 := by
+  apply (hu.mul hd).fit (p:=1/s^3) (by positivity) _ (by decide)
+  · ring
+  · ring
+  · field_simp
+    linarith
+
+private lemma conic_R {δ s a b M U W X X' Y Y' : ℝ} (hs : 0 < s) (hl : 2*M ≤ s)
+    (ha : 0 < a) (hb : 0 < b) (ham : a ≤ M) (hbm : b ≤ M)
+    (hu : Near δ U W (9*s^2/16) 2) (hx : Near δ X X' (9*s/8) 1)
+    (hy : Near δ Y Y' (9*s/8) 1) :
+    Near δ (U*(a^6*X+b^6*Y)/s^9) (W*(a^6*X'+b^6*Y')/s^9) (1/50) 9 := by
+  have hM := ha.trans_le ham
+  have h1 := (hx.scale (a^6) (by positivity)).widen
+    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha.le ham 6) (by positivity)) le_rfl
+  have h2 := (hy.scale (b^6) (by positivity)).widen
+    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hb.le hbm 6) (by positivity)) le_rfl
+  apply (hu.mul (h1.add h2)).fit (p:=1/s^9) (by positivity) _ (by decide)
+  · ring
+  · ring
+  · field_simp
+    linarith only [pow_le_pow_left₀ (show 0 ≤ 2*M by positivity) hl 6,pow_pos hs 6]
+
+set_option maxHeartbeats 650000 in
+private lemma conic_Q {δ s α a b m M U W D d X X' Y Y' : ℝ} (hs : 0 < s)
+    (hm : 0 < m) (hz : 0 < α) (hl : 2*M ≤ s) (hz' : 2*m=α*s)
+    (ha : 0 < a) (hb : 0 < b) (ham : a ≤ M) (hbm : b ≤ M) (hv : a*b=M*m)
+    (hu : Near δ U W (9*s^2/16) 2) (hd : Near δ D d M 1)
+    (hx : Near δ X X' (9*s/8) 1) (hy : Near δ Y Y' (9*s/8) 1) :
+    Near δ (α^2*((U^2*D^3-a^6*X+b^6*Y)/(a*b)^2)/s^3)
+      (α^2*((W^2*d^3-a^6*X'+b^6*Y')/(a*b)^2)/s^3) (5/4) 7 := by
+  have hM := ha.trans_le ham
+  have h1 := (hx.scale (a^6) (by positivity)).widen
+    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha.le ham 6) (by positivity)) le_rfl
+  have h2 := (hy.scale (b^6) (by positivity)).widen
+    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hb.le hbm 6) (by positivity)) le_rfl
+  have h3 := (((hu.pow 2).mul (hd.pow 3)).sub h1).add h2
+  have h4 : α^2/(a*b)^2/s^3=4/(M^2*s^5) := by
+    rw [hv]
+    field_simp
+    nlinarith only [congrArg (· ^ 2) hz']
+  apply h3.fit (p:=α^2/(a*b)^2/s^3) (by positivity) _ (by decide)
+  · ring
+  · ring
+  · rw [h4]
+    field_simp
+    linarith only [mul_le_mul_of_nonneg_right hl (pow_pos hs 3).le,
+      pow_le_pow_left₀ (show 0 ≤ 2*M by positivity) hl 4,pow_pos hs 4]
+
+set_option maxHeartbeats 950000 in
+private lemma conic_T {s N α a b m M h t U W : ℝ}
+    (hs : 28 ≤ s) (hn : s^2 < N) (hm : 0 < m) (hz : 0 < α) (hz1 : α ≤ 1)
+    (hl : 2*M ≤ s) (hz' : 2*m=α*s)
+    (ha : 0 < a) (hb : 0 < b) (hv : a*b=M*m) (hd : |a-b| ≤ M)
+    (hh : 0 < h) (ht : 0 < t) (hsum : s=a+b+h) (hts : t ≤ s)
+    (hf : |h-t| ≤ s^2/N) (hu : Near (3*s/N) U W (9*s^2/16) 2) :
+    Near (3*s/N) (α*(U*((a-b)^2*h/(a*b)+h*(a-b)/N+h-a-b))/s^3)
+      (α*(W*((a-b)^2*t/(a*b)+t-a-b))/s^3) (6/5) 3 := by
+  have hs' : 0 < s := by linarith
+  have hn' := (sq_nonneg _).trans_lt hn
+  have hM : 0 < M := pos_of_mul_pos_left (hv ▸ mul_pos ha hb : 0 < M*m) hm.le
+  have hhs : h ≤ s := by linarith
+  have hδ : 0 ≤ 3*s/N := by positivity
+  have hd1 : (a-b)^2/(a*b) ≤ 1/α := by
+    have he := pow_le_pow_left₀ (abs_nonneg _) hd 2
+    rw [sq_abs] at he
+    field_simp
+    rw [hv]
+    nlinarith only [mul_le_mul_of_nonneg_right he hz.le,
+      mul_le_mul_of_nonneg_left hl (show 0 ≤ M*α by positivity),
+      congrArg (M * ·) hz']
+  have h2 : |h*(a-b)/N| ≤ s^2/(2*N) := by
+    rw [abs_div,abs_mul,abs_of_pos hh,abs_of_pos hn']
+    field_simp
+    nlinarith only [mul_le_mul hhs hd (abs_nonneg _) hs'.le,
+      mul_le_mul_of_nonneg_left hl hs'.le]
+  have h3 : s^2/(2*N) ≤ s/56 := by field_simp; nlinarith
+  have hi : Near (3*s/N) ((a-b)^2*h/(a*b)+h*(a-b)/N+h-a-b)
+      ((a-b)^2*t/(a*b)+t-a-b) ((2+1/56)*s/α) 1 := by
+    have h4 : s/α + s/56 + s ≤ (2+1/56)*s/α := by
+      field_simp
+      linarith
+    have h5 (v : ℝ) (h0 : 0 < v) (hv : v ≤ s) :
+        |(a-b)^2*v/(a*b)| ≤ s/α := by
+      rw [abs_of_nonneg (by positivity)]
+      convert mul_le_mul hd1 hv h0.le (by positivity) using 1 <;> ring
+    have hv := abs_le.mp (h5 h hh hhs)
+    have ht' := abs_le.mp (h5 t ht hts)
+    have hw := abs_le.mp (h2.trans h3)
+    constructor
+    · exact abs_le.mpr ⟨by linarith,by linarith⟩
+    · exact abs_le.mpr ⟨by linarith,by linarith⟩
+    · rw [show (a-b)^2*h/(a*b)+h*(a-b)/N+h-a-b-((a-b)^2*t/(a*b)+t-a-b) =
+        ((a-b)^2/(a*b)+1)*(h-t)+h*(a-b)/N by ring]
+      apply (abs_add_le _ _).trans
+      rw [abs_mul,abs_of_nonneg (show 0 ≤ (a-b)^2/(a*b)+1 by positivity)]
+      apply (add_le_add (mul_le_mul (add_le_add_left hd1 1) hf (abs_nonneg _) (by positivity)) h2).trans
+      norm_num
+      field_simp
+      linarith
+    · exact hδ
+  apply (hu.mul hi).fit (p:=α/s^3) (by positivity) _ (by decide)
+  · ring
+  · ring
+  · field_simp
+    norm_num
+
+set_option maxHeartbeats 650000 in
+private lemma conic_U {s N a b h t : ℝ} (hs : 28 ≤ s) (hn : s^2 < N)
+    (ha : 0 < a) (hb : 0 < b) (hh : 0 < h) (ht : 0 < t)
+    (hsum : s=a+b+h) (ht' : t^2=a^2+b^2) (hts : t ≤ s)
+    (hf : |h-t| ≤ s^2/N) :
+    Near (3*s/N) ((h+a)*(h+b)) ((t+a)*(t+b)) (9*s^2/16) 2 := by
+  have hs' : 0 < s := by linarith
+  have hn' := (sq_nonneg _).trans_lt hn
+  have h1 := abs_le.mp (hf.trans ((div_le_one hn').mpr hn.le))
+  have h2 := mul_nonneg (sub_nonneg.mpr hs) hs'.le
+  constructor
+  · rw [abs_of_pos (by positivity)]
+    have hi : 2*((h+a)*(h+b))=s^2+(h-t)*(h+t) := by
+      rw [hsum]
+      nlinarith only [ht']
+    nlinarith only [h2,hi,hsum,ha,hb,hts,
+      mul_le_mul_of_nonneg_right h1.2 (show 0 ≤ h+t by positivity)]
+  · rw [abs_of_pos (by positivity)]
+    have hi : 2*((t+a)*(t+b))=(t+a+b)^2 := by nlinarith only [ht']
+    have hj := pow_le_pow_left₀ (by positivity : 0 ≤ t+a+b)
+      (show t+a+b ≤ s+1 by linarith) 2
+    nlinarith only [hi,hj,h2,hs]
+  · rw [show (h+a)*(h+b)-(t+a)*(t+b)=(h-t)*(h+t+a+b) by ring,
+      abs_mul,abs_of_pos (by positivity : 0<h+t+a+b)]
+    apply (mul_le_mul hf (show h+t+a+b ≤ 2*s by linarith) (by positivity) (by positivity)).trans
+    norm_num
+    field_simp
+    norm_num
+  · positivity
+
+private lemma conic_D {s N a b M : ℝ} (hs : 28 ≤ s) (hn : s^2 < N)
+    (ha : 1 ≤ a) (hb : 1 ≤ b) (ham : a ≤ M) (hbm : b ≤ M) (hl : 2*M ≤ s) :
+    Near (3*s/N) (a-b+a*b/N) (a-b) M 1 := by
+  have hs' : 0 < s := by linarith
+  have hn' := (sq_nonneg _).trans_lt hn
+  have ha' : 0 < a := by linarith
+  have hb' : 0 < b := by linarith
+  have hM := ha'.trans_le ham
+  have hp : 0 < a*b/N := by positivity
+  have h1 : a*b ≤ M*s := mul_le_mul ham (by linarith) hb'.le hM.le
+  have h2 : a*b/N ≤ 1 := by rw [div_le_one hn']; nlinarith
+  refine ⟨abs_le.mpr ⟨by linarith,by linarith⟩,abs_le.mpr ⟨by linarith,by linarith⟩,?_,by positivity⟩
+  rw [add_sub_cancel_left,abs_of_pos hp]
+  norm_num
+  field_simp
+  nlinarith
+
+private lemma conic_X {s N x y L : ℝ} (hs : 28 ≤ s) (hn : s^2 < N)
+    (hx : 0 ≤ x) (hx' : x ≤ s) (hy : 0 ≤ y) (hy' : y ≤ s)
+    (hf : |x-y| ≤ s^2/N) (hl : 1 ≤ L) (hL : N*(L-1) ≤ 2*s) :
+    Near (3*s/N) (x*L) y (9*s/8) 1 ∧ Near (3*s/N) (x/L) y (9*s/8) 1 := by
+  have hs' : 0 < s := by linarith
+  have hn' := (sq_nonneg _).trans_lt hn
+  have hl' : 0 < L := by linarith
+  have h1 : x*L-x ≤ 2*s^2/N := by
+    rw [le_div_iff₀ hn']
+    nlinarith only [mul_le_mul_of_nonneg_left hL hx,mul_le_mul_of_nonneg_left hx' hs'.le]
+  have h2 : x ≤ x*L := by nlinarith
+  have h3 : x/L ≤ x := by rwa [div_le_iff₀ hl']
+  have h4 : x-x/L ≤ x*L-x := by
+    rw [sub_le_comm,le_div_iff₀ hl']
+    nlinarith only [mul_nonneg hx (sq_nonneg (L-1))]
+  have h5 : L ≤ 9/8 := by nlinarith
+  have h6 : 0 ≤ x/L := by positivity
+  have h7 : x*L ≤ 9*s/8 := by nlinarith [mul_le_mul_of_nonneg_left h5 hx]
+  have h8 : 3*(s^2/N) ≤ 9*s/8*1*(3*s/N) := by field_simp; norm_num
+  have h9 : 2*s^2/N=2*(s^2/N) := by ring
+  obtain ⟨h10,h11⟩ := abs_le.mp hf
+  constructor <;> constructor
+  · rw [abs_of_nonneg (by positivity)]; exact h7
+  · rw [abs_of_nonneg hy]; linarith
+  · norm_num at h8 ⊢
+    exact abs_le.mpr ⟨by linarith,by linarith⟩
+  · positivity
+  · rw [abs_of_nonneg h6]; linarith
+  · rw [abs_of_nonneg hy]; linarith
+  · norm_num at h8 ⊢
+    exact abs_le.mpr ⟨by linarith,by linarith⟩
+  · positivity
+
+private theorem conic_small {s N U m α X ℓ : ℝ} (hs : 0 < s)
+    (hm : 0 < m) (hz : 2*m=α*s) (hu : |U| ≤ 9*s^2/16)
+    (hx : |X| ≤ 9*s/8) (hl : N^3*ℓ ≤ U*(m^6*X)) :
+    100*N^3*ℓ ≤ α^6*s^9 := by
+  have he := le_abs_self (U*(m^6*X))
+  rw [abs_mul,abs_mul,abs_of_pos (by positivity : 0 < m^6)] at he
+  have hg := mul_le_mul hu (mul_le_mul_of_nonneg_left hx (pow_nonneg hm.le 6))
+    (by positivity) (by positivity)
+  have h6 : α^6*s^9 = (2*m)^6*s^3 := by rw [hz]; ring
+  rw [h6]
+  linarith only [hl,he,hg,show 0 < m^6*s^3 by positivity]
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 1100000 in
+private theorem conic_finish {s N α ℓ J g P : ℝ}
+    (hs : 0 < s) (hn : 0 < N) (hz : 0 < α) (hl : 0 < ℓ)
+    (hJ : 0 < J)
+    (hu : 100*N^3*ℓ ≤ α^6*s^9) (hp : g^2 ≤ J^2*|P|)
+    (hc : |α^4*(N^7*P)/s^21| ≤ 51/1000*33*(3*s/N)) :
+    64*N^30*g^6*ℓ^2 < J^6*s^84 := by
+  rw [abs_div,abs_mul,abs_mul,abs_of_pos (pow_pos hz 4),abs_of_pos (pow_pos hn 7),
+    abs_of_pos (pow_pos hs 21)] at hc
+  have h1 : α^4*N^8*g^2 ≤ 5049/1000*J^2*s^22 := by
+    have h2 := mul_le_mul_of_nonneg_left hp (show 0 ≤ α^4*N^8 by positivity)
+    field_simp at hc
+    linarith only [h2,mul_le_mul_of_nonneg_right hc (sq_nonneg J)]
+  have h3 := pow_le_pow_left₀ (by positivity) h1 3
+  have h4 := pow_le_pow_left₀ (by positivity) hu 2
+  have h5 := mul_le_mul_of_nonneg_right h4 (show 0 ≤ N^24*g^6 by positivity)
+  have h6 := mul_le_mul_of_nonneg_right h3 (show 0 ≤ s^18 by positivity)
+  linarith only [h5,h6,show 0 < J^6*s^84 by positivity]
+
+private theorem conic_divisors {N a b h C L U u v : ℝ} (hn : 0 < N)
+    (ha : 0 < a) (hb : 0 < b) (hh : 0 < h) (hl : 0 < L)
+    (hu : U=(h+a)*(h+b)) (eq : U*(a*b)^2 = N^2*C)
+    (hA : C^2*((h-a)*N-a*h) = a^4*u)
+    (hD : C^2*((h-b)*N+b*h) = b^4*v)
+    (hx : (h+a)*((h-a)*N-a*h)*L = b^2*N)
+    (hy : (h+b)*((h-b)*N+b*h) = a^2*N*L) :
+    N^3*v=U*(a^6*((h+a)*L)) ∧ N^3*u=U*(b^6*((h+b)/L)) := by
+  have hc : C=U*(a*b)^2/N^2 := (eq_div_iff (by positivity)).mpr (by linarith)
+  have hd : (h-b)*N+b*h=a^2*N*L/(h+b) := (eq_div_iff (by positivity)).mpr
+    (by rw [mul_comm]; exact hy)
+  have ha1 : (h-a)*N-a*h=b^2*N/((h+a)*L) := (eq_div_iff (by positivity)).mpr
+    (by linear_combination hx)
+  have hdv : v=C^2*((h-b)*N+b*h)/b^4 := (eq_div_iff (by positivity)).mpr (by linarith)
+  have hau : u=C^2*((h-a)*N-a*h)/a^4 := (eq_div_iff (by positivity)).mpr (by linarith)
+  rw [hdv,hau,hc,hd,ha1,hu]
+  constructor <;> field_simp
+
+private lemma conic_t_eq {a b s h U E N C T : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hn : 0 < N) (hu : 0 < U)
+    (hs : s=a+b+h) (he : E=h^2-a^2-b^2) (hu' : U=(h+a)*(h+b))
+    (hc : U*(a*b)^2=N^2*C)
+    (hf : E*N=U*(a-b+a*b/N))
+    (ht : C*T=C*(a-b)*s+(E*N-U*(a-b))*E*(h-(a+b))) :
+    N*T=U*((a-b)^2*h/(a*b)+h*(a-b)/N+h-a-b) := by
+  have hv : s*(a*b)+U*(h-(a+b))=h*E := by rw [hs,hu',he]; ring
+  have hp : E*N-U*(a-b)=U*(a*b)/N := by rw [hf]; ring
+  have h1 : C=U*(a*b)^2/N^2 :=
+    (eq_div_iff (by positivity)).mpr (by linarith only [hc])
+  have h2 : T=(a-b)*s+(N/(a*b))*E*(h-(a+b)) := by
+    rw [hp,h1] at ht
+    field_simp at ht ⊢
+    linarith only [ht]
+  rw [h2]
+  have h3 : N*T=N*((a-b)*s)+(N/(a*b))*(E*N)*(h-(a+b)) := by rw [h2]; ring
+  rw [←h2,h3,hf]
+  field_simp at hf ⊢
+  linear_combination N^2*(a-b)*hv + h*(a-b)*hf
+
+private lemma conic_q_eq {a b D U E N C Q X Y u v : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hu : 0 < U) (hc : U*(a*b)^2=N^2*C)
+    (hf : E*N=U*D) (hq : C*Q=E^3-(v-u))
+    (hv : N^3*v=U*(a^6*X)) (hw : N^3*u=U*(b^6*Y)) :
+    N*Q=(U^2*D^3-a^6*X+b^6*Y)/(a*b)^2 := by
+  apply (eq_div_iff (by positivity)).mpr
+  apply mul_left_cancel₀ hu.ne'
+  linear_combination N*Q*hc + N^3*hq + congrArg (· ^ 3) hf - hv + hw
+
+set_option maxHeartbeats 2400000 in
+set_option maxRecDepth 8000 in
+private theorem conic_real {s N C a b h E U u v t L T Q J g ℓ : ℝ}
+    (hs : 28 ≤ s) (hn : s^2 < N)
+    (ha : 1 ≤ a) (hb : 1 ≤ b) (hh : a < h) (hh' : b < h)
+    (hsum : s = a+b+h) (he : E = h^2-a^2-b^2)
+    (hu : U = (h+a)*(h+b)) (eq : U*(a*b)^2 = N^2*C)
+    (hr : E*N=U*(a-b+a*b/N))
+    (hA : C^2*((h-a)*N-a*h) = a^4*u)
+    (hD : C^2*((h-b)*N+b*h) = b^4*v)
+    (hq : C*Q=E^3-(v-u)) (hT : C*T=C*(a-b)*s+(E*N-U*(a-b))*E*(h-(a+b)))
+    (ht : 0 < t) (ht' : t^2=a^2+b^2)
+    (hf : |h-t| ≤ s^2/N) (hta : t+a ≤ s) (htb : t+b ≤ s)
+    (hl : 1 ≤ L) (hlm : N*(L-1) ≤ 2*s)
+    (hx : (h+a)*((h-a)*N-a*h)*L = b^2*N)
+    (hy : (h+b)*((h-b)*N+b*h) = a^2*N*L)
+    (hJ : 0 < J) (hl' : 0 < ℓ) (hlu : ℓ ≤ u) (hlv : ℓ ≤ v)
+    (hp : g^2 ≤ J^2*|conicGap C E Q (u+v) T|) :
+    64*N^30*g^6*ℓ^2 < J^6*s^84 := by
+  have hs' : 0 < s := by linarith
+  have hn' := (sq_nonneg _).trans_lt hn
+  have ha' : 0 < a := by linarith
+  have hb' : 0 < b := by linarith
+  have hh0 := ha'.trans hh
+  have hu' : 0 < U := by rw [hu]; positivity
+  let M := max a b
+  let m := min a b
+  let α := 2*m/s
+  have hm : 0 < m := lt_min ha' hb'
+  have hz : 0 < α := by dsimp [α]; positivity
+  have hz' : 2*m=α*s := (div_mul_cancel₀ _ hs'.ne').symm
+  have ham : a ≤ M := le_max_left _ _
+  have hbm : b ≤ M := le_max_right _ _
+  have hmM : m ≤ M := (min_le_left _ _).trans ham
+  have hM : 2*M ≤ s := by
+    rcases le_total a b with h|h
+    · dsimp [M]; rw [max_eq_right h]; linarith
+    · dsimp [M]; rw [max_eq_left h]; linarith
+  have hV : a*b=M*m := by
+    rcases le_total a b with h|h
+    · dsimp [M,m]; rw [max_eq_right h,min_eq_left h,mul_comm]
+    · dsimp [M,m]; rw [max_eq_left h,min_eq_right h]
+  have hz1 : α ≤ 1 := (div_le_one hs').mpr (by linarith)
+  have hd : |a-b| ≤ M := abs_le.mpr ⟨by linarith,by linarith⟩
+  have hts : t ≤ s := by linarith
+  have hU := conic_U hs hn ha' hb' hh0 ht hsum ht' hts hf
+  rw [←hu] at hU
+  have hX := (conic_X hs hn (show 0 ≤ h+a by positivity) (by linarith)
+    (show 0 ≤ t+a by positivity) hta (by simpa using hf) hl hlm).1
+  have hY := (conic_X hs hn (show 0 ≤ h+b by positivity) (by linarith)
+    (show 0 ≤ t+b by positivity) htb (by simpa using hf) hl hlm).2
+  have hDd := conic_D hs hn ha hb ham hbm hM
+  have h1 := conic_C hs' hm hmM hz hM hz' hV hU
+  have h2 := conic_E hs' hM hU hDd
+  have h3 := conic_Q hs' hm hz hM hz' ha' hb' ham hbm hV hU hDd hX hY
+  have h4 := conic_R hs' hM ha' hb' ham hbm hU hX hY
+  have h5 := conic_T hs hn hm hz hz1 hM hz' ha' hb' hV hd hh0 ht hsum hts hf hU
+  obtain ⟨hv,hw⟩ := conic_divisors hn' ha' hb' hh0 (by linarith : 0 < L) hu eq hA hD hx hy
+  have h6 : N^3*(u+v)=U*(a^6*((h+a)*L)+b^6*((h+b)/L)) := by
+    linear_combination hv+hw
+  have h7 := conic_q_eq ha' hb' hu' eq hr hq hv hw
+  have h8 := conic_t_eq ha' hb' hn' hu' hsum he hu eq hr hT
+  have h9 : 100*N^3*ℓ ≤ α^6*s^9 := by
+    rcases le_total a b with hab|hba
+    · apply conic_small hs' hm hz' hU.fst hX.fst
+      change N^3*ℓ ≤ U*((min a b)^6*_)
+      rw [min_eq_left hab,←hv]
+      exact mul_le_mul_of_nonneg_left hlv (by positivity)
+    · apply conic_small hs' hm hz' hU.fst hY.fst
+      change N^3*ℓ ≤ U*((min a b)^6*_)
+      rw [min_eq_right hba,←hw]
+      exact mul_le_mul_of_nonneg_left hlu (by positivity)
+  have h0 := conic_unit_error (Near.point hU.step (show |α| ≤ 1 by rwa [abs_of_pos hz]))
+    h1 h2 h3 h4 h5
+  have hzero := conic_comparison ha' hb' ht'
+  dsimp only at hzero
+  rw [conic_unit_scale hs' hz,conic_unit_scale hs' hz,hzero,mul_zero,zero_div,sub_zero,
+    eq,←hr,←h7,←h6,←h8,mul_comm E N,conic_scale] at h0
+  exact conic_finish hs' hn' hz hl' hJ h9 hp h0
+
+private lemma conic_squarefree_dvd {C y : ℤ} (hs : Squarefree C)
+    (h : ∀ p : ℤ, Prime p → p ∣ C → p ∣ y) : C ∣ y := by
+  induction C using WfDvdMonoid.induction_on_irreducible with
+  | zero => exact False.elim (hs.ne_zero rfl)
+  | unit x hx => exact hx.dvd
+  | mul z p _ hp ih =>
+    have h1 := h p hp.prime (dvd_mul_right p z)
+    have h2 := ih hs.of_mul_right (fun q hq hd => h q hq (dvd_mul_of_dvd_right hd p))
+    exact (IsRelPrime.of_squarefree_mul hs).mul_dvd h1 h2
+
+private lemma conic_shared_prime {p a b h N C E U u v : ℤ} (hs : Squarefree C)
+    (hp : Prime p) (hd : p ∣ C) (he : p ∣ E) (hm : u*v=C^3)
+    (hu : U*(a*b)^2=N^2*C) (hh : E=h^2-a^2-b^2)
+    (hc : C=E*(a*b-(a-b)*N)+U*(a-b)^2)
+    (ha : C^2*((h-a)*N-a*h)=a^4*u)
+    (hb : C^2*((h-b)*N+b*h)=b^4*v) : p ∣ u := by
+  by_contra hnu
+  have h1 : p ∣ a := by
+    apply hp.dvd_of_dvd_pow (n:=4)
+    apply (hp.dvd_or_dvd _).resolve_right hnu
+    rw [←ha]
+    exact dvd_mul_of_dvd_left (dvd_pow hd (by decide)) _
+  have h2 : p ∣ N := by
+    apply hp.dvd_of_dvd_pow (n:=2)
+    apply hs.dvd_of_squarefree_of_mul_dvd_mul_left
+    rw [←hu,←pow_two]
+    exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd (dvd_mul_of_dvd_left h1 b) 2) _
+  have h3 : u*((h-b)*N+b*h)=C*b^4 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hs.ne_zero)
+    linear_combination u*hb + b^4*hm
+  have h4 : p ∣ (h-b)*N+b*h := by
+    apply (hp.dvd_or_dvd _).resolve_left hnu
+    rw [h3]
+    exact dvd_mul_of_dvd_left hd _
+  have h5 : p ∣ b*h := by
+    have hd' := dvd_sub h4 (dvd_mul_of_dvd_right h2 (h-b))
+    rwa [add_sub_cancel_left] at hd'
+  have h6 : p ∣ b := by
+    rcases hp.dvd_or_dvd h5 with hb'|hh'
+    · exact hb'
+    · apply hp.dvd_of_dvd_pow (n:=2)
+      rw [show b^2=h^2-a^2-E by linarith only [hh]]
+      exact dvd_sub (dvd_sub (dvd_pow hh' (by decide)) (dvd_pow h1 (by decide))) he
+  apply hp.not_isUnit
+  apply hs p
+  rw [hc]
+  have h7 := dvd_sub h1 h6
+  apply dvd_add
+  · exact mul_dvd_mul he (dvd_sub (dvd_mul_of_dvd_left h1 b) (dvd_mul_of_dvd_left h7 N))
+  · rw [pow_two]
+    exact dvd_mul_of_dvd_right (mul_dvd_mul h7 h7) U
+
+private theorem conic_quotient {a b h N C E U u v Z : ℤ} (hs : Squarefree C)
+    (hm : u*v=C^3) (hu : U*(a*b)^2=N^2*C) (hh : E=h^2-a^2-b^2)
+    (hc : C=E*(a*b-(a-b)*N)+U*(a-b)^2)
+    (ha : C^2*((h-a)*N-a*h)=a^4*u)
+    (hb : C^2*((h-b)*N+b*h)=b^4*v)
+    (hz : Z^2=C*(2*C^2+C*E^2+E^4-E*(v-u))) :
+    C ∣ E^3-(v-u) := by
+  have hd := hs.dvd_of_isSquare_mul ⟨Z,hz.symm.trans (pow_two _)⟩
+  have h1 : C ∣ E*(E^3-(v-u)) := by
+    rw [show E*(E^3-(v-u))=(2*C^2+C*E^2+E^4-E*(v-u))-C*(2*C+E^2) by ring]
+    exact dvd_sub hd (dvd_mul_right _ _)
+  apply conic_squarefree_dvd hs
+  intro p hp hpc
+  rcases hp.dvd_or_dvd (hpc.trans h1) with he|he
+  · have h2 := conic_shared_prime hs hp hpc he hm hu hh hc ha hb
+    have h3 := conic_shared_prime (a:=b) (b:=a) (N:=-N) (h:=h) (U:=U)
+      hs hp hpc he (show (-v)*(-u)=C^3 by rwa [neg_mul_neg,mul_comm])
+      (by rw [mul_comm b,neg_sq]; exact hu) (by linarith only [hh])
+      (by linear_combination hc) (by linear_combination -hb) (by linear_combination -ha)
+    rw [dvd_neg] at h3
+    exact dvd_sub (dvd_pow he (by decide)) (dvd_sub h3 h2)
+  · exact he
+
+set_option maxHeartbeats 1800000 in
+private theorem conic_lattice {J g d e q r t : ℤ} (hJ : 0 < J)
+    (hp : conicGap (J*(g*(d:ℝ))) (g*(e:ℝ)) ((q:ℝ)/J) (g*(r:ℝ)) ((t:ℝ)/J) ≠ 0) :
+    (g:ℝ)^2 ≤ (J:ℝ)^2 *
+      |conicGap (J*(g*(d:ℝ))) (g*(e:ℝ)) ((q:ℝ)/J) (g*(r:ℝ)) ((t:ℝ)/J)| := by
+  let m : ℤ := - 14*J^5*g^2*d^3*e
+    - 6*J^4*g*d^3*q
+    - 9*J^4*g^3*d^2*e^3
+    - 2*J^3*g^2*d^2*e^2*q
+    - 2*J^2*g*d^2*e*q^2
+    - J*d^2*q^3
+    - 2*J^3*g^4*d*e^5
+    + 10*J^2*g^3*d*e^4*q
+    + 10*J*g^2*d*e^3*q^2
+    + 2*g*d*e^2*q^3
+    + 6*J^2*g*d*e*r*t
+    + 2*J*d*q*r*t
+    - 5*J^2*g^5*e^7
+    - 5*J*g^4*e^6*q
+    - g^3*e^5*q^2
+    + 4*J*g^2*e^3*r*t
+    + 2*g*e^2*q*r*t
+  have hJ' : 0 < (J:ℝ) := by exact_mod_cast hJ
+  have he : (J:ℝ)^2 * conicGap (J*(g*(d:ℝ))) (g*(e:ℝ)) ((q:ℝ)/J) (g*(r:ℝ)) ((t:ℝ)/J) =
+      (g:ℝ)^2*m := by
+    dsimp only [conicGap,m]
+    push_cast
+    field_simp
+  have hm : m ≠ 0 := by
+    intro h0
+    have h := mul_ne_zero (pow_ne_zero 2 hJ'.ne') hp
+    rw [he,h0,Int.cast_zero,mul_zero] at h
+    exact h rfl
+  have h1 : 1 ≤ |(m:ℝ)| := by exact_mod_cast (Int.add_one_le_of_lt (abs_pos.mpr hm))
+  rw [←abs_of_pos (pow_pos hJ' 2),←abs_mul,he,abs_mul,abs_of_nonneg (sq_nonneg (g:ℝ))]
+  simpa using mul_le_mul_of_nonneg_left h1 (sq_nonneg (g:ℝ))
+
+private theorem conic_nonzero {C E Y Q R T : ℝ} (hc : 0 < C)
+    (hq : C*Q=E^3-Y) (ht : (C*T)^2=C*(2*C^2+C*E^2+E^4-E*Y))
+    (hr : R^2=Y^2+4*C^3) (hs : 1 ≤ |signedGap C E Y|) : conicGap C E Q R T ≠ 0 := by
+  have h1 : Y=E^3-C*Q := by linarith
+  have h2 : T^2=2*C+E^2+E*Q := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hc.ne')
+    linear_combination ht - C*E*hq
+  have h3 : 0 < 2*C+3*E^2+3*E*Q+Q^2 := by
+    nlinarith only [hc,sq_nonneg E,sq_nonneg (3*E+2*Q)]
+  have h4 := conic_norm h2 (h1 ▸ hr : R^2=(E^3-C*Q)^2+4*C^3)
+  intro hz
+  rw [hz,zero_mul,←h1] at h4
+  have h5 : signedGap C E Y ≠ 0 := abs_pos.mp (by linarith only [hs])
+  exact mul_ne_zero (pow_ne_zero 2 h3.ne') h5 h4.symm
+
+set_option maxHeartbeats 1600000 in
+private theorem conic_integral {C E u v Z D J g : ℤ}
+    (hc : 0 < C) (hJ : 0 < J) (hd : C=J*D)
+    (hg : g ∣ D) (hg' : g ∣ E) (hq : D ∣ E^3-(v-u))
+    (hm : u*v=C^3) (ht : Z^2=C*(2*C^2+C*E^2+E^4-E*(v-u)))
+    (hs : 1 ≤ |signedGap C E ((v:ℝ)-u)|) :
+    ∃ Q T : ℝ, C*Q=(E:ℝ)^3-(v-u) ∧ C*T=Z ∧
+      (g:ℝ)^2 ≤ (J:ℝ)^2 * |conicGap C E Q ((u:ℝ)+v) T| := by
+  obtain ⟨q,hq⟩ := hq
+  have hs2 : (u+v)^2=(v-u)^2+4*C^3 := by linear_combination 4*hm
+  have hr : g ∣ u+v := by
+    have hy : g ∣ v-u := by
+      rw [show v-u=E^3-D*q by linarith only [hq]]
+      exact dvd_sub (dvd_pow hg' (by decide)) (dvd_mul_of_dvd_left hg _)
+    have hgc : g ∣ C := hd ▸ dvd_mul_of_dvd_right hg J
+    apply (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd (by decide : (2:ℕ) ≠ 0)).mp
+    rw [hs2,pow_succ C 2]
+    exact dvd_add (pow_dvd_pow_of_dvd hy _) (dvd_mul_of_dvd_right
+      (dvd_mul_of_dvd_left (pow_dvd_pow_of_dvd hgc _) _) _)
+  have hz : D ∣ Z := by
+    apply (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd (by decide : (2:ℕ) ≠ 0)).mp
+    rw [ht,show 2*C^2+C*E^2+E^4-E*(v-u)=C*(2*C+E^2)+E*(E^3-(v-u)) by ring,hq,hd]
+    exact ⟨J*(J*(2*(J*D)+E^2)+E*q),by ring⟩
+  obtain ⟨t,ht'⟩ := hz
+  obtain ⟨d,hg⟩ := hg
+  obtain ⟨e,hg'⟩ := hg'
+  obtain ⟨r,hr⟩ := hr
+  have hj : 0 < (J:ℝ) := by exact_mod_cast hJ
+  have hc' : (C:ℝ)=J*(D:ℝ) := by exact_mod_cast hd
+  have hq' : (C:ℝ)*(q/J : ℝ)=(E:ℝ)^3-(v-u) := by
+    rw [hc',mul_comm (J:ℝ),mul_assoc,mul_div_cancel₀ _ hj.ne']
+    exact_mod_cast hq.symm
+  have hz' : (C:ℝ)*(t/J : ℝ)=Z := by
+    rw [hc',mul_comm (J:ℝ),mul_assoc,mul_div_cancel₀ _ hj.ne']
+    exact_mod_cast ht'.symm
+  refine ⟨_,_,hq',hz',?_⟩
+  have hp := conic_nonzero (by exact_mod_cast hc) hq'
+    (T:=(t/J:ℝ)) (by rw [hz']; exact_mod_cast ht)
+    (R:=(u:ℝ)+v) (by exact_mod_cast hs2) hs
+  have h0 : (u:ℝ)+v=g*(r:ℝ) := by exact_mod_cast hr
+  have h1 : (C:ℝ)=J*(g*(d:ℝ)) := by rw [hc',hg]; push_cast; rfl
+  have h2 : (E:ℝ)=g*(e:ℝ) := by exact_mod_cast hg'
+  rw [h0,h1,h2] at hp ⊢
+  exact conic_lattice hJ hp
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2200000 in
+private theorem conic_endpoints {s N C a b h E U u v D J g ℓ : ℤ}
+    (hs : 28 ≤ s) (hn : s^2 < N)
+    (ha : 1 ≤ a) (hb : 1 ≤ b) (hh : a < h) (hh' : b < h)
+    (hsum : s = a+b+h) (he : E = h^2-a^2-b^2)
+    (hu : U = (h+a)*(h+b)) (eq : U*(a*b)^2 = N^2*C)
+    (hr : E*N^2=U*((a-b)*N+a*b))
+    (hA : C^2*((h-a)*N-a*h) = a^4*u)
+    (hD : C^2*((h-b)*N+b*h) = b^4*v)
+    (hc : 0 < C) (hm : u*v=C^3)
+    (hJ : 0 < J) (hd : C=J*D) (hg : g ∣ D) (hg' : g ∣ E)
+    (hq : D ∣ E^3-(v-u) ∨ Squarefree C)
+    (hl' : 0 < ℓ) (hlu : ℓ ≤ u) (hlv : ℓ ≤ v)
+    (hp : 1 ≤ |signedGap C E ((v:ℝ)-u)|) :
+    64*N^30*g^6*ℓ^2 < J^6*s^84 := by
+  have hn' := (sq_nonneg _).trans_lt hn
+  have ha' : 0 < a := by omega
+  have hb' : 0 < b := by omega
+  let Z := C*(a-b)*s+(E*N-U*(a-b))*E*(h-(a+b))
+  have hz : Z^2=C*(2*C^2+C*E^2+E^4-E*(v-u)) := by
+    dsimp only [Z]
+    rw [show s=h+(a+b) by linarith only [hsum]]
+    exact jet_equality (U:=U) hn' (mul_pos ha' hb') (by linear_combination he)
+      (by linear_combination hu) hr eq hA hD
+  have hv : D ∣ E^3-(v-u) := by
+    rcases hq with hq|hsc
+    · exact hq
+    have hc' : C=E*(a*b-(a-b)*N)+U*(a-b)^2 := by
+      apply mul_left_cancel₀ (pow_ne_zero 2 hn'.ne')
+      linear_combination -eq - (a*b-(a-b)*N)*hr
+    have hdc : D ∣ C := ⟨J,hd.trans (mul_comm _ _)⟩
+    exact hdc.trans (conic_quotient hsc hm eq he hc' hA hD hz)
+  obtain ⟨Q,T,hQ,hT,hgap⟩ := conic_integral hc hJ hd hg hg' hv hm hz hp
+  have hsR : (28:ℝ) ≤ s := by exact_mod_cast hs
+  have hnR : (s:ℝ)^2<N := by exact_mod_cast hn
+  have hN : 0 < (N:ℝ) := by exact_mod_cast hn'
+  have haR : (1:ℝ) ≤ a := by exact_mod_cast ha
+  have hbR : (1:ℝ) ≤ b := by exact_mod_cast hb
+  have ha0 : 0 < (a:ℝ) := by exact_mod_cast ha'
+  have hb0 : 0 < (b:ℝ) := by exact_mod_cast hb'
+  have hha : (a:ℝ)<h := by exact_mod_cast hh
+  have hhb : (b:ℝ)<h := by exact_mod_cast hh'
+  have hS : (s:ℝ)=a+b+h := by exact_mod_cast hsum
+  have hE : (E:ℝ)=(h:ℝ)^2-a^2-b^2 := by exact_mod_cast he
+  have hU : (U:ℝ)=((h:ℝ)+a)*(h+b) := by exact_mod_cast hu
+  have hR : (E:ℝ)*N^2=U*(((a:ℝ)-b)*N+a*b) := by exact_mod_cast hr
+  have hR' : (E:ℝ)*N=U*((a:ℝ)-b+a*b/(N:ℝ)) := by
+    field_simp
+    linarith only [hR]
+  obtain ⟨L,hL,_,hlm,hx,hy⟩ := Geometry.multiplier ha0 hb0 hha hhb (by linarith)
+    (by rwa [←hS]) hE hU hR
+  rw [←hS] at hlm
+  let t := Real.sqrt ((a:ℝ)^2+b^2)
+  have ht : 0 < t := by dsimp [t]; positivity
+  have ht' : t^2=(a:ℝ)^2+b^2 := Real.sq_sqrt (by positivity)
+  obtain ⟨hf,hta,htb,_,_⟩ := gap_dimensions hsR hnR haR hbR hha hhb hS ht ht' hE hU rfl hR'
+  have hZ : (C:ℝ)*T=C*((a:ℝ)-b)*s+((E:ℝ)*N-U*((a:ℝ)-b))*E*(h-((a:ℝ)+b)) := by
+    rw [hT]
+    dsimp [Z]
+    push_cast
+    rfl
+  have res := conic_real hsR hnR haR hbR hha hhb hS hE hU
+    (by exact_mod_cast eq) hR' (by exact_mod_cast hA) (by exact_mod_cast hD) hQ hZ
+    ht ht' hf hta htb hL hlm hx hy (by exact_mod_cast hJ)
+    (show 0 < (ℓ:ℝ) by exact_mod_cast hl') (by exact_mod_cast hlu) (by exact_mod_cast hlv) hgap
+  exact_mod_cast res
+
+/- A bound using any divisor D of C dividing the signed cube difference.
+For squarefree C the divisibility condition is automatic. -/
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 1800000 in
+theorem conic_bound {N s x y C u v D J g ℓ : ℤ} (f : Four N s x y)
+    (hc : 0 < C) (hi : x*y*((s-x)*(s-y))^2=N^2*C)
+    (hu : 0 < u) (hv : 0 < v) (hm : u*v=C^3)
+    (hA : C^2*((x-2*(s-y))*N-(s-y)*(x+y-s)) = (s-y)^4*u)
+    (hD : C^2*((y-2*(s-x))*N+(s-x)*(x+y-s)) = (s-x)^4*v)
+    (hJ : 0 < J) (hdiv : C=J*D) (hg : g ∣ D) (hg' : g ∣ 2*x*y-s^2)
+    (hq : D ∣ (2*x*y-s^2)^3-(v-u) ∨ Squarefree C)
+    (hl : 0 < ℓ) (hlu : ℓ ≤ u) (hlv : ℓ ≤ v) :
+    64*N^30*g^6*ℓ^2 < J^6*s^84 := by
+  obtain ⟨hs,_,_,_,_,_⟩ := f.size
+  obtain ⟨hx,hy,_,_⟩ := f.outer_growth
+  obtain ⟨he,ht⟩ := f.thin
+  have hs28 : 28 ≤ s := by
+    by_contra! bad
+    nlinarith only [mul_le_mul_of_nonneg_right bad.le (sq_nonneg s),f.cubic28,f.large]
+  have hns := nonsquare f hi
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  let U := x*y
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have hh : a < h := by dsimp [a,h]; omega
+  have hh' : b < h := by dsimp [b,h]; omega
+  have hsum : s = a+b+h := by dsimp [a,b,h]; ring
+  have hx' : x = h+a := by dsimp [a,h]; ring
+  have hy' : y = h+b := by dsimp [b,h]; ring
+  have hE : E = h^2-a^2-b^2 := by dsimp [a,b,h,E]; ring
+  have hUd : U = (h+a)*(h+b) := by rw [←hx',←hy']
+  have hlen : s^2 < N := f.large
+  have heq : U*(a*b)^2=N^2*C := by dsimp [U,a,b]; rwa [mul_comm (s-y)]
+  have hr : E*N^2=U*((a-b)*N+a*b) := by
+    dsimp [E,U,a,b]
+    linear_combination f.eqn
+  have hd : a-b=x-y := by dsimp [a,b]; ring
+  have hne : a ≠ b := by
+    intro hab
+    rw [←hd,hab,sub_self,abs_zero] at ht
+    omega
+  have hA' : C^2*((h-a)*N-a*h)=a^4*u := by
+    dsimp [a,h]
+    linear_combination hA
+  have hD' : C^2*((h-b)*N+b*h)=b^4*v := by
+    dsimp [b,h]
+    linear_combination hD
+  have huv := distinct_factors ha hb (ha.trans hh) (show (a+b+h)^2 < N by rwa [←hsum])
+    hc hu hne hA' hD'
+  have hsep := signed_separation hc (show E ≠ 0 from abs_pos.mp he) hu hv huv hns hm
+  exact conic_endpoints hs28 hlen (show 1 ≤ a by omega) (show 1 ≤ b by omega)
+    hh hh' hsum hE hUd heq hr hA' hD' hc hm hJ hdiv hg hg' hq hl hlu hlv hsep
+
+#print conic_bound
+#print axioms conic_bound
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 700000 in
+/-- A four-run return with squarefree quotient has exponent at most 14/5. -/
+theorem squarefree_bound {N s x y C : ℤ} (f : Four N s x y)
+    (hi : x*y*((s-x)*(s-y))^2=N^2*C) (hsf : Squarefree C) :
+    2*N^5 < s^14 := by
+  obtain ⟨K,hc,hk,_,_,u,v,hu,hv,hm,hA,hD⟩ := f.outer_index
+  obtain ⟨hs,hn,_,_,_,_⟩ := f.size
+  have he : K=C := mul_left_cancel₀ (pow_ne_zero 2 hn.ne') (hk.symm.trans hi)
+  subst K
+  have hz := f.conic_bound hc hi hu hv hm hA hD (show (0:ℤ)<1 by decide)
+    (one_mul C).symm (one_dvd C) (one_dvd _) (.inr hsf) (show (0:ℤ)<1 by decide)
+    (by omega) (by omega)
+  by_contra! bad
+  have h := pow_le_pow_left₀ (pow_nonneg hs.le 14) bad 6
+  linarith only [h,hz]
+
+#print squarefree_bound
+#print axioms squarefree_bound
+
+end Boomerang.Four
+end
+
+
+noncomputable section
+namespace Boomerang.Four
+
+private lemma split_cube_inj {p : ℕ} (hp : Nat.Prime p) (h : p%3 ≠ 1)
+    {x y : ℤ} (hd : (p:ℤ) ∣ x^3-y^3) : (p:ℤ) ∣ x-y := by
+  let : Fact (Nat.Prime p) := ⟨hp⟩
+  have h1 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hd
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  push_cast at h1 ⊢
+  replace h1 := sub_eq_zero.mp h1
+  apply sub_eq_zero.mpr
+  rcases (show p%3=0 ∨ p%3=2 by omega) with h0 | h2
+  · have H := congrArg (fun z : ZMod p => z^(p/3)) h1
+    rwa [← pow_mul,← pow_mul,show 3*(p/3)=p by omega,ZMod.pow_card,ZMod.pow_card] at H
+  · have H (z : ZMod p) : (z^3)^(2*(p/3)+1)=z := by
+      by_cases hz : z=0
+      · rw [hz,zero_pow (by decide),zero_pow (by omega)]
+      apply mul_right_cancel₀ hz
+      rw [← pow_mul,← pow_succ,show 3*(2*(p/3)+1)+1=p+p by omega,pow_add,ZMod.pow_card]
+    exact (H x).symm.trans (by rw [h1,H])
+
+private lemma split_coprime {x y : ℤ} (h : ∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ x → (p:ℤ) ∣ y → False) :
+    IsCoprime x y := by
+  rw [Int.isCoprime_iff_nat_coprime]
+  by_contra bad
+  obtain ⟨p,hp,h1,h2⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+  exact h p hp (Int.natCast_dvd.mpr h1) (Int.natCast_dvd.mpr h2)
+
+private lemma split_exception {α β : ℤ} (hab : IsCoprime α β) {p : ℕ} (hp : Nat.Prime p)
+    (hr : p%3 ≠ 1) (hd : (p:ℤ) ∣ (α+β)^2-3*(α*β)) :
+    p=3 ∧ ¬(3:ℤ)*3 ∣ (α+β)^2-3*(α*β) := by
+  have h1 : (p:ℤ) ∣ α^3-(-β)^3 := by
+    rw [show α^3-(-β)^3=(α+β)*((α+β)^2-3*(α*β)) by ring]
+    exact dvd_mul_of_dvd_right hd _
+  have h2 := split_cube_inj hp hr h1
+  rw [sub_neg_eq_add] at h2
+  have hp' : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
+  have hn : ¬(p:ℤ) ∣ α*β := by
+    intro he
+    apply hp'.not_isUnit
+    rcases hp'.dvd_or_dvd he with ha|hb
+    · exact hab.isUnit_of_dvd' ha (by simpa using dvd_sub h2 ha)
+    · exact hab.isUnit_of_dvd' (by simpa using dvd_sub h2 hb) hb
+  have h3 : (p:ℤ) ∣ 3 := by
+    apply (hp'.dvd_or_dvd _).resolve_right hn
+    simpa using dvd_sub (dvd_pow h2 (show 2 ≠ 0 by decide)) hd
+  have h4 : p=3 := by
+    have ha : p ∣ 3 := by exact_mod_cast h3
+    exact ((Nat.dvd_prime Nat.prime_three).mp ha).resolve_left hp.ne_one
+  refine ⟨h4,?_⟩
+  subst p
+  norm_num at hn h2
+  intro h9
+  apply hn
+  apply (mul_dvd_mul_iff_left (show (3:ℤ) ≠ 0 by decide)).mp
+  simpa only [← pow_two,sub_sub_cancel] using dvd_sub (mul_dvd_mul h2 h2) h9
+
+private lemma split_k {α β k : ℤ} (hab : IsCoprime α β)
+    (h1 : α+β < k) (h2 : 2*k < 3*(α+β)) (hd : k ∣ α^3+β^3) :
+    ∃ p : ℕ, Nat.Prime p ∧ p%3=1 ∧ (p:ℤ) ∣ k := by
+  by_contra! bad
+  let Q := (α+β)^2-3*(α*β)
+  have hd' : k ∣ (α+β)*Q := by
+    rwa [show (α+β)*Q=α^3+β^3 by dsimp [Q]; ring]
+  have div3 : k ∣ 3*(α+β) := by
+    by_cases ht : 3 ∣ Q
+    · obtain ⟨q,hq⟩ := ht
+      have H : IsCoprime k q := by
+        apply split_coprime
+        intro p hp pk pq
+        have hx := split_exception hab hp (fun r => bad p hp r pk)
+          (show (p:ℤ) ∣ Q from pq.trans (by rw [hq]; exact dvd_mul_left _ _))
+        obtain ⟨rfl,hh⟩ := hx
+        apply hh
+        change (3:ℤ)*3 ∣ Q
+        rw [hq]
+        exact mul_dvd_mul_left 3 (by simpa using pq)
+      apply H.dvd_of_dvd_mul_right
+      rwa [show 3*(α+β)*q=(α+β)*Q by rw [hq]; ring]
+    · have H : IsCoprime k Q := by
+        apply split_coprime
+        intro p hp pk pq
+        have hx := (split_exception hab hp (fun r => bad p hp r pk) pq).1
+        subst p
+        exact ht (by simpa using pq)
+      exact dvd_mul_of_dvd_right (H.dvd_of_dvd_mul_right hd') _
+  obtain ⟨m,hm⟩ := div3
+  rcases le_or_gt m 2 with hl|hl
+  · nlinarith only [hm,h2,mul_le_mul_of_nonneg_left hl (show 0 ≤ k by omega)]
+  · nlinarith only [hm,h1,mul_le_mul_of_nonneg_left (show 3 ≤ m by omega) (show 0 ≤ k by omega)]
+
+set_option maxHeartbeats 1400000 in
+private lemma split_interval {α β γ A B k : ℤ}
+    (ha : 0 < α) (hb : 0 < β) (hg : 0 < γ) (hA : 0 < A) (hB : 0 < B) (hk : 0 < k)
+    (h1 : (A*γ-α)*β*k=α^3+γ) (h2 : (B*γ-β)*α*k=β^3-γ)
+    (h3 : k^2=(α+A*γ)*(β+B*γ)) :
+    α+β < k ∧ 2*k < 3*(α+β) ∧ k ∣ α^3+β^3 := by
+  let S := α+β
+  have hs : 0 < S := add_pos ha hb
+  have hab := mul_pos ha hb
+  have h4 : α^3+β^3=k*((A*γ-α)*β+(B*γ-β)*α) := by linear_combination -h1-h2
+  have h5 : S < k := by
+    have h : (k-S)*(k^2+S*k+α^2-α*β+β^2)=A*B*γ^2*k := by
+      dsimp [S]
+      linear_combination k*h3+h1+h2
+    have hp : 0 < k^2+S*k+α^2-α*β+β^2 := by
+      nlinarith only [sq_nonneg (α-β),hab,mul_pos hs hk,sq_nonneg k]
+    exact sub_pos.mp (pos_of_mul_pos_left (h.symm ▸ (by positivity : 0 < A*B*γ^2*k)) hp.le)
+  refine ⟨h5,?_,⟨_,h4⟩⟩
+  have h6 : γ < k := by
+    have hn : γ < α+A*γ := by nlinarith only [ha,hA,hg,mul_nonneg (show 0 ≤ A-1 by omega) hg.le]
+    have hm : γ < β+B*γ := by nlinarith only [hb,hB,hg,mul_nonneg (show 0 ≤ B-1 by omega) hg.le]
+    nlinarith only [h3,mul_lt_mul hn hm.le hg (hg.trans hn).le,hk,hg]
+  have h7 : α*β*k^4=(2*α*β*k+α^3+γ)*(2*α*β*k+β^3-γ) := by
+    rw [show 2*α*β*k+α^3+γ=(α+A*γ)*β*k by linear_combination -h1,
+        show 2*α*β*k+β^3-γ=(β+B*γ)*α*k by linear_combination -h2]
+    linear_combination α*β*k^2*h3
+  by_contra! bad
+  have h8 : 11*S^3 ≤ 8*(k^3-4*α*β*k-2*(α^3+β^3)) := by
+    have h9 : 0 ≤ 4*k^2+6*k*S+9*S^2-16*α*β := by
+      dsimp [S]
+      nlinarith only [sq_nonneg k,mul_pos hk ha,mul_pos hk hb,sq_nonneg α,sq_nonneg β,hab]
+    have H := mul_nonneg (sub_nonneg.mpr bad) h9
+    dsimp [S] at H ⊢
+    linarith only [H]
+  have hh : 16*(α*β)^2 ≤ S^4 := by
+    have hl : 4*(α*β) ≤ S^2 := by dsimp [S]; nlinarith only [sq_nonneg (α-β)]
+    have hm := pow_le_pow_left₀ (show 0 ≤ 4*(α*β) by positivity) hl 2
+    linarith only [hm]
+  have he : γ*β^3 ≤ α*β*k*S^3 := by
+    have h0 := mul_le_mul h6.le (pow_le_pow_left₀ hb.le (show β ≤ S by dsimp [S]; omega) 3)
+      (by positivity) hk.le
+    nlinarith only [h0,mul_nonneg (show 0 ≤ α*β-1 by omega) (show 0 ≤ k*S^3 by positivity)]
+  nlinarith only [mul_le_mul_of_nonneg_left h8 (mul_pos hab hk).le,h7,he,
+    mul_le_mul_of_nonneg_left hh hab.le,
+    mul_lt_mul_of_pos_right h5 (show 0 < α*β*S^3 by positivity),
+    mul_pos hg (show 0 < α^3+γ by positivity), show 0 < α*β*S^4 by positivity]
+
+private lemma split_multiplier {N C a b E U : ℤ} (hn : 0 < N) (hc : 0 < C)
+    (ha : 0 < a) (hb : 0 < b) (hs : Squarefree C)
+    (eq : U*(a*b)^2=N^2*C) (hr : E*N^2=U*((a-b)*N+a*b))
+    (ht : C=E*(a*b-(a-b)*N)+U*(a-b)^2) :
+    ∃ k : ℤ, 0 < k ∧ N=a*b*k ∧ U=C*k^2 ∧ IsCoprime a b := by
+  let P := E*N-U*(a-b)
+  have hp : P^2=U*C := by
+    dsimp [P]
+    rw [ht]
+    linear_combination E*hr
+  have hd : C ∣ P := by
+    apply conic_squarefree_dvd hs
+    intro p hpp hpc
+    apply hpp.dvd_of_dvd_pow (n:=2)
+    rw [hp]
+    exact dvd_mul_of_dvd_right hpc _
+  obtain ⟨k,hk⟩ := hd
+  have h0 : N=a*b*k := by
+    apply mul_left_cancel₀ (mul_pos hn hc).ne'
+    dsimp [P] at hk
+    linear_combination -eq-a*b*hr+N*a*b*hk
+  have hk' : 0 < k := pos_of_mul_pos_right (h0 ▸ hn) (mul_pos ha hb).le
+  refine ⟨k,hk',h0,?_,?_⟩
+  · apply mul_left_cancel₀ hc.ne'
+    rw [mul_comm C U,←hp,hk]
+    ring
+  apply split_coprime
+  intro p hpp hpa hpb
+  have hpp' : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hpp)
+  apply hpp'.not_isUnit
+  apply hs
+  rw [ht,h0,pow_two]
+  have hd := dvd_sub hpa hpb
+  have he := mul_dvd_mul hpa hpb
+  exact dvd_add (dvd_mul_of_dvd_right (dvd_sub he
+      (dvd_mul_of_dvd_right (dvd_mul_of_dvd_left he k) (a-b))) E)
+    (dvd_mul_of_dvd_right (mul_dvd_mul hd hd) U)
+
+private lemma split_dvd {a b h N C A B X : ℤ} (hs : Squarefree C)
+    (hc : C=A*B) (hab : IsCoprime a b) (hn : a ∣ N)
+    (he : C^2*X=a^4*A^3) (hf : C ∣ A^3*((h-b)*N+b*h)) :
+    B ∣ a ∧ B ∣ h := by
+  have hB : Squarefree B := by rw [hc] at hs; exact hs.of_mul_right
+  have h1 (p : ℤ) (hp : Prime p) (hd : p ∣ B) : p ∣ a ∧ p ∣ h := by
+    have hpc := hd.trans (show B ∣ C by rw [hc]; exact dvd_mul_left _ _)
+    have ht : ¬p ∣ A^3 := by
+      intro ht
+      apply hp.not_isUnit
+      apply hs
+      rw [hc]
+      exact mul_dvd_mul (hp.dvd_of_dvd_pow ht) hd
+    have ha : p ∣ a := by
+      apply hp.dvd_of_dvd_pow (n:=4)
+      apply (hp.dvd_or_dvd _).resolve_right ht
+      rw [←he]
+      exact dvd_mul_of_dvd_left (dvd_pow hpc (by decide)) _
+    have hz : p ∣ (h-b)*N+b*h := by
+      apply (hp.dvd_or_dvd _).resolve_left ht
+      exact hpc.trans hf
+    have hw : p ∣ b*h := by simpa using dvd_sub hz (dvd_mul_of_dvd_right (ha.trans hn) (h-b))
+    exact ⟨ha,(hp.dvd_or_dvd hw).resolve_left (fun hb => hp.not_isUnit (hab.isUnit_of_dvd' ha hb))⟩
+  exact ⟨conic_squarefree_dvd hB (fun p hp hd => (h1 p hp hd).1),
+    conic_squarefree_dvd hB (fun p hp hd => (h1 p hp hd).2)⟩
+
+set_option maxHeartbeats 900000 in
+private lemma split_normalize {N C a b h k A B : ℤ}
+    (ha : 0 < a) (hb : 0 < b) (hh : 0 < h) (hA : 0 < A) (hB : 0 < B)
+    (hs : Squarefree C) (hc : C=A*B)
+    (hN : N=a*b*k) (hU : (h+a)*(h+b)=C*k^2) (hab : IsCoprime a b)
+    (he : C^2*((h-a)*N-a*h)=a^4*A^3)
+    (hf : C^2*((h-b)*N+b*h)=b^4*B^3) :
+    C ∣ a*b ∧ ∃ α β γ : ℤ, 0 < α ∧ 0 < β ∧ 0 < γ ∧ IsCoprime α β ∧
+      (A*γ-α)*β*k=α^3+γ ∧ (B*γ-β)*α*k=β^3-γ ∧ k^2=(α+A*γ)*(β+B*γ) := by
+  have ht : 0 < C := hc.symm ▸ mul_pos hA hB
+  have h1 : A^3*((h-b)*N+b*h)=C*b^4 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 ht.ne')
+    rw [hc] at hf ⊢
+    linear_combination A^3*hf
+  have h2 : B^3*((h-a)*N-a*h)=C*a^4 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 ht.ne')
+    rw [hc] at he ⊢
+    linear_combination B^3*he
+  obtain ⟨h3,h4⟩ := split_dvd hs hc hab (show a ∣ N by rw [hN]; exact dvd_mul_of_dvd_left (dvd_mul_right _ _) _) he (show C ∣ A^3*((h-b)*N+b*h) from ⟨_,h1⟩)
+  obtain ⟨h5,h6⟩ := split_dvd (h:=h) hs (hc.trans (mul_comm _ _)) hab.symm
+    (show b ∣ -N by rw [hN,dvd_neg]; exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _)
+    hf ⟨-a^4,by linear_combination -h2⟩
+  have h7 : C ∣ h := by
+    rw [hc] at hs ⊢
+    exact (IsRelPrime.of_squarefree_mul hs).mul_dvd h6 h4
+  refine ⟨by rw [hc,mul_comm A]; exact mul_dvd_mul h3 h5,?_⟩
+  obtain ⟨α,hα⟩ := h3
+  obtain ⟨β,hβ⟩ := h5
+  obtain ⟨γ,hγ⟩ := h7
+  have ha' : 0 < α := pos_of_mul_pos_right (hα ▸ ha) hB.le
+  have hb' : 0 < β := pos_of_mul_pos_right (hβ ▸ hb) hA.le
+  have hc' : 0 < γ := pos_of_mul_pos_right (hγ ▸ hh) ht.le
+  have hab' : IsCoprime α β :=
+    (hab.of_isCoprime_of_dvd_left (show α ∣ a by rw [hα]; exact dvd_mul_left _ _)).of_isCoprime_of_dvd_right
+      (by rw [hβ]; exact dvd_mul_left _ _)
+  refine ⟨α,β,γ,ha',hb',hc',hab',?_,?_,?_⟩
+  · apply mul_left_cancel₀ (show A^3*B^4*α ≠ 0 by positivity)
+    rw [hN,hα,hβ,hγ,hc] at he
+    linear_combination he
+  · apply mul_left_cancel₀ (show B^3*A^4*β ≠ 0 by positivity)
+    rw [hN,hα,hβ,hγ,hc] at hf
+    linear_combination hf
+  · apply mul_left_cancel₀ ht.ne'
+    rw [hα,hβ,hγ,hc] at hU
+    rw [hc]
+    linear_combination -hU
+
+private lemma split_gap {a b A B e : ℤ}
+    (hb : 0 < b) (hab : b < a) (hA : 0 < A) (hB : 0 < B)
+    (ho : a^4*A^3 < b^4*B^3)
+    (he : 0 < e) (h1 : e^3 < 2*B^3) (h2 : B^3-A^3 < e^3+3*(A*B)*e) :
+    ¬A*B ∣ e-(B-A) := by
+  have hB2 : 2 ≤ B := by
+    by_contra! bad
+    have hu := pow_le_pow_left₀ hb.le hab.le 4
+    have hv := pow_le_pow_left₀ hB.le (show B ≤ A by omega) 3
+    exact (not_le_of_gt ho) (mul_le_mul hu hv (by positivity) (by positivity))
+  have hlo : B-A < e := by
+    by_contra! bad
+    have hx := pow_le_pow_left₀ he.le bad 3
+    have hy := mul_le_mul_of_nonneg_left bad (show 0 ≤ A*B by positivity)
+    linarith only [hx,hy,h2]
+  have hhi : 2*e < 3*B := by
+    by_contra! bad
+    have hx := pow_le_pow_left₀ (show 0 ≤ 3*B by positivity) bad 3
+    linarith only [hx,h1,show 0 < B^3 by positivity]
+  intro hd
+  have hh := Int.le_of_dvd (sub_pos.mpr hlo) hd
+  nlinarith only [mul_nonneg (show 0 ≤ A-1 by omega) (show 0 ≤ B-1 by omega),hhi,hh,hB2]
+
+private lemma split_first {a b h N E A B : ℤ} (ha : 0 < a) (hb : 0 < b)
+    (hh : 0 < h) (hn : (a+b)*h < N) (hA : 0 < A) (hB : 0 < B) (hne : a ≠ b)
+    (hs : Squarefree (A*B)) (hd : A*B ∣ E^3-(B^3-A^3))
+    (he : (A*B)^2*((h-a)*N-a*h)=a^4*A^3)
+    (hf : (A*B)^2*((h-b)*N+b*h)=b^4*B^3)
+    (hp : b < a → 0 < E ∧ E^3 < 2*B^3 ∧ B^3-A^3 < E^3+3*(A*B)*E)
+    (hm : a < b → E < 0 ∧ (-E)^3 < 2*A^3 ∧ A^3-B^3 < (-E)^3+3*(A*B)*(-E)) :
+    ∃ p : ℕ, Nat.Prime p ∧ p%3=1 ∧ (p:ℤ) ∣ A*B := by
+  have hn' := (mul_pos (add_pos ha hb) hh).trans hn
+  by_contra! bad
+  have h1 : A*B ∣ E^3-(B-A)^3 := by
+    rw [show E^3-(B-A)^3=(E^3-(B^3-A^3))+(A*B)*(3*(B-A)) by ring]
+    exact dvd_add hd (dvd_mul_right _ _)
+  have h2 : A*B ∣ E-(B-A) := by
+    apply conic_squarefree_dvd hs
+    intro p hp' hpc
+    have h3 := Int.prime_iff_natAbs_prime.mp hp'
+    rw [←Int.natAbs_dvd]
+    exact split_cube_inj h3 (fun r => bad _ h3 r (Int.natAbs_dvd.mpr hpc))
+      (Int.natAbs_dvd.mpr (hpc.trans h1))
+  rcases lt_or_gt_of_ne hne with ab|ab
+  · have ord : b^4*B^3 < a^4*A^3 := by
+      rw [←he,←hf]
+      apply mul_lt_mul_of_pos_left _ (by positivity)
+      nlinarith only [hn,mul_nonneg (show 0 ≤ b-a-1 by omega) hn'.le]
+    obtain ⟨h0,h3,h4⟩ := hm ab
+    rw [mul_comm A] at h4
+    apply split_gap ha ab hB hA ord (neg_pos.mpr h0) h3 h4
+    rw [mul_comm B,show -E-(A-B)=-(E-(B-A)) by ring,dvd_neg]
+    exact h2
+  · have ord : a^4*A^3 < b^4*B^3 := by
+      rw [←he,←hf]
+      apply mul_lt_mul_of_pos_left _ (by positivity)
+      nlinarith only [mul_pos (add_pos ha hb) hh,mul_pos (sub_pos.mpr ab) hn']
+    obtain ⟨h0,h3,h4⟩ := hp ab
+    exact split_gap hb ab hA hB ord h0 h3 h4 h2
+
+set_option maxHeartbeats 1200000 in
+private lemma split_pair {N C a b h E U u v Z : ℤ}
+    (ha : 0 < a) (hb : 0 < b) (hh : 0 < h) (hn : (a+b)*h < N) (hne : a ≠ b)
+    (hc : 0 < C) (hs : Squarefree C) (hu : 0 < u) (hv : 0 < v)
+    (hm : u*v=C^3) (hcop : IsCoprime u v)
+    (he : E=h^2-a^2-b^2) (hU : U=(h+a)*(h+b))
+    (eq : U*(a*b)^2=N^2*C) (hr : E*N^2=U*((a-b)*N+a*b))
+    (hA : C^2*((h-a)*N-a*h)=a^4*u) (hD : C^2*((h-b)*N+b*h)=b^4*v)
+    (hz : Z^2=C*(2*C^2+C*E^2+E^4-E*(v-u)))
+    (hp : b < a → 0 < E ∧ E^3 < 2*v ∧ v-u < E^3+3*C*E)
+    (hm' : a < b → E < 0 ∧ (-E)^3 < 2*u ∧ u-v < (-E)^3+3*C*(-E)) :
+    C ∣ a*b ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p%3=1 ∧ q%3=1 ∧
+      (p:ℤ) ∣ C ∧ a*b*q ∣ N ∧ (p:ℤ)*q ∣ N := by
+  have hn' := (mul_pos (add_pos ha hb) hh).trans hn
+  have ht : C=E*(a*b-(a-b)*N)+U*(a-b)^2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn'.ne')
+    linear_combination -eq-(a*b-(a-b)*N)*hr
+  have hd := conic_quotient hs hm eq he ht hA hD hz
+  obtain ⟨k,hk,hN,hk',hab⟩ := split_multiplier hn' hc ha hb hs eq hr ht
+  have h3 : Odd (3:ℕ) := ⟨1,rfl⟩
+  obtain ⟨⟨A,rfl⟩,⟨B,rfl⟩⟩ := Int.eq_pow_of_mul_eq_pow_odd hcop h3 hm
+  have hA0 : 0 < A := (h3.strictMono_pow (R:=ℤ)).lt_iff_lt.mp (by simpa using hu)
+  have hB0 : 0 < B := (h3.strictMono_pow (R:=ℤ)).lt_iff_lt.mp (by simpa using hv)
+  have h0 : C=A*B := (h3.strictMono_pow (R:=ℤ)).injective (by rw [mul_pow]; exact hm.symm)
+  subst h0
+  obtain ⟨p,pp,pr,pd⟩ := split_first ha hb hh hn hA0 hB0 hne hs hd hA hD hp hm'
+  obtain ⟨hc',α,β,γ,hα,hβ,hγ,hcα,h1,h2,h4⟩ := split_normalize ha hb hh hA0 hB0
+    hs rfl hN (hU.symm.trans hk') hab hA hD
+  obtain ⟨hx,hy,hw⟩ := split_interval hα hβ hγ hA0 hB0 hk h1 h2 h4
+  obtain ⟨q,qp,qr,qd⟩ := split_k hcα hx hy hw
+  rw [hN]
+  exact ⟨hc',p,q,pp,qp,pr,qr,pd,mul_dvd_mul_left _ qd,mul_dvd_mul (pd.trans hc') qd⟩
+
+set_option maxHeartbeats 1100000 in
+/-- For a squarefree index and relatively prime endpoint factors, N has two
+    prime factors congruent to one modulo three, counted with multiplicity. -/
+theorem split_primes {N s x y C u v : ℤ} (f : Four N s x y)
+    (hc : 0 < C) (hi : x*y*((s-x)*(s-y))^2=N^2*C)
+    (hu : 0 < u) (hv : 0 < v) (hm : u*v=C^3)
+    (hA : C^2*((x-2*(s-y))*N-(s-y)*(x+y-s)) = (s-y)^4*u)
+    (hD : C^2*((y-2*(s-x))*N+(s-x)*(x+y-s)) = (s-x)^4*v)
+    (hs : Squarefree C) (hcop : IsCoprime u v) :
+    C ∣ (s-y)*(s-x) ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p%3=1 ∧ q%3=1 ∧
+      (p:ℤ) ∣ C ∧ (s-y)*(s-x)*q ∣ N ∧ (p:ℤ)*q ∣ N := by
+  obtain ⟨hx,hy,_,_⟩ := f.outer_growth
+  obtain ⟨he,ht⟩ := f.thin
+  obtain ⟨Z,hZ⟩ := f.outer_square hi hA hD
+  obtain ⟨hp,hq⟩ := f.outer_cubes hc hi hA hD
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have hh : 0 < h := ha.trans (by dsimp [a,h]; omega)
+  have hn : (a+b)*h < N := by
+    have hw : s=a+b+h := by dsimp [a,b,h]; ring
+    have hs' := f.large
+    rw [hw] at hs'
+    nlinarith only [hs',sq_nonneg (a+b),sq_nonneg h,mul_pos (add_pos ha hb) hh]
+  have hne : a ≠ b := by
+    intro ha'
+    have hd : x=y := by dsimp [a,b] at ha'; omega
+    rw [hd,sub_self,abs_zero] at ht
+    rw [hd] at he
+    omega
+  apply split_pair (Z:=Z) (E:=2*x*y-s^2) (U:=x*y) ha hb hh hn hne hc hs hu hv hm hcop
+  · dsimp [a,b,h]; ring
+  · dsimp [a,b,h]; ring
+  · dsimp [a,b]; rwa [mul_comm (s-y)]
+  · dsimp [a,b]; linear_combination f.eqn
+  · dsimp [a,h]; linear_combination hA
+  · dsimp [b,h]; linear_combination hD
+  · exact (pow_two Z).trans hZ.symm
+  · exact fun hba => hp (by dsimp [a,b] at hba; omega)
+  · exact fun hab => hq (by dsimp [a,b] at hab; omega)
+
+#print split_primes
+#print axioms split_primes
+
+private lemma split_support {N C a b s U E u v Z : ℤ}
+    (ha : 0 < a) (hb : 0 < b) (hn : 0 < N)
+    (hc : 0 < C) (hs : Squarefree C) (hg : IsCoprime s N)
+    (he : E=2*U-s^2) (eq : U*(a*b)^2=N^2*C) (hr : E*N^2=U*((a-b)*N+a*b))
+    (hm : u*v=C^3) (hd : C ∣ (b*a)^4)
+    (hz : Z^2=C*(2*C^2+C*E^2+E^4-E*(v-u))) :
+    IsCoprime u v := by
+  have ht : C=E*(a*b-(a-b)*N)+U*(a-b)^2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn.ne')
+    linear_combination -eq-(a*b-(a-b)*N)*hr
+  obtain ⟨k,_,hN,hU,_⟩ := split_multiplier hn hc ha hb hs eq hr ht
+  have h := hs.dvd_of_isSquare_mul ⟨Z,hz.symm.trans (pow_two _)⟩
+  apply split_coprime
+  intro p hp pu pv
+  have hp' : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
+  have pc : (p:ℤ) ∣ C := by
+    apply hp'.dvd_of_dvd_pow (n:=3)
+    rw [←hm]
+    exact dvd_mul_of_dvd_left pu _
+  have pN : (p:ℤ) ∣ N := by
+    rw [hN,mul_comm a]
+    exact dvd_mul_of_dvd_left (hp'.dvd_of_dvd_pow (pc.trans hd)) _
+  have pe : (p:ℤ) ∣ E := by
+    apply hp'.dvd_of_dvd_pow (n:=4)
+    rw [show E^4=(2*C^2+C*E^2+E^4-E*(v-u))+E*(v-u)-C*(2*C+E^2) by ring]
+    exact dvd_sub (dvd_add (pc.trans h) (dvd_mul_of_dvd_right (dvd_sub pv pu) E))
+      (dvd_mul_of_dvd_left pc _)
+  have ps : (p:ℤ) ∣ s := by
+    apply hp'.dvd_of_dvd_pow (n:=2)
+    rw [show s^2=2*U-E by linarith only [he],hU]
+    exact dvd_sub (dvd_mul_of_dvd_right (dvd_mul_of_dvd_left pc _) _) pe
+  exact hp'.not_isUnit (hg.isUnit_of_dvd' ps pN)
+
+/-- Coprimality of the subtotal with the denominator suffices. -/
+theorem squarefree_primes {N s x y C : ℤ} (f : Four N s x y)
+    (hi : x*y*((s-x)*(s-y))^2=N^2*C) (hs : Squarefree C) (hg : IsCoprime s N) :
+    C ∣ (s-y)*(s-x) ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p%3=1 ∧ q%3=1 ∧
+      (p:ℤ) ∣ C ∧ (s-y)*(s-x)*q ∣ N ∧ (p:ℤ)*q ∣ N := by
+  obtain ⟨K,hc,hk,hd,_,u,v,hu,hv,hm,hA,hD⟩ := f.outer_index
+  obtain ⟨_,hn,_,_,_,_⟩ := f.size
+  have h0 : K=C := mul_left_cancel₀ (pow_ne_zero 2 hn.ne') (hk.symm.trans hi)
+  subst K
+  obtain ⟨Z,hZ⟩ := f.outer_square hi hA hD
+  apply f.split_primes hc hi hu hv hm hA hD hs
+  refine split_support (Z:=Z) (E:=2*x*y-s^2) (U:=x*y) (sub_pos.mpr f.ys) (sub_pos.mpr f.xs)
+    hn hc hs hg ?_ ?_ ?_ hm hd ?_
+  · ring
+  · rwa [mul_comm (s-y)]
+  · linear_combination f.eqn
+  · exact (pow_two Z).trans hZ.symm
+
+#print squarefree_primes
+#print axioms squarefree_primes
+
+end Boomerang.Four
+end
+
+
+noncomputable section
+namespace Boomerang.Four
+
+set_option maxHeartbeats 900000 in
+private lemma factor_interval {α β γ k : ℤ}
+    (ha : 0 < α) (hb : 0 < β) (hg : 0 < γ) (hk : 0 < k)
+    (h6 : γ < α*β*k) (h4 : 3*α*β*k+α^3+β^3 < k^3)
+    (h7 : α*β*k^4=(2*α*β*k+α^3+γ)*(2*α*β*k+β^3-γ)) :
+    α+β < k ∧ 2*k < 3*(α+β) := by
+  let S := α+β
+  have hs : 0 < S := add_pos ha hb
+  have hab := mul_pos ha hb
+  have h5 : S < k := by
+    have h : 0 < (k-S)*(k^2+S*k+α^2-α*β+β^2) := by
+      dsimp [S]
+      linarith only [h4]
+    have hp : 0 < k^2+S*k+α^2-α*β+β^2 := by
+      nlinarith only [sq_nonneg (α-β),hab,mul_pos hs hk,sq_nonneg k]
+    exact sub_pos.mp (pos_of_mul_pos_left h hp.le)
+  refine ⟨h5,?_⟩
+  by_contra! bad
+  have h8 : 11*S^3 ≤ 8*(k^3-4*α*β*k-2*(α^3+β^3)) := by
+    have h9 : 0 ≤ 4*k^2+6*k*S+9*S^2-16*α*β := by
+      dsimp [S]
+      nlinarith only [sq_nonneg k,mul_pos hk ha,mul_pos hk hb,sq_nonneg α,sq_nonneg β,hab]
+    have H := mul_nonneg (sub_nonneg.mpr bad) h9
+    dsimp [S] at H ⊢
+    linarith only [H]
+  have hh : 16*(α*β)^2 ≤ S^4 := by
+    have hl : 4*(α*β) ≤ S^2 := by dsimp [S]; nlinarith only [sq_nonneg (α-β)]
+    have hm := pow_le_pow_left₀ (show 0 ≤ 4*(α*β) by positivity) hl 2
+    linarith only [hm]
+  have he : γ*β^3 ≤ α*β*k*S^3 := by
+    exact mul_le_mul h6.le (pow_le_pow_left₀ hb.le (show β ≤ S by dsimp [S]; omega) 3)
+      (by positivity) (by positivity)
+  nlinarith only [mul_le_mul_of_nonneg_left h8 (mul_pos hab hk).le,h7,he,
+    mul_le_mul_of_nonneg_left hh hab.le,
+    mul_lt_mul_of_pos_right h5 (show 0 < α*β*S^3 by positivity),
+    mul_pos hg (show 0 < α^3+γ by positivity), show 0 < α*β*S^4 by positivity]
+
+set_option maxHeartbeats 1000000 in
+private lemma sharp_top {S P M F X Y : ℤ} (hs : 0<S) (hm : 0<M) (hf : 0<F)
+    (hr : S<P) (hxy : 4*M ≤ S^2) (hsize : 56*F < M*P)
+    (hy : Y^3-X^3-F ≤ S^3)
+    (he : M*P*(P^3-4*M*P-2*(S^3-3*M*S))=M^3+F*(Y^3-X^3-F)) :
+    15*P < 19*S := by
+  have hp := hs.trans hr
+  by_contra! bad
+  have h1 : 0 < 225*P^2+285*P*S+361*S^2-900*M := by
+    linarith only [hxy,hm,sq_nonneg P,mul_pos hp hs]
+  have h2 : 109*S^3+3150*M*S ≤ 3375*(P^3-4*M*P-2*(S^3-3*M*S)) := by
+    linarith only [mul_nonneg (sub_nonneg.mpr bad) h1.le]
+  have h3 : 4*M^3 ≤ M*P*(M*S) := by
+    have ht := mul_lt_mul_of_pos_right hr hs
+    linarith only [mul_le_mul_of_nonneg_left hxy (sq_nonneg M),
+      mul_lt_mul_of_pos_left ht (show 0<M^2 by positivity)]
+  linarith only [mul_le_mul_of_nonneg_left h2 (mul_pos hm hp).le,h3,he,
+    mul_le_mul_of_nonneg_left hy hf.le,
+    mul_lt_mul_of_pos_right hsize (show 0 < S^3 by positivity),show 0 < M^3 by positivity,
+    show 0 < M*P*S^3 by positivity]
+
+private lemma sharp_low {S P M F X Y : ℤ} (hs : 0<S) (hm : 0<M) (hf : 0<F)
+    (hr : S<P) (hxy : 4*M ≤ S^2) (hsize : 56*F < M*P)
+    (hx : X^3-Y^3 ≤ S^3)
+    (he : M*P*(P^3-4*M*P-2*(S^3-3*M*S))=M^3+F*(Y^3-X^3-F)) :
+    6*S < 5*P := by
+  have hp := hs.trans hr
+  by_contra! bad
+  have h1 : 0 < 25*P^2+30*P*S+36*S^2-100*M := by
+    linarith only [hxy,hm,sq_nonneg P,mul_pos hp hs]
+  have h2 : 125*(P^3-4*M*P-2*(S^3-3*M*S)) ≤ -34*S^3+150*M*S := by
+    linarith only [mul_nonneg (sub_nonneg.mpr bad) h1.le]
+  have h3 : 5*(8*M*S-S^3)*P ≤ 96*M^2 := by
+    have h4 := mul_le_mul_of_nonneg_right bad (sq_nonneg M)
+    apply (mul_le_mul_iff_right₀ hs).mp
+    linarith only [h4,mul_nonneg hp.le (sq_nonneg (4*M-S^2))]
+  have h4 : 8*F ≤ S^3 := by
+    linarith only [hsize, mul_le_mul_of_nonneg_right bad hm.le,
+      mul_le_mul_of_nonneg_right hxy hs.le,show 0 < S^3 by positivity]
+  have h5 : 8*(X^3-Y^3+F) ≤ 9*S^3 := by linarith only [hx,h4]
+  linarith only [he,mul_le_mul_of_nonneg_left h2 (mul_pos hm hp).le,
+    mul_le_mul_of_nonneg_left h3 hm.le,mul_le_mul_of_nonneg_left h5 hf.le,
+    mul_lt_mul_of_pos_right hsize (show 0 < S^3 by positivity),
+    mul_le_mul_of_nonneg_left hxy (show 0 ≤ M*P*S by positivity),
+    show 0 < M*P*S^3 by positivity]
+
+set_option maxHeartbeats 1000000 in
+private lemma sharp_estimates {a b C h N P X Y : ℤ} (ha : 0 < a) (hb : 0 < b)
+    (hc : 0 < C) (hh : 0 < h) (hn : 56*h < N) (hp : 0 < P)
+    (hx : 0 < X) (hy : 0 < Y) (hm : X*Y=a*b*C)
+    (he : C^2*((h-a)*N-a*h)=a*X^3)
+    (hf : C^2*((h-b)*N+b*h)=b*Y^3)
+    (hnp : P*(a*b)=C*N) (hp2 : P^2=(h+a)*(h+b)*C) :
+    6*(X+Y) < 5*P ∧ 15*P < 19*(X+Y) ∧ X^3+Y^3=P*C*((a+b)*h-2*a*b) ∧
+      X^3+C^2*h=C*P*b*(h-a) ∧ Y^3-C^2*h=C*P*a*(h-b) := by
+  let F := C^2*h
+  have h1 : X^3+F=C*P*b*(h-a) := by
+    apply mul_left_cancel₀ ha.ne'
+    dsimp [F]
+    linear_combination -he-C*(h-a)*hnp
+  have h2 : Y^3-F=C*P*a*(h-b) := by
+    apply mul_left_cancel₀ hb.ne'
+    dsimp [F]
+    linear_combination -hf-C*(h-b)*hnp
+  have h3 : X^3+Y^3=P*C*((a+b)*h-2*a*b) := by linear_combination h1+h2
+  have h4 : 56*F < X*Y*P := by
+    rw [hm,show a*b*C*P=C^2*N by linear_combination C*hnp]
+    dsimp [F]
+    linarith only [mul_lt_mul_of_pos_left hn (show 0<C^2 by positivity)]
+  have h5 : 3*X*Y*P+X^3+Y^3 < P^3 := by
+    have hi : P^3-(3*X*Y*P+X^3+Y^3)=C*P*h^2 := by
+      linear_combination P*hp2-3*P*hm-h3
+    exact sub_pos.mp (hi.symm ▸ (by positivity : 0 < C*P*h^2))
+  have h6 : X*Y*P^4=(2*X*Y*P+X^3+F)*(2*X*Y*P+Y^3-F) := by
+    rw [show 2*X*Y*P+X^3+F=C*P*b*(h+a) by linear_combination 2*P*hm+h1,
+      show 2*X*Y*P+Y^3-F=C*P*a*(h+b) by linear_combination 2*P*hm+h2,hm]
+    linear_combination a*b*C*P^2*hp2
+  have hf' : 0<F := by dsimp [F]; positivity
+  have hl : X+Y < P := (factor_interval hx hy hf' hp (by omega) h5 h6).1
+  have hm' : 4*(X*Y) ≤ (X+Y)^2 := by nlinarith only [sq_nonneg (X-Y)]
+  have he' : X*Y*P*(P^3-4*(X*Y)*P-2*((X+Y)^3-3*(X*Y)*(X+Y))) =
+      (X*Y)^3+F*(Y^3-X^3-F) := by linear_combination h6
+  have hl' : X^3-Y^3 ≤ (X+Y)^3 := by
+    linarith only [show 0<X^2*Y by positivity,show 0<X*Y^2 by positivity,show 0<Y^3 by positivity]
+  have hr' : Y^3-X^3-F ≤ (X+Y)^3 := by
+    linarith only [show 0<X^2*Y by positivity,show 0<X*Y^2 by positivity,show 0<X^3 by positivity,hf']
+  exact ⟨sharp_low (add_pos hx hy) (mul_pos hx hy) hf' hl hm' h4 hl' he',
+    sharp_top (add_pos hx hy) (mul_pos hx hy) hf' hl hm' h4 hr' he',h3,h1,h2⟩
+
+private lemma factor_cancel {a b d m : ℤ} (hab : IsCoprime a b)
+    (ha : d ∣ a*m) (hb : d ∣ b*m) : d ∣ m := by
+  obtain ⟨x,y,h⟩ := hab
+  rw [show m=x*(a*m)+y*(b*m) by linear_combination -m*h]
+  exact dvd_add (dvd_mul_of_dvd_right ha _) (dvd_mul_of_dvd_right hb _)
+
+private lemma factor_split {a A B T : ℤ} (hA : 0 < A) (hab : IsCoprime A B)
+    (he : (A*B)^2*T=a^4*A^3) : A ∣ T := by
+  have h : B^2*T=A*a^4 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hA.ne')
+    linear_combination he
+  apply hab.pow_right.dvd_of_dvd_mul_left (y:=B^2)
+  rw [h]
+  exact dvd_mul_right _ _
+
+private lemma factor_end {b h N A B H D : ℤ} (hab : IsCoprime A B)
+    (hd : D ∣ A*B) (hy : D ∣ b*B) (hn : D ∣ H*N) (he : B ∣ (h-b)*N+b*h) :
+    D ∣ b*(H*h) := by
+  apply factor_cancel hab
+  · have h1 : D ∣ H*(A*((h-b)*N+b*h)) := by
+      apply dvd_mul_of_dvd_right
+      exact hd.trans (mul_dvd_mul_left A he)
+    rw [show A*(b*(H*h))=H*(A*((h-b)*N+b*h))-A*(h-b)*(H*N) by ring]
+    exact dvd_sub h1 (dvd_mul_of_dvd_right hn _)
+  · rw [mul_left_comm B,←mul_assoc]
+    exact dvd_mul_of_dvd_left hy _
+
+private lemma factor_scale {X Y : ℤ} (hx : 0 < X) :
+    ∃ D α β : ℤ, 0 < D ∧ X=D*α ∧ Y=D*β ∧ IsCoprime α β := by
+  let D : ℤ := X.gcd Y
+  have hd : 0 < D := by dsimp [D]; exact_mod_cast Int.gcd_pos_of_ne_zero_left Y hx.ne'
+  obtain ⟨α,h1⟩ := Int.gcd_dvd_left X Y
+  obtain ⟨β,h2⟩ := Int.gcd_dvd_right X Y
+  change X=D*α at h1
+  change Y=D*β at h2
+  let i := X.gcdA Y
+  let j := X.gcdB Y
+  have h : D=X*i+Y*j := Int.gcd_eq_gcd_ab X Y
+  refine ⟨D,α,β,hd,h1,h2,⟨i,j,?_⟩⟩
+  apply mul_left_cancel₀ hd.ne'
+  linear_combination -h-i*h1-j*h2
+
+private lemma factor_dvd {a b A B D H α β : ℤ} (hD : 0 < D)
+    (hx : a*A=D*α) (hy : b*B=D*β) (hc : A*B=D*H)
+    (hv : D ∣ a*b) : H ∣ α*β := by
+  obtain ⟨m,hm⟩ := hv
+  refine ⟨m,?_⟩
+  apply mul_left_cancel₀ (pow_ne_zero 2 hD.ne')
+  linear_combination -D*β*hx-a*A*hy+a*b*hc+D*H*hm
+
+private lemma factor_sum {a b h D H P K α β X Y : ℤ} (hD : 0 < D)
+    (hx : X=D*α) (hy : Y=D*β) (hk : P=D*K)
+    (hh : D ∣ H*h) (hv : D ∣ a*b)
+    (ht : X^3+Y^3=P*(D*H)*((a+b)*h-2*a*b)) :
+    K ∣ α^3+β^3 := by
+  obtain ⟨m,hm⟩ := hv
+  obtain ⟨r,hr⟩ := hh
+  refine ⟨(a+b)*r-2*H*m,?_⟩
+  apply mul_left_cancel₀ (pow_ne_zero 3 hD.ne')
+  rw [hx,hy,hk] at ht
+  linear_combination ht+D^2*K*(a+b)*hr-2*D^2*K*H*hm
+
+private lemma height_prim {α β K : ℤ} (hab : IsCoprime α β) (ht : K ∣ α^3+β^3) :
+    IsCoprime K (α*β) := by
+  apply split_coprime
+  intro p hp hd hv
+  have pp : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
+  apply pp.not_isUnit
+  rcases pp.dvd_or_dvd hv with ha|hb
+  · apply hab.isUnit_of_dvd' ha
+    apply pp.dvd_of_dvd_pow (n:=3)
+    simpa using dvd_sub (hd.trans ht) (dvd_pow ha (show 3 ≠ 0 by decide))
+  · refine hab.isUnit_of_dvd' ?_ hb
+    apply pp.dvd_of_dvd_pow (n:=3)
+    simpa using dvd_sub (hd.trans ht) (dvd_pow hb (show 3 ≠ 0 by decide))
+
+private lemma height_strip {α β K : ℤ} (hab : IsCoprime α β) (ht : K ∣ α^3+β^3) :
+    ∃ Q : ℤ, K ∣ (3*(α+β))*Q ∧ ∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ Q → p%3=1 := by
+  let R := (α+β)^2-3*(α*β)
+  have hd : K ∣ (α+β)*R := by rwa [show (α+β)*R=α^3+β^3 by dsimp [R]; ring]
+  by_cases h3 : 3 ∣ R
+  · obtain ⟨Q,hQ⟩ := h3
+    refine ⟨Q,by rwa [show 3*(α+β)*Q=(α+β)*R by rw [hQ]; ring],?_⟩
+    intro p hp hpQ
+    by_contra bad
+    obtain ⟨rfl,h9⟩ := split_exception hab hp bad
+      (show (p:ℤ) ∣ R from hpQ.trans (by rw [hQ]; exact dvd_mul_left _ _))
+    apply h9
+    change (3:ℤ)*3 ∣ R
+    rw [hQ]
+    exact mul_dvd_mul_left 3 (by simpa using hpQ)
+  · refine ⟨R,by rw [mul_assoc]; exact dvd_mul_of_dvd_right hd _,?_⟩
+    intro p hp hpQ
+    by_contra bad
+    have hx := (split_exception hab hp bad hpQ).1
+    subst p
+    exact h3 (by simpa using hpQ)
+
+private lemma height_choose {α β K : ℤ} (hab : IsCoprime α β)
+    (hk : 0 < K) (ht : K ∣ α^3+β^3) :
+    ∃ q z j : ℤ, 0 < q ∧ 0 < z ∧ K=z*q ∧ 3*(α+β)=z*j ∧
+      ∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ q → p%3=1 := by
+  obtain ⟨Q,hd,hp⟩ := height_strip hab ht
+  obtain ⟨q,z,y,hq,hk',hQ,hcop⟩ := factor_scale (Y:=Q) hk
+  have hz : 0 < z := pos_of_mul_pos_right (hk' ▸ hk) hq.le
+  have h : z ∣ 3*(α+β) := by
+    apply hcop.dvd_of_dvd_mul_right
+    apply (mul_dvd_mul_iff_left hq.ne').mp
+    rw [←hk',mul_left_comm q,←hQ]
+    exact hd
+  obtain ⟨j,hj⟩ := h
+  exact ⟨q,z,j,hq,hz,hk'.trans (mul_comm _ _),hj,
+    fun p pp pd => hp p pp (pd.trans (by rw [hQ]; exact dvd_mul_right _ _))⟩
+
+private lemma height_residue {α β K t H a b s : ℤ}
+    (hkw : IsCoprime K (α*β))
+    (h0 : K^2-α*β=t*s)
+    (h1 : α^3+H*t=K*(b*t-α*β))
+    (h2 : β^3-H*t=K*(a*t-α*β)) :
+    IsCoprime t K ∧ t ∣ (K-(α+β))*((α+β)+2*K) := by
+  have hc : IsCoprime t K := by
+    apply split_coprime
+    intro p hp pt pk
+    have pp : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
+    apply pp.not_isUnit
+    apply hkw.isUnit_of_dvd' pk
+    rw [show α*β=K^2-t*s by linarith only [h0]]
+    exact dvd_sub (dvd_pow pk (by decide)) (dvd_mul_of_dvd_left pt _)
+  have hw : IsCoprime t (α*β) := by
+    apply split_coprime
+    intro p hp pt pw
+    have pp : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
+    apply pp.not_isUnit
+    apply hc.isUnit_of_dvd' pt
+    apply pp.dvd_of_dvd_pow (n:=2)
+    rw [show K^2=t*s+α*β by linarith only [h0]]
+    exact dvd_add (dvd_mul_of_dvd_left pt _) pw
+  have hx : t ∣ α^2+K*β := by
+    apply (hw.of_isCoprime_of_dvd_right (dvd_mul_right α β)).dvd_of_dvd_mul_left
+    exact ⟨K*b-H,by linear_combination h1⟩
+  have hy : t ∣ β^2+K*α := by
+    apply (hw.of_isCoprime_of_dvd_right (dvd_mul_left β α)).dvd_of_dvd_mul_left
+    exact ⟨K*a+H,by linear_combination h2⟩
+  refine ⟨hc,?_⟩
+  rw [show (K-(α+β))*((α+β)+2*K)=2*(t*s)-((α^2+K*β)+(β^2+K*α)) by linear_combination 2*h0]
+  exact dvd_sub (dvd_mul_of_dvd_right (dvd_mul_right _ _) _) (dvd_add hx hy)
+
+private lemma sharp_scale {α β K t q j z m : ℤ}
+    (hl : 6*(α+β)<5*K) (hr : 15*K<19*(α+β))
+    (hq : 0 < q) (hz : 0 < z) (hm : 0 < m) (hk : K=z*q) (hj : m*(α+β)=z*j)
+    (hc : IsCoprime t K) (hd : t ∣ (K-(α+β))*((α+β)+2*K)) :
+    15*(m*q)<19*j ∧ 6*j<5*(m*q) ∧ 27*t < 16*(m*q)^2 := by
+  have h1 : 15*(m*q)<19*j := by
+    apply (mul_lt_mul_iff_right₀ hz).mp
+    linarith only [hj,mul_lt_mul_of_pos_left hr hm,show m*K=m*(z*q) by rw [hk]]
+  have h2 : 6*j<5*(m*q) := by
+    apply (mul_lt_mul_iff_right₀ hz).mp
+    linarith only [hj,mul_lt_mul_of_pos_left hl hm,show m*K=m*(z*q) by rw [hk]]
+  refine ⟨h1,h2,?_⟩
+  have h3 : t ∣ (m*q-j)*(j+2*(m*q)) := by
+    have hh := hc.of_isCoprime_of_dvd_right (show z ∣ K from ⟨q,hk⟩)
+    apply (hh.pow_right (n:=2)).dvd_of_dvd_mul_left
+    rw [show z^2*((m*q-j)*(j+2*(m*q)))=(m*K-m*(α+β))*(m*(α+β)+2*(m*K)) by
+          rw [hk,hj]; ring,
+        show (m*K-m*(α+β))*(m*(α+β)+2*(m*K))=m^2*((K-(α+β))*((α+β)+2*K)) by ring]
+    exact dvd_mul_of_dvd_right hd _
+  have hp := mul_pos hm hq
+  have h4 := Int.le_of_dvd (mul_pos (sub_pos.mpr (show j < m*q by omega))
+    (show 0 < j+2*(m*q) by omega)) h3
+  linarith only [h4,mul_pos (sub_pos.mpr h1) (show 0 < 19*j+34*(m*q) by omega),
+    show 0 < (m*q)^2 by positivity]
+
+private lemma sharp_cancel {α β K q j z : ℤ} (hk : K=z*q) (hj : 3*(α+β)=z*j)
+    (ht : K ∣ α^3+β^3) (hn : ¬(9:ℤ) ∣ K) :
+    ∃ i : ℤ, 1*(α+β)=z*i := by
+  by_cases h3 : (3:ℤ) ∣ j
+  · obtain ⟨i,hi⟩ := h3
+    rw [hi] at hj
+    exact ⟨i,by linarith only [hj]⟩
+  have pp : Prime (3:ℤ) := Int.prime_iff_natAbs_prime.mpr (by decide)
+  have hz : (3:ℤ) ∣ z := (pp.dvd_or_dvd (show (3:ℤ) ∣ z*j from ⟨_,hj.symm⟩)).resolve_right h3
+  have hd : (3:ℤ) ∣ K := by rw [hk]; exact dvd_mul_of_dvd_left hz _
+  have h1 : (3:ℤ) ∣ α+β := by
+    have hx := split_cube_inj Nat.prime_three (by decide) (x:=α) (y:=-β)
+      (by rw [show α^3-(-β)^3=α^3+β^3 by ring]; norm_num; exact hd.trans ht)
+    simpa using hx
+  have h2 := mul_dvd_mul_left 3 h1
+  rw [hj] at h2
+  exfalso
+  obtain ⟨r,hr⟩ := hz
+  rw [hr,mul_assoc] at h2
+  have h4 := (mul_dvd_mul_iff_left (show (3:ℤ) ≠ 0 by decide)).mp h2
+  apply hn
+  rw [hk,hr]
+  exact dvd_mul_of_dvd_left (mul_dvd_mul_left 3 ((pp.dvd_or_dvd h4).resolve_right h3)) _
+
+private lemma sharp_floor {q i : ℤ} (hq : 0<q)
+    (hp : ∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ q → p%3=1)
+    (h1 : 15*(1*q)<19*i) (h2 : 6*i<5*(1*q)) : 31 ≤ q := by
+  have h (p : ℕ) (pp : Nat.Prime p) (hr : p%3 ≠ 1) : ¬(p:ℤ) ∣ q := fun hd => hr (hp p pp hd)
+  have p2 := h 2 (by decide) (by decide)
+  have p3 := h 3 (by decide) (by decide)
+  have p5 := h 5 (by decide) (by decide)
+  have p11 := h 11 (by decide) (by decide)
+  have p17 := h 17 (by decide) (by decide)
+  have p23 := h 23 (by decide) (by decide)
+  have p29 := h 29 (by decide) (by decide)
+  norm_num at p2 p3 p5 p11 p17 p23 p29
+  by_contra! bad
+  have hs : q=1 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=9 ∨ q=11 ∨ q=13 ∨ q=15 ∨ q=17 ∨ q=19 ∨ q=21 ∨ q=23 ∨ q=25 ∨ q=27 ∨ q=29 := by
+    clear p3 p5 p11 p17 p23 p29 h1 h2
+    omega
+  rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
+
+set_option maxHeartbeats 1000000 in
+private lemma height_reduce {a b A B C D H α β h P K t : ℤ}
+    (hD : 0 < D) (hx : a*A=D*α) (hy : b*B=D*β) (hc : A*B=C)
+    (hH : C=D*H) (hk : P=D*K) (ht : H*h=D*t)
+    (hpp : P^2=(h+a)*(h+b)*C)
+    (he : (a*A)^3+C^2*h=C*P*b*(h-a)) (hf : (b*B)^3-C^2*h=C*P*a*(h-b)) :
+    K^2-α*β=t*(h+(a+b)) ∧ α^3+H*t=K*(b*t-α*β) ∧ β^3-H*t=K*(a*t-α*β) := by
+  have hv : D^2*(α*β)=C*(a*b) := by
+    linear_combination -D*β*hx-a*A*hy+a*b*hc
+  have hh : C*h=D^2*t := by linear_combination h*hH+D*ht
+  rw [hx,hk] at he
+  rw [hy,hk] at hf
+  rw [hk] at hpp
+  refine ⟨?_,?_,?_⟩
+  · apply mul_left_cancel₀ (pow_ne_zero 2 hD.ne')
+    linear_combination hpp-hv+(h+a+b)*hh
+  · apply mul_left_cancel₀ (pow_ne_zero 3 hD.ne')
+    linear_combination he+D*K*hv+(D*K*b-C)*hh-D^2*t*hH
+  · apply mul_left_cancel₀ (pow_ne_zero 3 hD.ne')
+    linear_combination hf+D*K*hv+(D*K*a+C)*hh+D^2*t*hH
+
+private lemma sharp_reduced {a b h H K α β N D t : ℤ}
+    (hD : 0<D) (hH : 0<H) (hh : 0<h) (hK : 0<K)
+    (hl : 6*(α+β)<5*K) (hr : 15*K<19*(α+β)) (hab : IsCoprime α β) (ht : K ∣ α^3+β^3)
+    (hd : H ∣ α*β) (hn : K*(a*b)=H*N)
+    (he : H*h=D*t) (hw : K^2-α*β=t*(h+(a+b)))
+    (h1 : α^3+H*t=K*(b*t-α*β)) (h2 : β^3-H*t=K*(a*t-α*β)) :
+    ∃ q : ℤ, 1 < q ∧ (∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ q → p%3=1) ∧
+      (∀ g : ℤ, g ∣ N → g ∣ a*b → g*q ∣ N) ∧ 3*h < 16*q^2*(D*H) ∧
+      (∀ g : ℤ, g ∣ N → g ∣ a*b → ¬g*9 ∣ N → 31 ≤ q ∧ 27*h < 16*q^2*(D*H)) := by
+  have hkw := height_prim hab ht
+  obtain ⟨q,z,j,hq,hz,hk,hj,hp⟩ := height_choose hab hK ht
+  obtain ⟨hc,hv⟩ := height_residue hkw hw h1 h2
+  obtain ⟨hu,hv',h5⟩ := sharp_scale hl hr hq hz (show (0:ℤ)<3 by decide) hk hj hc hv
+  have hq1 : 1<q := by omega
+  have h7 : h ≤ D*t := by rw [←he]; nlinarith only [show 1 ≤ H by omega,hh]
+  have h8 : 16*q^2*D ≤ 16*q^2*(D*H) := by
+    linarith only [mul_nonneg (show 0 ≤ H-1 by omega) (show 0 ≤ 16*q^2*D by positivity)]
+  have hKN : ∀ g : ℤ, g ∣ N → g ∣ a*b → g*K ∣ N := by
+    rintro g ⟨r,hr'⟩ hg
+    by_cases h : g=0
+    · rw [hr',h,zero_mul,zero_mul]
+    have h6 : K ∣ H*r := by
+      apply (mul_dvd_mul_iff_left h).mp
+      rw [mul_left_comm g,←hr',←hn,mul_comm g]
+      exact mul_dvd_mul_left _ hg
+    rw [hr']
+    exact mul_dvd_mul_left _ ((hkw.of_isCoprime_of_dvd_right hd).dvd_of_dvd_mul_left h6)
+  refine ⟨q,hq1,hp,?_,?_,?_⟩
+  · intro g gn gv
+    exact (mul_dvd_mul_left g (show q ∣ K by rw [hk]; exact dvd_mul_left _ _)).trans (hKN g gn gv)
+  · linarith only [h7,h8,mul_lt_mul_of_pos_left h5 hD]
+  · intro g gn gv hn9
+    obtain ⟨i,hi⟩ := sharp_cancel hk hj ht
+      (fun h9 => hn9 ((mul_dvd_mul_left g h9).trans (hKN g gn gv)))
+    obtain ⟨hi1,hi2,hi3⟩ := sharp_scale hl hr hq hz (show (0:ℤ)<1 by decide) hk hi hc hv
+    refine ⟨sharp_floor hq hp hi1 hi2,?_⟩
+    linarith only [h7,h8,mul_lt_mul_of_pos_left hi3 hD]
+
+set_option maxHeartbeats 1150000 in
+private lemma sharp_factor {a b A B P N h E : ℤ} (ha : 0 < a)
+    (hA : 0 < A) (hB : 0 < B) (hh : 0 < h) (hP : 0 < P)
+    (hpp : P^2=(h+a)*(h+b)*(A*B))
+    (hX : (a*A)^3+(A*B)^2*h=A*B*P*b*(h-a))
+    (hY : (b*B)^3-(A*B)^2*h=A*B*P*a*(h-b))
+    (hab : IsCoprime a b) (hAB : IsCoprime A B)
+    (he : A ∣ (h-a)*N-a*h) (hf : B ∣ (h-b)*N+b*h)
+    (hp : P*(a*b)=A*B*N) (hd : (a-b)*P=E*(a*b)-A*B)
+    (hl : 6*(a*A+b*B) < 5*P) (hr : 15*P < 19*(a*A+b*B))
+    (ht : (a*A)^3+(b*B)^3=P*(A*B)*((a+b)*h-2*a*b)) :
+    ∃ q : ℤ, 1 < q ∧ (∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ q → p%3=1) ∧
+      (∀ g : ℤ, g ∣ N → g ∣ a*b → g*q ∣ N) ∧ 3*h < 16*q^2*(A*B) ∧
+      (∀ g : ℤ, g ∣ N → g ∣ a*b → ¬g*9 ∣ N → 31 ≤ q ∧ 27*h < 16*q^2*(A*B)) := by
+  obtain ⟨D,α,β,hD,hx,hy,hα⟩ := factor_scale (Y:=b*B) (mul_pos ha hA)
+  have dx : D ∣ a*A := ⟨α,hx⟩
+  have dy : D ∣ b*B := ⟨β,hy⟩
+  have hc : D ∣ A*B := by
+    apply factor_cancel hab
+    · rw [←mul_assoc]; exact dvd_mul_of_dvd_left dx _
+    · rw [mul_comm A,←mul_assoc]; exact dvd_mul_of_dvd_left dy _
+  have hv : D ∣ a*b := by
+    apply factor_cancel hAB
+    · rw [mul_left_comm,←mul_assoc]; exact dvd_mul_of_dvd_left dx _
+    · rw [mul_left_comm B,mul_comm B]; exact dvd_mul_of_dvd_right dy _
+  have h0 : IsCoprime D (a-b) := by
+    apply split_coprime
+    intro p pp pd ps
+    have pp' : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using pp)
+    apply pp'.not_isUnit
+    rcases pp'.dvd_or_dvd (pd.trans hv) with pa|pb
+    · exact hab.isUnit_of_dvd' pa (by simpa using dvd_sub pa ps)
+    · exact hab.isUnit_of_dvd' (by simpa using dvd_add ps pb) pb
+  have dp : D ∣ P := by
+    apply h0.dvd_of_dvd_mul_left
+    rw [hd]
+    exact dvd_sub (dvd_mul_of_dvd_right hv _) hc
+  obtain ⟨H,hH⟩ := hc
+  obtain ⟨K,hK⟩ := dp
+  have h1 : K*(a*b)=H*N := by
+    apply mul_left_cancel₀ hD.ne'
+    rw [hH,hK] at hp
+    linear_combination hp
+  have h2 : D ∣ H*N := by rw [←h1]; exact dvd_mul_of_dvd_right hv _
+  have h3 : D ∣ H*h := by
+    apply factor_cancel hab
+    · apply factor_end (N:=-N) hAB.symm (by rw [mul_comm]; exact ⟨_,hH⟩) dx
+        (by rw [mul_neg,dvd_neg]; exact h2)
+      rw [show (h-a)* -N+a*h=-((h-a)*N-a*h) by ring,dvd_neg]
+      exact he
+    · exact factor_end hAB ⟨_,hH⟩ dy h2 hf
+  rw [hH] at ht
+  have h4 := factor_sum hD hx hy hK h3 hv ht
+  have h5 := factor_dvd hD hx hy hH hv
+  rw [hx,hy,hK] at hl hr
+  have hH' : 0 < H := pos_of_mul_pos_right (hH ▸ mul_pos hA hB) hD.le
+  have hK' : 0 < K := pos_of_mul_pos_right (hK ▸ hP) hD.le
+  obtain ⟨t,he'⟩ := h3
+  obtain ⟨h0',h6,h7⟩ := height_reduce hD hx hy rfl hH hK he' hpp hX hY
+  rw [hH]
+  apply sharp_reduced hD hH' hh hK' _ _ hα h4 h5 h1 he' h0' h6 h7
+  · apply (mul_lt_mul_iff_right₀ hD).mp
+    linarith only [hl]
+  · apply (mul_lt_mul_iff_right₀ hD).mp
+    linarith only [hr]
+
+set_option maxHeartbeats 1100000 in
+private lemma sharp_general {a b C U N h E u v : ℤ} (ha : 0 < a) (hb : 0 < b)
+    (hc : 0 < C) (hh : 0 < h) (hn : 56*h < N) (hab : IsCoprime a b)
+    (hu : 0 < u) (hv : 0 < v) (hm : u*v=C^3) (hcop : IsCoprime u v)
+    (hU : U=(h+a)*(h+b)) (eq : U*(a*b)^2=N^2*C) (hr : E*N^2=U*((a-b)*N+a*b))
+    (he : C^2*((h-a)*N-a*h)=a^4*u) (hf : C^2*((h-b)*N+b*h)=b^4*v) :
+    ∃ q : ℤ, 1 < q ∧ (∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ q → p%3=1) ∧
+      (∀ g : ℤ, g ∣ N → g ∣ a*b → g*q ∣ N) ∧ 3*h < 16*q^2*C ∧
+      (∀ g : ℤ, g ∣ N → g ∣ a*b → ¬g*9 ∣ N → 31 ≤ q ∧ 27*h < 16*q^2*C) := by
+  have hn' : 0 < N := by omega
+  let P := E*N-U*(a-b)
+  have hpn : P*N=U*(a*b) := by dsimp [P]; linear_combination hr
+  have hpv : P*(a*b)=C*N := by
+    apply mul_left_cancel₀ hn'.ne'
+    linear_combination a*b*hpn+eq
+  have hpp : P^2=(h+a)*(h+b)*C := by
+    rw [←hU]
+    apply mul_left_cancel₀ hn'.ne'
+    linear_combination P*hpn+U*hpv
+  have hpt : (a-b)*P=E*(a*b)-C := by
+    apply mul_left_cancel₀ hn'.ne'
+    have pe : P=E*N-U*(a-b) := rfl
+    linear_combination (a-b)*hpn+a*b*pe-hpv
+  have hp : 0 < P := pos_of_mul_pos_left (hpv.symm ▸ mul_pos hc hn') (mul_pos ha hb).le
+  have h3 : Odd (3:ℕ) := ⟨1,rfl⟩
+  obtain ⟨⟨A,rfl⟩,⟨B,rfl⟩⟩ := Int.eq_pow_of_mul_eq_pow_odd hcop h3 hm
+  have hA : 0 < A := (h3.strictMono_pow (R:=ℤ)).lt_iff_lt.mp (by simpa using hu)
+  have hB : 0 < B := (h3.strictMono_pow (R:=ℤ)).lt_iff_lt.mp (by simpa using hv)
+  have h0 : C=A*B := (h3.strictMono_pow (R:=ℤ)).injective (by rw [mul_pow]; exact hm.symm)
+  subst h0
+  have hAB : IsCoprime A B :=
+    (hcop.of_isCoprime_of_dvd_left (dvd_pow_self A (by decide))).of_isCoprime_of_dvd_right
+      (dvd_pow_self B (by decide))
+  have hx := factor_split hA hAB he
+  have hy := factor_split hB hAB.symm
+    (show (B*A)^2*((h-b)*N+b*h)=b^4*B^3 by rw [mul_comm B A]; exact hf)
+  obtain ⟨h1,h2,h4,hX,hY⟩ := sharp_estimates ha hb hc hh hn hp (mul_pos ha hA) (mul_pos hb hB)
+    (by ring) (by linear_combination he) (by linear_combination hf) hpv hpp
+  exact sharp_factor ha hA hB hh hp hpp hX hY hab hAB hx hy hpv hpt h1 h2 h4
+
+set_option maxHeartbeats 1200000 in
+private lemma factor_support {a b h N C U E P u v : ℤ} (hc : 0 < C)
+    (he : E=h^2-(a+b)^2+2*(a*b)) (hu : U=h^2+(a+b)*h+a*b)
+    (hp : P=E*N-U*(a-b)) (hp2 : P^2=U*C) (hm : u*v=C^3)
+    (hz : (C*(a-b)*(h+(a+b))+P*E*(h-(a+b)))^2=C*(2*C^2+C*E^2+E^4-E*(v-u)))
+    (hd : C ∣ (a*b)^4) (hab : IsCoprime a b) (hg : IsCoprime (h+(a+b)) (a*b)) :
+    IsCoprime u v := by
+  let w := a+b
+  let L := (a-b)*(h+w)
+  have h1 : E^2*(E^2-U*(h-w)^2)=C*(L^2-2*C-E^2)+2*P*L*E*(h-w)+E*(v-u) := by
+    apply mul_left_cancel₀ hc.ne'
+    dsimp [L,w]
+    linear_combination -hz+E^2*(h-(a+b))^2*hp2
+  have h2 : E^2-U*(h-w)^2=w*(h+w)*(h-w)^2+a*b*(4*(h^2-w^2)+4*a*b-(h-w)^2) := by
+    rw [he,hu]
+    dsimp [w]
+    ring
+  apply split_coprime
+  intro p pp pu pv
+  have pp' : Prime (p:ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using pp)
+  have pc : (p:ℤ) ∣ C := by
+    apply pp'.dvd_of_dvd_pow (n:=3)
+    rw [←hm]
+    exact dvd_mul_of_dvd_left pu _
+  have pP : (p:ℤ) ∣ P := by
+    apply pp'.dvd_of_dvd_pow (n:=2)
+    rw [hp2]
+    exact dvd_mul_of_dvd_right pc _
+  have pV := pp'.dvd_of_dvd_pow (pc.trans hd)
+  have ps : ¬(p:ℤ) ∣ h+w := fun ph => pp'.not_isUnit (hg.isUnit_of_dvd' ph pV)
+  have pw : ¬(p:ℤ) ∣ w := by
+    intro bad
+    dsimp [w] at bad
+    apply pp'.not_isUnit
+    rcases pp'.dvd_or_dvd pV with pa|pb
+    · exact hab.isUnit_of_dvd' pa (by simpa using dvd_sub bad pa)
+    · exact hab.isUnit_of_dvd' (by simpa using dvd_sub bad pb) pb
+  have pe : (p:ℤ) ∣ E := by
+    have h3 : (p:ℤ) ∣ E^2*(E^2-U*(h-w)^2) := by
+      rw [h1]
+      exact dvd_add (dvd_add (dvd_mul_of_dvd_left pc _)
+        (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right pP _) _) _) _))
+        (dvd_mul_of_dvd_right (dvd_sub pv pu) _)
+    rcases pp'.dvd_or_dvd h3 with h4|h4
+    · exact pp'.dvd_of_dvd_pow h4
+    rw [h2] at h4
+    have h5 : (p:ℤ) ∣ w*(h+w)*(h-w)^2 := by
+      have hl := dvd_sub h4 (dvd_mul_of_dvd_left pV (4*(h^2-w^2)+4*a*b-(h-w)^2))
+      rwa [add_sub_cancel_right] at hl
+    have h6 := pp'.dvd_of_dvd_pow ((pp'.dvd_or_dvd h5).resolve_left
+      (fun h7 => (pp'.dvd_or_dvd h7).elim pw ps))
+    rw [show E=(h-w)*(h+w)+2*(a*b) by dsimp [w]; linear_combination he]
+    exact dvd_add (dvd_mul_of_dvd_left h6 _) (dvd_mul_of_dvd_right pV _)
+  have h8 : (p:ℤ) ∣ U*(a-b) := by
+    rw [show U*(a-b)=E*N-P by linarith only [hp]]
+    exact dvd_sub (dvd_mul_of_dvd_left pe _) pP
+  rcases pp'.dvd_or_dvd h8 with pU|pd
+  · apply ps
+    apply pp'.dvd_of_dvd_pow (n:=2)
+    rw [show (h+w)^2=2*U-E by dsimp [w]; linear_combination he-2*hu]
+    exact dvd_sub (dvd_mul_of_dvd_right pU _) pe
+  · apply pp'.not_isUnit
+    rcases pp'.dvd_or_dvd pV with pa|pb
+    · exact hab.isUnit_of_dvd' pa (by simpa using dvd_sub pa pd)
+    · exact hab.isUnit_of_dvd' (by simpa using dvd_add pd pb) pb
+
+private lemma height_geometry {a b h s E : ℤ}
+    (ha : 0<a) (hb : 0<b) (hh : 0<h)
+    (hs : h+(a+b)=s) (he : E=h^2-(a+b)^2+2*(a*b))
+    (hthin : 2*|E| ≤ |a-b|) : 54*(a*b)^2 ≤ h*s^3 := by
+  have h1 : 2*(a*b) ≤ h^2 := by
+    have h0 : |a-b| ≤ |a-b|^2 := by
+      rcases (abs_nonneg (a-b)).eq_or_lt with ht|ht
+      · rw [←ht]; norm_num
+      · nlinarith only [sq_nonneg (|a-b|-1),show 1 ≤ |a-b| by omega]
+    rw [sq_abs] at h0
+    nlinarith only [he,neg_le_abs E,hthin,h0,abs_nonneg (a-b)]
+  have h2 : 4*(a*b) ≤ (a+b)^2 := by nlinarith only [sq_nonneg (a-b)]
+  have h3 : 27*h*(a+b)^2 ≤ 4*s^3 := by
+    rw [←hs]
+    linarith only [mul_nonneg (sq_nonneg (2*h-(a+b))) (show 0 ≤ h+4*(a+b) by omega)]
+  linarith only [mul_le_mul h1 h2 (show 0 ≤ 4*(a*b) by positivity) (sq_nonneg h),
+    mul_le_mul_of_nonneg_left h3 hh.le]
+
+private lemma sharp_shift {a b h E s N : ℤ} (ha : 0<a) (hb : 0<b)
+    (hs : h+(a+b)=s) (he : E=h^2-(a+b)^2+2*(a*b))
+    (ht : 2*|E| ≤ |a-b|) (hl : s^2<N) (hc : 28*N<s^3) :
+    56*h<N := by
+  have h1 : 28<s := by
+    by_contra! bad
+    linarith only [hl,hc,mul_le_mul_of_nonneg_left bad (sq_nonneg s)]
+  have h2 : |a-b| ≤ a*b := by
+    apply abs_le.mpr
+    constructor
+    · nlinarith only [mul_nonneg (show 0 ≤ a-1 by omega) hb.le,ha]
+    · nlinarith only [mul_nonneg (show 0 ≤ b-1 by omega) ha.le,hb]
+  have h3 : h<a+b := by
+    by_contra! bad
+    linarith only [pow_le_pow_left₀ (add_pos ha hb).le bad 2,h2,he,ht,le_abs_self E,mul_pos ha hb]
+  linarith only [hs,h3,hl,mul_pos (sub_pos.mpr h1) (show 0 < s by omega)]
+
+private lemma sharp_size {a b h s E U C N q w : ℤ}
+    (hs : 0<s) (hc : 0<C) (hw : 0<w)
+    (hs4 : 4 ≤ s) (he : E=2*U-s^2) (hd : 2*|E| ≤ s)
+    (hv : 54*(a*b)^2 ≤ h*s^3) (eq : U*(a*b)^2=N^2*C)
+    (hb : w*h < 16*q^2*C) : 6*w*N^2 < q^2*s^5 := by
+  have h1 : 16*U ≤ 9*s^2 := by
+    nlinarith only [he,hd,le_abs_self E,mul_le_mul_of_nonneg_left hs4 hs.le]
+  have h2 := mul_le_mul h1 hv (show 0 ≤ 54*(a*b)^2 by positivity) (by positivity)
+  apply (mul_lt_mul_iff_right₀ hc).mp
+  linarith only [mul_le_mul_of_nonneg_left h2 hw.le, show w*(U*(a*b)^2)=w*(N^2*C) by rw [eq],
+    mul_lt_mul_of_pos_right hb (show 0 < s^5 by positivity)]
+
+private lemma height_small {N s x y : ℤ} (hlarge : s^2<N)
+    (hcubic : 28*N < s^3) (hx : 0<x) (hy : 0<y) (hxs : x<s) (hys : y<s)
+    (ht : 2*|2*x*y-s^2| ≤ |x-y|) : 4 ≤ s ∧ 2*|2*x*y-s^2| ≤ s := by
+  constructor
+  · by_contra! bad
+    have h1 := mul_le_mul_of_nonneg_left (show s ≤ 28 by omega) (sq_nonneg s)
+    linarith only [hlarge,hcubic,h1]
+  · exact ht.trans (abs_le.mpr ⟨by omega,by omega⟩)
+
+set_option maxHeartbeats 1400000 in
+/-- A divisor of the reduced numerator supported on primes congruent to one modulo
+    three bounds the denominator when the two outer runs and subtotal are pairwise coprime. -/
+theorem numerator_bound {N s x y : ℤ} (f : Four N s x y)
+    (hab : IsCoprime (s-y) (s-x)) (hg : IsCoprime s ((s-y)*(s-x))) :
+    ∃ q : ℤ, 1 < q ∧ (∀ p : ℕ, Nat.Prime p → (p:ℤ) ∣ q → p%3=1) ∧
+      (∀ g : ℤ, g ∣ N → g ∣ (s-y)*(s-x) → g*q ∣ N) ∧ 18*N^2 < q^2*s^5 ∧
+      (∀ g : ℤ, g ∣ N → g ∣ (s-y)*(s-x) → ¬g*9 ∣ N →
+        31 ≤ q ∧ 162*N^2 < q^2*s^5) := by
+  obtain ⟨C,hc,hi,hd,_,u,v,hu,hv,hm,hA,hD⟩ := f.outer_index
+  obtain ⟨hs,hn,_,_,_,_⟩ := f.size
+  obtain ⟨hx,_,_,_⟩ := f.outer_growth
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  let U := x*y
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have hh : 0 < h := ha.trans (by dsimp [a,h]; omega)
+  have hsum : h+(a+b)=s := by dsimp [a,b,h]; ring
+  have he : E=h^2-(a+b)^2+2*(a*b) := by dsimp [E,a,b,h]; ring
+  have hU : U=h^2+(a+b)*h+a*b := by dsimp [U,a,b,h]; ring
+  have hV : U*(a*b)^2=N^2*C := by dsimp [a,b,U]; rwa [mul_comm (s-y)]
+  have hr : E*N^2=U*((a-b)*N+a*b) := by dsimp [a,b,E,U]; linear_combination f.eqn
+  have hA' : C^2*((h-a)*N-a*h)=a^4*u := by dsimp [a,h]; linear_combination hA
+  have hD' : C^2*((h-b)*N+b*h)=b^4*v := by dsimp [b,h]; linear_combination hD
+  have ht : C=E*(a*b-(a-b)*N)+U*(a-b)^2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn.ne')
+    linear_combination -hV-(a*b-(a-b)*N)*hr
+  have hp : (E*N-U*(a-b))^2=U*C := by
+    rw [ht]
+    linear_combination E*hr
+  have hz := jet_equality hn (mul_pos ha hb) he hU hr hV hA' hD'
+  have hcop := factor_support hc he hU rfl hp hm hz (by dsimp [a,b]; rwa [mul_comm (s-y)])
+    hab (by rw [hsum]; exact hg)
+  have hthin := f.thin.2
+  obtain ⟨hs4,hds⟩ := height_small f.large f.cubic28 f.xp f.yp f.xs f.ys hthin
+  have hth : 2*|E| ≤ |a-b| := by rw [show a-b=x-y by dsimp [a,b]; ring]; exact hthin
+  have hn' := sharp_shift ha hb hsum he hth f.large f.cubic28
+  obtain ⟨q,hq,hp',hg',hb',h9⟩ := sharp_general ha hb hc hh hn' hab hu hv hm hcop
+    (by linear_combination hU) hV hr hA' hD'
+  have hv' := height_geometry ha hb hh hsum he hth
+  have he' : E=2*U-s^2 := by dsimp [E,U]; ring
+  refine ⟨q,hq,hp',hg',?_,?_⟩
+  · exact sharp_size hs hc (show (0:ℤ)<3 by decide) hs4 he' hds hv' hV hb'
+  · intro g gn gv ng
+    obtain ⟨hl,hb9⟩ := h9 g gn gv ng
+    exact ⟨hl,sharp_size hs hc (show (0:ℤ)<27 by decide) hs4 he' hds hv' hV hb9⟩
+
+#print numerator_bound
+#print axioms numerator_bound
+
+set_option maxHeartbeats 1100000 in
+/-- The numerator of N divided by the product of the outer runs, in lowest terms,
+    has a prime factor congruent to one modulo three when a,b,s are pairwise coprime. -/
+theorem numerator_prime {N s x y : ℤ} (f : Four N s x y)
+    (hab : IsCoprime (s-y) (s-x)) (hg : IsCoprime s ((s-y)*(s-x))) :
+    ∃ q : ℕ, Nat.Prime q ∧ q%3=1 ∧ ∀ g : ℤ, g ∣ N → g ∣ (s-y)*(s-x) → g*q ∣ N := by
+  obtain ⟨q,hq,hp,hd,_⟩ := f.numerator_bound hab hg
+  obtain ⟨p,hpr,hpd⟩ := Nat.exists_prime_and_dvd (show q.natAbs ≠ 1 by omega)
+  have he : (p:ℤ) ∣ q := Int.natCast_dvd.mpr hpd
+  exact ⟨p,hpr,hp p hpr he,fun g gn gv => (mul_dvd_mul_left g he).trans (hd g gn gv)⟩
+
+#print numerator_prime
+#print axioms numerator_prime
+
+set_option maxHeartbeats 1800000 in
+private lemma cube_remove {C a b h E U P Y : ℤ} (hc : 0<C) (hne : E≠0)
+    (he : E=h^2-(a+b)^2+2*(a*b)) (hu : U=h^2+(a+b)*h+a*b)
+    (hp : P^2=U*C) (hd : (a-b)*P=E*(a*b)-C)
+    (hz : (C*(a-b)*(h+(a+b))+P*E*(h-(a+b)))^2=C*(2*C^2+C*E^2+E^4-E*Y)) :
+    E^3-Y=U*E*(h-(a+b))^2-C*h^2+2*(a-b)*P*(E-a*b) := by
+  apply mul_left_cancel₀ (mul_ne_zero hc.ne' hne)
+  rw [he] at hz hd ⊢
+  rw [hu] at hp ⊢
+  linear_combination -hz+((h^2-(a+b)^2+2*(a*b))^2*(h-(a+b))^2-2*C*(a-b)^2)*hp+
+    2*C*((a-b)*P-C)*hd
+
+private lemma cube_clear {C N a b E U P h Y K H : ℤ} (ha : 0<a) (hb : 0<b)
+    (hk : H*N=K*(a*b)) (hv : U*(a*b)^2=N^2*C) (hp : P*(a*b)=C*N)
+    (hy : E^3-Y=U*E*(h-(a+b))^2-C*h^2+2*(a-b)*P*(E-a*b)) :
+    H^2*(E^3-Y)=C*(K^2*E*(h-(a+b))^2-H^2*h^2+2*(a-b)*K*H*(E-a*b)) := by
+  have h1 : H*P=C*K := by
+    apply mul_left_cancel₀ (mul_pos ha hb).ne'
+    linear_combination H*hp+C*hk
+  have h2 : H^2*U=C*K^2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 (mul_pos ha hb).ne')
+    linear_combination H^2*hv+C*(H*N+K*(a*b))*hk
+  linear_combination H^2*hy+E*(h-(a+b))^2*h2+2*(a-b)*H*(E-a*b)*h1
+
+private lemma cube_gcd {C J W : ℤ} (hc : 0 < C) (hj : 0 < J) (hd : C ∣ J*W) :
+    ∃ L D : ℤ, 0 < L ∧ L ≤ J ∧ C=L*D ∧ D ∣ W := by
+  obtain ⟨L,D,z,hl,hc',hj',hp⟩ := factor_scale (Y:=J) hc
+  refine ⟨L,D,hl,Int.le_of_dvd hj ⟨_,hj'⟩,hc',?_⟩
+  apply hp.dvd_of_dvd_mul_left
+  apply (mul_dvd_mul_iff_left hl.ne').mp
+  rwa [←hc',←mul_assoc,←hj']
+
+set_option maxHeartbeats 1100000 in
+/-- Clearing the denominator of the signed cube difference using the two outer lengths. -/
+theorem signed_cube_quotient {N s x y C u v H K : ℤ} (f : Four N s x y)
+    (hc : 0 < C) (hi : x*y*((s-x)*(s-y))^2=N^2*C)
+    (hA : C^2*((x-2*(s-y))*N-(s-y)*(x+y-s)) = (s-y)^4*u)
+    (hD : C^2*((y-2*(s-x))*N+(s-x)*(x+y-s)) = (s-x)^4*v)
+    (hk : H*N=K*((s-y)*(s-x))) :
+    H^2*((2*x*y-s^2)^3-(v-u)) =
+      C*(K^2*(2*x*y-s^2)*(2*(x+y-s)-s)^2-H^2*(x+y-s)^2+
+        2*(x-y)*K*H*(2*x*y-s^2-(s-y)*(s-x))) := by
+  obtain ⟨_,hn,_,_,_,_⟩ := f.size
+  let a := s-y
+  let b := s-x
+  let h := x+y-s
+  let E := 2*x*y-s^2
+  let U := x*y
+  have ha : 0 < a := sub_pos.mpr f.ys
+  have hb : 0 < b := sub_pos.mpr f.xs
+  have he : E=h^2-(a+b)^2+2*(a*b) := by dsimp [E,a,b,h]; ring
+  have hU : U=h^2+(a+b)*h+a*b := by dsimp [U,a,b,h]; ring
+  have hV : U*(a*b)^2=N^2*C := by dsimp [a,b,U]; rwa [mul_comm (s-y)]
+  have hr : E*N^2=U*((a-b)*N+a*b) := by dsimp [a,b,E,U]; linear_combination f.eqn
+  have hA' : C^2*((h-a)*N-a*h)=a^4*u := by dsimp [a,h]; linear_combination hA
+  have hD' : C^2*((h-b)*N+b*h)=b^4*v := by dsimp [b,h]; linear_combination hD
+  have ht : C=E*(a*b-(a-b)*N)+U*(a-b)^2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 hn.ne')
+    linear_combination -hV-(a*b-(a-b)*N)*hr
+  have hp : (E*N-U*(a-b))^2=U*C := by
+    rw [ht]
+    linear_combination E*hr
+  have hz := jet_equality hn (mul_pos ha hb) he hU hr hV hA' hD'
+  have hd : (a-b)*(E*N-U*(a-b))=E*(a*b)-C := by linear_combination ht
+  have hpv : (E*N-U*(a-b))*(a*b)=C*N := by
+    apply mul_left_cancel₀ hn.ne'
+    linear_combination a*b*hr+hV
+  have hne : E ≠ 0 := abs_pos.mp f.thin.1
+  have hy := cube_remove hc hne he hU hp hd hz
+  have hx := cube_clear ha hb hk hV hpv hy
+  rw [show 2*(x+y-s)-s=h-(a+b) by dsimp [h,a,b]; ring,
+    show x-y=a-b by dsimp [a,b]; ring]
+  exact hx
+
+#print signed_cube_quotient
+#print axioms signed_cube_quotient
+
+set_option maxHeartbeats 700000 in
+/-- The exponent 14/5 with a penalty determined by the denominator of N/(ab). -/
+theorem denominator_bound {N s x y H : ℤ} (f : Four N s x y)
+    (hH : 0 < H) (hv' : (s-y)*(s-x) ∣ H*N) : 2*N^5 < H^2*s^14 := by
+  obtain ⟨C,hc,hi,_,_,u,v,hu,hv,hm,hA,hD⟩ := f.outer_index
+  obtain ⟨hs,_,_,_,_,_⟩ := f.size
+  obtain ⟨K,hk⟩ := hv'
+  have he := f.signed_cube_quotient hc hi hA hD (hk.trans (mul_comm _ _))
+  obtain ⟨J,D,hJ,hjh,hd,hq⟩ := cube_gcd hc (pow_pos hH 2) (show C ∣ H^2*((2*x*y-s^2)^3-(v-u)) from ⟨_,he⟩)
+  have hz := f.conic_bound hc hi hu hv hm hA hD hJ hd (one_dvd _) (one_dvd _) (.inl hq)
+    (show (0:ℤ)<1 by decide) (by omega) (by omega)
+  by_contra! bad
+  have h1 := mul_le_mul_of_nonneg_right hjh (pow_nonneg hs.le 14)
+  have h2 := pow_le_pow_left₀ (show 0 ≤ J*s^14 by positivity) (h1.trans bad) 6
+  linarith only [h2,hz]
+
+#print denominator_bound
+#print axioms denominator_bound
+
+/-- In particular the outer product dividing N suffices, allowing repeated factors of C. -/
+theorem outer_dvd_bound {N s x y : ℤ} (f : Four N s x y)
+    (hd : (s-y)*(s-x) ∣ N) : 2*N^5 < s^14 := by
+  simpa using f.denominator_bound (H:=1) (by decide) (by simpa using hd)
+
+#print outer_dvd_bound
+#print axioms outer_dvd_bound
+
+private lemma strip_interval {N s d U V E t : ℤ} (hs : 0 < s) (ht : 0 < t)
+    (hN : N=(s+t)*(s+t+1)) (hu : 0 < U) (hv : 0 < V)
+    (he : E=2*U-s^2) (h1 : 4*|E| < s) (h2 : 2*|d| < s) (h3 : 4*V < s^2)
+    (hr : E*N^2=U*(d*N+V)) : |d-2*E| ≤ t := by
+  have hn : 0 < N := by rw [hN]; positivity
+  have hns : s^2 < N := by rw [hN]; nlinarith
+  have h4 : 2*U < N := by
+    rw [hN]
+    nlinarith [le_abs_self E,show s ≤ s*t by nlinarith]
+  have h5 : 4*s*(N-2*U) < (4*(2*t+1)+1)*N := by
+    have h6 : 0 < s*(s+4*E) := mul_pos hs (by linarith only [h1,neg_le_abs E])
+    rw [hN]
+    have h7 : 0 < 12*s*t^2+14*s*t+5*s+8*t^3+13*t^2+5*t := by positivity
+    linear_combination h6+h7+4*s*he
+  have h8 := mul_lt_mul_of_pos_right h2 (mul_pos hn (sub_pos.mpr h4))
+  have h9 := mul_lt_mul_of_pos_right h5 hn
+  have h10 := mul_lt_mul h4 (h3.le.trans hns.le) (by positivity) hn.le
+  have hh : |d-2*E| *N^2 ≤ |d| *N*(N-2*U)+2*U*V := by
+    rw [← abs_of_nonneg (sq_nonneg N),←abs_mul]
+    rw [show (d-2*E)*N^2=d*N*(N-2*U)-2*U*V by linear_combination -2*hr]
+    have hm := abs_sub (d*N*(N-2*U)) (2*U*V)
+    rwa [abs_mul,abs_mul,abs_of_pos hn,abs_of_pos (sub_pos.mpr h4),
+      abs_of_pos (show 0 < 2*U*V by positivity)] at hm
+  by_contra! bad
+  have h11 := mul_le_mul_of_nonneg_right (show t+1 ≤ |d-2*E| by omega) (sq_nonneg N)
+  linarith only [h8,h9,h10,hh,h11,sq_pos_of_pos hn]
+
+private lemma strip_point {N s x y t : ℤ} (hx : 0 < x) (hy : 0 < y)
+    (hx' : x < s) (hy' : y < s) (ht : 0 < t) (hN : N=(s+t)*(s+t+1))
+    (gx : 2*(s-y)<x) (gy : 2*(s-x)<y)
+    (hw : 2*|2*x*y-s^2| ≤ |x-y|)
+    (hr : (2*x*y-s^2)*N^2=x*y*((x-y)*N+(s-x)*(s-y))) :
+    let E := 2*x*y-s^2
+    let L := x-y-2*E
+    4*|E|<s ∧ |L|≤t ∧ (x+y)^2=2*s^2+2*E+(2*E+L)^2 ∧
+    2*s*(x+y)*(s^2+E)=(s^2+E)*(3*s^2+E+2*L*N)-4*N*E*(N-s^2-E) := by
+  intro E L
+  have hd : 2*|x-y| < s := by
+    rw [abs_sub_comm]
+    rcases le_total y x with h|h <;>
+      [rw [abs_of_nonpos (by omega)]; rw [abs_of_nonneg (by omega)]] <;> omega
+  have he : 4*|E| < s := by dsimp [E]; omega
+  have hv : 4*((s-x)*(s-y)) < s^2 := by
+    have h := mul_lt_mul (show 2*(s-x) < s by omega) (show 2*(s-y) ≤ s by omega)
+      (by omega) (by omega)
+    linarith
+  refine ⟨he,strip_interval (E:=E) (hx.trans hx') ht hN (mul_pos hx hy)
+    (mul_pos (sub_pos.mpr hx') (sub_pos.mpr hy')) (by dsimp [E];ring) he hd hv (by linear_combination hr),?_,?_⟩
+  · dsimp [L,E]; ring
+  · dsimp [L,E]; linear_combination 4*hr
+
+/-- Exact reduction at a prescribed positive distance from B. -/
+theorem strip_equations {N s x y t : ℤ} (f : Four N s x y)
+    (ht : 0 < t) (hN : N=(s+t)*(s+t+1)) :
+    let E := 2*x*y-s^2
+    let L := x-y-2*E
+    4*|E|<s ∧ |L|≤t ∧ (x+y)^2=2*s^2+2*E+(2*E+L)^2 ∧
+    2*s*(x+y)*(s^2+E)=(s^2+E)*(3*s^2+E+2*L*N)-4*N*E*(N-s^2-E) := by
+  obtain ⟨gx,gy,_,_⟩ := f.outer_growth
+  exact strip_point f.xp f.yp f.xs f.ys ht hN gx gy f.thin.2 f.eqn
+
+#print strip_equations
+#print axioms strip_equations
+
+private lemma strip_eight {w j : ℤ} (he : j^2=w^2+2) : False := by
+  have ha : 0 ≤ |w| := abs_nonneg _
+  have h1 : |w| < |j| := by
+    by_contra! hh
+    have h := pow_le_pow_left₀ (abs_nonneg _) hh 2
+    rw [sq_abs,sq_abs] at h
+    linarith
+  have h2 := pow_le_pow_left₀ (show 0 ≤ |w|+1 by omega) (show |w|+1 ≤ |j| by omega) 2
+  rw [sq_abs] at h2
+  have h3 : |w|=0 := by nlinarith [sq_abs w]
+  rw [abs_eq_zero.mp h3] at he
+  have hj : -1 ≤ j ∧ j ≤ 1 := by
+    constructor
+    · by_contra! h; nlinarith [show j≤-2 by omega]
+    · by_contra! h; nlinarith [show 2≤j by omega]
+  obtain ⟨l,r⟩ := hj
+  interval_cases j <;> norm_num at he
+
+theorem strip_no_root (w n A : ℤ) :
+    (w^2-2*n*w+A)^2 ≠ 4*(w^2+2) := by
+  intro h
+  have h2 : (2:ℤ) ∣ w^2-2*n*w+A := by
+    apply (show Prime (2:ℤ) from Int.prime_iff_natAbs_prime.mpr (by decide)).dvd_of_dvd_pow (n:=2)
+    rw [h]
+    exact dvd_mul_of_dvd_left (by decide) _
+  obtain ⟨j,hj⟩ := h2
+  rw [hj] at h
+  exact strip_eight (j:=j) (w:=w) (by linarith)
+
+#print strip_no_root
+#print axioms strip_no_root
+
+private lemma strip_six {v y A n : ℤ} (hv : v=6 ∨ v= -6)
+    (hy : v*y= -2*n*(v^2-4))
+    (hz : y^2=(v^2-4)^2+4*A*(v^2-4)+32) : False := by
+  have h6 : v^2=36 := by rcases hv with h|h <;> rw [h] <;> norm_num
+  rw [h6] at hy hz
+  have he : (32:ℤ) ∣ y := by rcases hv with h|h <;> rw [h] at hy <;> omega
+  obtain ⟨k,hk⟩ := he
+  rw [hk] at hz
+  have h0 : 32 ∣ (1:ℤ)*8 := by
+    refine ⟨8*k^2-8-A,?_⟩
+    linarith
+  exact (by decide : ¬ (32:ℤ) ∣ 1*8) h0
+
+private lemma strip_factor_aux {v y A n : ℤ} (hn : n ≠ 0)
+    (hy : v*y= -2*n*(v^2-4))
+    (hz : y^2=(v^2-4)^2+4*A*(v^2-4)+32) : False := by
+  have hd : v^2-4 ∣ (128:ℤ) := by
+    refine ⟨4*n^2*(v^2-4)-v^2*(v^2-4+4*A)-32,?_⟩
+    linear_combination -v^2*hz+(v*y-2*n*(v^2-4))*hy
+  have hv : v^2-4 ≤ 128 := Int.le_of_dvd (by decide) hd
+  have hu : -11 ≤ v ∧ v ≤ 11 := by
+    constructor
+    · by_contra! h; nlinarith [show v≤-12 by omega]
+    · by_contra! h; nlinarith [show 12≤v by omega]
+  have h6 : v=6 ∨ v= -6 := by
+    obtain ⟨l,r⟩ := hu
+    interval_cases v <;> first | decide | norm_num at hd
+    exact False.elim (hn (by linarith only [hy]))
+  exact strip_six h6 hy hz
+
+/-- Obstruction to two monic quadratic factors in the limiting quartic. -/
+theorem strip_no_quadratics {n A a b c d : ℤ} (hn : n ≠ 0)
+    (h3 : a+c= -4*n) (h2 : a*c+b+d=4*n^2+2*A-4)
+    (h1 : a*d+b*c= -4*n*A) (h0 : b*d=A^2-8) : False := by
+  let v := a+2*n
+  have hv : b+d=2*A+(v^2-4) := by
+    dsimp [v]
+    linear_combination h2-a*h3
+  apply strip_factor_aux (A:=A) (v:=v) (y:=b-d) (n:=n) hn
+  · dsimp [v] at hv ⊢
+    linear_combination -h1+b*h3-2*n*hv
+  · linear_combination (b+d+2*A+(v^2-4))*hv-4*h0
+
+#print strip_no_quadratics
+#print axioms strip_no_quadratics
+
+private lemma strip_test {N s r E L t : ℤ} (hN : N = (s+t)*(s+t+1))
+    (hr : r^2 = 2*s^2+2*E+(2*E+L)^2)
+    (he : 2*s*r*(s^2+E)=(s^2+E)*(3*s^2+E+2*L*N)-4*N*E*(N-s^2-E)) :
+    let n := 2*t+1
+    let c := t*(t+1)
+    s ∣ E*(n^2*E+2*c*(L-2*c)) ∧
+    ((s^2+E)*(3*s^2+E+2*L*N)-4*N*E*(n*s+c-E))^2 =
+      4*s^2*(s^2+E)^2*(2*(s^2+E)+(2*E+L)^2) := by
+  intro n c
+  have h : N = s^2+n*s+c := by rw [hN]; dsimp [n,c]; ring
+  constructor
+  · refine ⟨2*r*(s^2+E)-s*(3*s^2+E+2*L*N)-3*s*E-2*L*(s+n)*E +
+        4*E*((s+n)*(n*s+c-E)+c*n), ?_⟩
+    rw [h] at he ⊢
+    dsimp [n,c] at he ⊢
+    linear_combination -he
+  · have hh : n*s+c-E=N-s^2-E := by rw [h]; ring
+    rw [hh, ← he]
+    linear_combination 4*s^2*(s^2+E)^2*hr
+
+/-- Necessary congruence and quartic checked by the two fixed-gap searches. -/
+theorem strip_screen {N s x y t : ℤ} (f : Four N s x y)
+    (ht : 0 < t) (hN : N = (s+t)*(s+t+1)) :
+    let E := 2*x*y-s^2
+    let L := x-y-2*E
+    let n := 2*t+1
+    let c := t*(t+1)
+    s ∣ E*(n^2*E+2*c*(L-2*c)) ∧
+    ((s^2+E)*(3*s^2+E+2*L*N)-4*N*E*(n*s+c-E))^2 =
+      4*s^2*(s^2+E)^2*(2*(s^2+E)+(2*E+L)^2) := by
+  obtain ⟨_,_,hr,he⟩ := f.strip_equations ht hN
+  exact strip_test hN hr he
+
+#print strip_screen
+#print axioms strip_screen
+
+end Boomerang.Four
+end

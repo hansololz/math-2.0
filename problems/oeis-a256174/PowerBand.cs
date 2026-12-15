@@ -15,7 +15,7 @@ public sealed class PowerBand {
     long pairs, inBand, lastStage, maxD, nPlain, gaps, wide;
 
     public PowerBand(int m, long threshold, int sec) {
-        if (m<1 || m>1500 || threshold<2L*m*m || threshold>5000000)
+        if (m<1 || m>3500 || threshold<2L*m*m || threshold>40000000)
             throw new ArgumentOutOfRangeException();
         maximum=m;
         cut=threshold;
@@ -80,15 +80,26 @@ public sealed class PowerBand {
     }
 
     const long SMALL=1073741824;
+    const long MEDIUM=1L<<46;
+    static long FullRoot(BigInteger t) {
+        if(t.Sign<=0) return 0;
+        long r=(long)Math.Sqrt((double)t);
+        while((BigInteger)r*r>t) r--;
+        while((BigInteger)(r+1)*(r+1)<=t) r++;
+        return r;
+    }
     void Test(long s,long x,long y,long L) {
         if(s<=cut || s>=L || x>=s || y>=s || 2*x<s || 2*y<s || x==y) return;
         long rad=Math.Abs(x-y)/2;
         if (s<=SMALL) {
             long e=2*x*y-s*s;
             if(e==0 || Math.Abs(e)>rad) return;
-        } else {
+        } else if(s<=MEDIUM) {
             decimal e=2m*x*y-(decimal)s*s;
             if(e==0 || Math.Abs(e)>rad) return;
+        } else {
+            BigInteger e=2*(BigInteger)x*y-(BigInteger)s*s;
+            if(e.IsZero || BigInteger.Abs(e)>rad) return;
         }
         inBand++;
         if(CheckSquare(s,x,y)) throw new ArithmeticException("square "+s+" "+x+" "+y);
@@ -110,6 +121,8 @@ public sealed class PowerBand {
         long rad=Math.Abs(A-B)/2;
         bool small=L<=SMALL;
         if(!small) wide++;
+        // Above MEDIUM, J > 1 so the positions must be adjacent.
+        if(L>MEDIUM && j!=i+1) throw new ArithmeticException("nonadjacent");
         if (i==0 && j==2) {
             long s=A+B;
             if(s<=cut || s>=L || A>B) return;
@@ -124,7 +137,8 @@ public sealed class PowerBand {
             long s=A+B+h;
             Test(s,s-B,s-A,L);
         } else if(i==1 && j==2) {
-            long s=small ? Root(2*A*B+rad) : BigRoot(2m*A*B+rad);
+            long s=small ? Root(2*A*B+rad) : L<=MEDIUM ?
+                BigRoot(2m*A*B+rad) : FullRoot(2*(BigInteger)A*B+rad);
             Test(s,A,B,L);
         } else if(i==0 && j==1) {
             // a=A, x=B, b=s-x in [1,x], E=x(x-2a)-b^2.
@@ -135,10 +149,14 @@ public sealed class PowerBand {
                 long t=B*(B-2*A);
                 hi=Root(t+B/2);
                 lo=Root(t-B/2-1)+1;
-            } else {
+            } else if(L<=MEDIUM) {
                 decimal t=(decimal)B*(B-2*A);
                 hi=BigRoot(t+B/2);
                 lo=BigRoot(t-B/2-1)+1;
+            } else {
+                BigInteger t=(BigInteger)B*(B-2*A);
+                hi=FullRoot(t+B/2);
+                lo=FullRoot(t-B/2-1)+1;
             }
             lo=Math.Max(lo,cut-B+1);
             hi=Math.Min(hi,L-B-1);
@@ -204,6 +222,10 @@ public sealed class PowerBand {
 
     public void Run(int first) {
         if(first<1 || first>maximum) throw new ArgumentOutOfRangeException();
+        const long z=900000000000000;
+        if(FullRoot((BigInteger)z*z-1)!=z-1 || FullRoot((BigInteger)z*z)!=z ||
+           FullRoot((BigInteger)z*z+2*z)!=z || FullRoot(-1)!=0)
+            throw new ArithmeticException("full root");
         if (!CheckSquare(7,5,5) || !CheckSquare(117,91,75) ||
             !CheckSquare(1160,1025,656) || CheckSquare(117,91,76) ||
             !CheckSquare(11600000000,10250000000,6560000000))

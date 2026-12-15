@@ -103,7 +103,7 @@ public sealed class Even220 {
                      Math.Min(Math.Abs(baseTerm-alt*32),Math.Abs(baseTerm-alt*36))));
             dist=Math.Max(0,dist-12*3000);
             int amin=Math.Max(0,Math.Abs(q)-36);
-            if(9L*R*R*amin*amin+(long)dist*dist>4L*R*R*R*(E-ee))continue;
+            if(3L*R*R*amin*amin+(long)dist*dist>4L*R*R*R*(E-ee))continue;
             ulong xx,vv,hi1=0,hi2=0;
             unchecked{
                 ulong f=(ulong)r*x+v,g=(ulong)T*x;

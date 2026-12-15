@@ -67,7 +67,7 @@ extern "C" __global__ void step(const Row *src, Row *out,I *counter,I n,I limit,
         int M=abs(tm-3*(392+t)*A);
         int H=min(abs(M-12*48620*14),min(abs(M-12*48620*16),abs(M-12*48620*18)));
         int D=max(0,H-36000-108*t),F=max(0,abs(A)-36);
-        if(1LL*D*D+9LL*R*R*F*F>4LL*R*R*R*(899972-en))continue;
+        if(1LL*D*D+3LL*R*R*F*F>4LL*R*R*R*(899972-en))continue;
         I costs[4];
         int due=price(a.cost[0],fees[r-1],j,k-22,16,costs[0])
               +price(a.cost[1],fees[196+r-1],j,k==37?0:k-12,52,costs[1])

@@ -139,6 +139,96 @@ def main():
     if os.environ.get("BF_PEAK"):
         import peak
         peak.main()
+    if os.environ.get("BF_VERIFY_PRIME"):
+        import prime_gap
+        import small_prime
+        import verify_contact
+        assert os.environ["BF_VERIFY_PRIME"]=="1"
+        prime_gap.special(1000)
+        os.environ["BF_SMALL_PRIME"]="100000"
+        small_prime.main()
+        return verify_contact.main()
+    if os.environ.get("BF_SMALL_PRIME"):
+        import small_prime
+        return small_prime.main()
+    if os.environ.get("BF_VERIFY_CONTACT"):
+        import verify_contact
+        return verify_contact.main()
+    if os.environ.get("BF_PICK"):
+        import pick_form
+        return pick_form.main()
+    if os.environ.get("BF_ENVELOPE285"):
+        import envelope285
+        return envelope285.main()
+    if os.environ.get("BF_CHECK_CONIC"):
+        import check_conic
+        return check_conic.main()
+    if os.environ.get("BF_GAP_CHECKS"):
+        import gap_checks
+        return gap_checks.main()
+    if os.environ.get("BF_REPLAY_STRIP"):
+        import replay_strip
+        return replay_strip.main()
+    if os.environ.get("BF_STRIP"):
+        import fixed_strip
+        return fixed_strip.main()
+    if os.environ.get("BF_VERIFY_TOP"):
+        import verify_top
+        return verify_top.main()
+    if os.environ.get("BF_TOP"):
+        import fixed_top
+        return fixed_top.main()
+    if os.environ.get("BF_VERIFY_RATIO"):
+        import verify_ratio
+        return verify_ratio.main()
+    if os.environ.get("BF_RATIO"):
+        import ratio_search
+        return ratio_search.main()
+    if os.environ.get("BF_INTJET"):
+        import jet_rank
+        return jet_rank.main()
+    if os.environ.get("BF_INTEGER_REL"):
+        import integer_rel
+        return integer_rel.main()
+    if os.environ.get("BF_CONIC"):
+        import conic
+        return conic.main()
+    if os.environ.get("BF_GRADED"):
+        import verify_unit
+        return verify_unit.main(graded=True)
+    if os.environ.get("BF_VERIFY_UNIT"):
+        import verify_unit
+        return verify_unit.main()
+    if os.environ.get("BF_UNIT_SMALL"):
+        import unit_small
+        return unit_small.main()
+    if os.environ.get("BF_PICK3"):
+        import pick3
+        return pick3.main()
+    if os.environ.get("BF_CONTACT3"):
+        import contact3
+        return contact3.main()
+    if os.environ.get("BF_CONTACT"):
+        import contact
+        return contact.main()
+    if os.environ.get("BF_PUISEUX"):
+        import puiseux
+        return puiseux.main()
+    if os.environ.get("BF_PRIME_GAP"):
+        import prime_gap
+        return prime_gap.main()
+    if os.environ.get("BF_MOD_INDEX"):
+        import mod_index
+        return mod_index.main()
+    if os.environ.get("BF_INV_STRONG"):
+        import inverse_strong
+        return inverse_strong.main()
+    if os.environ.get("BF_STRONG"):
+        import strong_gap
+        return strong_gap.main()
+    if os.environ.get("BF_TILT_TEST"):
+        import tilt
+        return tilt.main()
     if os.environ.get("BF_ARC"):
         import arc
         arc.main()
@@ -160,6 +250,39 @@ def main():
     if os.environ.get("BF_AUDIT_WIDE"):
         import audit_wide
         audit_wide.main()
+    if os.environ.get("BF_OUTER_INDEX"):
+        import outer_index
+        outer_index.main()
+    if os.environ.get("BF_OUTER_RESULTANT"):
+        import outer_resultant
+        outer_resultant.main()
+    if os.environ.get("BF_SIGNED_INDEX"):
+        import signed_index
+        signed_index.main()
+    if os.environ.get("BF_JET_SQUARE"):
+        import jet_square
+        return jet_square.main()
+    if os.environ.get("BF_JET_REL"):
+        import jetrel
+        return jetrel.main()
+    if os.environ.get("BF_JETS"):
+        import jets
+        jets.main()
+    if os.environ.get("BF_EXACT_JET"):
+        import exact_jet
+        exact_jet.main()
+    if os.environ.get("BF_PROFILE220"):
+        import profile220
+        profile220.main()
+    if os.environ.get("BF_MATRIX_FEE"):
+        import matrixfee
+        matrixfee.main()
+    if os.environ.get("BF_OUTER_GAP"):
+        import outer_gap
+        outer_gap.main()
+    if os.environ.get("BF_INV_GAP"):
+        import inverse_gap
+        inverse_gap.main()
     if os.environ.get("BF_FIVE_CUTS"):
         import five_cuts
         five_cuts.main()
@@ -184,6 +307,12 @@ def main():
     if os.environ.get("BF_AUDIT220"):
         import audit220
         audit220.main()
+    if os.environ.get("BF_REACH220"):
+        import reach220
+        reach220.main()
+    if os.environ.get("BF_REDO285"):
+        import replay285
+        return replay285.main()
     if os.environ.get("BF_GROUP285") or os.environ.get("BF_RAW285"):
         import group285
         group285.main()
@@ -286,6 +415,18 @@ def main():
     if os.environ.get("BF_AUDIT19"):
         import audit19
         audit19.main()
+    if os.environ.get("BF_RENT61"):
+        import rent61
+        rent61.main()
+    if os.environ.get("BF_PROBE61"):
+        import probe61
+        probe61.main()
+    if os.environ.get("BF_PARITY61"):
+        import parity61
+        parity61.main()
+    if os.environ.get("BF_FEES285"):
+        import fees285
+        fees285.main()
     if os.environ.get("BF_NEAR"):
         import near
         near.main()

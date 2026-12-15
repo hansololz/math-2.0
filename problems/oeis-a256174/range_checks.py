@@ -15,8 +15,11 @@ def partition285(fresh, options, fs, stop):
     from fractions import Fraction
     from math import prod
     from moment6 import row as circle
+    from envelope285 import transfer385
+    transfers=transfer385([x[:5]+(0,0,0)+x[5:] for x in fresh])
     N=285*286
     selected=Counter()
+    extended=Counter()
     remaining=[]
     assert list(fs)==[2,3,5,11,13,19]
     for x in fresh:
@@ -43,16 +46,49 @@ def partition285(fresh, options, fs, stop):
             group='group13'
         elif p==19 and slack<=10:
             group='group19'
-        elif p==11 and slack==9 and z[11]>0:
-            group='positive11'
+        elif p==11 and slack==9:
+            group='positive11' if z[11]>0 else 'negative11'
+        elif good and abs(z[2])+2>K:
+            # even_cap, applied only after the circular test
+            assert N%4==2 and K==572-2*s and k==K and abs(z[2])==K-1
+            group='even'
         else:
             group='remaining' if good else 'circle'
         if group=='remaining':
-            remaining.append((slack,p,s,vec,k,K,good))
+            if 2*s-k<=335:
+                group='word335'
+            elif 2*s-k<=345:
+                group='word345'
+            elif 2*s-k<=365:
+                group='word365'
+            elif 2*s-k<=385:
+                group='word385'
+            elif (s,*vec) in transfers:
+                group='transfer385'
+            elif (abs(z[19])>=11 and 336<=2*s-k<=502
+                  and 386<=2*s-max(k,n+8)<=398):
+                group='climb398'
+            elif p==19 and slack==11 and z[19]<0:
+                group='loss11'
+            elif p in (11,13) and slack==10 and z[p]<0:
+                group='negative10at'+str(p)
+            else:
+                remaining.append((slack,p,s,vec,k,K,good))
+        if 2*s-k<=335:
+            extended[group]+=1
         selected[group]+=1
     assert selected['word']==3000 and selected['individual']==74
     assert selected['group78']==31 and selected['group13']==4 and selected['group19']==10
-    assert selected['circle']==62 and selected['remaining']==730 and selected['positive11']==5
+    assert selected['circle']==62 and selected['even']==9
+    assert selected['loss11']==2 and selected['remaining']==137
+    assert selected['negative10at11']==selected['negative10at13']==1
+    assert selected['climb398']==43
+    assert selected['transfer385']==5
+    assert selected['word385']==101
+    assert selected['word345']==89 and selected['word365']==145
+    assert sum(extended.values())==249 and selected['word335']==195
+    print('285 extra word coverage',dict(extended),flush=True)
+    assert selected['positive11']==5 and selected['negative11']==2
     print('285 partition',dict(selected),flush=True)
     ordered=sorted(remaining)
     print('285 next by loss, prime, subtotal, exponents, k0, k1, |d2|',ordered[:3],flush=True)

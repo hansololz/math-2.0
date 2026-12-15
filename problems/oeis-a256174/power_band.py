@@ -10,7 +10,7 @@ def main():
         ('BF_POWER_BAND',100),('BF_CUT',20000),('BF_SEC',60),('BF_MFROM',1))]
     env = dict(os.environ, BF_POWER_SRC=str(cs))
     script = """$ErrorActionPreference='Stop'
-    if ((Get-Process -Id $PID).ProcessorAffinity -ne 3) { throw 'Set affinity mask 3' }
+    if ((Get-Process -Id $PID).ProcessorAffinity -notin 3,12) { throw 'Set affinity mask 3 or 12' }
     $opt=New-Object System.CodeDom.Compiler.CompilerParameters
     $opt.GenerateInMemory=$true
     $opt.CompilerOptions='/checked+ /optimize+'

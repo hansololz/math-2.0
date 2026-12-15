@@ -1,6 +1,6 @@
 // Midpoint checker. Every integral product has a unique middle atom.
 // No pending-light table. A budget calculation bounds the depth of each
-// level horizontally (one or two disjoint resonant separators per atom).
+// level horizontally (up to three disjoint resonant separators per atom).
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -14,6 +14,9 @@ public sealed class Middle {
     readonly int[,] cost,energy,side;
     readonly int[][] pay;
     readonly int[][] reduced;
+    readonly bool fuse=Environment.GetEnvironmentVariable("BF_FUSE285")=="1";
+    readonly int[] digitRate;
+    readonly W[] lights;
     readonly Stopwatch watch=Stopwatch.StartNew();
     readonly int[] deficits;
     readonly bool arc;
@@ -39,6 +42,7 @@ public sealed class Middle {
         public string text;
         public int m,c,rate,idx;
         public int aa=-1,bb,dd,ff;
+        public int modA=-1,modB,modD,modF;
         public BigInteger a,b,d,f;
         public W(string w,int mass,int net,BigInteger A,BigInteger B,BigInteger D,BigInteger F) {
             text=w;m=mass;c=m-w.Length;rate=net;a=A;b=B;d=D;f=F;
@@ -53,6 +57,17 @@ public sealed class Middle {
     readonly List<W>[] rays;
     readonly List<G>[] from;
     readonly List<G> shortPaths=new List<G>();
+    readonly bool packed=Environment.GetEnvironmentVariable("BF_PACK285")=="1";
+    // All nongains from the same aligned input share f,d, the prefix
+    // text and the projective ray at infinity. Keep their last digits.
+    sealed class Pack {
+        public string prefix;
+        public int mass,sign,height;
+        public BigInteger f,d;
+        public List<int> endings=new List<int>();
+    }
+    readonly List<Pack> packs=new List<Pack>();
+    int packedDigits;
     readonly int[] longest;
     readonly int[,,] stops,zeros;
     readonly W one=new W("",0,0,1,0,0,1);
@@ -79,6 +94,21 @@ public sealed class Middle {
         for(int i=1;i<p;i++)for(int j=1;j<p;j++)if(i*j%p==1)inverses[i]=j;
         bool cyclic=B!=272&&Environment.GetEnvironmentVariable("BF_CYCLIC_FEE")=="1";
         bool multi=B==272&&Environment.GetEnvironmentVariable("BF_CYCLIC_FEE")=="1";
+        bool ext=Environment.GetEnvironmentVariable("BF_FEES_EXT")=="1";
+        bool extra=Environment.GetEnvironmentVariable("BF_EXTRA285")=="1";
+        if(packed&&(!extra||dominant||replay||rayLimit))throw new Exception("packed mode");
+        if(fuse&&(!packed||B!=285||p!=19))throw new Exception("expected packed 285");
+        if(extra&&(!ext||multi||cyclic))throw new Exception("extra prices");
+        if(ext) {
+            if(B!=285||p!=19||lines[0]!="2 3 5 11 13 19")throw new Exception("expected B=285");
+            foreach(int[] v in rows)if(2*v[0]-v[1]<=315)throw new Exception("outside prefix coverage");
+            if(extra)foreach(int[] v in rows) {
+                int cap=2*v[0]-v[1];
+                if(cap<336||cap>400)throw new Exception("length envelope");
+                int exponent=Math.Max(Math.Abs(v[11]),Math.Max(Math.Abs(v[12]),Math.Abs(v[13])));
+                v[1]=Math.Max(v[1],exponent+8);
+            }
+        }
         if(multi&&(rows.Length!=1||lines[0]!="16 3 7 13 17"))throw new Exception("fee row");
         if(cyclic) {
             if(B!=275||rows.Length!=1||rows[0][0]!=247||rows[0][1]!=29||
@@ -91,6 +121,8 @@ public sealed class Middle {
             int val=Inf;
             foreach(int[] v in rows)val=Math.Min(val,v[8+powers.Length+j]);
             if(cyclic)val=(new int[]{3,2,76,10})[j];
+            if(ext)val=(new int[]{1,2,4,30,60})[j];
+            if(extra&&j==2)val=8;
             if(multi) {
                 int k=rows[0][1],z=Math.Abs(rows[0][8+j]);
                 int floor=j==0?Math.Max(15,4*k-z+11):(powers[j]-1)*Math.Max(1,k-z);
@@ -110,7 +142,18 @@ public sealed class Middle {
                 pay[r][j]=powers[j]-1;rem-=pay[r][j];
                 if(h==-1||powers[h]<powers[j])h=j;
             }
-            if(multi) {
+            if(ext) {
+                // Capped fees at 11 and 13, verified by fees285.py.
+                if(r%11==0)pay[r][3]=10*Math.Min(3,r/11);
+                if(r%13==0)pay[r][4]=12*Math.Min(5,r/13);
+                if(extra) {
+                    if(r%5==0&&r!=5)pay[r][2]=8;
+                    if(r==65)pay[r][4]=48;
+                }
+                rem=r-1;
+                foreach(int amt in pay[r])rem-=amt;
+                if(r%19==0&&rem<18*Math.Min(4,r/19))throw new Exception("net price");
+            } else if(multi) {
                 int[] v=pay[r];
                 if(r%16!=0)for(int h2=r;h2%2==0;h2/=2)v[0]++;
                 if(r%32==0)v[0]=30;
@@ -123,6 +166,14 @@ public sealed class Middle {
                 else if(r%5==0){pay[r][2]=4;rem-=4;}
             } else if(h>=0&&r%p!=0)pay[r][h]+=rem;
             if(rem<0)throw new Exception("fees");
+        }
+        if(extra){
+            reduced=new int[s+1][];
+            for(int r=1;r<=s;r++){
+                reduced[r]=(int[])pay[r].Clone();
+                if(r%11==0&&r%121!=0)reduced[r][3]=4;
+                if(r%13==0&&r%169!=0)reduced[r][4]=8;
+            }
         }
         if(multi&&Environment.GetEnvironmentVariable("BF_SINGLE")=="1"){
             // If a high is known to have non-high neighbours on both
@@ -154,6 +205,14 @@ public sealed class Middle {
             }
         }
         rho=best[0];
+        digitRate=new int[s+1];
+        lights=new W[s+1];
+        if(fuse)for(int r=1;r<=s;r++){
+            int y=r-1;
+            for(int i=0;i<prices.Length;i++)y-=Math.Min(prices[i],pay[r][i]);
+            if(y<0)throw new Exception("cost");
+            digitRate[r]=y;
+        }
         int tripleBudget=budget,tripleFees=required;
         if(multi) {
             // Three separators in one integral atom need four light
@@ -168,7 +227,7 @@ public sealed class Middle {
             }
         }
         if(three){
-            if(!twoSmall||4*rho+required<=budget||3L*p*(rho/p+1)+4<=s)
+            if(!twoSmall||4*rho+required<=budget||(!extra&&3L*p*(rho/p+1)+4<=s))
                 throw new Exception("three-separator limits");
         }else if(3*rho+tripleFees<=tripleBudget) {
             foreach(int[] v in rows)if(v[2]-Math.Abs(v[3])>=7)
@@ -302,7 +361,18 @@ public sealed class Middle {
           y.d*x.a+y.f*x.d,y.d*x.b+y.f*x.f);
     }
     W Light(int digit){
+        if(fuse){
+            if(lights[digit]==null)lights[digit]=new W(((char)digit).ToString(),digit,digitRate[digit],digit,n,n,0);
+            return lights[digit];
+        }
         return new W(((char)digit).ToString(),digit,0,digit,n,n,0);
+    }
+    void Residues(W x) {
+        if(x.modA>=0)return;
+        int mod=p*p;
+        x.modA=(int)(x.a%mod); x.modB=(int)(x.b%mod);
+        x.modD=(int)(x.d%mod); x.modF=(int)(x.f%mod);
+        if(x.modA<0||x.modB<0||x.modD<0||x.modF<0)throw new Exception("negative entry");
     }
     // r and its preceding scaled light matrix are both multiplied by p.
     void Close(W v,W sep,bool large,bool mirror) {
@@ -312,15 +382,28 @@ public sealed class Middle {
         int cap=cost[0,l+1];
         if(cap<Math.Max(m-l,required+v.rate+sep.rate))return;
         Tick();
-        W y=Concat(v,sep,0);
-        if(y.a%p!=0||y.d%p==0)throw new Exception("bad separator");
-        int q=(int)(y.a/p%p);
+        W y=null;
+        int q,d;
+        if(fuse){
+            Residues(v);Residues(sep);
+            int a0=(sep.modA*v.modA+sep.modB*v.modD)%(p*p);
+            d=(sep.modD*v.modA+sep.modF*v.modD)%p;
+            if(a0%p!=0||d==0)throw new Exception("bad separator");
+            q=a0/p;
+        } else {
+            y=Concat(v,sep,0);
+            if(y.a%p!=0||y.d%p==0)throw new Exception("bad separator");
+            q=(int)(y.a/p%p);
+            d=(int)(y.d%p);
+        }
         if(q==0)return;
-        int start=(p-(int)(y.d%p)*(t%p)*inverses[q]%p)%p;
+        int start=(p-d*(t%p)*inverses[q]%p)%p;
         if(start==0)throw new Exception("zero final light");
         int end=Math.Min(Math.Min(top-m,s),cap-m+l+1);
         for(int r=start;r<=end;r+=p) {
             if(large&&m+r<=s)continue;
+            if(fuse&&required+v.rate+sep.rate+digitRate[r]>cap)continue;
+            if(y==null)y=Concat(v,sep,0);
             string w=y.text+(char)r;
             int rate=Allowed(w,m+r,0,false);
             if(rate<0)continue;
@@ -368,12 +451,13 @@ public sealed class Middle {
         if(net<0)return null;
         return new W(w,y.m+r,net,aa,(r*y.b+n*y.f)/p,t*y.a,t*y.b);
     }
-    void ThreeGaps(W x,W y,W z){
+    void ThreeGaps(W x,W y,W z,bool large=true){
         int m=x.m+y.m+z.m,j=x.text.Length+y.text.Length+z.text.Length+4;
-        if(m+4>full)return;
+        int maximum=large?full:s;
+        if(m+4>maximum)return;
         int cap=cost[0,j];
         if(x.rate+y.rate+z.rate+required>cap)return;
-        int top=Math.Min(full-m-1,cap-x.c-y.c-z.c+3);
+        int top=Math.Min(maximum-m-1,cap-x.c-y.c-z.c+3);
         for(int i=1;i<=s&&i+2<=top;i++)if(i%p!=0){
             W a=Concat(Light(i),x,0);
             for(int r=1;r<=s&&r+i+1<=top;r++)if(r%p!=0){
@@ -384,13 +468,13 @@ public sealed class Middle {
                 for(int u=1;u<=s&&i+r+u<=top;u++)if(u%p!=0){
                     Tick();
                     W d=NextLight(c,u);
-                    if(d!=null&&d.rate+z.rate+required<=cap)Close(d,z,true,false);
+                    if(d!=null&&d.rate+z.rate+required<=cap)Close(d,z,large,false);
                 }
             }
         }
     }
     void Triples(W gap){
-        // All-small triples are visited in order at the final sweep.
+        // Large outputs with all-small gaps are visited at the final sweep.
         // If one gap is large it can occur in any of the three positions.
         foreach(W b in gaps){
             if(gap.rate+b.rate+rho+required>budget)break;
@@ -408,6 +492,19 @@ public sealed class Middle {
         int max=Math.Min(Math.Min(s,top-gap.m-1),cost[0,l]-gap.c+1);
         for(int i=1;i<=max;i++)if(i%p!=0)Close(Light(i),gap,large,false);
         if(three&&large&&gap.rate+2*rho+required<=budget)Triples(gap);
+        if(three&&!large&&gap.m+2*(rho+1)+4<=s) {
+            // gaps includes the newly registered gap. Fix its first
+            // occurrence in the ordered triple to avoid duplicates.
+            foreach(W left in gaps) {
+                if(left.m+gap.m+rho+1+4>s)break;
+                foreach(W right in gaps) {
+                    if(left.m+right.m+gap.m+4>s)break;
+                    ThreeGaps(gap,left,right,false);
+                    if(left!=gap)ThreeGaps(left,gap,right,false);
+                    if(left!=gap&&right!=gap)ThreeGaps(left,right,gap,false);
+                }
+            }
+        }
         if(twoSmall&&!large&&gap.rate+rho+required<=budget){
             foreach(W prior in gaps){
                 if(prior.m+gap.m+3>s)break;
@@ -492,7 +589,7 @@ public sealed class Middle {
         if(replay)Note(interiors[m],y.text);
         longest[m]=Math.Max(longest[m],j+1);
         if(!large) {
-            if(++stored>1500000)throw new Exception("storage limit");
+            if(++stored>(fuse?4500000:packed?1900000:1500000))throw new Exception("storage limit");
             words[m].Add(y);
             rays[y.idx].Add(y);
             if(y.idx==p){gaps.Add(y);Surround(y,false);}
@@ -501,6 +598,10 @@ public sealed class Middle {
             foreach(G head in from[y.idx]) {
                 if(head.w.rate+y.rate+required>budget)break;
                 Jump(head,y,true);
+            }
+            if(packed&&y.idx==p)foreach(Pack h in packs){
+                if(h.endings[0]/512+y.rate+required>budget)break;
+                Unpack(h,y);
             }
         }
     }
@@ -527,7 +628,7 @@ public sealed class Middle {
                 foreach(var y in lists[j-i]){
                     if(y.rate+x.rate>cap)break;
                     if(x.m+y.m>room)continue;
-                    if(pairs.Count>=8000000)throw new Exception("pivot index limit");
+                    if(pairs.Count>=(fuse?15000000:8000000))throw new Exception("pivot index limit");
                     pairs.Add(new Pair(x,y));
                 }
             }
@@ -618,6 +719,20 @@ public sealed class Middle {
         Console.WriteLine("small resonances {0} side pairs {1}",gaps.Count,count);
     }
 
+    void Unpack(Pack h,W tail) {
+        foreach(int code in h.endings) {
+            int r=code%512,rate=code/512;
+            if(tail!=null&&rate+tail.rate+required>budget)break;
+            if(tail!=null&&h.mass+r+tail.m>=full)continue;
+            W w=new W(h.prefix+(char)r,h.mass+r,rate,r*h.f+h.d,n*h.f,0,0);
+            G x=new G{w=w,sign=h.sign,gain=h.height,idx=p};
+            if(tail!=null)Jump(x,tail,true);
+            else foreach(W t0 in rays[p]){
+                if(t0.rate+rate+required>budget)break;
+                Jump(x,t0,true);
+            }
+        }
+    }
     // Form every possible climb up to its first visit to a given height.
     void Jump(G head,W tail,bool large) {
         Tick();
@@ -637,6 +752,7 @@ public sealed class Middle {
         f/=p;
         int res=ray(-d,f); // infinity means no gain is possible
         int hi=Math.Min(s,Math.Min(cap-c+1,top-m)),lo=large?Math.Max(1,s-m+1):1;
+        Pack pack=null;
         for(int r=lo;r<=hi;r++) {
             if(r%p==0)continue;
             bool gain=r%p==res;
@@ -651,16 +767,28 @@ public sealed class Middle {
             }
             BigInteger X=r*f+d,Y=n*f;
             if(gain){X/=p;Y/=p;}
-            Path(new G{w=new W(w,m+r,net,X,Y,0,0),sign=a,gain=h,idx=ray(X,Y)},large);
+            int idx=ray(X,Y);
+            bool share=packed&&!large&&!gain;
+            if(share){
+                if(idx!=p||r>=512||net<0)throw new Exception("packing invariant");
+                if(pack==null) {
+                    if(++stored>(fuse?4500000:1900000))throw new Exception("pack storage");
+                    pack=new Pack{prefix=x.text+tail.text,mass=m,sign=a,height=h,f=f,d=d};
+                    packs.Add(pack);
+                }
+                if(++packedDigits>(fuse?6500000:3000000))throw new Exception("ending storage");
+                pack.endings.Add(512*net+r);
+            }
+            Path(new G{w=new W(w,m+r,net,X,Y,0,0),sign=a,gain=h,idx=idx},large,share);
         }
     }
-    void Path(G x,bool large) {
+    void Path(G x,bool large,bool share=false) {
         prefixes++;
         if(dominant&&x.gain>=targetHeight)return;
         // The two-small joins can run immediately. For a later large
         // integral tail, reserve its mass > s plus the unearned gains.
-        if(!large&&(!dominant||x.w.m+targetHeight-x.gain<s)) {
-            if(++stored>1500000)throw new Exception("path storage");
+        if(!large&&!share&&(!dominant||x.w.m+targetHeight-x.gain<s)) {
+            if(++stored>(fuse?4500000:packed?1900000:1500000))throw new Exception("path storage");
             if(!dominant)shortPaths.Add(x);
             from[x.idx].Add(x);
         }
@@ -761,6 +889,7 @@ public sealed class Middle {
     }
     public void Check() {
         Build();
+        if(packed)Report("before paths");
         for(int i=0;i<2;i++) {
             if(dominant&&i!=targetEnd)continue;
             stops[i,0,0]=1;
@@ -768,11 +897,17 @@ public sealed class Middle {
             Path(new G{w=new W("",0,0,1,y,0,0),idx=ray(1,y),sign=i,gain=0},false);
         }
         foreach(List<G> list in from)list.Sort((x,y)=>x.w.rate.CompareTo(y.w.rate));
+        if(packed) {
+            foreach(Pack h in packs)h.endings.Sort();
+            packs.Sort((x,y)=>x.endings[0].CompareTo(y.endings[0]));
+            Console.WriteLine("packed {0} nongains into {1} groups",packedDigits,packs.Count);
+        }
         Report("small");
         foreach(G head in shortPaths)foreach(W word in rays[head.idx]) {
             if(word.rate+head.w.rate+required>budget)break;
             Jump(head,word,true);
         }
+        foreach(Pack h in packs)Unpack(h,null);
         Report("short prefixes");
         if(rayLimit)HeadLimits();
         foreach(List<W> list in atoms)foreach(W a in list)Expand(a);

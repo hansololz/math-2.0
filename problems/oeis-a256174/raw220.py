@@ -93,7 +93,7 @@ extern "C" __global__ void step(const Prefix *src,Prefix *out,U *counts,U n,U li
             d=min(d,abs(abs(centered-291720*a)-h*a));
         d=max(0,d-36000);
         int a0=max(0,abs(A)-36);
-        if(1LL*d*d+9LL*R*R*a0*a0>4LL*R*R*R*(899972-ee))continue;
+        if(1LL*d*d+3LL*R*R*a0*a0>4LL*R*R*R*(899972-ee))continue;
         U codes[4];
         int due=deficit(p.record[0],codes,fees[r-1],16,k-22)
                +deficit(p.record[1],codes+1,fees[195+r],52,k-12)

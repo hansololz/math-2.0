@@ -1,6 +1,6 @@
 # Four balanced runs at smaller denominators
 
-**Informal computational proof.** No nonempty balanced return of at most four positive runs is possible at an integer denominator \(N\) satisfying \(4N\ge s^2\) if the primitive subtotal is at most 40,000,000. In particular the four-run exclusion in the original problem holds for all \(1\le B\le40,000,001\), since \(s<B\) there. This extends the [earlier check](band.md) to a larger range of denominators and subtotals. Use the reverse chronological list convention of [the problem](problem.md).
+**Informal computational proof.** No nonempty balanced return of at most four positive runs is possible at an integer denominator \(N\) satisfying \(4N\ge s^2\) if the primitive subtotal is at most 60,000,000. In particular the four-run exclusion in the original problem holds for all \(1\le B\le60,000,001\), since \(s<B\) there. This extends the [earlier check](band.md) to a larger range of denominators and subtotals. Use the reverse chronological list convention of [the problem](problem.md).
 
 ## Necessary conditions
 
@@ -156,3 +156,27 @@ Both searches continued with \(30000001\le s\le40000000\). The inner-run lower c
 Both enumerations and the saved-file audit completed successfully. The full count through 40 million is **177,168,687,537,433** per method. The two hits at 117 and 1,160 still lie outside the necessary inequalities. The [formal reduction](Proof.lean) leaves the finite no-hit hypothesis to these searches.
 
 Use the two commands immediately above in separate fresh shells, changing the initial subtotal in each to 30000001 and the upper limit to 40000000. Keep the wide and chunk settings. The six-file check uses `BF_AUDIT_WIDE=40000000` and `.\lab.cmd Run oeis-a256174` with mask 12.
+
+## Extension through 60,000,000
+
+The two searches covered \(40000001\le s\le60000000\). The subtotal pass resumed at \(43700001\) after its first 37 complete blocks. The second pass used \(28000001\le x\le60000000\).
+
+For a block \(l\le x\le r\), the inner-run search restricts \(d=x-y\) using
+\[
+ x-\left\lfloor\frac{S^2+x}{2x}\right\rfloor
+ \le d\le
+ x-\left\lceil\frac{L^2-x}{2x}\right\rceil
+\]
+with \(L=40000001,\ S=60000000\). Both sides increase with \(x\), so the lower bound at \(l\) and the upper bound at \(r\) cover the block. These inequalities use only \(-x<E\le x\) and the range of \(s\). Padding the last group of threads can test extra differences. The kernel rechecks the range before counting.
+
+At this size \(2S^2+3S<2^{53}\). The square-root input is exactly representable in binary64, and the kernel checks the result using both integer floor inequalities. The selected signed adjustment satisfies \(2s|E|\le2S^2\). The products \(10x,7s,3d\) fit in 32 bits. The [earlier modular bounds](band.md) remain valid, including \((U\bmod m)(x+y)\le180000\cdot 2S\) in the second kernel. The small square hits and range-splitting controls were recovered.
+
+| Additional range | Candidates | Modular survivors | Square hits |
+|---|---:|---:|---:|
+| [Subtotal through 43,700,000](gpu-band-1-40000001-60000000.jsonl) | 34,292,112,050,651 | 7,885 | 0 |
+| [Subtotal from 43,700,001](gpu-band-1-43700001-60000000.jsonl) | 187,168,786,820,193 | 43,162 | 0 |
+| [Inner-run pass](cube-wide-40000001-60000000.jsonl) | 221,460,898,870,844 | 366 | 0 |
+
+The nine-file audit matched the two counts for every subtotal range and replayed both earlier square hits. Each pass now covers **398,629,586,408,277** tuples. The only two hits still violate \(|E|\le 2d\).
+
+To reproduce the extension, use the subtotal and inner-run commands above with the initial subtotal set to 40000001, upper limit set to 60000000 and time budgets of 12000 and 16500 seconds respectively. The subtotal run can equivalently be split after 43700000. To audit the saved files in a fresh shell, use `$env:BF_AUDIT_WIDE='60000000'` and `.\lab.cmd Run oeis-a256174` on mask 12.

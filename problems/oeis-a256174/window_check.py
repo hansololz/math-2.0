@@ -48,11 +48,20 @@ def main():
     fs=factors(b*(b+1))
     kmin=int(os.getenv('BF_MIN_K','1'))
     kmax=int(os.getenv('BF_MAX_K',str(2*b)))
+    climb=int(os.getenv('BF_CLIMB285','0'))
+    if climb:
+        assert b==285 and p==19 and 1<=climb<=100 and os.getenv('BF_NET285')=='1'
+        assert 336<=rcap<=cap<=502 and kmin==1 and kmax==2*b
     assert 1<=kmin<=kmax
     assert fs[p]==1
     keys=sorted(fs,key=lambda q:q**fs[q])
     for B,s,z,mi,ma,en,op in rows(b,b):
-        if not lo<=s<=hi or 2*s-mi>cap or 2*s-mi<rcap:continue
+        if not lo<=s<=hi:continue
+        if climb:
+            if not 336<=2*s-mi<=502 or abs(z[19])<climb:continue
+            cost=2*s-max(mi,8+max(abs(z[r]) for r in (11,13,19)))
+            if not rcap<=cost<=cap:continue
+        elif 2*s-mi>cap or 2*s-mi<rcap:continue
         if os.getenv('BF_SIGNED'):
             if z[p]!=int(os.environ['BF_SIGNED']):continue
         mi=max(mi,kmin)
@@ -88,7 +97,7 @@ def main():
                 allocate=lambda r:credits272(r,True)
         else:
             assert b==220 and p==13 and pr==[4,5,11,13,17]
-            assert s==196 and mi==31 and zz==[-59,22,-12,-1,13]
+            assert s==196 and 31<=mi<=ma<=50 and zz==[-59,22,-12,-1,13]
             mins=[4,16,52,0,32]
             allocate=credits220
     if os.getenv('BF_BOTH'):
@@ -118,6 +127,7 @@ def main():
     print('B,p,lo,hi,cap,rows,primes,charges',b,p,lo,hi,cap,len(spec),pr,mins,flush=True)
     base=Path(__file__).resolve().parent
     stem=f'net-{b}-{p}-{lo}-{hi}-{rcap}-{cap}'
+    if climb:stem+=f'-climb{climb}'
     if os.getenv('BF_SIGNED'):stem+='-n'+os.environ['BF_SIGNED']
     if os.getenv('BF_PLAIN'):stem+='-plain'
     if os.getenv('BF_WINDOW'):stem+='-proj'
@@ -138,7 +148,8 @@ def main():
         amounts=discounts(b,s,mi,keys,fs,E,weights,mins,zz,partial,bound)
         opts['BF_DISCOUNTS']=' '.join(str(k) for a in amounts for k in a)
     run="""$ErrorActionPreference='Stop'
-    if ((Get-Process -Id $PID).ProcessorAffinity -ne 3) { throw 'Set affinity mask 3' }
+    $mask=(Get-Process -Id $PID).ProcessorAffinity
+    if ($mask -ne 3 -and !($mask -eq 12 -and ($env:BF_RAY220 -eq '1' -or $env:BF_NET285 -eq '1'))) { throw 'Check CPU mask' }
     $opt=New-Object System.CodeDom.Compiler.CompilerParameters
     $opt.GenerateInMemory=$true
     $opt.CompilerOptions='/checked+ /optimize+'

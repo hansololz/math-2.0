@@ -6,7 +6,7 @@ from sympy import factorint
 from cofactor import mat, sole, finish, Limit
 
 
-def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, relax=False, limiting=False, light=False, firstonly=True,cofactor=3):
+def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, relax=False, limiting=False, light=False, firstonly=True,cofactor=3, reserve=None):
     assert sole(cofactor,p,sign,typ,w) or relax
     q=p**e
     least=cofactor*(cofactor*q+sign)
@@ -31,6 +31,13 @@ def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, rel
     path=[]
     counts=Counter()
     trail=[]
+    if reserve:
+        assert not limiting and all(q*u % reserve[0] for u in w)
+        assert t%reserve[0]==0
+        P2,weight,*prices=reserve
+        # If the cheaper class has i units, the other needs this much.
+        quota=[max([weight-i]+[c-k*i for k,c in prices])
+               for i in range(Z//P2+1)]
     def rec(a,b,c,d,l,r,A,C,U,V,n,missing,depth):
         counts['nodes']+=1
         if depth>counts['depth']:
@@ -59,6 +66,26 @@ def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, rel
                 not r and max(C*s-V,A*s-U)>lim):
             counts['order']+=1
             return
+        if reserve:
+            # The distinguished seed contains no P2-multiple, so all
+            # unseen terms of a single P2-block must be on the same side.
+            i,j=(s-A)//P2,(s-C)//P2
+            x0,x1=(lim-U)//(C*P2),(lim-V)//(A*P2)
+            y0,y1=(lim-V)//(C*P2),(lim-U)//(A*P2)
+            x0,x1=min(i,x0),min(j,x1)
+            y0,y1=min(i,y0),min(j,y1)
+            if not ((l and x1>=quota[x0] and x0>=quota[x1]) or
+                    (r and y1>=quota[y0] and y0>=quota[y1])):
+                # At least one P2-multiple must already be present if
+                # the block does not fit in either individual gap.
+                free=max(x0+x1 if l else 0,y0+y1 if r else 0)
+                credit=0
+                for _,j0,d0 in path:
+                    if j0%P2==0:
+                        credit+=(j0//P2)*(q//d0)
+                if not credit or free+credit<weight:
+                    counts['charge']+=1
+                    return
         if not a%P or depth>300:
             counts['prec']+=1
             if firstonly:
@@ -111,6 +138,9 @@ def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, rel
         unit=q//D
         if step==1 and bound//unit>counts['width']:
             counts['width']=bound//unit
+        if reserve and trace:
+            counts['widest']=max(counts['widest'],bound//unit//step)
+            counts[D,step]+=1
         for u in range(first or step,bound//unit+1,step):
             if not u%p:
                 continue

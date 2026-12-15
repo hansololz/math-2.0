@@ -12,9 +12,10 @@ from time import monotonic, sleep
 
 from band_cuda import Device, U, Q
 
-# 2*MAX**2 + 3*MAX < 2**52. Even the control span leaves
-# 2*s*abs(e) below 2**54 and all residue products below 2**56.
-MAX = 40000000
+# 2*MAX**2 + 3*MAX < 2**53. At selection s<=MAX and
+# |e|<=3*d<1.5*MAX, so 2*s*abs(e)<2**54. The device verifies
+# both exact floor inequalities on every active input.
+MAX = 60000000
 LIMIT = 100000
 KERNEL = r"""
 typedef long long I;

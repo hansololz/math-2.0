@@ -32,8 +32,15 @@ def main():
     requested=int(os.environ.get('BF_AUDIT_WIDE','1'))
     lower=10000001
     while lower<=requested:
-        limit=min(requested,30000000) if lower<=30000000 else requested
-        subtotal=audit(f'gpu-band-1-{lower}-{limit}.jsonl',lower,limit)
+        limit=next(u for u in (30000000,40000000,60000000,requested) if lower<=u<=requested)
+        if (lower,limit)==(40000001,60000000):
+            # First process stopped at the last full block, then restarted.
+            # Both files retain the originally requested upper limit.
+            left=audit('gpu-band-1-40000001-60000000.jsonl',lower,43700000)
+            right=audit('gpu-band-1-43700001-60000000.jsonl',43700001,limit)
+            subtotal=(left[0]+right[0],sorted(left[1]+right[1]))
+        else:
+            subtotal=audit(f'gpu-band-1-{lower}-{limit}.jsonl',lower,limit)
         inner=audit(f'cube-wide-{lower}-{limit}.jsonl',(7*lower+9)//10,limit)
         assert subtotal==inner
         a=(a[0]+subtotal[0],a[1]+subtotal[1])

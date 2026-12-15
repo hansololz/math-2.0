@@ -1,6 +1,6 @@
-# Excluding four runs for cofactors through 1,500
+# Excluding four runs for cofactors through 3,500
 
-**Informal computational proof.** If \(B\) or \(B+1\) is \(m p^e\) for \(1\le m\le1500\), \(p\) prime and \(e\ge1\), no nonempty positive balanced list with at most four runs and subtotal \(s<B\) returns at \(N=B(B+1)\). This extends the [cofactor 100 result](power-check.md) for the same lengths. The extra restrictions in the tracker step are unnecessary for this family.
+**Informal computational proof.** If \(B\) or \(B+1\) is \(m p^e\) for \(1\le m\le3500\), \(p\) prime and \(e\ge1\), no nonempty positive balanced list with at most four runs and subtotal \(s<B\) returns at \(N=B(B+1)\). This extends the [cofactor 100 result](power-check.md) for the same lengths. The extra restrictions in the tracker step are unnecessary for this family.
 
 ## Common reduction
 
@@ -28,7 +28,7 @@ The CPU and GPU programs both start here. Each pair must pass its own remaining 
 for every eligible \(k\), traversing that progression to the numerator cap. To reconstruct the other entries it uses the following rules, allowing a reversal since the square-discriminant test is symmetric.
 
 * Given \(a,y\), the subtotal is \(s=a+y\). The other inner run \(x\) is the nearest integer to \(s^2/(2y)\), because \(|E|\le|x-y|/2<y\).
-* Given \(a,b\), put \(h=s-a-b\). Then \(E=h^2-a^2-b^2\) and \(h\ge\max(a,b)\) by the endpoint bounds. Thus \(h=\lfloor\sqrt{a^2+b^2+\lfloor|a-b|/2\rfloor}\rfloor\). The radicand is between \(h^2\) and \(h^2+|a-b|<(h+1)^2\).
+* Given \(a,b\), put \(h=s-a-b\). Then \(E=h^2-a^2-b^2\). The endpoint bounds give \(h\ge0\). If \(h<\max(a,b)=m\), then \(-E\ge m^2-(m-1)^2+1=2m>|a-b|/2\), impossible by the band. Thus \(h\ge m\) and \(h=\lfloor\sqrt{a^2+b^2+\lfloor|a-b|/2\rfloor}\rfloor\). The radicand is between \(h^2\) and \(h^2+|a-b|<(h+1)^2\).
 * Given \(x,y\), recover \(s\) by the square root in [band.md](band.md).
 * Given \(a,x\), use \(E=x(x-2a)-b^2\) and \(x-y=a-b\). Both \(a,b\le x\), hence \(|E|\le x/2\). If \(2a>x\) this is impossible. Otherwise try all positive integers \(b\) whose squares are within \(x/2\) of \(x(x-2a)\) and satisfy \(C<x+b<L\).
 
@@ -71,3 +71,27 @@ Both checks require zero exit status and the final Completed line. The CPU run o
 | Total | 6,282,932,045 | 1,216,800,539 | 3,052,806,292 | 93,575,013,628 |
 
 Neither calculation had a modular survivor. Both matched the earlier 1,717,540 pairs when run with cutoff 20,000 through cofactor 100. The GPU reproduced all 20,169,670 signed quadratics from the previous checker and all 30 positive placement controls from five examples outside the target.
+
+## Larger cofactors with the 40-million cutoff
+
+The additional checks use \(C=40000000\) from [the wide search](wide.md). This proof uses only its necessary conditions, which apply after scaling. As before, absorb any prime factors shared with the cofactor into the prime power. Thus reducing an original cofactor to at most 1500 is covered separately above. For \(m\le3500\) the inequality \(C>2m^2\) still holds.
+
+For the CPU search \(L<6m^4<2^{50}\). Up to \(L=2^{46}\) the scale-zero decimal expressions for the larger squares fit 96 bits since \(2L^2+L<2^{96}\). Above this threshold the code uses arbitrary-precision integers for the square and root calculations. Only adjacent placements are possible there since \(J=1\) implies \(L<3m^3\). A guard aborts if this fails. Any guess for a square root is corrected using exact integer comparisons.
+
+The GPU search uses \(|R/J|<3m^2<2^{26}\), permitting at most 25 prime factors counted with multiplicity. Consequently \(25(65000000+131072)<2^{32}\) bounds the generated pair counter before splitting. Since \(13g<L<6\cdot3500^4\), at most 46 successive powers of a given prime, including 1, occur for either sign. The screen allows 96 tests per pair and the earlier bounds on modular intermediates still apply. The [saved GPU groups](power-gpu-1501-3500-40000000.jsonl) record 25 cofactors each.
+
+| Cofactors | Pairs | \(J=1\) | CPU discriminants in the band | GPU signed quadratics |
+|---|---:|---:|---:|---:|
+| 1,501–2,000 | 5,158,456,012 | 1,334,193,768 | 4,570,980,048 | 51,903,124,184 |
+| 2,001–2,500 | 11,759,483,280 | 2,487,627,397 | 8,614,966,180 | 153,105,747,440 |
+| 2,501–3,000 | 24,080,995,837 | 4,059,090,917 | 14,288,025,579 | 374,984,389,162 |
+| 3,001–3,325 | 23,276,392,263 | 3,686,200,329 | 13,150,837,613 | 374,464,766,932 |
+| 3,326–3,500 | 15,448,802,775 | 2,380,362,035 | 8,547,573,204 | 246,213,706,006 |
+
+Both methods matched the first two counts at every boundary of a group of 25 in these rows. In the last three rows, respectively 1, 3 and 5 discriminants passed the CPU modular filters. All failed the exact square test. To reproduce, run the earlier commands with `BF_CUT=40000000`, `BF_MFROM=1501` and the desired upper cofactor. The CPU run can be split by rows. Allow `BF_SEC=7000` per CPU row and `BF_SEC=2500` for the GPU run.
+
+The GPU screened 1,501 through 3,500 with 79,724,130,167 pairs and 1,200,671,733,724 signed quadratics. Exactly one reached the final test. Use `BF_POWER_DETAIL=1 BF_MFROM=3401 BF_POWER_GPU=3425 BF_CUT=40000000` to replay that group. Its inner positions were \(x=27262976,\ y=5853568\), with signed denominator \(n=-819695171996811444224\). Already \(2y<x\) rules it out. Independently, twice the polynomial in \(a\), with \(s=a+y,\ b=s-x\), has coefficients
+\[
+ -2(n^2+xy),\quad -4yn^2-2xy(y-x),\quad 2(2xy-y^2)n^2-2xy(x-y)n.
+\]
+Its discriminant lies strictly between \(r^2\) and \((r+1)^2\) for \(r=48014975092486201459762400614443357237154696963198\).
