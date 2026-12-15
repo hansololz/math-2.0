@@ -4,7 +4,7 @@ Usage from the root: $env:BF_CERT='all' then .\lab.cmd Run oeis-a256174
 Set BF_CERT to one of the listed prime bases for a smaller batch.
 """
 from itertools import product
-from math import gcd
+from math import gcd,prod
 from os import getenv
 from time import monotonic
 
@@ -65,12 +65,12 @@ def cases(sign):
     return out
 
 
-def verify(p,sign,kind,w,exp,cutoff,deadline):
+def verify(p,sign,kind,w,exp,cutoff,deadline,*,rate=3000,only_light=False,needed=(),cofactor=3,rent=()):
     """exp=0 denotes all exp>=cutoff. Any unsupported leaf fails."""
     grid=p**(exp or cutoff)
-    modulus=p**(96 if exp else cutoff)
-    least=3*(3*grid+sign)
-    t=least if exp else 3*sign
+    modulus=p**((384 if p in (2,5) else 96) if exp else cutoff)
+    least=cofactor*(cofactor*grid+sign)
+    t=least if exp else cofactor*sign
     assert gcd(t,p)==1
     a,b,c,d=multiply(w,t)
     L=R=p
@@ -86,7 +86,7 @@ def verify(p,sign,kind,w,exp,cutoff,deadline):
     count=0
     peak=0
 
-    def walk(a,b,c,d,L,R,x,y,u,v,n,orientation,nums,depth):
+    def walk(a,b,c,d,L,R,x,y,u,v,n,orientation,nums,depth,reserves,owed):
         # The distinguished first class contains the leftmost run.
         # orientation=-1 means the left endpoint is the original left.
         nonlocal count,peak
@@ -100,12 +100,23 @@ def verify(p,sign,kind,w,exp,cutoff,deadline):
         if a%gcd(modulus,L*c,R*b,L*R*d):
             return
         length=n+bool(L)+bool(R)
-        s=3*grid
+        s=cofactor*grid
         if exp:
             s-=int(sign<0)+max(1,(length-1)//2)
-        if max(x,y)>s or max(x,y)>=3*grid:
+        s=min(s,(grid*rate+999)//1000)
+        if max(x,y)>s or max(x,y)>=cofactor*grid:
             return
+        if owed and 2*s-x-y<owed:
+            return
+        if reserves:
+            # A remaining pair denotes a base and a bit mask of parities.
+            # For "either", an occurrence in any parity suffices.
+            for q,mask in reserves:
+                if mask==0:
+                    if q>s-min(x,y):return
+                elif (mask&1 and q>s-x) or (mask&2 and q>s-y):return
         if not L and not R:
+            if reserves:return
             if x==y and nums>=least:
                 raise ArithmeticError('Unresolved terminal')
             return
@@ -145,12 +156,13 @@ def verify(p,sign,kind,w,exp,cutoff,deadline):
                 u,v=v,u
             else:
                 x,y=y,x
+                reserves=swap(reserves)
             orientation=-orientation
             ll=rr
         assert L and L<=grid and grid%L==0
         # In the limiting row a larger bound than the grid means zero
         # contribution modulo the grid. Such a side is never selected.
-        walk(a,b,c,d,p*L,R,x,y,u,v,n,orientation,nums,depth+1)
+        walk(a,b,c,d,p*L,R,x,y,u,v,n,orientation,nums,depth+1,reserves,owed)
         if not R and s>x:
             ll=min(ll,(H-y*s+v)//(s-x))
         unit=grid//L
@@ -179,11 +191,25 @@ def verify(p,sign,kind,w,exp,cutoff,deadline):
             c1=(L*t*a)%modulus
             d1=(L*t*b)%modulus
             nn=min(nums*j,least)
-            walk(a1,b1,c1,d1,1,R,y+z,x,v+x*z,u,n+1,orientation,nn,depth+1)
+            more=consume(reserves,z)
+            debt=max(0,owed-z) if owed and z%rent[0]==0 else owed
+            walk(a1,b1,c1,d1,p if only_light else 1,R,y+z,x,v+x*z,u,n+1,orientation,nn,depth+1,more,debt)
             walk(a1+orientation*c1,b1+orientation*d1,0,0,0,R,
-                 y+z,x,v+x*z,u,n+1,orientation,nn,depth+1)
+                 y+z,x,v+x*z,u,n+1,orientation,nn,depth+1,more,debt)
 
-    walk(a,b,c,d,L,R,x,y,u,v,n,-1,2**w.count(2),0)
+    def swap(items):
+        if not items:return ()
+        return tuple((q,((mask&1)<<1)|(mask>>1)) for q,mask in items)
+    def consume(items,z):
+        if not items:return ()
+        tmp=[]
+        for q,mask in swap(items):
+            if z%q:tmp.append((q,mask))
+            elif mask&2:tmp.append((q,2))
+        return tuple(tmp)
+    assert not needed or exp and all(grid*j%q for q,_ in needed for j in w)
+    assert not rent or exp and all(grid*j%rent[0] for j in w)
+    walk(a,b,c,d,L,R,x,y,u,v,n,-1,prod(w),0,needed,prod(rent) if rent else 0)
     return count,peak
 
 

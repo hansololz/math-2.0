@@ -1382,6 +1382,90 @@ set_option pp.maxSteps 200
 end Boomerang
 
 
+namespace Boomerang.CentralPair
+open Projection
+variable {p e q : ℕ}
+
+lemma isolated {t : ℤ} (hp : p.Prime) (hq : q = p^e) (rs : List ℕ) (pos : ∀ r ∈ rs, 0 < r)
+    (small : ∀ r ∈ rs, r < 2*q) (apart : ¬ ∃ a b, rs = a ++ q::q::b) :
+    (col (proj q p t) rs (1,0)).1 = 1 ∧
+    ((col (proj q p t) rs (1,0)).2 = 0 ∨ ∃ a, rs = q::a) := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  induction rs with
+  | nil => simp [col]
+  | cons i rs ih =>
+    have ht : ¬ ∃ a b, rs = a ++ q::q::b := by
+      rintro ⟨a,b,rfl⟩
+      exact apart ⟨i::a,b,rfl⟩
+    obtain ⟨hx,hy⟩ := ih (fun j hj => pos j (by simp [hj]))
+      (fun j hj => small j (by simp [hj])) ht
+    by_cases hd : den q i = 1
+    · have hn := num_lt hq0 (small i (by simp))
+      rw [hd] at hn
+      have hi := num_pos (pos i (by simp)) q
+      have hu : num q i = 1 := by omega
+      have he := num_den q i
+      rw [hu,hd,mul_one,mul_one] at he
+      subst i
+      rcases hy with hy|⟨a,rfl⟩
+      · have hh : proj q p t q = (1,t) := by simp [proj,hd,Projection.norm,hu,hp.one_lt]
+        simp only [col,List.foldr_cons,hh,act] at hx hy ⊢
+        simp [hx,hy]
+      · exact (apart ⟨[],a,rfl⟩).elim
+    · have hh : proj q p t i = (1,0) := by simp [proj,below_prime hp hq,hd]
+      simp only [col,List.foldr_cons,hh,act] at hx ⊢
+      simp [hx]
+
+theorem central {T : ℕ} (hp : p.Prime) (hq : q = p^e) (he : 0 < e) (hT : 0 < T)
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ i ∈ rs, 0 < i)
+    (bal : (totals rs).1 = (totals rs).2) (sm : (totals rs).1 < 2*q)
+    (sz : (totals rs).1^2+(totals rs).1 < q*T)
+    (ret : value (q*T) rs = 1) :
+    ∃ a b : List ℕ, a ≠ [] ∧ b ≠ [] ∧ rs = a.reverse ++ q::q::b := by
+  obtain ⟨l,tail,rfl⟩ := List.exists_cons_of_ne_nil ne
+  have hn : tail ≠ [] := by
+    intro h; subst tail
+    have := pos l (by simp)
+    simp [totals] at bal
+    omega
+  obtain ⟨r,z,hz⟩ := List.exists_cons_of_ne_nil (show tail.reverse ≠ [] by simpa using hn)
+  have ht : tail = z.reverse ++ [r] := by simpa using congrArg List.reverse hz
+  subst tail
+  let rs := z.reverse
+  change (totals (l::rs++[r])).1 < 2*q at sm
+  change (totals (l::rs++[r])).1 = (totals (l::rs++[r])).2 at bal
+  have hs : 0 < (totals (l::rs++[r])).1 := by
+    change 0 < (totals (rs++[r])).2 + l
+    have := pos l (by simp)
+    omega
+  obtain ⟨hl,hr⟩ := endpoint_bounds rs hs sz rfl bal.symm ret
+  have hd : p ∣ q := hq.symm ▸ dvd_pow_self p he.ne'
+  have h := reduce_difference hp hq hd (Int.ModEq.refl (T:ℤ)) hT _ pos ret
+  obtain ⟨a,_⟩ := light_end hp hq (pos l (by simp)) (by omega) (T:ℤ)
+  obtain ⟨b,_⟩ := light_end hp hq (pos r (by simp)) (by omega) (T:ℤ)
+  have hx : dot (1,-1) (col (proj q p T) (l::rs++[r]) (1,1)) =
+      (col (proj q p T) rs (1,0)).1 := by
+    simp [col,List.foldr_append,a,b,dot,act]
+  change (p:ℤ) ∣ dot (1,-1) (col (proj q p T) (l::rs++[r]) (1,1)) at h
+  rw [hx] at h
+  have hpair : ∃ a b, rs = a ++ q::q::b := by
+    by_contra hh
+    have hsm : (totals (l::rs++[r])).1 < 2*q ∧ (totals (l::rs++[r])).2 < 2*q :=
+      ⟨sm,by rw [← bal]; exact sm⟩
+    have hf := (isolated (t := T) hp hq rs (fun i hi => pos i (by simp [rs] at hi; simp [hi]))
+      (fun i hi => run_lt _ hsm i (by simp [hi])) hh).1
+    rw [hf] at h
+    have ho : p ∣ 1 := by exact_mod_cast h
+    exact hp.not_dvd_one ho
+  obtain ⟨u,v,hu⟩ := hpair
+  refine ⟨(l::u).reverse,v++[r],by simp,by simp,?_⟩
+  change l::(rs++[r]) = _
+  rw [hu]
+  simp
+
+
+end Boomerang.CentralPair
+
 namespace Boomerang.Five
 
 structure Mat where
@@ -1764,80 +1848,16 @@ set_option pp.maxSteps 200
 lemma isolated {t : ℤ} (hq : q = 5^e) (rs : List ℕ) (pos : ∀ r ∈ rs, 0 < r)
     (small : ∀ r ∈ rs, r < 2*q) (apart : ¬ ∃ a b, rs = a ++ q::q::b) :
     (col (proj q 5 t) rs (1,0)).1 = 1 ∧
-    ((col (proj q 5 t) rs (1,0)).2 = 0 ∨ ∃ a, rs = q::a) := by
-  have hq0 : 0 < q := by rw [hq]; positivity
-  have hp : Nat.Prime 5 := by decide
-  induction rs with
-  | nil => simp [col]
-  | cons i rs ih =>
-    have ht : ¬ ∃ a b, rs = a ++ q::q::b := by
-      rintro ⟨a,b,rfl⟩
-      exact apart ⟨i::a,b,rfl⟩
-    obtain ⟨hx,hy⟩ := ih (fun j hj => pos j (by simp [hj]))
-      (fun j hj => small j (by simp [hj])) ht
-    by_cases hd : den q i = 1
-    · have hn := num_lt hq0 (small i (by simp))
-      rw [hd] at hn
-      have hi := num_pos (pos i (by simp)) q
-      have hu : num q i = 1 := by omega
-      have he := num_den q i
-      rw [hu,hd,mul_one,mul_one] at he
-      subst i
-      rcases hy with hy|⟨a,rfl⟩
-      · have hh : proj q 5 t q = (1,t) := by simp [proj,hd,Projection.norm,hu]
-        simp only [col,List.foldr_cons,hh,act] at hx hy ⊢
-        simp [hx,hy]
-      · exact (apart ⟨[],a,rfl⟩).elim
-    · have hh : proj q 5 t i = (1,0) := by simp [proj,below_prime hp hq,hd]
-      simp only [col,List.foldr_cons,hh,act] at hx ⊢
-      simp [hx]
+    ((col (proj q 5 t) rs (1,0)).2 = 0 ∨ ∃ a, rs = q::a) :=
+  CentralPair.isolated (t := t) (by decide : Nat.Prime 5) hq rs pos small apart
 
 theorem central {T : ℕ} (hq : q = 5^e) (he : 0 < e) (hT : 0 < T)
     (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ i ∈ rs, 0 < i)
     (bal : (totals rs).1 = (totals rs).2) (sm : (totals rs).1 < 2*q)
     (sz : (totals rs).1^2+(totals rs).1 < q*T)
     (ret : value (q*T) rs = 1) :
-    ∃ a b : List ℕ, a ≠ [] ∧ b ≠ [] ∧ rs = a.reverse ++ q::q::b := by
-  have hp : Nat.Prime 5 := by decide
-  obtain ⟨l,tail,rfl⟩ := List.exists_cons_of_ne_nil ne
-  have hn : tail ≠ [] := by
-    intro h; subst tail
-    have := pos l (by simp)
-    simp [totals] at bal
-    omega
-  obtain ⟨r,z,hz⟩ := List.exists_cons_of_ne_nil (show tail.reverse ≠ [] by simpa using hn)
-  have ht : tail = z.reverse ++ [r] := by simpa using congrArg List.reverse hz
-  subst tail
-  let rs := z.reverse
-  change (totals (l::rs++[r])).1 < 2*q at sm
-  change (totals (l::rs++[r])).1 = (totals (l::rs++[r])).2 at bal
-  have hs : 0 < (totals (l::rs++[r])).1 := by
-    change 0 < (totals (rs++[r])).2 + l
-    have := pos l (by simp)
-    omega
-  obtain ⟨hl,hr⟩ := endpoint_bounds rs hs sz rfl bal.symm ret
-  have hd : 5 ∣ q := hq.symm ▸ dvd_pow_self 5 he.ne'
-  have h := reduce_difference hp hq hd (Int.ModEq.refl (T:ℤ)) hT _ pos ret
-  obtain ⟨a,_⟩ := light_end hp hq (pos l (by simp)) (by omega) (T:ℤ)
-  obtain ⟨b,_⟩ := light_end hp hq (pos r (by simp)) (by omega) (T:ℤ)
-  have hx : dot (1,-1) (col (proj q 5 T) (l::rs++[r]) (1,1)) =
-      (col (proj q 5 T) rs (1,0)).1 := by
-    simp [col,List.foldr_append,a,b,dot,act]
-  change (5:ℤ) ∣ dot (1,-1) (col (proj q 5 T) (l::rs++[r]) (1,1)) at h
-  rw [hx] at h
-  have hpair : ∃ a b, rs = a ++ q::q::b := by
-    by_contra hh
-    have hsm : (totals (l::rs++[r])).1 < 2*q ∧ (totals (l::rs++[r])).2 < 2*q :=
-      ⟨sm,by rw [← bal]; exact sm⟩
-    have hf := (isolated (t := T) hq rs (fun i hi => pos i (by simp [rs] at hi; simp [hi]))
-      (fun i hi => run_lt _ hsm i (by simp [hi])) hh).1
-    rw [hf] at h
-    norm_num at h
-  obtain ⟨u,v,hu⟩ := hpair
-  refine ⟨(l::u).reverse,v++[r],by simp,by simp,?_⟩
-  change l::(rs++[r]) = _
-  rw [hu]
-  simp
+    ∃ a b : List ℕ, a ≠ [] ∧ b ≠ [] ∧ rs = a.reverse ++ q::q::b :=
+  CentralPair.central (by decide : Nat.Prime 5) hq he hT rs ne pos bal sm sz ret
 
 #print central
 #print axioms central
@@ -2782,3 +2802,3706 @@ theorem four_power_bound (hp : p.Prime) (hq : q=p^e) (hm : 0 < m)
 #print four_power_bound
 #print axioms four_power_bound
 end Boomerang.Projection
+
+/- Prefix estimates and minimal returns. -/
+namespace Boomerang.Rounding
+open Projection
+
+structure Point where
+  x : ℚ
+  y : ℚ
+  a : ℚ
+  b : ℚ
+
+def origin : Point := ⟨1,1,0,0⟩
+def flip (z : Point) : Point := ⟨z.y,z.x,z.b,z.a⟩
+def X (n : ℕ) (z : Point) (r : ℕ) : Point :=
+  ⟨z.x + r/(n:ℚ)*z.y,z.y,z.a+r,z.b⟩
+def Y (n : ℕ) (z : Point) (r : ℕ) : Point :=
+  ⟨z.x,z.y + r/(n:ℚ)*z.x,z.a,z.b+r⟩
+
+def record (n : ℕ) (rs : List ℕ) : Point :=
+  ⟨(shear n rs).1,(shear n rs).2,(totals rs).1,(totals rs).2⟩
+
+inductive Path (n : ℕ) (u : Point) : Point → Prop
+  | refl : Path n u u
+  | horizontal {z : Point} : Path n u z → (r : ℕ) → Path n u (X n z r)
+  | vertical {z : Point} : Path n u z → (r : ℕ) → Path n u (Y n z r)
+
+variable {n : ℕ} {u v : Point}
+
+lemma Path.swap (h : Path n u v) : Path n (flip u) (flip v) := by
+  induction h with
+  | refl => exact .refl
+  | horizontal _ r ih => exact .vertical ih r
+  | vertical _ r ih => exact .horizontal ih r
+
+lemma record_cons (n r : ℕ) (rs : List ℕ) :
+    record n (r::rs) = X n (flip (record n rs)) r := by
+  simp [record,X,flip,shear,totals]
+
+lemma before (n : ℕ) (rs : List ℕ) : Path n origin (record n rs) := by
+  induction rs with
+  | nil => simpa [record,origin,totals,shear] using (Path.refl (n:=n) (u:=origin))
+  | cons r rs ih =>
+    rw [record_cons]
+    exact .horizontal ih.swap r
+
+lemma after (n : ℕ) (ls rs : List ℕ) :
+    Path n (record n rs) (record n (ls++rs)) ∨
+    Path n (record n rs) (flip (record n (ls++rs))) := by
+  induction ls with
+  | nil => exact Or.inl .refl
+  | cons r ls ih =>
+    rw [List.cons_append,record_cons]
+    rcases ih with h|h
+    · exact Or.inr (.vertical h r)
+    · exact Or.inl (.horizontal h r)
+
+def error (n : ℕ) (z : Point) : ℚ := n*(z.x/z.y-1)-z.a+z.b
+def potential (n : ℕ) (c : ℚ) (z : Point) : ℚ := error n z - n*(z.y/c + c/z.y)
+
+lemma fixed (hn : 0 < n) (hy : 0 < u.y) (c : ℚ) (r : ℕ) :
+    potential n c (X n u r) = potential n c u := by
+  unfold potential error X
+  dsimp
+  field_simp
+  ring
+
+lemma change (hn : 0 < n) (hx : 0 < u.x) (hy : 0 < u.y) {c : ℚ} (hc : 0 < c) (r : ℕ) :
+    potential n c (Y n u r) - potential n c u =
+    (c-u.x) * (r/c + r*u.x/(u.y*(Y n u r).y)) := by
+  have hz : 0 < u.y + r/(n:ℚ)*u.x := by positivity
+  unfold potential error Y
+  dsimp
+  field_simp
+  ring
+
+lemma sandwich (hn : 0 < n) (h : Path n u v) (hx : 0 < u.x) (hy : 0 < u.y) :
+    u.x ≤ v.x ∧ u.y ≤ v.y ∧
+    (∀ c : ℚ, 0 < c → c ≤ u.x → potential n c v ≤ potential n c u) ∧
+    (∀ c : ℚ, v.x ≤ c → potential n c u ≤ potential n c v) := by
+  induction h with
+  | refl => exact ⟨le_rfl,le_rfl,fun _ _ _ => le_rfl,fun _ _ => le_rfl⟩
+  | @horizontal z _ r ih =>
+    obtain ⟨h1,h2,l,r'⟩ := ih
+    have hy' := hy.trans_le h2
+    have h3 : z.x ≤ (X n z r).x := le_add_of_nonneg_right (by positivity)
+    refine ⟨h1.trans h3,h2,fun c hc hu => ?_,fun c hc => ?_⟩
+    · rw [fixed hn hy']
+      exact l c hc hu
+    · rw [fixed hn hy']
+      exact r' c (h3.trans hc)
+  | @vertical z _ r ih =>
+    obtain ⟨h1,h2,l,r'⟩ := ih
+    have hx' := hx.trans_le h1
+    have hy' := hy.trans_le h2
+    have h3 : z.y ≤ (Y n z r).y := le_add_of_nonneg_right (by positivity)
+    have hy'' := hy'.trans_le h3
+    refine ⟨h1,h2.trans h3,fun c hc hu => ?_,fun c hc => ?_⟩
+    · apply le_trans _ (l c hc hu)
+      rw [← sub_nonpos,change hn hx' hy' hc]
+      exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hu.trans h1)) (by positivity)
+    · apply le_trans (r' c hc)
+      have hp : 0 < c := hx'.trans_le hc
+      rw [← sub_nonneg,change hn hx' hy' hp]
+      exact mul_nonneg (sub_nonneg.mpr hc) (by positivity)
+end Boomerang.Rounding
+
+namespace Boomerang.Rounding
+variable {n : ℕ} {v : Point} {L : ℚ}
+
+private lemma left_square {x y L : ℚ} (hx : 1 ≤ x) (hy : 1 ≤ y) (h : x^2 ≤ L) :
+    4*L*(y-1)*(x^2-y) ≤ (L-1)^2*(x*y) := by
+  have hx' : 0 < x := by linarith
+  have hy' : 0 < y := by linarith
+  have hx2 : 1 ≤ x^2 := one_le_pow₀ hx
+  have hL := hx2.trans h
+  have hL' : 0 < L := by linarith
+  have hxL := one_le_mul_of_one_le_of_one_le hL hx2
+  apply le_of_mul_le_mul_left _ hx'
+  have ha : 0 ≤ y*(L-x^2)*(L*x^2-1) :=
+    mul_nonneg (mul_nonneg hy'.le (sub_nonneg.mpr h)) (sub_nonneg.mpr hxL)
+  have hb : 0 ≤ L*(y*(x-1)^4+4*x*(y-x)^2) := by positivity
+  linarith only [ha,hb]
+
+private lemma right_square {x y L : ℚ} (hx : 1 ≤ x) (hy : 1 ≤ y) (hl : x ≤ L)
+    (h : L ≤ x^2) :
+    4*(L-y)*(L*y-x^2) ≤ (L-1)^2*(x*y) := by
+  have hx' : 0 < x := by linarith
+  have hy' : 0 < y := by linarith
+  have hL' := hx'.trans_le hl
+  have hL : x^2 ≤ L^3 := (pow_le_pow_left₀ hx'.le hl 2).trans
+    (pow_le_pow_right₀ (hx.trans hl) (by decide))
+  apply le_of_mul_le_mul_left _ (mul_pos hL' hx')
+  have ha : 0 ≤ y*(x^2-L)*(L^3-x^2) :=
+    mul_nonneg (mul_nonneg hy'.le (sub_nonneg.mpr h)) (sub_nonneg.mpr hL)
+  have hb : 0 ≤ y*(L-x)^4+4*x*L^2*(y-x)^2 := by positivity
+  linarith only [ha,hb]
+
+lemma sharp_sides (hn : 0 < n) (pre : Path n origin v)
+    {b : ℚ} (post : Path n v ⟨L,L,b,b⟩) :
+    4*L*|error n v| ≤ n*(L-1)^2 := by
+  obtain ⟨hx,hy,hlo,hhi⟩ := sandwich hn pre (by norm_num [origin]) (by norm_num [origin])
+  change 1 ≤ v.x at hx
+  change 1 ≤ v.y at hy
+  have hx' : 0 < v.x := by linarith
+  have hy' : 0 < v.y := by linarith
+  obtain ⟨hl,hr,klo,khi⟩ := sandwich hn post hx' hy'
+  change v.x ≤ L at hl
+  change v.y ≤ L at hr
+  have hL : 0 < L := by linarith
+  have he0 : error n origin = 0 := by simp [error,origin]
+  have heL : error n ⟨L,L,b,b⟩ = 0 := by simp [error,hL.ne']
+  have hN : 0 < (n:ℚ) := by positivity
+  have u1 : error n v * v.y ≤ n*(v.y-1)^2 := by
+    have hh := hlo 1 one_pos le_rfl
+    unfold potential at hh
+    rw [he0] at hh
+    simp only [origin,div_one,one_div] at hh
+    field_simp at hh
+    linarith only [hh]
+  have u2 : error n v * (L*v.y) ≤ n*(L-v.y)^2 := by
+    have hh := khi L le_rfl
+    unfold potential at hh
+    rw [heL] at hh
+    dsimp only at hh
+    field_simp at hh
+    linarith only [hh]
+  have l1 : n*(v.y-1)*(v.y-v.x^2) ≤ error n v * (v.x*v.y) := by
+    have hh := hhi v.x le_rfl
+    unfold potential at hh
+    rw [he0] at hh
+    simp only [origin,div_one] at hh
+    field_simp at hh
+    linarith only [hh]
+  have l2 : n*(L-v.y)*(v.x^2-v.y*L) ≤ error n v * (L*v.x*v.y) := by
+    have hh := klo v.x hx' le_rfl
+    unfold potential at hh
+    rw [heL] at hh
+    dsimp only at hh
+    field_simp at hh
+    linarith only [hh]
+  rcases le_total 0 (error n v) with h|h
+  · rw [abs_of_nonneg h]
+    apply le_of_mul_le_mul_right _ (mul_pos hy' hy')
+    rcases le_total (v.y^2) L with ht|ht
+    · have ha := left_square hy hy ht
+      linarith only [mul_le_mul_of_nonneg_left ha hN.le,
+        mul_le_mul_of_nonneg_left u1 (show 0 ≤ 4*L*v.y by positivity)]
+    · have ha := right_square hy hy hr ht
+      linarith only [mul_le_mul_of_nonneg_left ha hN.le,
+        mul_le_mul_of_nonneg_left u2 (show 0 ≤ 4*v.y by positivity)]
+  · rw [abs_of_nonpos h]
+    apply le_of_mul_le_mul_right _ (mul_pos hx' hy')
+    rcases le_total (v.x^2) L with ht|ht
+    · have ha := left_square hx hy ht
+      linarith only [mul_le_mul_of_nonneg_left ha hN.le,
+        mul_le_mul_of_nonneg_left l1 hL.le]
+    · have ha := right_square hx hy hl ht
+      linarith only [mul_le_mul_of_nonneg_left ha hN.le,l2]
+
+end Boomerang.Rounding
+
+
+namespace Boomerang.Rounding
+open Projection
+variable {n s : ℕ} {v : Point} {L : ℚ}
+
+/-- For a horizontal move the difference of the two sides increases by
+    r*(y−c)². The vertical move gives the same square with x. -/
+lemma tangent (hn : 0 < n) (c : ℚ) (pre : Path n origin v) :
+    2*c*n*(v.x+v.y-2) ≤ n*(v.x*v.y-1)+c^2*(v.a+v.b) := by
+  induction pre with
+  | refl => simp [origin]; ring_nf; exact le_rfl
+  | @horizontal z _ r ih =>
+    have he : (n:ℚ)*(r/(n:ℚ)) = r := by field_simp
+    dsimp only [X]
+    have hp : 0 ≤ (r:ℚ)*(z.y-c)^2 := by positivity
+    linear_combination ih + hp + (2*c*z.y-z.y^2) * he
+  | @vertical z _ r ih =>
+    have he : (n:ℚ)*(r/(n:ℚ)) = r := by field_simp
+    dsimp only [Y]
+    have hp : 0 ≤ (r:ℚ)*(z.x-c)^2 := by positivity
+    linear_combination ih + hp + (2*c*z.x-z.x^2) * he
+
+lemma multiplier_upper (hn : 0 < n) (pre : Path n origin ⟨L,L,s,s⟩) :
+    2*n*(L-1) ≤ (s:ℚ)*(L+1) := by
+  have hx := (sandwich hn pre (by norm_num [origin]) (by norm_num [origin])).1
+  change 1 ≤ L at hx
+  have ht := tangent hn ((L+1)/2) pre
+  dsimp only at ht
+  apply le_of_mul_le_mul_left _ (by linarith : 0 < L+1)
+  linarith only [ht]
+
+lemma sharp_error (hn : 0 < n) (pre : Path n origin v)
+    (post : Path n v ⟨L,L,s,s⟩) (hl : 1 ≤ L)
+    (hu : 2*n*(L-1) ≤ (s:ℚ)*(L+1)) :
+    (4*(n:ℚ)^2-s^2)*|error n v| ≤ n*s^2 := by
+  have hN : 0 < (n:ℚ) := by positivity
+  have hL : 0 < L := by linarith
+  have hpow := pow_le_pow_left₀ (show 0 ≤ 2*(n:ℚ)*(L-1) by
+    exact mul_nonneg (by positivity) (sub_nonneg.mpr hl)) hu 2
+  have ht := sharp_sides hn pre post
+  have hr : 0 ≤ (n:ℚ)*(L-1)^2-4*L*|error n v| := sub_nonneg.mpr ht
+  by_cases hc : 0 ≤ 4*(n:ℚ)^2-s^2
+  · apply le_of_mul_le_mul_left _ (show 0 < 4*L by positivity)
+    linarith only [mul_nonneg hc hr,mul_le_mul_of_nonneg_left hpow hN.le]
+  · exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hc) (abs_nonneg _)).trans (by positivity)
+
+end Boomerang.Rounding
+
+namespace Boomerang.Rounding
+open Projection
+variable {n b s : ℕ}
+
+theorem prefix_bound (hn : 0 < n) (ls rs : List ℕ)
+    (h1 : (totals (ls++rs)).1 = s) (h2 : (totals (ls++rs)).2 = s)
+    (ret : value n (ls++rs) = 1) :
+    (4*(n:ℚ)^2-s^2)*|(n:ℚ)*(value n rs-1) - (imbalance rs:ℚ)| ≤ n*s^2 ∧
+    (4*(n:ℚ)^2-s^2)*|(n:ℚ)*((value n rs)⁻¹-1) + (imbalance rs:ℚ)| ≤ n*s^2 := by
+  obtain ⟨he,hx,hy,_⟩ := shear_spec n hn (ls++rs)
+  let L := (shear n (ls++rs)).1
+  have hl : (shear n (ls++rs)).2 = L :=
+    ((div_eq_one_iff_eq (by linarith : (shear n (ls++rs)).2 ≠ 0)).mp (he.symm.trans ret)).symm
+  have hf : record n (ls++rs) = ⟨L,L,s,s⟩ := by
+    unfold record
+    rw [hl,h1,h2]
+  have hu := multiplier_upper hn (hf ▸ before n (ls++rs) : Path n origin ⟨L,L,s,s⟩)
+  have ha : Path n (record n rs) ⟨L,L,s,s⟩ := by
+    have ht := after n ls rs
+    rw [hf] at ht
+    exact ht.elim id id
+  have hleft := sharp_error hn (before n rs) ha hx hu
+  have hright := sharp_error (s:=s) hn (before n rs).swap ha.swap hx hu
+  rw [(shear_spec n hn rs).1, inv_div]
+  unfold error record at hleft hright
+  unfold flip at hright
+  simp only [imbalance,Int.cast_sub,Int.cast_natCast] at *
+  constructor
+  · convert hleft using 3
+    ring
+  · convert hright using 3
+    ring
+
+lemma quarter_arith {z : ℚ} (hs : s^2 < n)
+    (h : (4*(n:ℚ)^2-s^2)*|z| ≤ n*s^2) : 4*|z| < 1 := by
+  have hsn : (s:ℚ)^2+1 ≤ n := by exact_mod_cast hs
+  have hd : 4*(n:ℚ)*s^2 < 4*(n:ℚ)^2-s^2 := by
+    nlinarith [mul_le_mul_of_nonneg_left hsn (Nat.cast_nonneg (α:=ℚ) n)]
+  apply lt_of_mul_lt_mul_left _ (show 0 ≤ 4*(n:ℚ)^2-s^2 by nlinarith)
+  linarith only [h,hd]
+
+/-- Every chronological prefix of a balanced return stays within one
+    quarter of its alternating count after scaling by the denominator.
+    Lists in this file are in reverse time order. -/
+theorem prefix_quarter {n b : ℕ} (hb : 0 < b) (hn : n=b*(b+1))
+    (ls rs : List ℕ) (bal : (totals (ls++rs)).1 = (totals (ls++rs)).2)
+    (small : (totals (ls++rs)).1 < b)
+    (ret : value n (ls++rs) = 1) :
+    4*|(n:ℚ)*(value n rs-1) - (imbalance rs:ℚ)| < 1 ∧
+    4*|(n:ℚ)*((value n rs)⁻¹-1) + (imbalance rs:ℚ)| < 1 := by
+  have hp : 0 < n := by rw [hn]; positivity
+  have hs : (totals (ls++rs)).1^2 < n := by nlinarith
+  obtain ⟨h1,h2⟩ := prefix_bound hp ls rs rfl bal.symm ret
+  exact ⟨quarter_arith hs h1,quarter_arith hs h2⟩
+
+#print multiplier_upper
+#print axioms multiplier_upper
+#print prefix_bound
+#print axioms prefix_bound
+#print prefix_quarter
+#print axioms prefix_quarter
+end Boomerang.Rounding
+
+
+namespace Boomerang.Rounding
+open Projection
+
+/-- Minimal among returns that use no more additions. The budget on
+    the number of reciprocals can therefore be carried along separately. -/
+structure Minimal (b : ℕ) (rs : List ℕ) : Prop where
+  ne : rs ≠ []
+  pos : ∀ r ∈ rs, 0 < r
+  small : rs.sum < 2*b
+  ret : value (b*(b+1)) rs = 1
+  least : ∀ ys : List ℕ, ys ≠ [] → (∀ r ∈ ys, 0 < r) → ys.sum ≤ rs.sum →
+    value (b*(b+1)) ys = 1 → rs.length ≤ ys.length
+
+variable {b n : ℕ} {ls rs : List ℕ}
+
+lemma minimize (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (small : rs.sum < 2*b) (ret : value (b*(b+1)) rs = 1) :
+    ∃ ys, Minimal b ys ∧ ys.sum ≤ rs.sum ∧ ys.length ≤ rs.length := by
+  classical
+  let P (k : ℕ) := ∃ xs : List ℕ, xs.length = k ∧ xs ≠ [] ∧
+    (∀ r ∈ xs, 0 < r) ∧ xs.sum ≤ rs.sum ∧ value (b*(b+1)) xs = 1
+  have h : ∃ k, P k := ⟨_,rs,rfl,ne,pos,le_rfl,ret⟩
+  obtain ⟨ys,hl,hn,hp,hs,hr⟩ := Nat.find_spec h
+  refine ⟨ys,⟨hn,hp,hs.trans_lt small,hr,?_⟩,hs,?_⟩
+  · intro zs hz hzp hzs hzr
+    rw [hl]
+    exact Nat.find_min' h ⟨zs,rfl,hz,hzp,hzs.trans hs,hzr⟩
+  · rw [hl]
+    exact Nat.find_min' h ⟨rs,rfl,ne,pos,le_rfl,ret⟩
+
+lemma Minimal.balance (h : Minimal b rs) :
+    (totals rs).1 = (totals rs).2 ∧ (totals rs).1 < b := by
+  have hs := h.small
+  have he := balanced_runs (show 0 < b by omega) rs hs.le h.ret
+  exact ⟨he,by have := total_sum rs; omega⟩
+
+lemma append_same (n : ℕ) (ls : List ℕ) {xs ys : List ℕ}
+    (hv : value n xs = value n ys) : value n (ls++xs) = value n (ls++ys) := by
+  induction ls with
+  | nil => exact hv
+  | cons r ls ih => simp only [List.cons_append,value_cons,ih]
+
+/-- The cut is after rs in chronological order. -/
+theorem splice (h : Minimal b (ls++rs)) (next : ls ≠ []) (prev : 2 ≤ rs.length) :
+    ((b*(b+1):ℕ):ℚ)*(value (b*(b+1)) rs - 1) ≠ (imbalance rs:ℚ) := by
+  intro he
+  obtain ⟨bal,_⟩ := h.balance
+  have hb : 0 < b := by have := h.small; omega
+  let n := b*(b+1)
+  have hn : 0 < n := by unfold n; positivity
+  change (n:ℚ)*(value n rs - 1) = _ at he
+  have hp : ∀ r ∈ rs, 0 < r := fun r hr => h.pos r (List.mem_append_right _ hr)
+  have hs := total_sum rs
+  by_cases hpos : 0 < imbalance rs
+  · let t := (imbalance rs).toNat
+    have ht : (t:ℤ) = imbalance rs := Int.toNat_of_nonneg hpos.le
+    have ht' : (t:ℚ) = (imbalance rs:ℚ) := by exact_mod_cast ht
+    have hu : 0 < t := by omega
+    have hs' : t ≤ rs.sum := by unfold imbalance at ht; omega
+    have hv : value n [t] = value n rs := by
+      rw [value_cons,value_nil,inv_one,ht',← he]
+      field_simp
+      ring
+    have hl := h.least (ls++[t]) (by simp) (by
+      intro r hr
+      rcases List.mem_append.mp hr with hr|hr
+      · exact h.pos _ (List.mem_append_left _ hr)
+      · simpa [List.mem_singleton.mp hr] using hu)
+      (by simp; omega) ((append_same n ls hv).trans h.ret)
+    simp only [List.length_append,List.length_singleton] at hl
+    omega
+  · let t := (-imbalance rs).toNat
+    have ht : (t:ℤ) = -imbalance rs := Int.toNat_of_nonneg (by omega)
+    have ht' : (t:ℚ) = -(imbalance rs:ℚ) := by exact_mod_cast ht
+    have hs' : t ≤ ls.sum := by
+      have := total_sum ls
+      unfold imbalance at ht
+      rw [Five.totals_append] at bal
+      split at bal <;> dsimp only at bal <;> omega
+    have hv : value n rs + t/(n:ℚ) = 1 := by
+      rw [ht',← he]
+      field_simp
+      ring
+    cases rs with
+    | nil => simp at prev
+    | cons r rs =>
+      have hu : 0 < r := hp r (by simp)
+      have hv' : value n ((r+t)::rs) = 1 := by
+        rw [value_cons,Nat.cast_add,add_div,← add_assoc]
+        exact hv
+      have hl := h.least ((r+t)::rs) (by simp) (by
+        intro i hi
+        rcases List.mem_cons.mp hi with rfl|hi
+        · omega
+        · exact hp i (List.mem_cons_of_mem _ hi))
+        (by simp only [List.sum_append,List.sum_cons]; omega) hv'
+      have hls := List.length_pos_iff.mpr next
+      simp only [List.length_append,List.length_cons] at hl
+      omega
+
+#print splice
+#print axioms splice
+
+lemma rational_gap {z : ℚ} {m : ℤ} (hne : z ≠ (m:ℚ)) :
+    1 ≤ |z - (m:ℚ)| * z.den := by
+  have hd : 0 < (z.den:ℚ) := by exact_mod_cast z.den_pos
+  have hh : (z.num:ℚ) - (m:ℚ)*z.den = (z-(m:ℚ))*z.den := by
+    rw [sub_mul,Rat.mul_den_eq_num]
+  have hn : z.num - m * (z.den:ℤ) ≠ 0 := by
+    intro h
+    have h0 : (z.num:ℚ) - (m:ℚ)*z.den = 0 := by exact_mod_cast h
+    rw [hh] at h0
+    exact (mul_ne_zero (sub_ne_zero.mpr hne) hd.ne') h0
+  have he : (1:ℤ) ≤ |z.num - m * (z.den:ℤ)| := by
+    simpa using Int.add_one_le_iff.mpr (abs_pos.mpr hn)
+  rw [← abs_of_pos hd,← abs_mul,← hh]
+  exact_mod_cast he
+
+lemma denominator_gt_four {z : ℚ} {m : ℤ} (hne : z ≠ (m:ℚ))
+    (h : 4*|z - (m:ℚ)| < 1) : 4 < z.den := by
+  have hd : 0 < (z.den:ℚ) := by exact_mod_cast z.den_pos
+  have h4 : 4 < (z.den:ℚ) := by
+    linarith only [rational_gap hne,mul_lt_mul_of_pos_right h hd]
+  exact_mod_cast h4
+
+def displacement (n : ℕ) (rs : List ℕ) : ℚ := n*(value n rs-1)
+
+/-- A genuine interior displacement must have denominator at least five.
+    This applies after runs 2 through k−1. -/
+theorem interior_den (h : Minimal b (ls++rs)) (next : ls ≠ []) (prev : 2 ≤ rs.length) :
+    4 < (displacement (b*(b+1)) rs).den := by
+  obtain ⟨bal,small⟩ := h.balance
+  have hb : 0 < b := by omega
+  exact denominator_gt_four (splice h next prev)
+    (prefix_quarter hb rfl ls rs bal small h.ret).1
+
+/-- For the inverse ratio the same argument applies after runs 1 through k−2. -/
+theorem inverse_den (r : ℕ) (h : Minimal b (ls++r::rs)) (next : ls ≠ []) (prev : rs ≠ []) :
+    4 < (((b*(b+1):ℕ):ℚ)*((value (b*(b+1)) rs)⁻¹-1)).den := by
+  have hb : 0 < b := by have := h.small; omega
+  let n := b*(b+1)
+  have hn : 0 < (n:ℚ) := by unfold n; positivity
+  have he : (n:ℚ)*(value n (r::rs)-1) - (imbalance (r::rs):ℚ) =
+      (n:ℚ)*((value n rs)⁻¹-1) - ((-imbalance rs:ℤ):ℚ) := by
+    rw [value_cons,imbalance_cons]
+    push_cast
+    field_simp
+    ring
+  obtain ⟨bal,small⟩ := h.balance
+  apply denominator_gt_four (m := -imbalance rs)
+  · apply sub_ne_zero.mp
+    rw [← he]
+    exact sub_ne_zero.mpr (splice h next (by simp; exact List.length_pos_iff.mpr prev))
+  · rw [← he]
+    exact (prefix_quarter hb rfl ls (r::rs) bal small h.ret).1
+
+#print Minimal
+#print minimize
+#print axioms minimize
+#print interior_den
+#print axioms interior_den
+#print inverse_den
+#print axioms inverse_den
+end Boomerang.Rounding
+namespace Boomerang.Rounding
+open Projection
+
+lemma den_arith {s n : ℕ} {z : ℚ} {i : ℤ} (hne : z ≠ (i:ℚ))
+    (hs : s^2 < n) (h : (4*(n:ℚ)^2-s^2)*|z-(i:ℚ)| ≤ n*s^2) :
+    4*n ≤ s^2*z.den := by
+  have hsn : (s:ℚ)^2+1 ≤ n := by exact_mod_cast hs
+  have hd : 0 ≤ 4*(n:ℚ)^2-s^2 := by
+    nlinarith [mul_le_mul_of_nonneg_left hsn (Nat.cast_nonneg (α:=ℚ) n)]
+  have h1 : 4*(n:ℚ)^2-s^2 ≤ n*s^2*z.den := by
+    linarith only [mul_le_mul_of_nonneg_left (rational_gap hne) hd,
+      mul_le_mul_of_nonneg_right h (Nat.cast_nonneg (α:=ℚ) z.den)]
+  by_contra! hc
+  have h2 : (s:ℚ)^2*z.den+1 ≤ 4*n := by exact_mod_cast hc
+  linarith only [h1,hsn,mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α:=ℚ) n)]
+
+/-- Quantitative strengthening of interior_den, for any nonempty
+    return shorter in additions than 2b with minimal run count. -/
+theorem interior_size {b : ℕ} {ls rs : List ℕ} (h : Minimal b (ls++rs))
+    (next : ls ≠ []) (prev : 2 ≤ rs.length) :
+    4*(b*(b+1)) ≤ (totals (ls++rs)).1^2*(displacement (b*(b+1)) rs).den := by
+  obtain ⟨bal,small⟩ := h.balance
+  have hb : 0 < b := by omega
+  have hn : 0 < b*(b+1) := by positivity
+  have hs : (totals (ls++rs)).1^2 < b*(b+1) := by nlinarith
+  exact den_arith (splice h next prev) hs (prefix_bound hn ls rs rfl bal.symm h.ret).1
+
+#print interior_size
+#print axioms interior_size
+end Boomerang.Rounding
+
+/- Bounds on the trace of a balanced return. -/
+namespace Boomerang.TraceBounds
+open Projection Rounding
+variable {n : ℕ}
+
+structure Data (n : ℕ) (rs : List ℕ) (a b c d : ℚ) : Prop where
+  row₁ : (shear n rs).1 = a+b
+  row₂ : (shear n rs).2 = c+d
+  det : a*d-b*c=1
+  la : 1 ≤ a
+  ld : 1 ≤ d
+  bp : 0 ≤ b
+  cp : 0 ≤ c
+  lb : ((totals rs).1:ℚ) ≤ n*b
+  lc : ((totals rs).2:ℚ) ≤ n*c
+  ltr : ((totals rs).1:ℚ)*(totals rs).2 ≤ (n:ℚ)^2*(a+d-2)
+  bpos : 1 ≤ rs.length → 0 < b
+  astr : 2 ≤ rs.length → 1 < a
+  bstr : 3 ≤ rs.length → ((totals rs).1:ℚ) < n*b
+  str : 4 ≤ rs.length → ((totals rs).1:ℚ)*(totals rs).2 < (n:ℚ)^2*(a+d-2)
+
+lemma rep (hn : 0 < n) (rs : List ℕ) (hp : ∀ r ∈ rs, 0 < r) :
+    ∃ a b c d : ℚ, Data n rs a b c d := by
+  induction rs with
+  | nil =>
+    refine ⟨1,0,0,1,?_⟩
+    constructor <;> norm_num [totals,shear]
+  | cons r rs ih =>
+    obtain ⟨a,b,c,d,h⟩ := ih fun i hi => hp i (by simp [hi])
+    have ha := h.la
+    have hr : 0 < (r:ℚ) := by exact_mod_cast hp r (by simp)
+    have hN : 0 < (n:ℚ) := by positivity
+    have ht : 0 < r/(n:ℚ) := by positivity
+    have he : (n:ℚ)*(r/(n:ℚ)) = r := by field_simp
+    have hi : (n:ℚ)^2*(d + r/(n:ℚ)*b+a-2) =
+        (n:ℚ)^2*(a+d-2)+r*(n*b) := by
+      linear_combination n*b*he
+    have hb : (n:ℚ)*(c+r/(n:ℚ)*a)=n*c+r*a := by
+      linear_combination a*he
+    have ts : totals (r::rs) = ((totals rs).2+r,(totals rs).1) := rfl
+    refine ⟨d+r/(n:ℚ)*b,c+r/(n:ℚ)*a,b,a,?_⟩
+    constructor
+    · change (shear n rs).2+r/(n:ℚ)*(shear n rs).1 = _
+      rw [h.row₁,h.row₂]; ring
+    · exact h.row₁.trans (add_comm a b)
+    · linear_combination h.det
+    · exact h.ld.trans (le_add_of_nonneg_right (mul_nonneg ht.le h.bp))
+    · exact h.la
+    · exact add_nonneg h.cp (mul_nonneg ht.le (by linarith))
+    · exact h.bp
+    · rw [ts,hb]; simp only [Nat.cast_add]
+      linarith only [h.lc,mul_le_mul_of_nonneg_left ha hr.le]
+    · exact h.lb
+    · rw [ts,hi]; simp only [Nat.cast_add]
+      linarith only [h.ltr,mul_le_mul_of_nonneg_left h.lb hr.le]
+    · intro _
+      exact add_pos_of_nonneg_of_pos h.cp (mul_pos ht (by linarith))
+    · intro hs
+      exact lt_add_of_le_of_pos h.ld (mul_pos ht (h.bpos (by simp at hs; omega)))
+    · intro hs
+      rw [ts,hb]; simp only [Nat.cast_add]
+      have hit := h.astr (by simp at hs; omega)
+      linarith only [h.lc,mul_lt_mul_of_pos_left hit hr]
+    · intro hs
+      rw [ts,hi]; simp only [Nat.cast_add]
+      have hit := h.bstr (by simp at hs; omega)
+      linarith only [h.ltr,mul_lt_mul_of_pos_left hit hr]
+
+def defect (n s : ℕ) (L : ℚ) : ℚ := (n:ℚ)^2*(L-1)^2/L-(s:ℚ)^2
+
+lemma positive (hn : 0 < n) (rs : List ℕ) (hp : ∀ r ∈ rs, 0 < r)
+    (hl : 4 ≤ rs.length) {s : ℕ} (ht : totals rs=(s,s)) {L : ℚ}
+    (hz : shear n rs=(L,L)) : 0 < defect n s L := by
+  obtain ⟨a,b,c,d,h⟩ := rep hn rs hp
+  have h1 := h.row₁
+  have h2 := h.row₂
+  rw [hz] at h1 h2
+  dsimp only at h1 h2
+  have hL : 0 < L := by linarith [h.la,h.bp]
+  have H : L*(a+d-2)=(L-1)^2 := by
+    linear_combination h.det + (a-L)*h2 - c*h1
+  have hs := h.str hl
+  rw [ht] at hs
+  dsimp only at hs
+  unfold defect
+  rw [← H]
+  field_simp
+  linarith only [hs]
+
+end Boomerang.TraceBounds
+
+namespace Boomerang.TraceBounds
+open Projection
+
+noncomputable def radial (x y : ℝ) : ℝ := Real.sqrt ((x^2+y^2)/2)
+noncomputable def step (u v : ℝ) : ℝ := (v-u)/(v+u)
+noncomputable def phi (x : ℝ) : ℝ := 3*x+x^3
+
+lemma join {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hb' : b ≤ 1) :
+    phi ((a+b)/(1+a*b)) ≤ phi a + phi b := by
+  have h1 : 0 < 1+a*b := by positivity
+  have h2 : 0 ≤ 3-b^2 := by nlinarith
+  have h3 : 0 ≤ a^4*b^2+a^3*b*(3-b^2)+a^2*b^4+3*a^2+3*a*b^3+3*a*b+3*b^2 :=
+    by positivity
+  unfold phi
+  field_simp
+  linear_combination a*b*(a+b)*h3
+
+lemma steps {u v w : ℝ} (hu : 0 < u) (hv : u ≤ v) (hw : v ≤ w) :
+    phi (step u w) ≤ phi (step u v) + phi (step v w) := by
+  have v0 := hu.trans_le hv
+  have w0 := v0.trans_le hw
+  have a : 0 ≤ step u v := div_nonneg (by linarith) (by linarith)
+  have b : 0 ≤ step v w := div_nonneg (by linarith) (by linarith)
+  have bb : step v w ≤ 1 := (div_le_one (by linarith : 0 < w+v)).mpr (by linarith)
+  have e : step u w = (step u v+step v w)/(1+step u v*step v w) := by
+    apply (eq_div_iff (show 1+step u v*step v w ≠ 0 by positivity)).mpr
+    unfold step
+    field_simp
+    ring
+  rw [e]
+  exact join a b bb
+
+lemma pay {u v r : ℝ} (hu : 0 < u) (hv : u ≤ v) (hr : 0 ≤ r)
+    (h : v^2-u^2 ≤ r*u*v) : 4*phi (step u v) ≤ 3*r := by
+  have v0 := hu.trans_le hv
+  have hn : 0 ≤ v-u := by linarith
+  have a : 0 ≤ 3*(v+u)^2+(v-u)^2 := by positivity
+  have b : 0 ≤ 3*(v+u)^2-4*u*v := by nlinarith
+  have aux : 0 ≤ r*(v-u)^2*(3*(v+u)^2-4*u*v) := by positivity
+  unfold phi step
+  field_simp
+  apply le_of_mul_le_mul_left _ (show 0 < v+u by positivity)
+  linear_combination 4*(3*(v+u)^2+(v-u)^2)*h + aux
+
+lemma radial_pos {x y : ℝ} (hx : 0 < x) : 0 < radial x y := by
+  unfold radial
+  positivity
+
+lemma radial_step {x y r : ℝ} (hx : 0 < x) (hy : 0 < y) (hr : 0 ≤ r) :
+    radial x y ≤ radial (x+r*y) y ∧
+    4*phi (step (radial x y) (radial (x+r*y) y)) ≤ 3*r := by
+  set u := radial x y
+  set v := radial (x+r*y) y
+  have hu : 0 < u := radial_pos hx
+  have hv : 0 < v := radial_pos (by positivity)
+  have u2 : u^2=(x^2+y^2)/2 := Real.sq_sqrt (by positivity)
+  have v2 : v^2=((x+r*y)^2+y^2)/2 := Real.sq_sqrt (by positivity)
+  have h : u ≤ v := by
+    have h' : u^2 ≤ v^2 := by
+      rw [u2,v2]
+      nlinarith [show x ≤ x+r*y by exact le_add_of_nonneg_right (by positivity)]
+    nlinarith
+  refine ⟨h,pay hu h hr ?_⟩
+  have sq : (v^2-u^2)^2 ≤ (r*u*v)^2 := by
+    rw [mul_pow,mul_pow,u2,v2]
+    linear_combination (1/4:ℝ) * sq_nonneg (r*(x*(x+r*y)-y^2))
+  nlinarith only [sq,show 0 ≤ r*u*v by positivity,sq_nonneg (v^2-u^2-r*u*v)]
+
+lemma progress {n : ℕ} (hn : 0 < n) (rs : List ℕ) :
+    let x := ((shear n rs).1:ℝ)
+    let y := ((shear n rs).2:ℝ)
+    0<x ∧ 0<y ∧ 1 ≤ radial x y ∧
+    4*n*phi (step 1 (radial x y)) ≤ 3*((totals rs).1+(totals rs).2:ℝ) := by
+  induction rs with
+  | nil =>
+    norm_num [shear,totals,radial,phi,step]
+  | cons r rs ih =>
+    obtain ⟨hx,hy,hr,hg⟩ := ih
+    have he := radial_step hy hx (show 0 ≤ (r:ℝ)/n by positivity)
+    have hs : radial ((shear n rs).2:ℝ) (shear n rs).1 =
+        radial ((shear n rs).1:ℝ) (shear n rs).2 := by
+      unfold radial
+      rw [add_comm]
+    rw [hs] at he
+    have hj := steps (by norm_num) hr he.1
+    have hc : (n:ℝ)*(r/(n:ℝ))=r := by field_simp
+    have heq : shear n (r::rs) =
+        ((shear n rs).2+r/(n:ℚ)*(shear n rs).1,(shear n rs).1) := rfl
+    have ts : totals (r::rs) = ((totals rs).2+r,(totals rs).1) := rfl
+    simp only [heq,ts,Rat.cast_add,Rat.cast_mul,Rat.cast_div,Rat.cast_natCast,Nat.cast_add]
+    refine ⟨by positivity,hx,hr.trans he.1,?_⟩
+    have hN : 0 < (n:ℝ) := by positivity
+    linarith only [hg,mul_le_mul_of_nonneg_left he.2 hN.le,
+      mul_le_mul_of_nonneg_left hj hN.le,hc]
+
+lemma growth {n s : ℕ} (hn : 0 < n) (rs : List ℕ)
+    (ht : totals rs = (s,s)) {L : ℚ} (hz : shear n rs = (L,L)) :
+    2*n*(3*((L-1)/(L+1))+((L-1)/(L+1))^3) ≤ 3*(s:ℚ) := by
+  have a := progress hn rs
+  rw [ht,hz] at a
+  obtain ⟨hp,_,_,h⟩ := a
+  have H : radial L L = L := by
+    unfold radial
+    rw [show (((L:ℝ)^2+L^2)/2) = (L:ℝ)^2 by ring,Real.sqrt_sq hp.le]
+  rw [H] at h
+  unfold phi step at h
+  have hh : 2*n*(3*(((L:ℝ)-1)/(L+1))+(((L:ℝ)-1)/(L+1))^3) ≤ 3*(s:ℝ) := by
+    linarith only [h]
+  exact_mod_cast hh
+
+end Boomerang.TraceBounds
+
+namespace Boomerang.TraceBounds
+open Projection
+
+lemma small_aux {s n q F : ℚ} (hs : 0 < s) (hn : s*(s+1) ≤ n)
+    (hq : 0 ≤ q) (hq' : q < 1)
+    (upper : 2*n*(3*q+q^3) ≤ 3*s)
+    (id : (1-q^2)*(F+s^2) = (2*n*q)^2) :
+    12*F < 1 := by
+  have n0 : 0 < n := lt_of_lt_of_le (by positivity) hn
+  have h0 : 2*n*q ≤ s := by
+    linarith only [upper,show 0 ≤ n*q^3 by positivity]
+  have h1 : 2*(s+1)*q ≤ 1 := by
+    apply le_of_mul_le_mul_left _ hs
+    linarith only [h0,mul_le_mul_of_nonneg_right hn hq]
+  have hs1 : (2*n*q)^2 ≤ s^2 := pow_le_pow_left₀ (by positivity) h0 2
+  have hs2 := pow_le_pow_left₀ (by positivity) h1 2
+  have hu := pow_le_pow_left₀ (by positivity) upper 2
+  have hu1 : 3*(2*n*q)^2+2*(2*n*q)^2*q^2 ≤ 3*s^2 := by
+    linarith only [hu,show 0 ≤ n^2*q^6 by positivity]
+  have hq0 : 0 < 1-q^2 := by nlinarith only [hq,hq']
+  have he : 3*(1-q^2)*F ≤ (2*n*q)^2*q^2*(1+2*q^2) := by
+    linear_combination 3*id + (1-q^2)*hu1
+  have hf : 4*s^2*q^2 ≤ 1 := by
+    linarith only [hs2,show 0 ≤ s*q^2 by positivity,sq_nonneg q]
+  have hg : (4*s^2+3)*q^2 < 1 := by
+    by_cases h : q=0
+    · simp [h]
+    · have : 0 < q^2 := sq_pos_of_ne_zero h
+      linarith only [hs2,this,show 0 ≤ s*q^2 by positivity]
+  apply lt_of_mul_lt_mul_left _ hq0.le
+  linarith only [he,hg,mul_le_mul_of_nonneg_right hf (sq_nonneg q),
+    mul_le_mul_of_nonneg_right hs1 (show 0 ≤ q^2*(1+2*q^2) by positivity)]
+
+theorem tiny {s n : ℕ} (hs : 0 < s) (hn : s*(s+1) ≤ n)
+    (rs : List ℕ) (hp : ∀ r ∈ rs, 0 < r) (hl : 4 ≤ rs.length)
+    (ht : totals rs=(s,s)) {L : ℚ} (hz : shear n rs=(L,L)) :
+    0 < defect n s L ∧ 12*defect n s L < 1 := by
+  have hn' : 0 < n := lt_of_lt_of_le (by positivity) hn
+  refine ⟨positive hn' rs hp hl ht hz,?_⟩
+  have h := (shear_spec n hn' rs).2.1
+  rw [hz] at h
+  change 1 ≤ L at h
+  have hnq : (s:ℚ)*(s+1) ≤ n := by exact_mod_cast hn
+  have he : 0 < L+1 := by linarith
+  apply small_aux (by positivity) hnq (div_nonneg (by linarith) he.le)
+    ((div_lt_one he).mpr (by linarith)) (growth hn' rs ht hz)
+  have hL : 0 < L := by linarith
+  unfold defect
+  field_simp
+  ring
+
+#print tiny
+#print axioms tiny
+end Boomerang.TraceBounds
+
+namespace Boomerang.TraceBounds
+open Projection Rounding
+
+lemma integer_near {z : ℚ} (h : 0 < z ∧ 12*z < 1) {k : ℕ} (hk : 0 < k)
+    {t : ℤ} (he : (k:ℚ)*z=t) : 13 ≤ k := by
+  have h1 : (0:ℚ) < t := he ▸ (show 0 < (k:ℚ)*z from mul_pos (by positivity) h.1)
+  have h2 : (0:ℤ) < t := by exact_mod_cast h1
+  have h3 : (1:ℚ) ≤ t := by exact_mod_cast (show (1:ℤ) ≤ t by omega)
+  have h4 : (12:ℚ) < k := by
+    linarith only [he,h3,mul_lt_mul_of_pos_left h.2 (show 0 < (k:ℚ) by positivity)]
+  exact_mod_cast h4
+
+/-- The trace excess is positive but less than a twelfth. -/
+theorem defect_den {s n : ℕ} (hs : 0 < s) (hn : s*(s+1) ≤ n)
+    (rs : List ℕ) (hp : ∀ r ∈ rs, 0 < r) (hl : 4 ≤ rs.length)
+    (ht : totals rs=(s,s)) {L : ℚ} (hz : shear n rs=(L,L)) :
+    13 ≤ (defect n s L).den := by
+  refine integer_near (tiny hs hn rs hp hl ht hz) (Rat.den_pos _) (t := (defect n s L).num) ?_
+  rw [mul_comm,Rat.mul_den_eq_num]
+
+/-- The part of u*v left after cancellation against n^2 is at least 13. -/
+theorem multiplier_divisor {s n u v k : ℕ} (hs : 0 < s) (hn : s*(s+1) ≤ n)
+    (rs : List ℕ) (hp : ∀ r ∈ rs, 0 < r) (hl : 4 ≤ rs.length)
+    (ht : totals rs=(s,s)) (hu : 0 < u) (hv : 0 < v)
+    (hz : shear n rs=((u:ℚ)/v,(u:ℚ)/v))
+    (hk : 0 < k) (hd : u*v ∣ k*n^2) : 13 ≤ k := by
+  obtain ⟨w,hw⟩ := hd
+  have he : (k:ℚ)*n^2=u*v*(w:ℚ) := by exact_mod_cast hw
+  refine integer_near (tiny hs hn rs hp hl ht hz) hk
+    (t := (w:ℤ)*(u-v)^2-k*s^2) ?_
+  unfold defect
+  push_cast
+  field_simp
+  linear_combination ((u:ℚ)-v)^2*he
+
+#print defect
+#print defect_den
+#print axioms defect_den
+#print multiplier_divisor
+#print axioms multiplier_divisor
+end Boomerang.TraceBounds
+
+/- Neighboring products in an arbitrary return. -/
+namespace Boomerang.Adjacent
+
+def edge (m a : ℤ) (xs : List ℕ) (b : ℤ) : Prop :=
+  match xs with
+  | [] => m ∣ a*b
+  | y::ys => m ∣ a*y ∨ edge m y ys b
+
+def tail (n r : ℕ) (xs : List ℕ) : ℤ × ℤ :=
+  xs.foldr (fun i u => ((i:ℤ)*u.1+(n:ℤ)^2*u.2,u.1)) (r+(n:ℤ),1)
+
+lemma tail_nil (n r : ℕ) : tail n r []=((r:ℤ)+n,1) := rfl
+
+lemma tail_cons (n r y : ℕ) (ys : List ℕ) :
+    tail n r (y::ys) = ((y:ℤ)*(tail n r ys).1+(n:ℤ)^2*(tail n r ys).2,
+                        (tail n r ys).1) := rfl
+
+lemma tail_spec {n : ℕ} (hn : 0 < n) (r : ℕ) (xs : List ℕ) :
+    0 < (tail n r xs).1 ∧ 0 < (tail n r xs).2 ∧
+    value n (xs++[r]) = (tail n r xs).1 / ((n:ℚ)*(tail n r xs).2) := by
+  induction xs with
+  | nil =>
+    rw [tail_nil]
+    simp only [List.nil_append,value_cons,value_nil]
+    refine ⟨by positivity,by norm_num,?_⟩
+    push_cast
+    field_simp
+    ring
+  | cons i xs ih =>
+    obtain ⟨ha,hb,hv⟩ := ih
+    rw [tail_cons,List.cons_append,value_cons,hv]
+    dsimp only
+    refine ⟨by positivity,ha,?_⟩
+    push_cast
+    have h : 0 < ((tail n r xs).1:ℚ) := by exact_mod_cast ha
+    rw [inv_div]
+    field_simp
+    ring
+
+lemma cleared {n l r : ℕ} (hn : 0 < n) (xs : List ℕ)
+    (ret : value n (l::xs++[r])=1) :
+    ((l:ℤ)-n)*(tail n r xs).1+(n:ℤ)^2*(tail n r xs).2=0 := by
+  obtain ⟨ha,_,hv⟩ := tail_spec hn r xs
+  have h : 0 < ((tail n r xs).1:ℚ) := by exact_mod_cast ha
+  rw [List.cons_append,value_cons,hv,inv_div] at ret
+  field_simp at ret
+  have eq : ((l:ℚ)-n)*(tail n r xs).1+(n:ℚ)^2*(tail n r xs).2=0 := by
+    linarith only [ret]
+  exact_mod_cast eq
+
+lemma cancel_power {p x y : ℤ} (e : ℕ)
+    (hy : p^e ∣ y) (hx : ¬p^e ∣ x) :
+    ∃ a b : ℤ, ¬p ∣ b ∧ b*y=p*a*x := by
+  induction e generalizing x y with
+  | zero => simp at hx
+  | succ e ih =>
+    rw [pow_succ'] at hy hx
+    obtain ⟨c,rfl⟩ := hy
+    by_cases h : p ∣ x
+    · obtain ⟨z,rfl⟩ := h
+      have h0 : ¬p^e ∣ z := fun h1 => hx (mul_dvd_mul (dvd_refl _) h1)
+      obtain ⟨a,b,hb,he⟩ := ih (dvd_mul_right (p^e) c) h0
+      exact ⟨a,b,hb,by linear_combination p*he⟩
+    · exact ⟨p^e*c,x,h,by ring⟩
+
+lemma ratio {p : ℤ} (hp : Prime p) {e n r : ℕ}
+    (hn : p^e ∣ (n:ℤ)^2) (A : ℤ) (xs : List ℕ)
+    (none : ¬edge (p^e) A xs ((r:ℤ)+n)) :
+    let u := tail n r xs
+    ∃ a b : ℤ, ¬p ∣ a ∧ ¬p ∣ b ∧
+       b*(A*u.1+(n:ℤ)^2*u.2) = a*A*u.1 := by
+  induction xs generalizing A with
+  | nil =>
+    change ¬p^e ∣ A*((r:ℤ)+n) at none
+    obtain ⟨a,b,hb,he⟩ := cancel_power e hn none
+    refine ⟨b+p*a,b,?_,hb,?_⟩
+    · intro h
+      exact hb ((dvd_add_left (dvd_mul_right p a)).mp h)
+    · rw [tail_nil]
+      dsimp only
+      linear_combination he
+  | cons i xs ih =>
+    rw [edge,not_or] at none
+    obtain ⟨c,d,hd,hc⟩ := cancel_power e hn none.1
+    obtain ⟨a,b,ha,hb,he⟩ := ih i none.2
+    have had := hp.not_dvd_mul ha hd
+    refine ⟨a*d+p*c*b,a*d,?_,had,?_⟩
+    · intro h
+      apply had
+      exact (dvd_add_left (dvd_mul_of_dvd_left (dvd_mul_right p c) b)).mp h
+    · rw [tail_cons]
+      dsimp only
+      linear_combination a*(tail n r xs).1*hc - p*c*A*he
+
+/-- In the list with the left endpoint reduced by N and the right endpoint
+    increased by N, an adjacent product absorbs the whole squared prime power. -/
+theorem square_edge {n l r p e : ℕ} (hn : 0 < n) (hp : p.Prime)
+    (hd : p^e ∣ n) (xs : List ℕ) (ret : value n (l::xs++[r])=1) :
+    edge ((p:ℤ)^(2*e)) ((l:ℤ)-n) xs ((r:ℤ)+n) := by
+  by_contra h
+  have hd' : (p:ℤ)^(2*e) ∣ (n:ℤ)^2 := by
+    rw [mul_comm,pow_mul]
+    exact pow_dvd_pow_of_dvd (by exact_mod_cast hd) 2
+  have pp := Nat.prime_iff_prime_int.mp hp
+  obtain ⟨a,b,ha,hb,he⟩ := ratio pp hd' _ _ h
+  rw [cleared hn xs ret,mul_zero] at he
+  have hne : a ≠ 0 := by rintro rfl; exact ha (dvd_zero _)
+  have hl : (l:ℤ)-n ≠ 0 := by
+    intro hz
+    have hk := cleared hn xs ret
+    rw [hz,zero_mul,zero_add] at hk
+    have hv := (tail_spec hn r xs).2.1
+    exact (by positivity : 0 < (n:ℤ)^2*(tail n r xs).2).ne hk.symm
+  exact (mul_ne_zero (mul_ne_zero hne hl) (tail_spec hn r xs).1.ne') he.symm
+
+#print edge
+#print square_edge
+#print axioms square_edge
+end Boomerang.Adjacent
+
+namespace Boomerang.Adjacent
+open Projection
+variable {n p e b s l r : ℕ}
+
+lemma transfer {p x y : ℤ} {e : ℕ} (hp : Prime p) (h : p^(2*e) ∣ x*y)
+    (hy : ¬p*p^e ∣ y) : p^e ∣ x := by
+  by_contra hx
+  obtain ⟨u,v,hv,he⟩ := cancel_power e (dvd_refl _) hx
+  rw [two_mul,pow_add] at h
+  obtain ⟨k,hk⟩ := h
+  have he' : v*y=p*p^e*(u*k) := by
+    apply mul_left_cancel₀ (pow_ne_zero e hp.ne_zero)
+    linear_combination y*he + p*u*hk
+  apply hy
+  rw [← pow_succ']
+  apply hp.pow_dvd_of_dvd_mul_left _ hv
+  rw [he',pow_succ']
+  exact dvd_mul_right _ _
+
+lemma both {p x y : ℤ} {e : ℕ} (hp : Prime p) (h : p^(2*e) ∣ x*y)
+    (hx : ¬p*p^e ∣ x) (hy : ¬p*p^e ∣ y) : p^e ∣ x ∧ p^e ∣ y :=
+  ⟨transfer hp h hy,transfer hp (by rwa [mul_comm y x]) hx⟩
+
+lemma paired (hp : p.Prime) (xs : List ℕ) (a z : ℤ)
+    (ha : ¬(p:ℤ)*p^e ∣ a) (hz : ¬(p:ℤ)*p^e ∣ z)
+    (hla : (p:ℤ)^e ∣ a → p^e ∣ l) (hrz : (p:ℤ)^e ∣ z → p^e ∣ r)
+    (hs : ∀ i ∈ xs, ¬p*p^e ∣ i)
+    (h : edge ((p:ℤ)^(2*e)) a xs z) :
+    Hits (p^e) (l::xs++[r]) := by
+  have pp := Nat.prime_iff_prime_int.mp hp
+  induction xs generalizing l a with
+  | nil =>
+    rw [edge] at h
+    obtain ⟨u,v⟩ := both pp h ha hz
+    simp [Hits,hla u,hrz v]
+  | cons i xs ih =>
+    have hi : ¬(p:ℤ)*p^e ∣ (i:ℤ) := by exact_mod_cast hs i (by simp)
+    rw [edge] at h
+    rcases h with h|h
+    · obtain ⟨u,v⟩ := both pp h ha hi
+      exact Or.inl ⟨hla u,by exact_mod_cast v⟩
+    · exact Or.inr (ih (l:=i) i hi (fun v => by exact_mod_cast v)
+        (fun j hj => hs j (by simp [hj])) h)
+
+lemma pronic_side (hp : p.Prime) (hd : p^e ∣ b*(b+1)) :
+    p^e ∣ b ∨ p^e ∣ b+1 := by
+  by_cases h : p ∣ b
+  · have h' : ¬p ∣ b+1 := fun h1 => hp.not_dvd_one ((Nat.dvd_add_iff_right h).mpr h1)
+    exact Or.inl (hp.prime.pow_dvd_of_dvd_mul_right _ h' hd)
+  · exact Or.inr (hp.prime.pow_dvd_of_dvd_mul_left _ h hd)
+
+lemma endpoint {z : ℤ} (hp : p.Prime) (he : 0 < e) (hd : p^e ∣ b*(b+1))
+    (hg : 3*b+1 < 2*(p*p^e)) (hz : -(b:ℤ) < 2*z ∧ 2*z < b) :
+    ¬(p:ℤ)*p^e ∣ (b:ℤ)*(b+1)+z := by
+  have hi : 3*(b:ℤ)+1 < 2*((p:ℤ)*p^e) := by exact_mod_cast hg
+  intro ha
+  have hh : (p:ℤ)*p^e ∣ ((p:ℤ)^e)^2 := by
+    rw [sq]
+    exact mul_dvd_mul (dvd_pow_self _ (by omega)) (dvd_refl _)
+  rcases pronic_side hp hd with hb|hb
+  · have hc : (p:ℤ)*p^e ∣ (b:ℤ)^2 :=
+      hh.trans (pow_dvd_pow_of_dvd (by exact_mod_cast hb) _)
+    have ht : (p:ℤ)*p^e ∣ (b:ℤ)+z := by
+      convert dvd_sub ha hc using 1
+      ring
+    have := Int.le_of_dvd (by omega) ht
+    omega
+  · have hc : (p:ℤ)*p^e ∣ ((b:ℤ)+1)^2 :=
+      hh.trans (pow_dvd_pow_of_dvd (by exact_mod_cast hb) _)
+    have ht : (p:ℤ)*p^e ∣ (b:ℤ)+1-z := by
+      convert dvd_sub hc ha using 1
+      ring
+    have := Int.le_of_dvd (by omega) ht
+    omega
+
+theorem power_hits (hp : p.Prime) (he : 0 < e) (hd : p^e ∣ b*(b+1))
+    (hg : 3*b+1 < 2*(p*p^e))
+    (xs : List ℕ) (pos : ∀ i ∈ l::xs++[r], 0 < i)
+    (h1 : (totals (l::xs++[r])).1 = s) (h2 : (totals (l::xs++[r])).2 = s)
+    (hs : 0 < s) (hsb : s < b) (ret : value (b*(b+1)) (l::xs++[r]) = 1) :
+    Hits (p^e) (l::xs++[r]) := by
+  have hb : 0 < b := by omega
+  have hn : s^2+s < b*(b+1) := by nlinarith
+  obtain ⟨hl,hr⟩ := endpoint_bounds xs hs hn h1 h2 ret
+  have hl' := endpoint (z:=-(l:ℤ)) hp he hd hg (by omega)
+  have hr' := endpoint (z:=r) hp he hd hg (by omega)
+  have hc := square_edge (by positivity) hp hd xs ret
+  push_cast at hc
+  have hd' : (p:ℤ)^e ∣ (b:ℤ)*(b+1) := by exact_mod_cast hd
+  apply paired hp xs _ _ _ _ _ _ _ hc
+  · rw [← dvd_neg,neg_sub]
+    simpa only [sub_eq_add_neg] using hl'
+  · rw [add_comm]
+    exact hr'
+  · intro h
+    have := dvd_add h hd'
+    rw [sub_add_cancel] at this
+    exact_mod_cast this
+  · intro h
+    have := dvd_sub h hd'
+    rw [add_sub_cancel_right] at this
+    exact_mod_cast this
+  · intro i hi
+    have bi : i < p*p^e :=
+      run_lt (m:=p) (q:=p^e) (l::xs++[r]) (by rw [h1,h2]; omega) i (by simp [hi])
+    exact fun h => (not_le.mpr bi) (Nat.le_of_dvd (pos i (by simp [hi])) h)
+
+#print power_hits
+#print axioms power_hits
+end Boomerang.Adjacent
+
+namespace Boomerang.Adjacent
+open Projection
+
+theorem two_powers {b p q e f : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    (he0 : 0 < e) (hf0 : 0 < f)
+    (hdp : p^e ∣ b*(b+1)) (hdq : q^f ∣ b*(b+1))
+    (hgp : 3*b+1 < 2*(p*p^e)) (hgq : 3*b+1 < 2*(q*q^f))
+    (rs : List ℕ) (ne : rs ≠ []) (len : rs.length ≤ 4)
+    (pos : ∀ i ∈ rs, 0 < i) (bal : (totals rs).1 = (totals rs).2)
+    (hb : (totals rs).1 < b) : value (b*(b+1)) rs ≠ 1 := by
+  intro ret
+  have hs : (totals rs).1^2 < b*(b+1) := by nlinarith
+  obtain ⟨l,x,y,r,rfl,hf,_⟩ := small_return rs ne len pos ⟨bal,hs⟩ ret
+  have hc := ((Nat.coprime_primes hp hq).mpr hne).pow e f
+  have hbig : b < p^e*q^f := by
+    have hp1 : p ≤ p^e := Nat.le_of_dvd (pow_pos hp.pos e) (dvd_pow_self _ (by omega))
+    have hq1 : q ≤ q^f := Nat.le_of_dvd (pow_pos hq.pos f) (dvd_pow_self _ (by omega))
+    rcases le_total p (q^f) with h|h
+    · nlinarith [Nat.mul_le_mul_right (p^e) h]
+    · nlinarith [Nat.mul_le_mul_right (q^f) (show q ≤ p^e by omega)]
+  have hno : ∀ i, 0 < i → i < b → p^e ∣ i → q^f ∣ i → False :=
+    fun i hi hlt a c => (not_le.mpr (hlt.trans hbig))
+      (Nat.le_of_dvd hi (hc.mul_dvd_of_dvd_of_dvd a c))
+  have hl := pos l (by simp)
+  have hx := pos x (by simp)
+  have hy := pos y (by simp)
+  have hr := pos r (by simp)
+  have h1 : (totals [l,x,y,r]).1 = l+y := by simp [totals,add_comm]
+  have he : l+y=x+r := by simpa [totals,add_comm] using bal
+  have h2 : (totals [l,x,y,r]).2 = l+y := bal.symm.trans h1
+  rw [h1] at hb
+  have hxy : l < x := by
+    have ha := hf.spread
+    have hlt : (x:ℤ)+r < (x:ℤ)+y := by
+      by_contra! hle
+      nlinarith [show 0 ≤ (x:ℤ)+y by positivity]
+    omega
+  obtain ⟨pm,ph⟩ := four_hit
+    (power_hits (l:=l) (r:=r) hp he0 hdp hgp [x,y] pos h1 h2 (by omega) hb ret) he
+  obtain ⟨qm,qh⟩ := four_hit
+    (power_hits (l:=l) (r:=r) hq hf0 hdq hgq [x,y] pos h1 h2 (by omega) hb ret) he
+  have nx := hno x hx (by omega)
+  have ny := hno y hy (by omega)
+  have nz := hno (x-l) (by omega) (by omega)
+  tauto
+
+#print two_powers
+#print axioms two_powers
+end Boomerang.Adjacent
+
+
+namespace Boomerang.Wide
+
+variable {n s x y : ℤ}
+
+private lemma middle (hx : 0 < x) (hy : 0 < y) (hxs : x < s) (hys : y < s)
+    (he : 0 ≤ 2*x*y-s^2) : s < 2*x ∧ s < 2*y := by
+  have hs := hx.trans hxs
+  constructor
+  · apply lt_of_mul_lt_mul_left _ hs.le
+    nlinarith only [he, mul_lt_mul_of_pos_left hys hx]
+  · apply lt_of_mul_lt_mul_left _ hs.le
+    nlinarith only [he, mul_lt_mul_of_pos_left hxs hy]
+
+private lemma neg (hx : 0 < x) (hy : 0 < y) (hxs : x < s) (hys : y < s)
+    (hn : 0 < n) (hn' : s^2 ≤ 4*n) (hd : x < y)
+    (eq : (2*x*y-s^2)*n^2 = x*y*((x-y)*n+(s-x)*(s-y))) :
+    s ≤ 2*x ∧ s ≤ 2*y ∧ 0 < |2*x*y-s^2| ∧ |2*x*y-s^2| ≤ 2*|x-y| := by
+  have hu : 0 < x*y := by positivity
+  have hv := mul_pos (sub_pos.mpr hxs) (sub_pos.mpr hys)
+  have hs := hx.trans hxs
+  have he : 2*x*y-s^2 < 0 := by
+    by_contra! h
+    obtain ⟨a,b⟩ := middle hx hy hxs hys h
+    have small : (s-x)*(s-y) < n := by
+      have k := mul_lt_mul_of_pos_right (show 2*(s-x)<s by omega) (sub_pos.mpr hys)
+      nlinarith only [k, mul_lt_mul_of_pos_left b hs, hn']
+    have m : (x-y)*n+(s-x)*(s-y) < 0 := by
+      nlinarith only [small, mul_le_mul_of_nonneg_right (show x-y ≤ -1 by omega) hn.le]
+    exact (mul_neg_of_pos_of_neg hu m).not_ge (eq ▸ mul_nonneg h (sq_nonneg n))
+  have gap : s^2-2*x*y < 2*(y-x) := by
+    apply lt_of_mul_lt_mul_right _ (sq_nonneg n)
+    have v : x*y < 2*n := by linarith
+    have w := mul_lt_mul_of_pos_right v (mul_pos (sub_pos.mpr hd) hn)
+    linarith only [eq, w, mul_pos hu hv]
+  have mid : s ≤ 2*x := by
+    by_contra! h
+    have k := mul_le_mul_of_nonneg_right (show 2*x ≤ s-1 by omega)
+      (show 0 ≤ y-1 by omega)
+    have m := mul_le_mul_of_nonneg_left (show y ≤ s-1 by omega)
+      (show 0 ≤ s+1 by omega)
+    nlinarith only [k,m,gap,hs]
+  rw [abs_of_neg he, abs_of_neg (sub_neg.mpr hd)]
+  exact ⟨mid, by omega, by omega, by linarith⟩
+
+private lemma aux {a b E : ℤ} (ha : 0 < a) (hb : 0 < b)
+    (ha' : 2*a ≤ s) (hb' : 2*b ≤ s)
+    (hE : E = s^2-2*s*(a+b)+2*a*b) (hp : 0 < E) :
+    0 ≤ s^2*(s^2-4*(b-a)^2-8*(a*b))-E*(s^2+8*(a*b)) := by
+  have hs : 0 < s := by omega
+  have k : 0 ≤ s*(a+b)-4*a*b := by
+    nlinarith only [mul_le_mul_of_nonneg_left ha' hb.le, mul_le_mul_of_nonneg_left hb' ha.le]
+  have t : 0 ≤ 3*s-2*(a+b) := by omega
+  have id : s^2*(s^2-4*(b-a)^2-8*(a*b))-E*(s^2+8*(a*b)) =
+      2*E*(s*(a+b)-4*a*b)+2*s*a*b*(3*s-2*(a+b)) := by rw [hE]; ring
+  rw [id]
+  exact add_nonneg (mul_nonneg (by positivity) k) (mul_nonneg (by positivity) t)
+
+private lemma compare {d V E : ℤ} (hs : 0 < s) (hd : 0 ≤ d) (hv : 0 < V)
+    (p : 0 ≤ s^2*(s^2-4*d^2-8*V)-E*(s^2+8*V))
+    (u : s^4 * E ≤ 2*(s^2+E)*(d*s^2+4*V)) : E ≤ 2*d := by
+  by_contra! h
+  have q := mul_nonneg (show 0 ≤ E-2*d-1 by omega) (show 0 ≤ s^2+8*V by positivity)
+  let C := s^4-2*d*s^2-8*V
+  have v : 2*s^2*(d*s^2+4*V) < C*(2*d+1) := by
+    dsimp [C]
+    linarith only [p,q,sq_pos_of_pos hs]
+  have cp : 0 < C := by
+    by_contra! hC
+    exact (not_lt_of_ge (mul_nonpos_of_nonpos_of_nonneg hC (by positivity)))
+      (lt_of_le_of_lt (by positivity) v)
+  have t := mul_le_mul_of_nonneg_left (show 2*d+1 ≤ E by omega) cp.le
+  dsimp [C] at t v
+  linarith only [t,v,u]
+
+end Boomerang.Wide
+namespace Boomerang.Wide
+
+variable {n s x y : ℤ}
+
+private lemma upper {d V U E : ℤ} (hn : 0 < n) (hn' : s^2 ≤ 4*n)
+    (hd : 0 ≤ d) (hu : 0 < U) (hv : 0 < V)
+    (eq : E*n^2 = U*(d*n+V)) :
+    s^4*E ≤ 4*U*(d*s^2+4*V) := by
+  apply le_of_mul_le_mul_right _ (sq_pos_of_pos hn)
+  have p := mul_le_mul_of_nonneg_left hn' (show 0 ≤ d*s^2*n by positivity)
+  have q := mul_le_mul_of_nonneg_left
+    (show s^4 ≤ 16*n^2 by nlinarith only [sq_le_sq' (by linarith [sq_nonneg s] : -(4*n) ≤ s^2) hn'])
+    hv.le
+  calc
+    _ = U*(s^4*(d*n+V)) := by rw [mul_assoc, eq]; ring
+    _ ≤ U*(4*(d*s^2+4*V)*n^2) := by
+      apply mul_le_mul_of_nonneg_left _ hu.le
+      linarith only [p,q]
+    _ = _ := by ring
+
+/-- A necessary interval for four balanced runs, valid down to n = s²/4. -/
+theorem band (hx : 0 < x) (hy : 0 < y) (hxs : x < s) (hys : y < s)
+    (hn : 0 < n) (hn' : s^2 ≤ 4*n)
+    (eq : (2*x*y-s^2)*n^2 = x*y*((x-y)*n+(s-x)*(s-y))) :
+    s ≤ 2*x ∧ s ≤ 2*y ∧ 0 < |2*x*y-s^2| ∧ |2*x*y-s^2| ≤ 2*|x-y| := by
+  rcases lt_or_ge x y with hd|hd
+  · exact neg hx hy hxs hys hn hn' hd eq
+  have hu : 0 < x*y := by positivity
+  have hv := mul_pos (sub_pos.mpr hxs) (sub_pos.mpr hys)
+  have hd' := sub_nonneg.mpr hd
+  have he : 0 < 2*x*y-s^2 := by
+    have hp : 0 < (2*x*y-s^2)*n^2 := by
+      rw [eq]
+      exact mul_pos hu (add_pos_of_nonneg_of_pos (mul_nonneg hd' hn.le) hv)
+    exact pos_of_mul_pos_left hp (sq_nonneg n)
+  obtain ⟨a,b⟩ := middle hx hy hxs hys he.le
+  rw [abs_of_pos he, abs_of_nonneg hd']
+  refine ⟨a.le,b.le,he,compare (hx.trans hxs) hd' hv ?_ ?_⟩
+  · have pp := aux (s:=s) (E:=2*x*y-s^2) (sub_pos.mpr hxs) (sub_pos.mpr hys)
+      (by omega) (by omega) (by ring) he
+    rwa [show s-y-(s-x) = x-y by ring] at pp
+  · have up := upper hn hn' hd' hu hv eq
+    linarith only [up]
+
+#print band
+#print axioms band
+
+end Boomerang.Wide
+
+namespace Boomerang.Wide
+
+private lemma short_three {n a c : ℕ} (ha : 0 < a) (hc : 0 < c)
+    (hl : (a+c)^2 ≤ 4*n)
+    (he : [a,a+c,c].foldr (fun (r : ℕ) (z : ℚ) => z⁻¹ + r / n) 1 = 1) : False := by
+  have hn : 0 < n := by nlinarith
+  simp only [List.foldr_cons, List.foldr_nil, inv_one, Nat.cast_add] at he
+  field_simp at he
+  have hr : ((a:ℚ)+c) * ((n:ℚ)*(a-c)+a*c) = 0 := by linarith only [he]
+  have hr' := (mul_eq_zero.mp hr).resolve_left (by positivity)
+  have hd : (n:ℤ)*((a:ℤ)-c)+a*c = 0 := by exact_mod_cast hr'
+  have hp : 0 < (a:ℤ)*c := by positivity
+  have ne : (a:ℤ) ≠ c := by
+    intro eq
+    rw [eq, sub_self, mul_zero, zero_add] at hd
+    rw [eq, hd] at hp
+    omega
+  have bs : ((a:ℤ)+c)^2 ≤ 4*n := by exact_mod_cast hl
+  have hq : (a:ℤ)*c < n := by
+    nlinarith only [bs, sq_pos_of_ne_zero (sub_ne_zero.mpr ne)]
+  exact (not_le.mpr hq) (Int.le_of_dvd hp ⟨(c:ℤ)-a, by linarith⟩)
+
+theorem interval {n : ℕ} (rs : List ℕ) (ne : rs ≠ []) (len : rs.length ≤ 4)
+    (pos : ∀ r ∈ rs, 0 < r)
+    (bal : let t := rs.foldr (fun r (t : ℕ × ℕ) => (t.2 + r, t.1)) (0, 0)
+           t.1 = t.2 ∧ t.1^2 ≤ 4*n)
+    (ret : rs.foldr (fun (r : ℕ) (z : ℚ) => z⁻¹ + r / n) 1 = 1) :
+    ∃ a x y c : ℕ, rs = [a,x,y,c] ∧
+      let s : ℤ := (x:ℤ)+c
+      s ≤ 2*(x:ℤ) ∧ s ≤ 2*(y:ℤ) ∧ 0 < |2*(x:ℤ)*y-s^2| ∧ |2*(x:ℤ)*y-s^2| ≤ 2*|(x:ℤ)-y| ∧
+      ∃ k : ℤ, k^2 = (x:ℤ)*y*((x:ℤ)*y*((x:ℤ)-y)^2+4*(2*(x:ℤ)*y-s^2)*((s-x)*(s-y))) := by
+  match rs with
+  | [] => exact (ne rfl).elim
+  | [a] =>
+    simp only [List.foldr_cons, List.foldr_nil] at bal
+    have := pos a (by simp)
+    omega
+  | [a,x] =>
+    have ha := pos a (by simp)
+    simp only [List.foldr_cons, List.foldr_nil, zero_add] at bal
+    have hx : x = a := by omega
+    subst x
+    have hn : 0 < n := by nlinarith [bal.2]
+    simp only [List.foldr_cons, List.foldr_nil, inv_one] at ret
+    field_simp at ret
+    have hp : 0 < (a:ℚ) ^ 2 := by positivity
+    linarith
+  | [a,x,c] =>
+    simp only [List.foldr_cons, List.foldr_nil, zero_add] at bal
+    have hx : x = a+c := by omega
+    subst x
+    exact (short_three (pos a (by simp)) (pos c (by simp)) (n := n)
+      (by rw [add_comm]; exact bal.2) ret).elim
+  | [a,x,y,c] =>
+    simp only [List.foldr_cons, List.foldr_nil, zero_add] at bal
+    have hb : a+y=x+c := by omega
+    have hl : (x+c)^2 ≤ 4*n := by rw [← hb, add_comm]; exact bal.2
+    have ha := pos a (by simp)
+    have hx := pos x (by simp)
+    have hy := pos y (by simp)
+    have hc := pos c (by simp)
+    have hn : 0 < n := by nlinarith
+    simp only [List.foldr_cons, List.foldr_nil, inv_one] at ret
+    have hr := clear_four (n := n) (x := x) (y := y) (c := c) (a := a)
+      (by positivity) (by positivity) (by positivity) (by positivity) ret (by exact_mod_cast hb)
+    let s : ℤ := (x:ℤ)+c
+    have hq : (2*(x:ℤ)*y-s^2)*(n:ℤ)^2 = (x:ℤ)*y*(((x:ℤ)-y)*n+(s-x)*(s-y)) := by
+      apply Int.cast_injective (α := ℚ)
+      dsimp [s]
+      push_cast
+      exact hr
+    obtain ⟨u,v,w,t⟩ := band (by omega) (by omega) (by dsimp [s]; omega)
+      (by dsimp [s]; omega) (by omega) (by dsimp [s]; exact_mod_cast hl) hq
+    refine ⟨a,x,y,c,rfl,u,v,w,t,2*(2*(x:ℤ)*y-s^2)*n-(x:ℤ)*y*((x:ℤ)-y), ?_⟩
+    dsimp only [s] at *
+    linear_combination 4*(2*(x:ℤ)*y-((x:ℤ)+c)^2)*hq
+  | _::_::_::_::_::_ => simp only [List.length_cons] at len; omega
+
+#print interval
+#print axioms interval
+
+end Boomerang.Wide
+
+
+namespace Boomerang.Cut
+
+/-- Integer coordinates of the chronological prefix in reverse storage. -/
+def direct (n : ℕ) : List ℕ → ℤ × ℤ
+  | [] => (1,1)
+  | r::rs =>
+    let w := direct n rs
+    (n*w.2+r*w.1,n*w.1)
+
+/-- Undo later runs, clearing one factor of n per inverse. -/
+def undo (n : ℕ) : List ℕ → ℤ → ℤ → ℤ × ℤ
+  | [], x, y => (x,y)
+  | r::ls, x, y => undo n ls (n*y) (n*x-r*y)
+
+private lemma direct_spec {n : ℕ} (hn : 0 < n) (rs : List ℕ) :
+    ((direct n rs).1:ℚ) = (n:ℚ)^rs.length*(shear n rs).1 ∧
+    ((direct n rs).2:ℚ) = (n:ℚ)^rs.length*(shear n rs).2 := by
+  induction rs with
+  | nil => simp [direct,shear]
+  | cons r rs ih =>
+    have eq : shear n (r::rs) =
+        ((shear n rs).2+r/(n:ℚ)*(shear n rs).1,(shear n rs).1) := rfl
+    simp only [direct,Int.cast_add,Int.cast_mul,Int.cast_natCast,ih.1,ih.2,
+      List.length_cons,pow_succ,eq]
+    constructor <;> field_simp
+
+private lemma undo_spec {n : ℕ} (hn : 0 < n) (ls rs : List ℕ)
+    (x y : ℤ) (d : ℚ)
+    (h₁ : d*(shear n (ls++rs)).1 = x) (h₂ : d*(shear n (ls++rs)).2 = y) :
+    d*(n:ℚ)^ls.length*(shear n rs).1 = (undo n ls x y).1 ∧
+    d*(n:ℚ)^ls.length*(shear n rs).2 = (undo n ls x y).2 := by
+  induction ls generalizing x y d with
+  | nil => simpa [undo] using And.intro h₁ h₂
+  | cons r ls ih =>
+    change d*((shear n (ls++rs)).2+r/(n:ℚ)*(shear n (ls++rs)).1) = x at h₁
+    change d*(shear n (ls++rs)).1 = y at h₂
+    have a : d*n*(shear n (ls++rs)).1 = ((n*y:ℤ):ℚ) := by
+      push_cast
+      linear_combination (n:ℚ)*h₂
+    have b : d*n*(shear n (ls++rs)).2 = ((n*x-r*y:ℤ):ℚ) := by
+      push_cast
+      field_simp at h₁
+      linarith only [h₁,congrArg (fun t => (r:ℚ)*t) h₂]
+    simp only [List.length_cons,undo,pow_succ]
+    rw [show d*((n:ℚ)^ls.length*n) = d*n*(n:ℚ)^ls.length by ring]
+    exact ih _ _ _ a b
+
+/-- At a cut immediately before a run r, the top coordinate survives
+    as the lower coordinate. This saves one power of n in the divisor. -/
+theorem cross {n : ℕ} (hn : 0 < n) (ls : List ℕ) (r : ℕ) (rs : List ℕ)
+    {u v : ℤ} (hp : 0 < u)
+    (h₁ : (v:ℚ)*(shear n (ls++r::rs)).1 = u)
+    (h₂ : (v:ℚ)*(shear n (ls++r::rs)).2 = u) :
+    v*(direct n rs).1*(n:ℤ)^ls.length =
+      u*(undo n ls 1 1).2*(n:ℤ)^rs.length := by
+  have a : ((v:ℚ)/u)*(shear n (ls++r::rs)).1 = ((1:ℤ):ℚ) := by
+    push_cast
+    field_simp
+    exact h₁
+  have b : ((v:ℚ)/u)*(shear n (ls++r::rs)).2 = ((1:ℤ):ℚ) := by
+    push_cast
+    field_simp
+    exact h₂
+  have q := (undo_spec hn ls (r::rs) 1 1 _ a b).2
+  change (v:ℚ)/u*(n:ℚ)^ls.length*(shear n rs).1 = ((undo n ls 1 1).2:ℚ) at q
+  field_simp at q
+  apply Int.cast_injective (α := ℚ)
+  simp only [Int.cast_mul, Int.cast_pow, Int.cast_natCast, (direct_spec hn rs).1]
+  linear_combination (n:ℚ)^rs.length*q
+
+#print direct
+#print undo
+#print cross
+#print axioms cross
+end Boomerang.Cut
+
+
+namespace Boomerang.Bridge
+open Projection
+
+/-- Coordinates are ordered so the first shear adds a multiple of y to x.
+    The incoming imbalance h is the count on y minus the count on x.
+    P and Q are the horizontal and vertical increments in units of 1/n. -/
+noncomputable def decode (n : ℕ) (x y u v : ℚ) (h : ℤ) (P Q : ℕ) :
+    ℚ × ℚ × ℚ × ℚ :=
+  let T := (n:ℚ)*(u-x)-P*y
+  let R := Q*u-(n:ℚ)*(v-y)
+  let m : ℚ := (⌊(n:ℚ)*(R/T-1)+1/2⌋:ℤ) - (h:ℚ) + P
+  let b := ((n:ℚ)*(R*u-T*y)-R*y*m)/(T*u-R*y)
+  let c := m-b
+  (P-c,b,c,Q-b)
+
+private lemma gap {n m : ℕ} (hm : 0 < m) (h : m^2 ≤ 4*n)
+    (r : ℚ) (hr : (2*(n:ℚ))^2+(m:ℚ)^2 = r^2) : False := by
+  have isq : IsSquare ((2*(n:ℤ))^2+(m:ℤ)^2) := by
+    rw [← Rat.isSquare_intCast_iff]
+    refine ⟨r, ?_⟩
+    push_cast
+    rw [hr,pow_two r]
+  obtain ⟨z,hz⟩ := isq
+  have ez : |z|^2 = (2*(n:ℤ))^2+(m:ℤ)^2 := by rw [sq_abs,hz,pow_two z]
+  have mp : 0 < (m:ℤ) := by exact_mod_cast hm
+  have hp : (m:ℤ)^2 ≤ 4*(n:ℤ) := by exact_mod_cast h
+  have low : 2*(n:ℤ) < |z| := by
+    by_contra! hle
+    nlinarith only [ez, sq_pos_of_pos mp, pow_le_pow_left₀ (abs_nonneg z) hle 2]
+  have up : 2*(n:ℤ)+1 ≤ |z| := by omega
+  nlinarith only [ez, hp, pow_le_pow_left₀ (show 0 ≤ 2*(n:ℤ)+1 by omega) up 2]
+
+private lemma slope {n b c : ℕ} {A B y u : ℚ} (ha : 0 < A) (hb : 0 < B)
+    (hm : 0 < b+c) (hs : (b+c)^2 ≤ 4*n)
+    (e₁ : (n:ℚ)*(B-y) = b*A) (e₂ : (n:ℚ)*(u-A) = c*B) :
+    A*u ≠ B*y := by
+  intro h
+  have hh : (n:ℚ)*(B^2-A^2) = ((b:ℚ)+c)*A*B := by
+    linear_combination B*e₁+A*e₂-(n:ℚ)*h
+  apply gap hm hs ((n:ℚ)*(B^2+A^2)/(A*B))
+  push_cast
+  field_simp
+  linear_combination -((n:ℚ)*(B^2-A^2)+((b:ℚ)+c)*A*B)*hh
+
+private lemma floor_rule {t : ℚ} {k : ℤ} (h : 4*|t-k| < 1) :
+    ⌊t+1/2⌋ = k := by
+  have p := abs_lt.mp (show |t-k| < 1/4 by linarith)
+  exact Int.floor_eq_iff.mpr ⟨by linarith, by linarith⟩
+
+private lemma solve {n a b c d : ℕ} {x y A B u v : ℚ} {h : ℤ}
+    (hn : 0 < n) (hb : 0 < b) (hc : 0 < c) (hs : (b+c)^2 ≤ 4*n)
+    (hA : 0 < A) (hB : 0 < B)
+    (ea : (n:ℚ)*(A-x) = a*y) (eb : (n:ℚ)*(B-y) = b*A)
+    (ec : (n:ℚ)*(u-A) = c*B) (ed : (n:ℚ)*(v-B) = d*u)
+    (hr : 4*|(n:ℚ)*(B/A-1)-((b:ℤ)-((a:ℤ)-h):ℤ)| < 1) :
+    decode n x y u v h (a+c) (b+d) = ((a:ℚ),(b:ℚ),(c:ℚ),(d:ℚ)) := by
+  let T := (n:ℚ)*(u-x)-((a+c:ℕ):ℚ)*y
+  let R := ((b+d:ℕ):ℚ)*u-(n:ℚ)*(v-y)
+  have et : T = (b:ℚ)*c*A/(n:ℚ) := by
+    apply (eq_div_iff (by positivity : (n:ℚ) ≠ 0)).mpr
+    dsimp [T]
+    push_cast
+    linear_combination (n:ℚ)*ea+(c:ℚ)*eb+(n:ℚ)*ec
+  have er : R = (b:ℚ)*c*B/(n:ℚ) := by
+    apply (eq_div_iff (by positivity : (n:ℚ) ≠ 0)).mpr
+    dsimp [R]
+    push_cast
+    linear_combination -(n:ℚ)*ed+(b:ℚ)*ec-(n:ℚ)*eb
+  have rat : R/T=B/A := by rw [et,er]; field_simp
+  have ne : T*u-R*y ≠ 0 := by
+    rw [et,er,show (b:ℚ)*c*A/(n:ℚ)*u-(b:ℚ)*c*B/(n:ℚ)*y =
+      (b:ℚ)*c/n*(A*u-B*y) by ring]
+    exact mul_ne_zero (by positivity) (sub_ne_zero.mpr (slope hA hB (by omega) hs eb ec))
+  have line : T*u*b+R*y*c = (n:ℚ)*(R*u-T*y) := by
+    have l : A*u*b+B*y*c = (n:ℚ)*(B*u-A*y) := by
+      linear_combination -u*eb-y*ec
+    rw [et,er]
+    linear_combination ((b:ℚ)*c/n)*l
+  have count : (⌊(n:ℚ)*(R/T-1)+1/2⌋:ℤ) - (h:ℚ) + ((a+c:ℕ):ℚ) = (b:ℚ)+c := by
+    rw [rat,floor_rule hr]
+    push_cast
+    ring
+  have key : ((n:ℚ)*(R*u-T*y)-R*y*((b:ℚ)+c))/(T*u-R*y) = b := by
+    apply (div_eq_iff ne).mpr
+    linarith only [line]
+  unfold decode
+  dsimp only
+  rw [count,key]
+  push_cast
+  congr 1
+  · ring
+  · exact Prod.ext rfl (Prod.ext (by dsimp; ring) (by dsimp; ring))
+
+end Boomerang.Bridge
+namespace Boomerang.Bridge
+open Projection
+
+private lemma step {n : ℕ} (hn : 0 < n) (r : ℕ) (t : List ℕ) :
+    (n:ℚ)*((shear n (r::t)).1-(shear n t).2) = r*(shear n t).1 := by
+  change (n:ℚ)*((shear n t).2 + r/(n:ℚ)*(shear n t).1-(shear n t).2) = _
+  rw [add_sub_cancel_left]
+  field_simp
+
+/-- If the two boundary vectors, initial imbalance and the pair of
+    parity sums of four consecutive runs are known, all four runs are
+    determined. The list is stored in reverse chronological order. -/
+theorem recover {n s a b c d : ℕ} (ls rs : List ℕ)
+    (hb : 0 < b) (hc : 0 < c) (hs : s^2 < n)
+    (h₁ : (totals (ls++d::c::b::a::rs)).1 = s)
+    (h₂ : (totals (ls++d::c::b::a::rs)).2 = s)
+    (ret : value n (ls++d::c::b::a::rs) = 1) :
+    let w := shear n rs
+    let z := shear n (d::c::b::a::rs)
+    decode n w.2 w.1 z.2 z.1 (imbalance rs) (a+c) (b+d) =
+      ((a:ℚ),(b:ℚ),(c:ℚ),(d:ℚ)) := by
+  have hn : 0 < n := by omega
+  have ht := total_sum (ls++d::c::b::a::rs)
+  rw [h₁,h₂,List.sum_append] at ht
+  simp only [List.sum_cons] at ht
+  have size : (b+c)^2 ≤ 4*n := by
+    nlinarith only [pow_le_pow_left₀ (Nat.zero_le _) (show b+c ≤ 2*s by omega) 2, hs]
+  have k := Rounding.prefix_bound hn (ls++[d,c]) (b::a::rs)
+    (s:=s) (by simpa only [List.append_assoc,List.cons_append,List.nil_append] using h₁)
+    (by simpa only [List.append_assoc,List.cons_append,List.nil_append] using h₂)
+    (by simpa only [List.append_assoc,List.cons_append,List.nil_append] using ret)
+  have round := Rounding.quarter_arith hs k.1
+  obtain ⟨he,hB,hA,_⟩ := shear_spec n hn (b::a::rs)
+  rw [he,imbalance_cons,imbalance_cons] at round
+  apply solve hn hb hc size (lt_of_lt_of_le zero_lt_one hA) (lt_of_lt_of_le zero_lt_one hB)
+  · exact step hn a rs
+  · exact step hn b (a::rs)
+  · exact step hn c (b::a::rs)
+  · exact step hn d (c::b::a::rs)
+  · exact round
+
+#print decode
+#print recover
+#print axioms recover
+end Boomerang.Bridge
+
+namespace Boomerang.CentralPair
+open Projection
+variable {p e q : ℕ}
+
+lemma flatten {D : ℕ} (t : ℤ) (a : List ℕ) (ha : a ≠ [])
+    (large : ∀ r ∈ a, D ≤ den q r) (v : Vec) :
+    col (proj q D t) a v = (v.1,0) := by
+  induction a with
+  | nil => contradiction
+  | cons i a ih =>
+    have hf : proj q D t i = (1,0) := by simp [proj,not_lt.mpr (large i (by simp))]
+    change act (proj q D t i) (col (proj q D t) a v) = _
+    by_cases he : a = []
+    · simp [hf,he,act,col]
+    · rw [ih he (fun j hj => large j (by simp [hj]))]
+      simp [hf,act]
+
+/-- On an interior pair q,q, the smallest reduced denominator in the
+    remaining list divides the top left coefficient of the pair. -/
+theorem tail_divisor {T : ℕ} (hp : p.Prime) (hq : q = p^e) (hT : 0 < T)
+    (a b : List ℕ) (ha : a ≠ []) (hb : b ≠ [])
+    (pos : ∀ r ∈ a ++ q::q::b, 0 < r)
+    (ret : value (q*T) (a ++ q::q::b) = 1) :
+    ∃ r ∈ a ++ b, den q r ∣ Nat.gcd q (T^2+1) := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hne : (a++b).toFinset.Nonempty := by
+    obtain ⟨i,z,rfl⟩ := List.exists_cons_of_ne_nil ha
+    exact ⟨i,by simp⟩
+  obtain ⟨r,hr,hmin⟩ := Finset.exists_min_image (a++b).toFinset (den q) hne
+  refine ⟨r,by simpa using hr,Nat.dvd_gcd (den_dvd _ _) ?_⟩
+  by_cases hd : den q r = 1
+  · rw [hd]; exact one_dvd _
+  have h1 : 1 < den q r := by have := den_pos hq0 r; omega
+  have hh : proj q (den q r) T q = (1,(T:ℤ)) := by
+    have hu : den q q = 1 := by simp [den,Nat.div_self hq0]
+    simp [proj,Projection.norm,hu,h1,num,Nat.div_self hq0]
+  have hl := flatten (q := q) (D := den q r) (T:ℤ) a ha
+    (fun i hi => hmin i (by simp [hi]))
+  have hx := flatten (q := q) (D := den q r) (T:ℤ) b hb
+    (fun i hi => hmin i (by simp [hi])) (1,1)
+  have hh' := reduce_difference hp hq (den_dvd q r) (Int.ModEq.refl (T:ℤ)) hT _ pos ret
+  rw [show col (proj q (den q r) T) (a++q::q::b) (1,1) =
+    col (proj q (den q r) T) a (col (proj q (den q r) T) (q::q::b) (1,1)) by
+      simp [col,List.foldr_append],hl] at hh'
+  simp only [col,List.foldr_cons] at hx hh'
+  rw [hx,hh] at hh'
+  have ht : (den q r : ℤ) ∣ (T:ℤ)^2 + 1 := by
+    simpa [act,dot,pow_two,add_comm] using hh'
+  exact_mod_cast ht
+
+/-- A prime power needs an additional run whose size is controlled
+    by the residue of the cofactor. -/
+theorem lower {T : ℕ} (hp : p.Prime) (he : 0 < e) (hq : q = p^e) (hT : 0 < T)
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ i ∈ rs, 0 < i)
+    (bal : (totals rs).1 = (totals rs).2)
+    (sz : (totals rs).1^2+(totals rs).1 < q*T)
+    (ret : value (q*T) rs = 1) :
+    q + q / Nat.gcd q (T^2+1) ≤ (totals rs).1 := by
+  by_cases h : (totals rs).1 < 2*q
+  · obtain ⟨a,b,ha,hb,rfl⟩ := central hp hq he hT rs ne pos bal h sz ret
+    obtain ⟨r,hr,hd⟩ := tail_divisor hp hq hT a.reverse b (by simpa using ha) hb pos ret
+    have hr0 : 0 < r := pos r (by simp only [List.mem_append,List.mem_cons] at hr ⊢; tauto)
+    have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+    have hg := Nat.gcd_pos_of_pos_left (T^2+1) hq0
+    have hm : q/Nat.gcd q (T^2+1) ≤ r := by
+      apply Nat.div_le_of_le_mul
+      have hc : den q r ≤ Nat.gcd q (T^2+1) := Nat.le_of_dvd hg hd
+      calc
+        q ≤ q*num q r := Nat.le_mul_of_pos_right _ (num_pos hr0 q)
+        _ = r*den q r := num_den q r
+        _ ≤ r*Nat.gcd q (T^2+1) := Nat.mul_le_mul_left r hc
+        _ = _ := Nat.mul_comm _ _
+    rw [Five.totals_append,totals_cons,totals_cons] at bal ⊢
+    have hra : r ≤ (totals a.reverse).1 ∨ r ≤ (totals a.reverse).2 ∨
+        r ≤ (totals b).1 ∨ r ≤ (totals b).2 := by
+      by_contra! hh
+      rcases List.mem_append.mp hr with h1|h1
+      · have := run_lt (m := 1) (q := r) a.reverse (by simp;omega) r h1
+        omega
+      · have := run_lt (m := 1) (q := r) b (by simp;omega) r h1
+        omega
+    split at bal <;> simp_all only [ite_true,ite_false] <;> omega
+  · have := Nat.div_le_self q (Nat.gcd q (T^2+1))
+    omega
+
+#print central
+#print axioms central
+#print tail_divisor
+#print axioms tail_divisor
+#print lower
+#print axioms lower
+end Boomerang.CentralPair
+
+namespace Boomerang.TraceBounds
+open Projection
+
+lemma raw_steps {u v w : ℝ} (hu : 0 < u) (hv : u ≤ v) (hw : v ≤ w) :
+    step u w ≤ step u v + step v w := by
+  have v0 := hu.trans_le hv
+  have w0 := v0.trans_le hw
+  have a : 0 ≤ step u v := div_nonneg (by linarith) (by linarith)
+  have b : 0 ≤ step v w := div_nonneg (by linarith) (by linarith)
+  have e : step u w = (step u v+step v w)/(1+step u v*step v w) := by
+    apply (eq_div_iff (show 1+step u v*step v w ≠ 0 by positivity)).mpr
+    unfold step
+    field_simp
+    ring
+  rw [e]
+  exact div_le_self (by positivity) (le_add_of_nonneg_right (by positivity))
+
+lemma pay_cubic {u v r : ℝ} (hu : 0 < u) (hv : u ≤ v)
+    (h : v^2-u^2 ≤ r*u*v) : 4*(step u v+(step u v)^3) ≤ r := by
+  have v0 := hu.trans_le hv
+  have hn : 0 ≤ v-u := by linarith
+  unfold step
+  field_simp
+  apply le_of_mul_le_mul_left _ (show 0 < u*v by positivity)
+  linear_combination (v+u)^3*h + pow_nonneg hn 5
+
+lemma step_cost {x y r c : ℝ} (hx : 0 < x) (hy : 0 < y) (hr : 0 ≤ r) (hc : 0 ≤ c) :
+    let z := step (radial x y) (radial (x+r*y) y)
+    4*phi z+24*c^2*z ≤ 3*r+16*c^3 := by
+  set u := radial x y
+  set v := radial (x+r*y) y
+  have hu : 0 < u := radial_pos hx
+  have hv : u ≤ v := (radial_step hx hy hr).1
+  have u2 : u^2=(x^2+y^2)/2 := Real.sq_sqrt (by positivity)
+  have v2 : v^2=((x+r*y)^2+y^2)/2 := Real.sq_sqrt (by positivity)
+  have sq : (v^2-u^2)^2 ≤ (r*u*v)^2 := by
+    rw [mul_pow,mul_pow,u2,v2]
+    linear_combination (1/4:ℝ) * sq_nonneg (r*(x*(x+r*y)-y^2))
+  have d : v^2-u^2 ≤ r*u*v := by
+    have v0 := hu.trans_le hv
+    nlinarith only [sq,show 0 ≤ r*u*v by positivity,sq_nonneg (v^2-u^2-r*u*v)]
+  have a : 0 ≤ step u v := div_nonneg (by linarith) (by linarith)
+  have b : 0 ≤ (step u v-c)^2*(step u v+2*c) := by positivity
+  dsimp only [phi]
+  linear_combination 3*pay_cubic hu hv d + 8*b
+
+lemma tangent_progress {n : ℕ} (hn : 0 < n) (rs : List ℕ) {c : ℝ} (hc : 0 ≤ c) :
+    let x := ((shear n rs).1:ℝ)
+    let y := ((shear n rs).2:ℝ)
+    let z := step 1 (radial x y)
+    (n:ℝ)*(4*phi z+24*c^2*z) ≤
+      3*((totals rs).1+(totals rs).2:ℝ)+16*n*rs.length*c^3 := by
+  induction rs with
+  | nil => norm_num [shear,totals,radial,phi,step]
+  | cons r rs ih =>
+    obtain ⟨hx,hy,hr,_⟩ := progress hn rs
+    have hq : 0 ≤ (r:ℝ)/n := by positivity
+    have he := (radial_step hy hx hq).1
+    have hcost := step_cost hy hx hq hc
+    have hs : radial ((shear n rs).2:ℝ) (shear n rs).1 =
+        radial ((shear n rs).1:ℝ) (shear n rs).2 := by
+      unfold radial
+      rw [add_comm]
+    rw [hs] at he hcost
+    have hj := steps (by norm_num) hr he
+    have hl := raw_steps (by norm_num) hr he
+    have hN : 0 < (n:ℝ) := by positivity
+    have hc0 : (n:ℝ)*(r/(n:ℝ))=r := by field_simp
+    have heq : shear n (r::rs) =
+        ((shear n rs).2+r/(n:ℚ)*(shear n rs).1,(shear n rs).1) := rfl
+    have ts : totals (r::rs) = ((totals rs).2+r,(totals rs).1) := rfl
+    simp only [heq,ts,Rat.cast_add,Rat.cast_mul,Rat.cast_div,Rat.cast_natCast,Nat.cast_add,
+      List.length_cons,Nat.cast_one]
+    linarith only [ih,mul_le_mul_of_nonneg_left hcost hN.le,
+      mul_le_mul_of_nonneg_left hj hN.le,
+      mul_le_mul_of_nonneg_left hl (show 0 ≤ (n:ℝ)*c^2 by positivity),hc0]
+
+theorem length_growth {n s : ℕ} (hn : 0 < n) (rs : List ℕ)
+    (hk : 0 < rs.length) (ht : totals rs = (s,s)) {L : ℚ} (hz : shear n rs = (L,L)) :
+    let q := (L-1)/(L+1)
+    let k := (rs.length:ℚ)
+    2*n*(k^2*(3*q+q^3)+2*q^3) ≤ 3*s*k^2 := by
+  have a := progress hn rs
+  rw [ht,hz] at a
+  obtain ⟨hp,_,hr,_⟩ := a
+  have H : radial L L = L := by
+    unfold radial
+    rw [show (((L:ℝ)^2+L^2)/2) = (L:ℝ)^2 by ring,Real.sqrt_sq hp.le]
+  rw [H] at hr
+  have hk0 : 0 < (rs.length:ℝ) := by positivity
+  have hq : 0 ≤ step 1 L := div_nonneg (sub_nonneg.mpr hr) (by positivity)
+  have h := tangent_progress hn rs (div_nonneg hq hk0.le)
+  simp only [ht,hz,H] at h
+  have hh : 2*n*((rs.length:ℝ)^2*phi (step 1 L)+2*(step 1 L)^3)
+      ≤ 3*s*(rs.length:ℝ)^2 := by
+    field_simp at h
+    linarith only [h]
+  unfold phi step at hh
+  dsimp only
+  exact_mod_cast hh
+
+end Boomerang.TraceBounds
+
+#print Boomerang.TraceBounds.length_growth
+#print axioms Boomerang.TraceBounds.length_growth
+
+
+namespace Boomerang.Projection
+variable {p q m e T : ℕ}
+
+lemma cost_span (hq : 0 < q) (hm : 0 < m) (ls : List ℕ) (D : ℕ) :
+    (ls.map (cost q D m)).prod ≤ (2*m)^ls.length * (ls.map (den q)).prod := by
+  refine (List.prod_le_prod (fun i _ => cost_le hq hm D i)).trans (le_of_eq ?_)
+  induction ls with
+  | nil => simp
+  | cons a ls ih =>
+    simp only [List.map_cons,List.prod_cons,List.length_cons,pow_succ,ih,weight]
+    ring
+
+lemma peel_max (m : ℕ) (ls : List ℕ) (ne : ls ≠ [])
+    (ok : ∀ r ∈ ls, den q r ≤ (ls.map (cost q (den q r) m)).prod) :
+    ∃ r ∈ ls, ∃ tail : List ℕ, ls.length = tail.length + 1 ∧
+      (ls.map (den q)).prod = den q r * (tail.map (den q)).prod ∧
+      den q r ≤ (tail.map (cost q (den q r) m)).prod ∧
+      ∀ i ∈ tail, den q i ≤ (tail.map (cost q (den q i) m)).prod := by
+  obtain ⟨r,hr,hmax⟩ := Finset.exists_max_image ls.toFinset (den q) (by simpa using ne)
+  obtain ⟨a,b,hab⟩ := List.append_of_mem (List.mem_toFinset.mp hr)
+  rw [hab] at ok hmax ⊢
+  have hh (i : ℕ) (hi : i ∈ a ++ r::b) :
+      den q i ≤ ((a++b).map (cost q (den q i) m)).prod := by
+    have hl : cost q (den q i) m r = 1 := by
+      have hx := hmax i (List.mem_toFinset.mpr hi)
+      simp [cost,not_lt.mpr hx]
+    simpa only [List.map_append,List.map_cons,List.prod_append,List.prod_cons,hl,one_mul]
+      using ok i hi
+  refine ⟨r,by simp,a++b,by simp; omega,?_,hh r (by simp),?_⟩
+  · simp only [List.map_append,List.map_cons,List.prod_append,List.prod_cons]
+    ring
+  · intro i hi
+    exact hh i (by simp at hi ⊢; tauto)
+
+/-- A prefix product bound computed by successive divisor constraints. -/
+lemma caps_prod (hq : 0 < q) (hm : 0 < m) (C : ℕ → ℕ) (one : 1 ≤ C 0)
+    (ls : List ℕ) (ok : ∀ r ∈ ls, den q r ≤ (ls.map (cost q (den q r) m)).prod)
+    (advance : ∀ i < ls.length, ∀ d, d ∣ q → d ≤ (2*m)^i*C i → d*C i ≤ C (i+1)) :
+    (ls.map (den q)).prod ≤ C ls.length := by
+  by_cases ne : ls = []
+  · simpa [ne] using one
+  obtain ⟨r,_,tail,len,eq,hr,ht⟩ := peel_max m ls ne ok
+  have ih := caps_prod hq hm C one tail ht (fun i hi => advance i (by omega))
+  have bound := hr.trans ((cost_span hq hm tail _).trans (Nat.mul_le_mul_left _ ih))
+  rw [eq,len]
+  exact (Nat.mul_le_mul_left _ ih).trans
+    (advance tail.length (by omega) _ (den_dvd q r) bound)
+termination_by ls.length
+decreasing_by omega
+
+/-- Balance improves the last denominator bound by one full step. -/
+theorem balanced_caps (hp : p.Prime) (hq : q = p^e) (hm : 0 < m)
+    (C : ℕ → ℕ) (mono : Monotone C) (one : 1 ≤ C 0) (H : ℕ) (base : 1 ≤ H)
+    (rs : List ℕ) (ne : rs ≠ []) (bal : (totals rs).1 = (totals rs).2)
+    (h : ∀ i ∈ rs, den q i ≤ (rs.map (cost q (den q i) m)).prod)
+    (advance : ∀ i < rs.length-1, ∀ d, d ∣ q → d ≤ (2*m)^i*C i → d*C i ≤ C (i+1))
+    (last : ∀ d, d ∣ q → d ≤ (2*m)^(rs.length-2)*C (rs.length-2) → d ≤ H) :
+    (rs.map (den q)).prod ≤ H*C (rs.length-1) := by
+  have hq0 := show 0 < q from hq.symm ▸ pow_pos hp.pos e
+  obtain ⟨r,hr,tail,len,eq,_,ht⟩ := peel_max m rs ne h
+  have ih := caps_prod hq0 hm C one tail ht (fun i hi => advance i (by omega))
+  have tail_len : tail.length = rs.length-1 := by omega
+  rw [tail_len] at ih
+  rw [eq]
+  refine Nat.mul_le_mul ?_ ih
+  by_cases hr' : den q r ≤ 1
+  · exact hr'.trans base
+  obtain ⟨d,hd,rel⟩ := lower_iff hp hq r (by omega)
+  let ls := rs.filter (fun i => den d i == 1)
+  have hlen : ls.length ≤ rs.length-2 := by
+    rcases heavy_cases hd rs with ⟨_,_,ha⟩|⟨_,hi⟩|hi
+    · exact (lt_irrefl _ ((rel r).mpr (ha r hr))).elim
+    · exact (hi (by simp [imbalance,bal])).elim
+    · change ls.length+2 ≤ rs.length at hi
+      omega
+  have low : ∀ i ∈ ls, den q i ≤ (ls.map (cost q (den q i) m)).prod := by
+    intro i hi
+    obtain ⟨a,b⟩ := List.mem_filter.mp hi
+    have hh := h i a
+    rw [lower_costs rel rs _ ((rel i).mpr (beq_iff_eq.mp b)).le] at hh
+    exact hh
+  have h' := h r hr
+  rw [lower_costs rel rs _ le_rfl] at h'
+  apply last _ (den_dvd q r)
+  exact h'.trans ((cost_span hq0 hm ls _).trans
+    (Nat.mul_le_mul (Nat.pow_le_pow_right (by positivity) hlen)
+      ((caps_prod hq0 hm C one ls low (fun i hi => advance i (by omega))).trans (mono hlen))))
+
+end Boomerang.Projection
+
+#print Boomerang.Projection.balanced_caps
+#print axioms Boomerang.Projection.balanced_caps
+
+
+namespace Boomerang.Projection
+
+lemma am_three (x y z : ℕ) : 27*x*y*z ≤ (x+y+z)^3 := by
+  have h : 27*(x:ℤ)*y*z ≤ (x+y+z)^3 := by
+    apply le_of_mul_le_mul_left _ (show (0:ℤ)<4 by decide)
+    have ha : 0 ≤ ((x:ℤ)+y-2*z)^2*(4*(x+y)+z) := by positivity
+    have hb : 0 ≤ (z:ℤ)*((x:ℤ)-y)^2 := by positivity
+    linear_combination ha + 27*hb
+  exact_mod_cast h
+
+lemma am_two (x y : ℕ) : 4*x*y ≤ (x+y)^2 := by
+  have h : 4*(x:ℤ)*y ≤ (x+y)^2 := by nlinarith [sq_nonneg ((x:ℤ)-y)]
+  exact_mod_cast h
+
+variable {p q e m T : ℕ}
+
+/-- Five positive runs: an explicit upper bound for the cofactor T=N/q. -/
+theorem five_product (hq : 0 < q) (hT : 0 < T) (a b c d f : ℕ)
+    (pos : ∀ r ∈ [a,b,c,d,f], 0 < r)
+    (hx : a+c+f < m*q) (hy : b+d < m*q)
+    (ret : [a,b,c,d,f].foldr (fun (r : ℕ) (z : ℚ) => z⁻¹+r/(q*T:ℕ)) 1 = 1) :
+    108*T < m^5*([a,b,c,d,f].map (den q)).prod := by
+  let ls := [a,b,c,d,f]
+  have hqN : 0 < (ls.map (num q)).prod := by
+    apply List.prod_pos
+    intro i hi
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hi
+    exact num_pos (pos j hj) _
+  have hqD : 0 < (ls.map (den q)).prod := by
+    apply List.prod_pos
+    intro i hi
+    obtain ⟨j,_,rfl⟩ := List.mem_map.mp hi
+    exact den_pos hq j
+  have h1 := Nat.le_of_dvd hqN (numerator_product hq hT ls pos (by simp [ls]) ret)
+  have h2 : 108*(a*b*c*d*f)<(m*q)^5 := by
+    calc
+      _ = (27*a*c*f)*(4*b*d) := by ring
+      _ ≤ (a+c+f)^3*(b+d)^2 := Nat.mul_le_mul (am_three a c f) (am_two b d)
+      _ < (m*q)^3*(m*q)^2 := Nat.mul_lt_mul_of_lt_of_lt
+            (Nat.pow_lt_pow_left hx (by decide)) (Nat.pow_lt_pow_left hy (by decide))
+      _ = _ := by ring
+  have cross : q^5*(ls.map (num q)).prod = (a*b*c*d*f)*(ls.map (den q)).prod := by
+    simp only [ls,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil]
+    calc
+      _ = (q*num q a)*(q*num q b)*(q*num q c)*(q*num q d)*(q*num q f) := by ring
+      _ = _ := by simp only [num_den]; ring
+  apply lt_of_mul_lt_mul_left _ (show 0 ≤ q^5 from Nat.zero_le _)
+  calc
+    q^5*(108*T) ≤ q^5*(108*(ls.map (num q)).prod) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h1)
+    _ = 108*(q^5*(ls.map (num q)).prod) := by ring
+    _ = 108*(a*b*c*d*f)*(ls.map (den q)).prod := by rw [cross]; ring
+    _ < (m*q)^5*(ls.map (den q)).prod := Nat.mul_lt_mul_of_pos_right h2 hqD
+    _ = _ := by change _ = q^5*(m^5*(ls.map (den q)).prod); ring
+
+end Boomerang.Projection
+
+#print Boomerang.Projection.five_product
+#print axioms Boomerang.Projection.five_product
+
+namespace Boomerang.Projection
+
+variable {p q e m R : ℕ}
+
+theorem five_cutoff (hp : p.Prime) (hq : q = p^e) (hm : 0 < m) (hr : 0 < R)
+    (ht : ((m*R:ℕ):ℤ) ≡ m [ZMOD q] ∨ ((m*R:ℕ):ℤ) ≡ -(m:ℤ) [ZMOD q])
+    (c d h : ℕ) (hc : 1 ≤ c) (hd : 1 ≤ d) (hh : 1 ≤ h)
+    (cut1 : ∀ u, u ∣ q → u ≤ 2*m → u ≤ c)
+    (cut2 : ∀ u, u ∣ q → u ≤ (2*m)^2*c → u ≤ d)
+    (cut3 : ∀ u, u ∣ q → u ≤ (2*m)^3*(c*d) → u ≤ h)
+    (rs : List ℕ) (length : rs.length = 5) (pos : ∀ i ∈ rs, 0 < i)
+    (bal : (totals rs).1 = (totals rs).2) (small : (totals rs).1 < m*q)
+    (ret : Boomerang.value (q*(m*R)) rs = 1) :
+    108*R < m^4*c*d*h^2 := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hT : 0 < m*R := Nat.mul_pos hm hr
+  have small' : (totals rs).1 < m*q ∧ (totals rs).2 < m*q := by omega
+  have ne : rs ≠ [] := by intro H; simp [H] at length
+  have test : ∀ i ∈ rs, den q i ≤ (rs.map (cost q (den q i) m)).prod := by
+    intro i hi
+    exact threshold hp hq hm hT ht rs pos small' ret (den_dvd q i) ⟨i,hi,le_rfl⟩
+  let C : ℕ → ℕ := fun i =>
+    if i ≤ 1 then 1 else if i = 2 then c else if i = 3 then c*d else c*d*h
+  have cd : c ≤ c*d := by simpa using Nat.mul_le_mul_left c hd
+  have ch : c*d ≤ c*d*h := by simpa using Nat.mul_le_mul_left (c*d) hh
+  have mono : Monotone C := by
+    apply monotone_nat_of_le_succ
+    intro i
+    by_cases hi : i ≤ 3
+    · interval_cases i <;> norm_num [C] <;> omega
+    · simp only [C,ite_eq_right (by omega : ¬ i ≤ 1),ite_eq_right (by omega : ¬ i = 2),
+        ite_eq_right (by omega : ¬ i = 3),ite_eq_right (by omega : ¬ i+1 ≤ 1),
+        ite_eq_right (by omega : ¬ i+1 = 2),ite_eq_right (by omega : ¬ i+1 = 3),le_refl]
+  have grow : ∀ i < rs.length-1, ∀ u, u ∣ q → u ≤ (2*m)^i*C i → u*C i ≤ C (i+1) := by
+    rw [length]
+    intro i hi u hu hb
+    have : i ≤ 3 := by omega
+    interval_cases i
+    · simpa [C] using hb
+    · simpa [C] using cut1 u hu (by simpa [C] using hb)
+    · have hx := cut2 u hu (by simpa [C] using hb)
+      change u*c ≤ c*d
+      rw [mul_comm u]
+      exact Nat.mul_le_mul_left c hx
+    · have hx := cut3 u hu (by simpa [C] using hb)
+      change u*(c*d) ≤ c*d*h
+      rw [mul_comm u]
+      exact Nat.mul_le_mul_left (c*d) hx
+  have cap := balanced_caps hp hq hm C mono (by simp [C]) h hh rs ne bal test grow
+    (by rw [length]; exact cut3)
+  rw [length] at cap
+  change _ ≤ h*(c*d*h) at cap
+  have bound : 108*(m*R) < m^5*(rs.map (den q)).prod := by
+    match rs with
+    | [a,b,x,y,z] =>
+      apply five_product hq0 hT a b x y z pos _ _ ret
+      · simp only [totals,List.foldr_cons,List.foldr_nil] at small'
+        omega
+      · simp only [totals,List.foldr_cons,List.foldr_nil] at small'
+        omega
+    | [] | [_] | [_,_] | [_,_,_] | [_,_,_,_] | _::_::_::_::_::_::_ => simp at length
+  apply lt_of_mul_lt_mul_left _ hm.le
+  calc
+    m*(108*R) = 108*(m*R) := by ring
+    _ < m^5*(rs.map (den q)).prod := bound
+    _ ≤ m^5*(h*(c*d*h)) := Nat.mul_le_mul_left _ cap
+    _ = _ := by ring
+
+end Boomerang.Projection
+
+#print Boomerang.Projection.five_cutoff
+#print axioms Boomerang.Projection.five_cutoff
+
+
+
+namespace Boomerang.Projection
+
+/-- Two coordinates after n unit high digits, with parameter m. -/
+def units (m : ℕ) : ℕ → ℕ × ℕ
+  | 0 => (1,1)
+  | n+1 => let u := units m n
+           (u.1 + m*u.2,m*u.1)
+
+variable {p q e m T : ℕ}
+
+lemma unit_order (hm : 0 < m) (n : ℕ) :
+    (units m n).2 ≤ (units m n).1 ∧ m*(units m n).2 ≥ (m-1)*(units m n).1 := by
+  induction n with
+  | zero => simp [units]
+  | succ n ih =>
+    obtain ⟨h1,h2⟩ := ih
+    simp only [units]
+    constructor
+    · rw [show m*(units m n).1 = (m-1)*(units m n).1 + (units m n).1 by
+        rw [← Nat.succ_mul, show (m-1).succ=m by omega]]
+      omega
+    · -- In the second inequality the simple order alone suffices.
+      calc
+        _ ≥ (m-1)*((units m n).1 + m*(units m n).1) := by
+          have eq : (m-1)*(m+1)+1=m*m := by
+            obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+            simp only [Nat.succ_sub_one,Nat.succ_eq_add_one]
+            ring
+          nlinarith [congrArg (fun z => z*(units m n).1) eq]
+        _ ≥ _ := Nat.mul_le_mul_left _ (Nat.add_le_add_left (Nat.mul_le_mul_left m h1) _)
+
+lemma unit_mono (hm : 0 < m) : Monotone (units m) := by
+  apply monotone_nat_of_le_succ
+  intro n
+  rw [units]
+  refine Prod.mk_le_mk.mpr ⟨Nat.le_add_right _ _,?_⟩
+  exact (unit_order hm n).1.trans (Nat.le_mul_of_pos_left _ hm)
+
+/-- Splitting a digit j into j unit digits gives coordinatewise upper bounds. -/
+lemma split_digit (hm : 0 < m) (i j : ℕ) (hj : 0 < j) :
+    j*(units m i).1 + m*(units m i).2 ≤ (units m (i+j)).1 ∧
+    m*(units m i).1 ≤ (units m (i+j)).2 := by
+  induction j, hj using Nat.le_induction with
+  | base => simp [units]
+  | succ j hj ih =>
+    rw [← Nat.add_assoc,units,Nat.succ_mul]
+    obtain ⟨ha,hb⟩ := ih
+    have hc := (Nat.le_mul_of_pos_left (units m i).1 hm).trans hb
+    have hd := Nat.le_mul_of_pos_left (units m (i+j)).2 hm
+    have he := Nat.le_mul_of_pos_left (units m i).1 hj
+    exact ⟨by omega, Nat.mul_le_mul_left m (by omega)⟩
+
+lemma unit_digit (hp : p.Prime) (hq : q=p^e) {r : ℕ} (h : den q r < p) :
+    den q r = 1 ∧ r / q = num q r := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hd : den q r = 1 := by
+    obtain ⟨i,_,hi⟩ := (Nat.dvd_prime_pow hp).mp (show den q r ∣ p^e from hq ▸ den_dvd q r)
+    cases i with
+    | zero => simpa using hi
+    | succ i =>
+      have hv : p ∣ den q r := by rw [hi,pow_succ]; exact dvd_mul_left _ _
+      exact (not_le.mpr h (Nat.le_of_dvd (den_pos hq0 r) hv)).elim
+  have hx := num_den q r
+  rw [hd,mul_one] at hx
+  exact ⟨hd,by conv_lhs => rw [← hx,Nat.mul_div_cancel_left _ hq0]⟩
+
+def budget (q : ℕ) (rs : List ℕ) := (totals rs).1 / q + (totals rs).2 / q
+
+lemma budget_cons (q r : ℕ) (rs : List ℕ) :
+    budget q rs + r/q ≤ budget q (r::rs) := by
+  have h : (totals rs).2 / q + r / q ≤ ((totals rs).2 + r) / q := Nat.div_add_div_le_add_div
+  simp only [budget,totals_cons]
+  omega
+
+lemma unit_col (hp : p.Prime) (hq : q=p^e) (hm : 0 < m) (rs : List ℕ)
+    (pos : ∀ r ∈ rs, 0 < r) :
+    let v := col (proj q p m) rs (1,1)
+    v.1 ≤ ((units m (budget q rs)).1:ℤ) ∧ v.2 ≤ ((units m (budget q rs)).2:ℤ) := by
+  induction rs with
+  | nil => simp [budget,totals,units,col]
+  | cons r rs ih =>
+    let v := col (proj q p m) rs (1,1)
+    let i := budget q rs
+    have h := ih (fun x hx => pos x (List.mem_cons_of_mem _ hx))
+    change v.1 ≤ ((units m i).1:ℤ) ∧ v.2 ≤ ((units m i).2:ℤ) at h
+    change (act (proj q p m r) v).1 ≤ _ ∧ (act (proj q p m r) v).2 ≤ _
+    by_cases hd : den q r < p
+    · obtain ⟨hd',eq⟩ := unit_digit hp hq hd
+      have hr := num_pos (pos r (by simp)) q
+      have b := budget_cons q r rs
+      rw [eq] at b
+      have bound := unit_mono hm b
+      obtain ⟨hs,ht⟩ := split_digit hm i _ hr
+      have hs' := hs.trans bound.1
+      have ht' := ht.trans bound.2
+      simp only [proj,hd',ite_eq_left hp.one_lt,norm,Nat.cast_one,one_mul,act]
+      exact ⟨(add_le_add (mul_le_mul_of_nonneg_left h.1 (Int.natCast_nonneg (num q r)))
+          (mul_le_mul_of_nonneg_left h.2 (Int.natCast_nonneg m))).trans (by exact_mod_cast hs'),
+        (mul_le_mul_of_nonneg_left h.1 (Int.natCast_nonneg m)).trans (by exact_mod_cast ht')⟩
+    · have b : i ≤ budget q (r::rs) := (Nat.le_add_right _ _).trans (budget_cons q r rs)
+      have bound := unit_mono hm b
+      simp only [proj,ite_eq_right hd,act,one_mul,zero_mul,add_zero]
+      exact ⟨h.1.trans (by exact_mod_cast bound.1),Nat.cast_nonneg _⟩
+
+lemma all_units (hp : p.Prime) (hq : q=p^e) (hm : 0 < m) (rs : List ℕ)
+    (pos : ∀ r ∈ rs, 0 < r) (hi : ∀ r ∈ rs, den q r < p) :
+    (rs.map (num q)).prod ≤ (units m (budget q rs)).1 := by
+  induction rs with
+  | nil => simp [budget,totals,units]
+  | cons r rs ih =>
+    have h := ih (fun x hx => pos x (List.mem_cons_of_mem _ hx))
+                 (fun x hx => hi x (List.mem_cons_of_mem _ hx))
+    have eq := (unit_digit hp hq (hi r (by simp))).2
+    have hb := budget_cons q r rs
+    rw [eq] at hb
+    have hr := num_pos (pos r (by simp)) q
+    have hu := split_digit hm (budget q rs) _ hr
+    rw [List.map_cons,List.prod_cons]
+    exact (Nat.mul_le_mul_left _ h).trans ((Nat.le_add_right _ _).trans
+      (hu.1.trans (unit_mono hm hb).1))
+
+lemma cap_projection (hp : p.Prime) (hq : q=p^e) (hm : 0 < m) (rs : List ℕ)
+    (pos : ∀ r ∈ rs, 0 < r) (small : (totals rs).1 < m*q ∧ (totals rs).2 < m*q)
+    (hit : ∃ r ∈ rs, p ≤ den q r)
+    (div : (p:ℤ) ∣ dot (1,-1) (col (proj q p m) rs (1,1))) :
+    p ≤ (units m (2*(m-1))).1 := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hb : budget q rs ≤ 2*(m-1) := by
+    have h1 := (Nat.div_lt_iff_lt_mul hq0).mpr small.1
+    have h2 := (Nat.div_lt_iff_lt_mul hq0).mpr small.2
+    unfold budget
+    omega
+  let v := col (proj q p m) rs (1,1)
+  let C : ℤ := (units m (2*(m-1))).1
+  obtain ⟨hx,hy,_,_,hw⟩ := proj_bounds hq0 hm p rs pos small
+  change 0 < v.1 at hx
+  change 0 ≤ v.2 at hy
+  obtain ⟨u1,u2⟩ := unit_col hp hq hm rs pos
+  have hu := unit_mono hm hb
+  have hx' : v.1 ≤ C := u1.trans (by unfold C; exact_mod_cast hu.1)
+  have hy' : v.2 ≤ C := u2.trans (by unfold C; exact_mod_cast hu.2.trans (unit_order hm _).1)
+  have hne : v.1 ≠ v.2 := by
+    intro he
+    have h1 : ((totals rs).1:ℤ) < (m:ℤ)*q := by exact_mod_cast small.1
+    have h2 : ((totals rs).2:ℤ) < (m:ℤ)*q := by exact_mod_cast small.2
+    have hn : narrow q m (totals rs) v := hw hit
+    unfold narrow at hn
+    rw [← he] at hn
+    rcases hn with h|h
+    · exact (not_lt.mpr h) (mul_lt_mul_of_pos_right h1 hx)
+    · exact (not_lt.mpr h) (mul_lt_mul_of_pos_right h2 hx)
+  change (p:ℤ) ∣ dot (1,-1) v at div
+  simp only [dot,one_mul,neg_one_mul,← sub_eq_add_neg] at div
+  suffices (p:ℤ) ≤ C by unfold C at this; exact_mod_cast this
+  rcases lt_or_gt_of_ne hne with h|h
+  · have hn := Int.le_of_dvd (show 0 < v.2-v.1 by omega) (show (p:ℤ) ∣ v.2-v.1 by
+      rw [← neg_sub, dvd_neg]; exact div)
+    omega
+  · have hn := Int.le_of_dvd (sub_pos.mpr h) div
+    omega
+
+theorem unit_bound (hp : p.Prime) (hq : q=p^e) (he : 0 < e)
+    (hm : 0 < m) (hT : 0 < T)
+    (ht : (T:ℤ) ≡ m [ZMOD q] ∨ (T:ℤ) ≡ -(m:ℤ) [ZMOD q])
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (small : (totals rs).1 < m*q ∧ (totals rs).2 < m*q)
+    (ret : rs.foldr (fun (r : ℕ) (z : ℚ) => z⁻¹+r/(q*T:ℕ)) 1 = 1) :
+    min p T ≤ (units m (2*(m-1))).1 := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hpd : p ∣ q := by rw [hq]; exact dvd_pow_self p he.ne'
+  by_cases hit : ∃ r ∈ rs, p ≤ den q r
+  · apply (min_le_left _ _).trans
+    have hdiv : (p:ℤ) ∣ (q:ℤ) := by exact_mod_cast hpd
+    rcases ht with ht|ht
+    · exact cap_projection hp hq hm rs pos small hit
+        (reduce_difference hp hq hpd (ht.of_dvd hdiv) hT rs pos ret)
+    · have hd := reduce_difference hp hq hpd (ht.of_dvd hdiv) hT rs pos ret
+      rw [neg_difference] at hd
+      have hsmall : (totals rs.reverse).1 < m*q ∧ (totals rs.reverse).2 < m*q := by
+        rw [totals_reverse]
+        split
+        · exact small.symm
+        · exact small
+      exact cap_projection hp hq hm rs.reverse (by simpa using pos) hsmall (by simpa using hit) hd
+  · push Not at hit
+    have hu : 0 < (rs.map (num q)).prod := by
+      apply List.prod_pos
+      intro i hi
+      obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hi
+      exact num_pos (pos j hj) _
+    have hb : budget q rs ≤ 2*(m-1) := by
+      have h1 := (Nat.div_lt_iff_lt_mul hq0).mpr small.1
+      have h2 := (Nat.div_lt_iff_lt_mul hq0).mpr small.2
+      unfold budget
+      omega
+    exact (min_le_right _ _).trans ((Nat.le_of_dvd hu
+      (numerator_product hq0 hT rs pos ne ret)).trans
+        ((all_units hp hq hm rs pos hit).trans (unit_mono hm hb).1))
+
+
+theorem pronic_unit_bound {b : ℕ} (hb : 0 < b) (hp : p.Prime) (hq : q = p^e)
+    (he : 0 < e) (hm : 2 ≤ m) (form : b = m*q ∨ b+1 = m*q)
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (small : (totals rs).1 < b ∧ (totals rs).2 < b)
+    (ret : rs.foldr (fun (r : ℕ) (z : ℚ) => z⁻¹+r/(b*(b+1):ℕ)) 1 = 1) :
+    p ≤ (units m (2*(m-1))).1 := by
+  have hs : (totals rs).1 < m*q ∧ (totals rs).2 < m*q := by omega
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hpq : p ≤ q := Nat.le_of_dvd hq0 (by rw [hq]; exact dvd_pow_self p he.ne')
+  have hm0 : 0 < m := by omega
+  have hpb : p ≤ b := by nlinarith [show b+1 ≥ m*q by omega]
+  rcases form with hf | hf
+  · have ht : (↑(m*(b+1)):ℤ) ≡ m [ZMOD q] := by
+      rw [Int.modEq_iff_dvd]
+      refine ⟨-((m:ℤ)^2), ?_⟩
+      rw [hf]; push_cast; ring
+    rw [show b*(b+1) = q*(m*(b+1)) by rw [← mul_assoc, mul_comm q, ← hf]] at ret
+    have h := unit_bound hp hq he hm0 (by positivity) (Or.inl ht) rs ne pos hs ret
+    rwa [min_eq_left (show p ≤ m*(b+1) by nlinarith)] at h
+  · have ht : (↑(m*b):ℤ) ≡ -(m:ℤ) [ZMOD q] := by
+      rw [Int.modEq_iff_dvd]
+      refine ⟨-((m:ℤ)^2), ?_⟩
+      have hf' : (b:ℤ)+1 = (m:ℤ)*q := by exact_mod_cast hf
+      push_cast
+      linear_combination -(m:ℤ)*hf'
+    rw [show b*(b+1) = q*(m*b) by rw [hf]; ring] at ret
+    have h := unit_bound hp hq he hm0 (by positivity) (Or.inr ht) rs ne pos hs ret
+    rwa [min_eq_left (show p ≤ m*b by nlinarith)] at h
+
+end Boomerang.Projection
+namespace Boomerang
+open Projection
+
+theorem prime_power_units {b m p e : ℕ}
+    (hb : 0 < b) (hm : 2 ≤ m) (hp : p.Prime) (he : 0 < e)
+    (form : b = m*p^e ∨ b+1 = m*p^e)
+    (large : (units m (2*(m-1))).1 < p) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply exact_of_exclusion hb
+  intro rs ne pos _ h1 h2 _ ret
+  exact (not_le.mpr large) (pronic_unit_bound hb hp rfl he hm form rs ne pos ⟨h1,h2⟩ ret)
+
+end Boomerang
+
+#print Boomerang.Projection.units
+#print Boomerang.Projection.unit_bound
+#print axioms Boomerang.Projection.unit_bound
+#print Boomerang.Projection.pronic_unit_bound
+#print axioms Boomerang.Projection.pronic_unit_bound
+#print Boomerang.prime_power_units
+#print axioms Boomerang.prime_power_units
+
+
+namespace Boomerang.Projection
+
+/-- The integer weighted Young inequality, by consecutive differences. -/
+lemma young_nat (n x y : ℕ) :
+    (n+1)*x^n*y ≤ y^(n+1)+n*x^(n+1) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have ih' : ((n:ℤ)+1)*(x:ℤ)^n*y ≤ (y:ℤ)^(n+1)+(n:ℤ)*x^(n+1) := by
+      exact_mod_cast ih
+    have aux : ((n:ℤ)+1+1)*(x:ℤ)^(n+1)*y ≤
+        (y:ℤ)^(n+1+1)+((n:ℤ)+1)*x^(n+1+1) := by
+      have sq : 0 ≤ ((n:ℤ)+1)*(x:ℤ)^n*((x:ℤ)-y)^2 := by positivity
+      have h := mul_le_mul_of_nonneg_right ih' (Int.natCast_nonneg y)
+      simp only [pow_succ] at h ⊢
+      linear_combination h + sq
+    exact_mod_cast aux
+
+lemma am_step (n a b : ℕ) (hn : 0 < n) :
+    (n+1)^(n+1)*a*b^n ≤ n^n*(a+b)^(n+1) := by
+  have hy := young_nat n ((n+1)*b) (n*(a+b))
+  simp only [mul_pow,pow_succ] at hy
+  apply le_of_mul_le_mul_left _ hn
+  rw [pow_succ,pow_succ (a+b)]
+  linear_combination hy
+
+lemma am_list (rs : List ℕ) : rs.length^rs.length*rs.prod ≤ rs.sum^rs.length := by
+  induction rs with
+  | nil => simp
+  | cons a rs ih =>
+    by_cases h : rs.length=0
+    · have ht := List.length_eq_zero_iff.mp h
+      simp [ht]
+    simp only [List.length_cons,List.prod_cons,List.sum_cons]
+    apply le_of_mul_le_mul_left _ (show 0 < rs.length^rs.length by positivity)
+    calc
+      _ = (rs.length+1)^(rs.length+1)*a*(rs.length^rs.length*rs.prod) := by ring
+      _ ≤ (rs.length+1)^(rs.length+1)*a*rs.sum^rs.length := Nat.mul_le_mul_left _ ih
+      _ ≤ _ := am_step _ _ _ (Nat.pos_of_ne_zero h)
+
+lemma split_totals (rs : List ℕ) :
+    ∃ u v : List ℕ, u.length = (rs.length+1)/2 ∧ v.length = rs.length/2 ∧
+       u.sum = (totals rs).1 ∧ v.sum = (totals rs).2 ∧ rs.prod = u.prod*v.prod := by
+  induction rs with
+  | nil => exact ⟨[],[],by simp [totals]⟩
+  | cons a rs ih =>
+    obtain ⟨u,v,hu,hv,hs,ht,hp⟩ := ih
+    refine ⟨a::v,u,by simp; omega,by simp; omega,?_,?_,?_⟩
+    · simp [ht,add_comm]
+    · simpa using hs
+    · rw [List.prod_cons,hp,List.prod_cons]
+      ring
+
+def parityFactor (k : ℕ) :=
+  ((k+1)/2)^((k+1)/2)*(k/2)^(k/2)
+
+lemma parity_product (rs : List ℕ) (bal : (totals rs).1=(totals rs).2) :
+    parityFactor rs.length * rs.prod ≤ (totals rs).1^rs.length := by
+  obtain ⟨u,v,hu,hv,hs,ht,hp⟩ := split_totals rs
+  have hb : v.sum = (totals rs).1 := ht.trans bal.symm
+  calc
+    _ = (u.length^u.length*u.prod)*(v.length^v.length*v.prod) := by
+      rw [hu,hv,hp,parityFactor]
+      ring
+    _ ≤ u.sum^u.length*v.sum^v.length := Nat.mul_le_mul (am_list u) (am_list v)
+    _ = _ := by rw [hs,hb,← pow_add,show u.length+v.length=rs.length by omega]
+
+lemma num_prod_identity (q : ℕ) (rs : List ℕ) :
+    q^rs.length*(rs.map (num q)).prod = rs.prod*(rs.map (den q)).prod := by
+  induction rs with
+  | nil => simp
+  | cons a rs ih =>
+    simp only [List.map_cons,List.prod_cons,List.length_cons,pow_succ]
+    calc
+      _ = (q*num q a)*(q^rs.length*(rs.map (num q)).prod) := by ring
+      _ = _ := by rw [num_den,ih]; ring
+
+variable {p q e m T : ℕ}
+
+/-- A cutoff with separate parity means, valid for arbitrary positive length. -/
+theorem parity_cutoff (hp : p.Prime) (hq : q=p^e) (hm : 0 < m) (hT : 0 < T)
+    (ht : (T:ℤ) ≡ m [ZMOD q] ∨ (T:ℤ) ≡ -(m:ℤ) [ZMOD q])
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (bal : (totals rs).1 = (totals rs).2) (small : (totals rs).1 < m*q)
+    (ret : Boomerang.value (q*T) rs = 1)
+    (C : ℕ → ℕ) (mono : Monotone C) (one : 1 ≤ C 0) (H : ℕ) (base : 1 ≤ H)
+    (advance : ∀ i < rs.length-1, ∀ d, d ∣ q → d ≤ (2*m)^i*C i → d*C i ≤ C (i+1))
+    (last : ∀ d, d ∣ q → d ≤ (2*m)^(rs.length-2)*C (rs.length-2) → d ≤ H) :
+    parityFactor rs.length*T < m^rs.length*(H*C (rs.length-1)) := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have small' : (totals rs).1 < m*q ∧ (totals rs).2 < m*q := by omega
+  have bound : ∀ i ∈ rs, den q i ≤ (rs.map (cost q (den q i) m)).prod := by
+    intro i hi
+    exact threshold hp hq hm hT ht rs pos small' ret (den_dvd q i) ⟨i,hi,le_rfl⟩
+  have hb := balanced_caps hp hq hm C mono one H base rs ne bal bound advance last
+  have hn : 0 < (rs.map (num q)).prod := by
+    apply List.prod_pos
+    intro i hi
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hi
+    exact num_pos (pos j hj) _
+  have hd : 0 < (rs.map (den q)).prod := by
+    apply List.prod_pos
+    intro i hi
+    obtain ⟨j,_,rfl⟩ := List.mem_map.mp hi
+    exact den_pos hq0 j
+  have h1 := Nat.le_of_dvd hn (numerator_product hq0 hT rs pos ne ret)
+  have h2 := (parity_product rs bal).trans_lt
+    (Nat.pow_lt_pow_left small (show rs.length ≠ 0 from fun h => ne (List.length_eq_zero_iff.mp h)))
+  apply lt_of_mul_lt_mul_left _ (show 0 ≤ q^rs.length from Nat.zero_le _)
+  calc
+    _ ≤ q^rs.length*(parityFactor rs.length*(rs.map (num q)).prod) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h1)
+    _ = parityFactor rs.length*(q^rs.length*(rs.map (num q)).prod) := by ring
+    _ = parityFactor rs.length*rs.prod*(rs.map (den q)).prod := by
+      rw [num_prod_identity,mul_assoc]
+    _ < (m*q)^rs.length*(rs.map (den q)).prod := Nat.mul_lt_mul_of_pos_right h2 hd
+    _ ≤ (m*q)^rs.length*(H*C (rs.length-1)) := Nat.mul_le_mul_left _ hb
+    _ = _ := by rw [mul_pow]; ring
+
+end Boomerang.Projection
+
+#print Boomerang.Projection.parityFactor
+#print Boomerang.Projection.parity_product
+#print axioms Boomerang.Projection.parity_product
+#print Boomerang.Projection.parity_cutoff
+#print axioms Boomerang.Projection.parity_cutoff
+
+
+
+/-! A prime obstructing the pronic minimum is already visible in one short
+word of high digits, unless there are no lights. -/
+namespace Boomerang.Projection
+variable {q p e m T s : ℕ}
+
+def fits (m : ℕ) (w : List ℕ) : Prop :=
+  w ≠ [] ∧ (∀ j ∈ w, 0 < j) ∧ (totals w).1 < m ∧ (totals w).2 < m
+
+def digitCol (m : ℕ) (w : List ℕ) (v : Vec) : Vec :=
+  col (fun j => (j,m)) w v
+
+def primeFactor (p : ℕ) (z : ℤ) : Prop := z ≠ 0 ∧ (p:ℤ) ∣ z
+
+def passes (m : ℕ) (w : List ℕ) : Prop :=
+  2*m*(totals w).1 ≤ m*m + 2*(pairs w).2 ∧
+  2*m*(totals w).2 ≤ m*m + 2*(pairs w).1
+
+instance (m : ℕ) (w : List ℕ) : Decidable (passes m w) := by
+  unfold passes
+  infer_instance
+
+def edgeOK (q p m : ℕ) (rs : List ℕ) : Prop :=
+  ∀ a b, rs = a ++ b → (∀ r ∈ a, den q r < p) → passes m (a.map (num q))
+
+lemma edge_suffix {a b : List ℕ} (h : edgeOK q p m (a ++ b).reverse) :
+    edgeOK q p m b.reverse := by
+  intro x y hxy high
+  apply h x (y ++ a.reverse) _ high
+  rw [List.reverse_append,hxy,List.append_assoc]
+
+lemma pairs_one (r : ℕ) (rs : List ℕ) :
+    pairs (rs ++ [r]) = if rs.length % 2 = 0 then
+      ((pairs rs).1,(pairs rs).2 + (totals rs).2*r) else
+      ((pairs rs).1 + (totals rs).1*r,(pairs rs).2) := by
+  induction rs with
+  | nil => simp [pairs,totals]
+  | cons i rs ih =>
+    simp only [List.cons_append,pairs,totals_cons,List.length_cons,ih,totals_append_one]
+    split_ifs <;> first | omega | (simp [mul_add,mul_comm,add_comm,add_left_comm,add_assoc])
+
+lemma pairs_rev (rs : List ℕ) :
+    pairs rs.reverse = if rs.length % 2 = 0 then pairs rs else (pairs rs).swap := by
+  induction rs with
+  | nil => rfl
+  | cons r rs ih =>
+    rw [List.reverse_cons,pairs_one,List.length_reverse,ih,totals_reverse,pairs,List.length_cons]
+    split_ifs <;> first | omega | simp [mul_comm]
+
+lemma pairs_prefix (a b : List ℕ) :
+    (totals a).1*(totals (a++b)).2 ≤ (pairs (a++b)).1+(pairs a).2 ∧
+    (totals a).2*(totals (a++b)).1 ≤ (pairs (a++b)).2+(pairs a).1 := by
+  induction a with
+  | nil => simp [totals,pairs]
+  | cons i a ih =>
+    simp only [List.cons_append,totals_cons,pairs]
+    constructor <;> nlinarith [ih.1,ih.2]
+
+lemma high_totals (hp : p.Prime) (hq : q=p^e) (a : List ℕ)
+    (high : ∀ r ∈ a, den q r < p) :
+    totals a = ((totals (a.map (num q))).1*q,(totals (a.map (num q))).2*q) := by
+  induction a with
+  | nil => simp [totals]
+  | cons r a ih =>
+    have h := num_den q r
+    rw [(unit_digit hp hq (high r (by simp))).1,mul_one] at h
+    rw [totals_cons,List.map_cons,totals_cons,ih (fun x hx => high x (by simp [hx]))]
+    rw [add_mul,mul_comm (num q r),h]
+
+lemma high_pairs (hp : p.Prime) (hq : q=p^e) (a : List ℕ)
+    (high : ∀ r ∈ a, den q r < p) :
+    pairs a = ((pairs (a.map (num q))).1*q^2,(pairs (a.map (num q))).2*q^2) := by
+  induction a with
+  | nil => simp [pairs]
+  | cons r a ih =>
+    have h := num_den q r
+    rw [(unit_digit hp hq (high r (by simp))).1,mul_one] at h
+    have ha : ∀ i ∈ a, den q i < p := fun i hi => high i (by simp [hi])
+    rw [pairs,List.map_cons,pairs,ih ha,high_totals hp hq a ha]
+    simp only [Prod.mk.injEq]
+    constructor
+    · conv_lhs => rhs; lhs; rw [← h]
+      ring
+    · trivial
+
+lemma edge_arith {x v A : ℕ} (_hq : 0 < q) (hm : m ≤ q)
+    (hs : s ≤ m*q) (hx : x*q ≤ s) (hc : x*q*s ≤ A+v*q^2)
+    (ha : 4*A < 2*s*s+s) :
+    2*m*x ≤ m*m + 2*v := by
+  have h1 : 4*(x*q)*(m*q) < 2*(m*q)*(m*q)+m*q+4*v*q^2 := by
+    have h3 := Nat.mul_le_mul_right (m*q-s) hx
+    have h4 := Nat.mul_le_mul_right (m*q-s) hs
+    have h5 := Nat.sub_add_cancel hs
+    nlinarith only [hc,ha,hs,h3,h4,congrArg (fun t => x*q*t) h5,
+      congrArg (fun t => s*t) h5,congrArg (fun t => m*q*t) h5]
+  by_contra! hh
+  have h2 := Nat.mul_le_mul_right (2*q^2) (show m*m+2*v+1 ≤ 2*m*x by omega)
+  nlinarith [Nat.mul_le_mul_right q hm]
+
+lemma edge_ok (hp : p.Prime) (hq : q=p^e) (hm : m ≤ q)
+    (rs : List ℕ) (hs : s ≤ m*q)
+    (h1 : (totals rs).1 = s) (h2 : (totals rs).2 = s)
+    (lim : 4*(pairs rs).1 < 2*s*s+s ∧ 4*(pairs rs).2 < 2*s*s+s) :
+    edgeOK q p m rs := by
+  intro a b he high
+  subst rs
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hc := pairs_prefix a b
+  rw [h1,h2,high_totals hp hq a high,high_pairs hp hq a high] at hc
+  have hx : (totals a).1 ≤ s ∧ (totals a).2 ≤ s := by
+    rw [Five.totals_append] at h1 h2
+    split at h1 <;> split at h2 <;> simp only at h1 h2 <;> omega
+  rw [high_totals hp hq a high] at hx
+  exact ⟨edge_arith hq0 hm hs hx.1 hc.1 lim.1,edge_arith hq0 hm hs hx.2 hc.2 lim.2⟩
+
+lemma both_edges (hp : p.Prime) (hq : q=p^e) (hm : m ≤ q)
+    (rs : List ℕ) (hs : s ≤ m*q)
+    (h1 : (totals rs).1 = s) (h2 : (totals rs).2 = s)
+    (lim : 4*(pairs rs).1 < 2*s*s+s ∧ 4*(pairs rs).2 < 2*s*s+s) :
+    edgeOK q p m rs ∧ edgeOK q p m rs.reverse := by
+  refine ⟨edge_ok hp hq hm rs hs h1 h2 lim,edge_ok hp hq hm rs.reverse hs ?_ ?_ ?_⟩
+  · rw [totals_reverse]
+    split <;> simp [h1,h2]
+  · rw [totals_reverse]
+    split <;> simp [h1,h2]
+  · rw [pairs_rev]
+    split
+    · exact lim
+    · exact lim.symm
+
+def blockPrime (p m : ℕ) : Prop :=
+  ∃ w, fits m w ∧
+    (primeFactor p (digitCol m w (1,0)).1 ∨
+     (passes m w ∧ primeFactor p ((digitCol m w (1,0)).1 - (digitCol m w (1,0)).2)) ∨
+     (passes m w.reverse ∧ primeFactor p (digitCol m w (1,1)).1))
+
+lemma light_split (q p : ℕ) (rs : List ℕ) (hit : ∃ r ∈ rs, p ≤ den q r) :
+    ∃ a i b, rs = a ++ i :: b ∧ (∀ r ∈ a, den q r < p) ∧ p ≤ den q i := by
+  induction rs with
+  | nil => simp at hit
+  | cons i rs ih =>
+    by_cases hi : p ≤ den q i
+    · exact ⟨[],i,rs,rfl,by simp,hi⟩
+    obtain ⟨r,hr,h⟩ := hit
+    have hr' : r ∈ rs := (List.mem_cons.mp hr).resolve_left (by rintro rfl; contradiction)
+    obtain ⟨a,j,b,h1,h2,h3⟩ := ih ⟨r,hr',h⟩
+    exact ⟨i::a,j,b,by simp [h1],by simpa [lt_of_not_ge hi] using h2,h3⟩
+
+lemma high_fits (hp : p.Prime) (hq : q=p^e) (a : List ℕ)
+    (ne : a ≠ []) (pos : ∀ r ∈ a, 0 < r) (high : ∀ r ∈ a, den q r < p)
+    (small : (totals a).1 < m*q ∧ (totals a).2 < m*q) : fits m (a.map (num q)) := by
+  rw [high_totals hp hq a high] at small
+  refine ⟨by simpa using ne,?_,lt_of_mul_lt_mul_right small.1 (Nat.zero_le _),
+    lt_of_mul_lt_mul_right small.2 (Nat.zero_le _)⟩
+  intro j hj
+  obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hj
+  exact num_pos (pos r hr) _
+
+lemma high_col (hp : p.Prime) (hq : q=p^e) (m : ℕ) (a : List ℕ)
+    (high : ∀ r ∈ a, den q r < p) (v : Vec) :
+    col (proj q p m) a v = digitCol m (a.map (num q)) v := by
+  induction a with
+  | nil => rfl
+  | cons r a ih =>
+    have h := high r (by simp)
+    change act (proj q p m r) (col _ a v) = act ((num q r:ℤ),m) (digitCol m (a.map (num q)) v)
+    rw [ih (fun x hx => high x (by simp [hx]))]
+    simp [proj,norm,(unit_digit hp hq h).1,hp.one_lt]
+
+lemma col_scale (f : ℕ → Vec) (a : List ℕ) (t : ℤ) :
+    col f a (t,0) = (t*(col f a (1,0)).1,t*(col f a (1,0)).2) := by
+  induction a with
+  | nil => simp [col]
+  | cons r a ih =>
+    change act (f r) (col f a (t,0)) =
+      (t*(act (f r) (col f a (1,0))).1,t*(act (f r) (col f a (1,0))).2)
+    rw [ih]
+    simp only [act,Prod.mk.injEq]
+    constructor <;> ring
+
+def blockScore (left : Bool) (v : Vec) := if left then v.1-v.2 else v.1
+
+lemma light_factor (m : ℕ) (a : List ℕ) (i : ℕ) (b : List ℕ)
+    (hi : p ≤ den q i) (left : Bool) :
+    blockScore left (col (proj q p m) (a ++ i :: b) (1,1)) =
+    blockScore left (col (proj q p m) a (1,0)) * (col (proj q p m) b (1,1)).1 := by
+  let f := proj q p m
+  have he : f i = (1,0) := by simp [f,proj,not_lt.mpr hi]
+  rw [Five.col_append]
+  change blockScore left (col f a (act (f i) (col f b (1,1)))) = _
+  rw [he]
+  simp only [act,one_mul,zero_mul,add_zero]
+  rw [col_scale]
+  cases left <;> simp [blockScore,f] <;> ring
+
+lemma factor_not_one (hp : p.Prime) (h : primeFactor p 1) : False := by
+  have h1 : p ∣ (1:ℕ) := by exact_mod_cast h.2
+  exact hp.not_dvd_one h1
+
+lemma extract_block (hp : p.Prime) (hq : q=p^e) (rs : List ℕ)
+    (pos : ∀ r ∈ rs, 0 < r)
+    (small : (totals rs).1 < m*q ∧ (totals rs).2 < m*q)
+    (left : Bool) (hit : left = true → ∃ r ∈ rs, p ≤ den q r)
+    (hL : left = true → edgeOK q p m rs) (hR : edgeOK q p m rs.reverse)
+    (div : primeFactor p (blockScore left (col (proj q p m) rs (1,1)))) :
+    blockPrime p m := by
+  by_cases hl : ∃ r ∈ rs, p ≤ den q r
+  · obtain ⟨a,i,b,rfl,ha,hi⟩ := light_split q p rs hl
+    rw [light_factor m a i b hi] at div
+    rw [Five.totals_append,totals_cons] at small
+    obtain ⟨hne,hd⟩ := div
+    rcases ((Nat.prime_iff_prime_int.mp hp).dvd_or_dvd hd) with h|h
+    · have hf : primeFactor p (blockScore left (col (proj q p m) a (1,0))) :=
+        ⟨left_ne_zero_of_mul hne,h⟩
+      have hne' : a ≠ [] := by
+        rintro rfl
+        apply factor_not_one hp
+        simpa [col,blockScore] using hf
+      have hs : (totals a).1 < m*q ∧ (totals a).2 < m*q := by
+        split at small <;> simp only at small <;> omega
+      refine ⟨a.map (num q),high_fits hp hq a hne'
+        (fun r hr => pos r (by simp [hr])) ha hs,?_⟩
+      rw [high_col hp hq m a ha] at hf
+      cases left
+      · exact Or.inl hf
+      · exact Or.inr (Or.inl ⟨hL rfl a (i::b) rfl ha,hf⟩)
+    · have hs : (totals b).1 < m*q ∧ (totals b).2 < m*q := by
+        split at small <;> simp only at small <;> omega
+      have hB : edgeOK q p m b.reverse := by
+        apply edge_suffix (a := a ++ [i])
+        simpa using hR
+      exact extract_block hp hq b (fun r hr => pos r (by simp [hr])) hs false (by simp)
+        (by simp) hB ⟨right_ne_zero_of_mul hne,h⟩
+  · have hleft : left = false := by
+      cases left
+      · rfl
+      · exact (hl (hit rfl)).elim
+    have hf : primeFactor p (col (proj q p m) rs (1,1)).1 := by
+      simpa [blockScore,hleft] using div
+    have hne : rs ≠ [] := by
+      rintro rfl
+      exact factor_not_one hp hf
+    push Not at hl
+    rw [high_col hp hq m rs hl] at hf
+    have pass := hR rs.reverse [] (by simp) (by simpa using hl)
+    rw [List.map_reverse] at pass
+    exact ⟨_,high_fits hp hq rs hne pos hl small,Or.inr (Or.inr ⟨pass,hf⟩)⟩
+termination_by rs.length
+decreasing_by
+  subst_vars
+  simp_all only [List.length_append,List.length_cons]
+  omega
+
+end Boomerang.Projection
+
+namespace Boomerang.Projection
+variable {q p e m T s : ℕ}
+
+lemma factor_projection (hp : p.Prime) (hq : q=p^e) (hm : 0 < m)
+    (rs : List ℕ) (pos : ∀ r ∈ rs, 0 < r)
+    (small : (totals rs).1 < m*q ∧ (totals rs).2 < m*q)
+    (hit : ∃ r ∈ rs, p ≤ den q r)
+    (edges : edgeOK q p m rs ∧ edgeOK q p m rs.reverse)
+    (div : (p:ℤ) ∣ dot (1,-1) (col (proj q p m) rs (1,1))) :
+    blockPrime p m := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  let v := col (proj q p m) rs (1,1)
+  obtain ⟨hx,_,_,_,hw⟩ := proj_bounds hq0 hm p rs pos small
+  change 0 < v.1 at hx
+  have hne : v.1 ≠ v.2 := by
+    intro he
+    have h1 : ((totals rs).1:ℤ) < (m:ℤ)*q := by exact_mod_cast small.1
+    have h2 : ((totals rs).2:ℤ) < (m:ℤ)*q := by exact_mod_cast small.2
+    have hn : narrow q m (totals rs) v := hw hit
+    unfold narrow at hn
+    rw [← he] at hn
+    rcases hn with h|h
+    · exact (not_lt.mpr h) (mul_lt_mul_of_pos_right h1 hx)
+    · exact (not_lt.mpr h) (mul_lt_mul_of_pos_right h2 hx)
+  change (p:ℤ) ∣ dot (1,-1) v at div
+  simp only [dot,one_mul,neg_one_mul,← sub_eq_add_neg] at div
+  exact extract_block hp hq rs pos small true (fun _ => hit) (fun _ => edges.1)
+    edges.2 ⟨sub_ne_zero.mpr hne,div⟩
+
+lemma cube_le_three (j : ℕ) : j^3 ≤ 3^j := by
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    by_cases h : j < 3
+    · interval_cases j <;> decide
+    have hl : (3*(j+1))^3 ≤ (4*j)^3 := Nat.pow_le_pow_left (by omega) _
+    rw [mul_pow,mul_pow] at hl
+    rw [pow_succ 3 j]
+    omega
+
+lemma weight_product (w : List ℕ) : w.prod^3 ≤ 3^w.sum := by
+  induction w with
+  | nil => simp
+  | cons j w ih =>
+    rw [List.prod_cons,List.sum_cons,mul_pow,pow_add]
+    exact Nat.mul_le_mul (cube_le_three j) ih
+
+theorem short_obstruction (hp : p.Prime) (hq : q=p^e) (he : 0 < e)
+    (hm : 0 < m) (hT : 0 < T)
+    (ht : (T:ℤ) ≡ m [ZMOD q] ∨ (T:ℤ) ≡ -(m:ℤ) [ZMOD q])
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (small : (totals rs).1 < m*q ∧ (totals rs).2 < m*q)
+    (edges : edgeOK q p m rs ∧ edgeOK q p m rs.reverse)
+    (ret : rs.foldr (fun (r : ℕ) (z : ℚ) => z⁻¹+r/(q*T:ℕ)) 1 = 1) :
+    blockPrime p m ∨ (∃ w, fits m w ∧ T ∣ w.prod) := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hpd : p ∣ q := by rw [hq]; exact dvd_pow_self p he.ne'
+  by_cases hit : ∃ r ∈ rs, p ≤ den q r
+  · left
+    have hdiv : (p:ℤ) ∣ (q:ℤ) := by exact_mod_cast hpd
+    rcases ht with ht|ht
+    · exact factor_projection hp hq hm rs pos small hit edges
+        (reduce_difference hp hq hpd (ht.of_dvd hdiv) hT rs pos ret)
+    · have hd := reduce_difference hp hq hpd (ht.of_dvd hdiv) hT rs pos ret
+      rw [neg_difference] at hd
+      have hsmall : (totals rs.reverse).1 < m*q ∧ (totals rs.reverse).2 < m*q := by
+        rw [totals_reverse]
+        split
+        · exact small.symm
+        · exact small
+      exact factor_projection hp hq hm rs.reverse (by simpa using pos) hsmall
+        (by simpa using hit) ⟨edges.2, by simpa using edges.1⟩ hd
+  · push Not at hit
+    exact Or.inr ⟨_,high_fits hp hq rs ne pos hit small,
+      numerator_product hq0 hT rs pos ne ret⟩
+
+lemma fits_cap {w : List ℕ} (hf : fits m w) (hd : T ∣ w.prod) :
+    T^3 ≤ 3^(2*(m-1)) := by
+  obtain ⟨_,h,h1,h2⟩ := hf
+  have hs : w.sum ≤ 2*(m-1) := by rw [← total_sum]; omega
+  exact (Nat.pow_le_pow_left (Nat.le_of_dvd (List.prod_pos h) hd) 3).trans
+    ((weight_product w).trans (Nat.pow_le_pow_right (by decide) hs))
+
+lemma pronic_block {b : ℕ} (hb : 0 < b) (hp : p.Prime) (hq : q = p^e)
+    (he : 0 < e) (hm : 0 < m) (form : b = m*q ∨ b+1 = m*q)
+    (rs : List ℕ) (ne : rs ≠ []) (pos : ∀ r ∈ rs, 0 < r)
+    (small : (totals rs).1 < b ∧ (totals rs).2 < b)
+    (bal : (totals rs).1 = (totals rs).2)
+    (ret : rs.foldr (fun (r : ℕ) (z : ℚ) => z⁻¹+r/(b*(b+1):ℕ)) 1 = 1) :
+    blockPrime p m ∨ (m*(m*p-1))^3 ≤ 3^(2*(m-1)) := by
+  have hs : (totals rs).1 < m*q ∧ (totals rs).2 < m*q := by omega
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hpq : p ≤ q := Nat.le_of_dvd hq0 (by rw [hq]; exact dvd_pow_self p he.ne')
+  by_cases hp' : p < m
+  · left
+    have hf : fits m [p] := by simp [fits,totals,hp',hp.pos,hm]
+    refine ⟨[p],hf,Or.inl ?_⟩
+    simp [primeFactor,digitCol,col,act,hp.ne_zero]
+  have hs0 : 0 < (totals rs).1 := by
+    cases rs with
+    | nil => contradiction
+    | cons r l =>
+      have h := pos r (by simp)
+      rw [totals_cons]
+      omega
+  have hn : (totals rs).1^2+(totals rs).1 < b*(b+1) := by nlinarith [small.1]
+  have lim := pair_bound rs hs0 hn rfl bal.symm ret
+  have edges := both_edges hp hq (by omega : m ≤ q) rs hs.1.le rfl bal.symm lim
+  have hpb := Nat.mul_le_mul_left m hpq
+  rcases form with hf | hf
+  · have ht : (↑(m*(b+1)):ℤ) ≡ m [ZMOD q] := by
+      rw [Int.modEq_iff_dvd]
+      refine ⟨-((m:ℤ)^2), ?_⟩
+      rw [hf]; push_cast; ring
+    rw [show b*(b+1) = q*(m*(b+1)) by rw [← mul_assoc, mul_comm q, ← hf]] at ret
+    rcases short_obstruction hp hq he hm (by positivity) (Or.inl ht) rs ne pos hs edges ret with
+      h|⟨w,hw,hd⟩
+    · exact Or.inl h
+    · exact Or.inr ((Nat.pow_le_pow_left (Nat.mul_le_mul_left m (by omega : m*p-1 ≤ b+1))
+        3).trans (fits_cap hw hd))
+  · have ht : (↑(m*b):ℤ) ≡ -(m:ℤ) [ZMOD q] := by
+      rw [Int.modEq_iff_dvd]
+      refine ⟨-((m:ℤ)^2), ?_⟩
+      have hf' : (b:ℤ)+1 = (m:ℤ)*q := by exact_mod_cast hf
+      push_cast
+      linear_combination -(m:ℤ)*hf'
+    rw [show b*(b+1) = q*(m*b) by rw [hf]; ring] at ret
+    rcases short_obstruction hp hq he hm (by positivity) (Or.inr ht) rs ne pos hs edges ret with
+      h|⟨w,hw,hd⟩
+    · exact Or.inl h
+    · exact Or.inr ((Nat.pow_le_pow_left (Nat.mul_le_mul_left m (by omega : m*p-1 ≤ b))
+        3).trans (fits_cap hw hd))
+
+end Boomerang.Projection
+
+namespace Boomerang
+open Projection
+
+theorem prime_power_blocks {b m p e : ℕ}
+    (hb : 0 < b) (hm : 0 < m) (hp : p.Prime) (he : 0 < e)
+    (form : b = m*p^e ∨ b+1 = m*p^e)
+    (large : 3^(2*(m-1)) < (m*(m*p-1))^3) (clear : ¬ blockPrime p m) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply exact_of_exclusion hb
+  intro rs ne pos bal h1 h2 _ ret
+  exact (not_le.mpr large) ((pronic_block hb hp rfl he hm form rs ne pos ⟨h1,h2⟩ bal ret).resolve_left clear)
+
+end Boomerang
+
+#print Boomerang.Projection.short_obstruction
+#print axioms Boomerang.Projection.short_obstruction
+#print Boomerang.prime_power_blocks
+#print axioms Boomerang.prime_power_blocks
+
+namespace Boomerang.Projection
+
+/-- All positive strings with a length limit and two parity budgets.
+The empty string is included to terminate any partial string. -/
+def strings : ℕ → ℕ → ℕ → List (List ℕ)
+  | 0, _, _ => [[]]
+  | n+1, x, y => [] :: (List.range x).flatMap (fun i =>
+      (strings n y (x-(i+1))).map (fun w => (i+1)::w))
+
+lemma strings_mem {n x y : ℕ} (w : List ℕ) (pos : ∀ i ∈ w, 0 < i) (hs : w.sum ≤ n)
+    (h1 : (totals w).1 ≤ x) (h2 : (totals w).2 ≤ y) : w ∈ strings n x y := by
+  induction n generalizing x y w with
+  | zero =>
+    cases w with
+    | nil => simp [strings]
+    | cons j w =>
+      have h := pos j (by simp)
+      rw [List.sum_cons] at hs
+      omega
+  | succ n ih =>
+    cases w with
+    | nil => simp [strings]
+    | cons j w =>
+      have h := pos j (by simp)
+      rw [List.sum_cons] at hs
+      rw [totals_cons] at h1 h2
+      simp only at h1 h2
+      apply List.mem_cons_of_mem
+      apply List.mem_flatMap.mpr
+      refine ⟨j-1,List.mem_range.mpr (by omega),List.mem_map.mpr ⟨w,?_,by simp [Nat.sub_add_cancel h]⟩⟩
+      exact ih w (fun i hi => pos i (by simp [hi])) (by omega) h2 (by omega)
+
+def blockValue (m : ℕ) (w : List ℕ) : ℕ :=
+  let v := digitCol m w (1,0)
+  v.1.natAbs * (if passes m w then (v.1-v.2).natAbs else 1) *
+    (if passes m w.reverse then (digitCol m w (1,1)).1.natAbs else 1)
+
+def blockProduct (m : ℕ) : ℕ :=
+  ((strings (2*(m-1)) (m-1) (m-1)).map (blockValue m)).prod
+
+lemma divides_entries {x : ℕ} {l : List ℕ} (h : x ∈ l) : x ∣ l.prod := by
+  induction l with
+  | nil => simp at h
+  | cons y l ih =>
+    rw [List.prod_cons]
+    rcases List.mem_cons.mp h with rfl|h
+    · exact dvd_mul_right _ _
+    · exact dvd_mul_of_dvd_right (ih h) _
+
+lemma block_dvd {p m : ℕ} (h : blockPrime p m) : p ∣ blockProduct m := by
+  obtain ⟨w,⟨_,pos,h1,h2⟩,div⟩ := h
+  have hs : w.sum ≤ 2*(m-1) := by rw [← total_sum]; omega
+  have mem := strings_mem (x:=m-1) (y:=m-1) w pos hs (by omega) (by omega)
+  have dv : blockValue m w ∣ blockProduct m := divides_entries (List.mem_map.mpr ⟨w,mem,rfl⟩)
+  apply dvd_trans _ dv
+  have aux {z : ℤ} (hz : primeFactor p z) : p ∣ z.natAbs := by
+    have h' := Int.natAbs_dvd_natAbs.mpr hz.2
+    simpa using h'
+  unfold blockValue
+  dsimp only
+  rcases div with h|⟨h1,h⟩|⟨h1,h⟩
+  · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (aux h) _) _
+  · rw [ite_eq_left h1]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (aux h) _) _
+  · rw [ite_eq_left h1]
+    exact dvd_mul_of_dvd_right (aux h) _
+
+end Boomerang.Projection
+
+namespace Boomerang
+open Projection
+
+theorem prime_power_product {b m p e : ℕ}
+    (hb : 0 < b) (hm : 0 < m) (hp : p.Prime) (he : 0 < e)
+    (form : b = m*p^e ∨ b+1 = m*p^e)
+    (large : 3^(2*(m-1)) < (m*(m*p-1))^3) (clear : ¬ p ∣ blockProduct m) :
+    a (b*(b+1)) = 2*(b+1) :=
+  prime_power_blocks hb hm hp he form large (fun h => clear (block_dvd h))
+
+end Boomerang
+
+#print Boomerang.prime_power_product
+#print axioms Boomerang.prime_power_product
+
+namespace Boomerang.Projection
+
+lemma strings_spec {n x y : ℕ} {w : List ℕ} (h : w ∈ strings n x y) :
+    (∀ i ∈ w, 0 < i) ∧ (totals w).1 ≤ x ∧ (totals w).2 ≤ y := by
+  induction n generalizing x y w with
+  | zero => simp [strings] at h; subst w; simp [totals]
+  | succ n ih =>
+    rw [strings,List.mem_cons] at h
+    rcases h with rfl|h
+    · simp [totals]
+    obtain ⟨i,hi,h⟩ := List.mem_flatMap.mp h
+    obtain ⟨v,hv,rfl⟩ := List.mem_map.mp h
+    have hi' := List.mem_range.mp hi
+    obtain ⟨pos,h1,h2⟩ := ih hv
+    rw [totals_cons]
+    refine ⟨?_,by omega,h1⟩
+    intro j hj
+    rcases List.mem_cons.mp hj with rfl|hj
+    · omega
+    · exact pos _ hj
+
+lemma digit_bounds (m : ℕ) (w : List ℕ) (pos : ∀ i ∈ w, 0 < i) :
+    let u := digitCol m w (1,0)
+    let v := digitCol m w (1,1)
+    0 < u.1 ∧ 0 ≤ u.2 ∧ 0 < v.1 ∧ 0 ≤ v.2 ∧ narrow 1 m (totals w) u := by
+  induction w with
+  | nil => simp [digitCol,col,narrow,totals]
+  | cons j w ih =>
+    let u := digitCol m w (1,0)
+    let v := digitCol m w (1,1)
+    have hj := pos j (by simp)
+    obtain ⟨h1,h2,h3,h4,h5⟩ := ih (fun i hi => pos i (by simp [hi]))
+    change 0 < u.1 at h1
+    change 0 ≤ u.2 at h2
+    change 0 < v.1 at h3
+    change 0 ≤ v.2 at h4
+    change narrow 1 m (totals w) u at h5
+    have hstep := step_narrow 1 m j u (totals w) h1 h5
+    simp only [norm,num,den,Nat.gcd_one_right,Nat.div_one,Nat.cast_one,one_mul] at hstep
+    rw [totals_cons]
+    change 0 < (j:ℤ)*u.1 + m*u.2 ∧ 0 ≤ (m:ℤ)*u.1 ∧
+      0 < (j:ℤ)*v.1 + m*v.2 ∧ 0 ≤ (m:ℤ)*v.1 ∧ _
+    exact ⟨by positivity,by positivity,by positivity,by positivity,hstep⟩
+
+theorem blockProduct_pos {m : ℕ} (hm : 0 < m) : 0 < blockProduct m := by
+  apply List.prod_pos
+  intro a ha
+  obtain ⟨w,hw,rfl⟩ := List.mem_map.mp ha
+  obtain ⟨hp,hx,hy⟩ := strings_spec hw
+  let u := digitCol m w (1,0)
+  let v := digitCol m w (1,1)
+  obtain ⟨h1,_,h3,_,hn⟩ := digit_bounds m w hp
+  change 0 < u.1 at h1
+  change 0 < v.1 at h3
+  change narrow 1 m (totals w) u at hn
+  have hne : u.1 ≠ u.2 := by
+    intro he
+    simp only [narrow,Nat.cast_one,mul_one,← he] at hn
+    rcases hn with h|h
+    · exact (not_lt.mpr h) (mul_lt_mul_of_pos_right (by omega) h1)
+    · exact (not_lt.mpr h) (mul_lt_mul_of_pos_right (by omega) h1)
+  change 0 < u.1.natAbs * (if passes m w then (u.1-u.2).natAbs else 1) *
+    (if passes m w.reverse then v.1.natAbs else 1)
+  have h2 := Int.natAbs_pos.mpr (sub_ne_zero.mpr hne)
+  have hu := Int.natAbs_pos.mpr h1.ne'
+  have hv := Int.natAbs_pos.mpr h3.ne'
+  split_ifs <;> positivity
+
+end Boomerang.Projection
+
+#print Boomerang.Projection.blockProduct_pos
+#print axioms Boomerang.Projection.blockProduct_pos
+
+namespace Boomerang
+open Projection
+
+lemma prime_list {p : ℕ} (hp : p.Prime) (l : List ℕ)
+    (allp : ∀ r ∈ l, Nat.Prime r) (hd : p ∣ l.prod) : p ∈ l := by
+  induction l with
+  | nil => exact (hp.not_dvd_one hd).elim
+  | cons r l ih =>
+    rw [List.prod_cons,hp.dvd_mul] at hd
+    rcases hd with h|h
+    · exact List.mem_cons.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (allp r (by simp))).mp h))
+    · exact List.mem_cons_of_mem _ (ih (fun x hx => allp x (by simp [hx])) h)
+
+def basesFour : List ℕ :=
+  [2,3,5,7,11,13,17,19,23,29,31,53,61,97,
+   101,137,173,197,211,269,359,433,1109]
+
+set_option maxHeartbeats 1000000 in
+lemma four_divides : blockProduct 4 ∣ basesFour.prod^60 := by decide +kernel
+
+lemma basesFour_prime : ∀ r ∈ basesFour, Nat.Prime r := by
+  simp only [basesFour,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,forall_const,and_true]
+  norm_num
+
+theorem four_prime_blocks {b p e : ℕ}
+    (hb : 0 < b) (hp : p.Prime) (he : 0 < e)
+    (form : b = 4*p^e ∨ b+1 = 4*p^e) (clear : p ∉ basesFour) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply prime_power_product hb (by decide : 0 < 4) hp he form
+  · have h := hp.two_le
+    exact lt_of_lt_of_le (by decide : 3^(2*(4-1)) < (4*(4*2-1):ℕ)^3)
+      (Nat.pow_le_pow_left (by omega) _)
+  · intro hd
+    exact clear (prime_list hp _ basesFour_prime (hp.dvd_of_dvd_pow (hd.trans four_divides)))
+
+end Boomerang
+
+#print Boomerang.basesFour
+#print Boomerang.four_prime_blocks
+#print axioms Boomerang.four_prime_blocks
+
+namespace Boomerang
+open Projection
+
+def basesThree : List ℕ :=
+  [2,5,7,11,13,17,19,53,109]
+
+set_option maxHeartbeats 1000000 in
+lemma three_divides : blockProduct 3 ∣ basesThree.prod^7 := by decide +kernel
+
+set_option maxHeartbeats 1000000 in
+set_option maxRecDepth 8192 in
+lemma basesThree_prime : ∀ r ∈ basesThree, Nat.Prime r := by
+  simp only [basesThree,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,forall_const,and_true]
+  norm_num
+
+theorem three_prime_blocks {b p e : ℕ}
+    (hb : 0 < b) (hp : p.Prime) (he : 0 < e)
+    (form : b = 3*p^e ∨ b+1 = 3*p^e) (clear : p ∉ basesThree) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply prime_power_product hb (by decide : 0 < 3) hp he form
+  · have h := hp.two_le
+    exact lt_of_lt_of_le (by decide : 3^(2*(3-1)) < (3*(3*2-1):ℕ)^3)
+      (Nat.pow_le_pow_left (by omega) _)
+  · intro hd
+    exact clear (prime_list hp _ basesThree_prime (hp.dvd_of_dvd_pow (hd.trans three_divides)))
+
+end Boomerang
+
+#print Boomerang.basesThree
+#print Boomerang.three_prime_blocks
+#print axioms Boomerang.three_prime_blocks
+
+namespace Boomerang
+open Projection
+
+def basesFive : List ℕ :=
+  [2,3,7,11,13,17,19,23,29,31,37,41,43,47,
+   53,59,61,67,71,73,79,83,89,103,107,109,137,139,
+   149,151,167,181,193,223,239,251,281,293,353,359,367,379,
+   383,397,443,457,617,643,701,727,809,829,881,883,887,929,
+   941,1009,1039,1069,1373,1429,1733,2027,2281,2671,2677,2729,4957,6899,
+   7159,7193,17431,19501,20929,21401,32633,70877]
+
+set_option maxHeartbeats 4000000 in
+lemma five_divides : blockProduct 5 ∣ basesFive.prod^115 := by decide +kernel
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
+lemma basesFive_prime : ∀ r ∈ basesFive, Nat.Prime r := by
+  simp only [basesFive,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,forall_const,and_true]
+  norm_num
+
+theorem five_prime_blocks {b p e : ℕ}
+    (hb : 0 < b) (hp : p.Prime) (he : 0 < e)
+    (form : b = 5*p^e ∨ b+1 = 5*p^e) (clear : p ∉ basesFive) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply prime_power_product hb (by decide : 0 < 5) hp he form
+  · have h := hp.two_le
+    exact lt_of_lt_of_le (by decide : 3^(2*(5-1)) < (5*(5*2-1):ℕ)^3)
+      (Nat.pow_le_pow_left (by omega) _)
+  · intro hd
+    exact clear (prime_list hp _ basesFive_prime (hp.dvd_of_dvd_pow (hd.trans five_divides)))
+
+end Boomerang
+
+#print Boomerang.basesFive
+#print Boomerang.five_prime_blocks
+#print axioms Boomerang.five_prime_blocks
+
+namespace Boomerang
+open Projection
+
+def basesSix : List ℕ :=
+  [2,3,5,7,11,13,17,19,23,29,31,37,41,43,
+   47,53,59,61,67,71,73,79,83,89,97,101,103,107,
+   109,113,127,131,137,139,149,151,157,163,167,173,179,181,
+   191,193,197,199,211,223,229,233,239,241,251,269,271,277,
+   281,283,293,307,311,313,331,349,359,367,373,379,389,397,
+   401,409,419,433,439,443,463,479,487,491,499,521,523,557,
+   569,601,607,613,617,619,631,641,643,673,691,709,739,743,
+   751,757,769,809,811,829,883,911,929,937,947,967,971,991,
+   1049,1051,1063,1069,1093,1117,1123,1153,1229,1307,1321,1327,1381,1399,
+   1433,1487,1607,1697,1879,2053,2129,2267,2273,2281,2309,2339,2381,2633,
+   2707,2719,2749,2833,3067,3203,3307,3319,3767,3769,3823,3929,4001,4019,
+   4201,4229,4397,5261,6037,6043,6163,6257,6299,6379,6661,6709,7013,7207,
+   7237,7307,7349,7673,7867,7877,7901,8377,8753,9817,10711,10909,11131,11149,
+   11353,11483,11587,11867,12451,13009,15031,15107,15679,16421,16993,17827,19141,25621,
+   28463,28657,33347,43777,44641,45557,49363,58537,66109,66137,74021,75583,81457,100931,
+   101917,109357,126011,127207,127877,129169,134587,154681,158371,395749,655021,1912903,11771827]
+
+set_option maxHeartbeats 4000000 in
+lemma six_divides : blockProduct 6 ∣ basesSix.prod^1497 := by decide +kernel
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
+lemma basesSix_prime : ∀ r ∈ basesSix, Nat.Prime r := by
+  simp only [basesSix,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,forall_const,and_true]
+  norm_num
+
+theorem six_prime_blocks {b p e : ℕ}
+    (hb : 0 < b) (hp : p.Prime) (he : 0 < e)
+    (form : b = 6*p^e ∨ b+1 = 6*p^e) (clear : p ∉ basesSix) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply prime_power_product hb (by decide : 0 < 6) hp he form
+  · have h := hp.two_le
+    exact lt_of_lt_of_le (by decide : 3^(2*(6-1)) < (6*(6*2-1):ℕ)^3)
+      (Nat.pow_le_pow_left (by omega) _)
+  · intro hd
+    exact clear (prime_list hp _ basesSix_prime (hp.dvd_of_dvd_pow (hd.trans six_divides)))
+
+end Boomerang
+
+#print Boomerang.basesSix
+#print Boomerang.six_prime_blocks
+#print axioms Boomerang.six_prime_blocks
+
+namespace Boomerang
+open Projection
+
+def basesSeven : List ℕ :=
+  [2,3,5,11,13,17,19,23,29,31,37,41,
+   43,47,53,59,61,67,71,73,79,83,89,97,
+   101,103,107,109,113,127,131,137,139,149,151,157,
+   163,167,173,179,181,191,193,197,199,211,223,227,
+   229,233,239,241,251,257,263,269,271,277,281,283,
+   293,307,311,313,317,331,337,347,349,353,359,367,
+   373,379,383,389,397,401,409,421,431,433,439,443,
+   449,457,461,463,467,479,487,491,499,503,509,521,
+   523,541,557,563,569,571,577,587,593,599,601,607,
+   613,617,619,631,641,643,647,653,659,677,683,691,
+   709,719,727,739,743,751,757,761,769,773,787,797,
+   811,821,823,829,853,857,859,863,877,881,883,887,
+   907,911,937,941,947,967,977,983,991,1009,1013,1019,
+   1021,1031,1033,1049,1063,1069,1087,1091,1103,1109,1117,1153,
+   1163,1171,1181,1187,1201,1217,1231,1237,1249,1279,1289,1291,
+   1297,1303,1307,1319,1361,1373,1423,1427,1429,1433,1439,1447,
+   1451,1453,1459,1471,1483,1489,1493,1499,1523,1531,1543,1549,
+   1553,1559,1567,1571,1579,1583,1609,1613,1619,1621,1627,1657,
+   1663,1667,1723,1733,1747,1759,1783,1823,1831,1847,1861,1871,
+   1873,1877,1913,1949,1951,1973,1979,1987,1993,1997,1999,2017,
+   2027,2029,2039,2069,2083,2113,2141,2161,2207,2221,2237,2243,
+   2273,2281,2287,2311,2333,2347,2357,2371,2377,2437,2459,2473,
+   2549,2557,2579,2591,2593,2617,2621,2647,2677,2699,2711,2741,
+   2749,2753,2797,2801,2803,2843,2851,2857,2861,2879,2897,2903,
+   2917,3001,3011,3041,3049,3079,3083,3109,3119,3163,3167,3169,
+   3187,3209,3217,3221,3251,3271,3299,3301,3307,3319,3331,3347,
+   3391,3413,3449,3457,3467,3469,3499,3511,3517,3527,3583,3593,
+   3631,3691,3727,3739,3769,3803,3821,3877,3923,3943,3967,3989,
+   4001,4007,4013,4027,4057,4079,4099,4133,4177,4217,4229,4241,
+   4261,4289,4339,4391,4397,4451,4463,4513,4591,4663,4673,4691,
+   4751,4799,4817,4861,4931,4973,4999,5021,5099,5147,5197,5227,
+   5281,5347,5351,5387,5413,5419,5503,5507,5519,5557,5563,5641,
+   5647,5653,5737,5813,5821,5843,5857,5897,5927,5953,5987,6121,
+   6263,6323,6329,6343,6359,6607,6637,6719,6763,6947,7027,7043,
+   7159,7219,7237,7321,7459,7487,7499,7507,7541,7549,7591,7621,
+   7699,7703,7829,7841,7901,7993,8011,8093,8101,8209,8237,8293,
+   8389,8419,8443,8447,8501,8537,8669,8731,8753,8863,8887,9007,
+   9187,9277,9283,9371,9391,9403,9533,9547,9601,9643,9679,9689,
+   9803,9949,10159,10177,10181,10247,10253,10289,10303,10321,10333,10457,
+   10651,10663,10709,10789,10853,11047,11069,11149,11197,11213,11257,11351,
+   11923,12007,12119,12163,12251,12277,12343,12373,12433,12503,12517,12569,
+   12659,12697,12899,12919,12959,12967,13001,13003,13099,13183,13259,13297,
+   13339,13499,13597,13627,13691,13721,13781,13789,13913,14149,14411,14431,
+   14503,14563,14759,15149,15259,15349,15443,15551,15641,15643,15647,15749,
+   16139,16339,16631,16651,17033,17389,17419,17573,17623,18043,18311,18731,
+   18947,19259,19381,19427,19753,20143,20509,20773,20879,21017,21383,21673,
+   22079,23057,23741,24593,24979,25073,25127,25243,26141,27367,27479,27631,
+   27767,27779,28703,29191,29383,29401,29611,30059,30091,30197,30203,30509,
+   30637,30869,31181,31189,31489,31649,32479,32491,33311,33967,34127,34301,
+   34369,34421,34603,34849,35569,35593,36493,36541,36643,36791,36809,36919,
+   37309,37907,38677,38707,38953,39607,39829,39847,40063,41627,42379,42407,
+   42437,42979,43579,44879,45613,46147,46567,46633,48049,48857,49999,51419,
+   51517,53437,53681,54269,54833,55249,55333,55667,55849,56437,57751,58109,
+   58913,59243,59273,59453,59879,60331,60527,60659,61723,62483,62581,62873,
+   63761,64763,65183,65789,66301,66763,67801,70001,72431,72461,72673,72679,
+   74531,74597,75161,78737,80071,80221,82721,82787,84229,85021,85223,85817,
+   86183,87869,88813,88993,91813,92227,98737,99089,100649,101113,101287,103687,
+   109589,112799,113023,119297,119921,122693,128351,128477,128749,134291,134857,136399,
+   137251,137399,141769,142547,142697,144031,144701,146953,147151,147449,147547,147949,
+   150197,150323,151499,152249,152843,153247,153319,153443,154501,155593,155689,157051,
+   157519,157649,157951,159899,160903,163643,167449,167543,168143,168253,172097,172433,
+   172541,174893,175897,176081,176951,177347,178249,179897,184043,185089,185893,186187,
+   187189,189997,192391,192949,193043,195497,204359,206069,206551,211061,211433,211777,
+   216451,222317,233141,234587,235541,237011,243643,244313,245321,259033,262433,266351,
+   267299,270191,270461,272399,275963,280681,282599,284807,300851,303119,312043,316243,
+   317227,325537,326099,331099,342733,343237,355139,356299,356449,365611,384751,387449,
+   392477,397051,397549,399403,399601,402299,407149,407287,407879,412099,415577,445633,
+   464311,485167,502301,520747,526511,581797,594953,603521,622351,632251,642151,650017,
+   651853,652447,656951,657049,662149,711749,711839,757201,759503,762241,772001,774601,
+   774797,777001,782297,796801,801701,821999,827389,831799,893281,949889,955781,960121,
+   1057033,1294459,1328317,1425811,1446251,1548881,1625851,1675831,1679833,1680901,1730791,1754801,
+   1903063,1908013,1991863,2026813,2030513,2226613,2377097,2494967,2501501,2575817,2577989,2579051,
+   2650931,2663267,2744051,2771159,2824967,2951617,2991193,3007481,3400469,3828449,3901369,4193377,
+   4474153,4490977,5020711,6784523,6813629,7032709,7187683,7305871,7492153,7644551,7734703,7774601,
+   7899253,8119651,8229901,8244503,8274401,8649349,8788607,9078313,9109553,10441957,11730029,13195817,
+   14208367,16599533,17324807,17350633,18046957,19473151,19484951,31960399,32692999,39087551,39582551,40048049,
+   40175351,48098669,94980407,104578937,113795447,124204049,126703433,380882917,423112799]
+
+set_option maxHeartbeats 12000000 in
+lemma seven_divides : blockProduct 7 ∣ basesSeven.prod^1518 := by decide +kernel
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 8192 in
+lemma basesSeven_prime : ∀ r ∈ basesSeven, Nat.Prime r := by
+  simp only [basesSeven,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,forall_const,and_true]
+  norm_num
+
+theorem seven_prime_blocks {b p e : ℕ}
+    (hb : 0 < b) (hp : p.Prime) (he : 0 < e)
+    (form : b = 7*p^e ∨ b+1 = 7*p^e) (clear : p ∉ basesSeven) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply prime_power_product hb (by decide : 0 < 7) hp he form
+  · have h := hp.two_le
+    exact lt_of_lt_of_le (by decide : 3^(2*(7-1)) < (7*(7*2-1):ℕ)^3)
+      (Nat.pow_le_pow_left (by omega) _)
+  · intro hd
+    exact clear (prime_list hp _ basesSeven_prime (hp.dvd_of_dvd_pow (hd.trans seven_divides)))
+
+end Boomerang
+
+#print Boomerang.basesSeven
+#print Boomerang.seven_prime_blocks
+#print axioms Boomerang.seven_prime_blocks
+
+/-! A length-sensitive version of the projection bound. -/
+namespace Boomerang.Projection
+variable {m n d p : ℕ}
+
+lemma digit_surcharge {a x : ℕ} (h : m*x ≤ a) (k : ℕ) :
+    m^k * (a+k*x) ≤ (m+1)^k * a := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hs : m*(a+(k+1)*x) ≤ (m+1)*(a+k*x) := by nlinarith
+    rw [pow_succ,pow_succ,mul_assoc,mul_assoc]
+    refine (Nat.mul_le_mul_left _ hs).trans ?_
+    rw [mul_left_comm,mul_left_comm ((m+1)^k)]
+    exact Nat.mul_le_mul_left _ ih
+
+lemma padded_step (hm : 0 < m) {i c : ℕ} (hc : 0 < c) (k : ℕ) :
+    m^k * ((c+k)*(units m i).1 + m*(units m i).2) ≤
+      (m+1)^k * (units m (i+c)).1 ∧
+    m^k * (m*(units m i).1) ≤ (m+1)^k * (units m (i+c)).2 := by
+  obtain ⟨h1,h2⟩ := split_digit hm i c hc
+  constructor
+  · have ht := digit_surcharge (h2.trans (unit_order hm _).1) k
+    refine le_trans (Nat.mul_le_mul_left _ ?_) ht
+    nlinarith only [h1]
+  · exact Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) _) h2
+
+lemma scale_pair {j : ℕ} {x y : ℤ} {a b c : ℕ} {k : ℕ}
+    (hx : (m:ℤ)^d*x ≤ ((m:ℤ)+1)^d*a)
+    (hy : (m:ℤ)^d*y ≤ ((m:ℤ)+1)^d*b)
+    (h : m^k*(j*a+m*b) ≤ (m+1)^k*c) :
+    (m:ℤ)^(d+k)*((j:ℤ)*x+m*y) ≤ ((m:ℤ)+1)^(d+k)*c := by
+  have h' : (m:ℤ)^k*(j*(a:ℤ)+m*b) ≤ ((m:ℤ)+1)^k*c := by exact_mod_cast h
+  calc
+    _ = (m:ℤ)^k * ((j:ℤ)*((m:ℤ)^d*x)+m*((m:ℤ)^d*y)) := by ring
+    _ ≤ (m:ℤ)^k * ((j:ℤ)*(((m:ℤ)+1)^d*a)+m*(((m:ℤ)+1)^d*b)) :=
+      mul_le_mul_of_nonneg_left (add_le_add
+        (mul_le_mul_of_nonneg_left hx (by positivity))
+        (mul_le_mul_of_nonneg_left hy (by positivity))) (by positivity)
+    _ = ((m:ℤ)+1)^d * ((m:ℤ)^k*(j*(a:ℤ)+m*b)) := by ring
+    _ ≤ ((m:ℤ)+1)^d * (((m:ℤ)+1)^k*c) := mul_le_mul_of_nonneg_left h' (by positivity)
+    _ = _ := by ring
+
+theorem short_column (hm : 0 < m) (w : List ℕ) (pos : ∀ j ∈ w, 0 < j)
+    (hlen : w.length ≤ n) (mass : w.sum ≤ n+d) (z : ℤ) (hz : z ≤ 1) :
+    let v := digitCol m w (1,z)
+    (m:ℤ)^d*v.1 ≤ ((m:ℤ)+1)^d*(units m n).1 ∧
+    (m:ℤ)^d*v.2 ≤ ((m:ℤ)+1)^d*(units m n).2 := by
+  induction w generalizing n d with
+  | nil =>
+    have h := unit_mono hm (Nat.zero_le n)
+    have h1 : (1:ℤ) ≤ (units m n).1 := by exact_mod_cast (show 1 ≤ (units m n).1 from h.1)
+    have h2 : (1:ℤ) ≤ (units m n).2 := by exact_mod_cast (show 1 ≤ (units m n).2 from h.2)
+    have hp : (m:ℤ)^d ≤ ((m:ℤ)+1)^d := pow_le_pow_left₀ (by positivity) (by omega) _
+    exact ⟨mul_le_mul hp h1 (by change (0:ℤ) ≤ 1; decide) (by positivity),
+      (mul_le_mul_of_nonneg_left hz (by positivity)).trans
+        (mul_le_mul hp h2 (by decide) (by positivity))⟩
+  | cons j w ih =>
+    rw [List.length_cons] at hlen
+    rw [List.sum_cons] at mass
+    have hj := pos j (by simp)
+    let k := min d (j-1)
+    let c := j-k
+    let i := n-c
+    let f := d-k
+    have hc : 0 < c := by unfold c k; omega
+    have hn : n=i+c := by unfold i c k; omega
+    have hd : d=f+k := by unfold f k; omega
+    have he : c+k=j := by unfold c k; omega
+    have hl : w.length ≤ i := by
+      have hw : w.length ≤ w.sum := by
+        clear ih
+        have aux : ∀ v : List ℕ, (∀ a ∈ v, 0 < a) → v.length ≤ v.sum := by
+          intro v hv
+          induction v with
+          | nil => simp
+          | cons a v hi =>
+            have hr := hv a (by simp)
+            have hs := hi (fun b hb => hv b (by simp [hb]))
+            rw [List.length_cons,List.sum_cons]
+            omega
+        exact aux w (fun x hx => pos x (by simp [hx]))
+      unfold i c k
+      omega
+    have hmass : w.sum ≤ i+f := by omega
+    have hu := ih (n:=i) (d:=f) (fun x hx => pos x (by simp [hx])) hl hmass
+    have hb := padded_step (i:=i) hm hc k
+    rw [he] at hb
+    let v := digitCol m w (1,z)
+    change (m:ℤ)^d*((j:ℤ)*v.1 + m*v.2) ≤ _ ∧ (m:ℤ)^d*((m:ℤ)*v.1) ≤ _
+    rw [hn,hd]
+    refine ⟨scale_pair hu.1 hu.2 hb.1,?_⟩
+    have h' := scale_pair (j:=0) (k:=k) (c:=(units m (i+c)).2) hu.2 hu.1
+      (by simpa using hb.2)
+    simpa [v] using h'
+
+end Boomerang.Projection
+
+namespace Boomerang.Projection
+variable {m n d p : ℕ}
+
+def resonates (m p : ℕ) (w : List ℕ) : Prop :=
+  primeFactor p (digitCol m w (1,0)).1 ∨
+  (passes m w ∧ primeFactor p ((digitCol m w (1,0)).1 - (digitCol m w (1,0)).2)) ∨
+  (passes m w.reverse ∧ primeFactor p (digitCol m w (1,1)).1)
+
+lemma prime_short (hm : 0 < m) (w : List ℕ) (pos : ∀ j ∈ w, 0 < j)
+    (hlen : w.length ≤ n) (mass : w.sum ≤ n+d) (hd : resonates m p w) :
+    m^d*p ≤ (m+1)^d*(units m n).1 := by
+  let u := digitCol m w (1,0)
+  let v := digitCol m w (1,1)
+  have h0 := short_column hm w pos hlen mass 0 (by decide)
+  have h1 := short_column hm w pos hlen mass 1 (by decide)
+  obtain ⟨hu,hc,hv,_,_⟩ := digit_bounds m w pos
+  change 0 < u.1 at hu
+  change 0 ≤ u.2 at hc
+  change 0 < v.1 at hv
+  let A : ℤ := ((m:ℤ)+1)^d * (units m n).1
+  have ha : (m:ℤ)^d*u.1 ≤ A := h0.1
+  have hb : (m:ℤ)^d*u.2 ≤ A := h0.2.trans
+    (mul_le_mul_of_nonneg_left (by exact_mod_cast (unit_order hm n).1) (by positivity))
+  have ht : (m:ℤ)^d*v.1 ≤ A := h1.1
+  suffices ∃ t : ℤ, 0 < t ∧ (p:ℤ) ∣ t ∧ (m:ℤ)^d*t ≤ A by
+    obtain ⟨t,hh,dv,h⟩ := this
+    have h' := (mul_le_mul_of_nonneg_left (Int.le_of_dvd hh dv)
+      (show 0 ≤ (m:ℤ)^d by positivity)).trans h
+    unfold A at h'
+    exact_mod_cast h'
+  rcases hd with h|⟨_,h⟩|⟨_,h⟩
+  · exact ⟨u.1,hu,h.2,ha⟩
+  · change primeFactor p (u.1-u.2) at h
+    rcases lt_or_gt_of_ne (sub_ne_zero.mp h.1) with hl|hl
+    · refine ⟨u.2-u.1,sub_pos.mpr hl,?_,?_⟩
+      · rw [← neg_sub,dvd_neg]
+        exact h.2
+      · exact (mul_le_mul_of_nonneg_left (by omega : u.2-u.1 ≤ u.2) (by positivity)).trans hb
+    · exact ⟨u.1-u.2,sub_pos.mpr hl,h.2,
+        (mul_le_mul_of_nonneg_left (by omega : u.1-u.2 ≤ u.1) (by positivity)).trans ha⟩
+  · exact ⟨v.1,hv,h.2,ht⟩
+
+theorem long_block (hm : 0 < m) (h : blockPrime p m) (limit : 2*(m-1) = n+d)
+    (large : (m+1)^d*(units m n).1 < m^d*p) :
+    ∃ w : List ℕ, fits m w ∧ resonates m p w ∧ n < w.length := by
+  obtain ⟨w,hf,hd⟩ := h
+  refine ⟨w,hf,hd,?_⟩
+  have ht := total_sum w
+  obtain ⟨_,pos,h1,h2⟩ := hf
+  by_contra! hle
+  exact (not_le.mpr large) (prime_short hm w pos hle (by omega) hd)
+
+lemma full_digits {w : List ℕ} (pos : ∀ j ∈ w, 0 < j) (h : w.sum ≤ w.length) :
+    w = List.replicate w.length 1 := by
+  induction w with
+  | nil => rfl
+  | cons j w ih =>
+    have hj := pos j (by simp)
+    rw [List.sum_cons,List.length_cons] at h
+    have ht := ih (fun x hx => pos x (by simp [hx])) (by omega)
+    have hs : w.sum = w.length := by
+      conv_lhs => rw [ht]
+      simp
+    rw [List.length_cons,List.replicate_succ]
+    exact congrArg₂ List.cons (by omega) ht
+
+lemma ones_even (i : ℕ) :
+    let w := List.replicate (2*i) 1
+    totals w = (i,i) ∧ 2*(pairs w).2 + i = i*i := by
+  induction i with
+  | zero => simp [totals,pairs]
+  | succ i ih =>
+    obtain ⟨h1,h2⟩ := ih
+    rw [show 2*(i+1)=2*i+2 by omega]
+    simp only [List.replicate_succ,totals_cons,pairs,h1]
+    exact ⟨trivial, by nlinarith only [h2]⟩
+
+def centralValue (m : ℕ) : ℤ :=
+  (digitCol m (List.replicate (2*(m-1)) 1) (1,0)).1
+
+theorem sole_long (hm : 3 ≤ m) (h : blockPrime p m)
+    (large : (m+1)*(units m (2*m-3)).1 < m*p) :
+    (p:ℤ) ∣ centralValue m := by
+  obtain ⟨w,hf,hd,hl⟩ := long_block (by omega : 0 < m) h
+    (show 2*(m-1) = (2*m-3)+1 by omega) (by simpa using large)
+  obtain ⟨_,pos,h1,h2⟩ := hf
+  have hs := total_sum w
+  have hfull := full_digits pos (by omega)
+  have hsum : w.sum = w.length := by
+    conv_lhs => rw [hfull]
+    simp
+  rw [show w.length=2*(m-1) by omega] at hfull
+  subst w
+  have hb : ¬passes m (List.replicate (2*(m-1)) 1) := by
+    obtain ⟨ht,hp⟩ := ones_even (m-1)
+    intro pass
+    have hh := pass.1
+    rw [ht] at hh
+    simp only at hh
+    nlinarith [show m-1+1=m by omega]
+  rcases hd with h|⟨h,_⟩|⟨h,_⟩
+  · exact h.2
+  · exact (hb h).elim
+  · rw [List.reverse_replicate] at h
+    exact (hb h).elim
+
+lemma unit_lower (hm : 3 ≤ m) (i : ℕ) : 3^i ≤ (units m i).1 := by
+  induction i with
+  | zero => simp [units]
+  | succ i ih =>
+    have h := (unit_order (by omega : 0 < m) (i+1)).1
+    rw [units] at h ⊢
+    rw [pow_succ, mul_comm]
+    exact (Nat.mul_le_mul hm ih).trans h
+
+lemma large_cube (hm : 3 ≤ m) (large : (m+1)*(units m (2*m-3)).1 < m*p) :
+    3^(2*(m-1)) < (m*(m*p-1))^3 := by
+  have ha : 3^(2*(m-1)) < m*p := by
+    rw [show 2*(m-1)=(2*m-3)+1 by omega,pow_succ,mul_comm]
+    exact lt_of_le_of_lt (Nat.mul_le_mul (by omega) (unit_lower hm _)) large
+  have hb : m*p ≤ m*(m*p-1) := by
+    have hh : 2 ≤ m*p := by
+      have h : 0 < (3:ℕ)^(2*(m-1)) := by positivity
+      omega
+    have hl := Nat.mul_le_mul_right (m*p-1) (show 2 ≤ m by omega)
+    omega
+  exact lt_of_lt_of_le (ha.trans_le hb) (Nat.le_self_pow (by decide) _)
+
+end Boomerang.Projection
+
+namespace Boomerang
+open Projection
+
+theorem prime_power_central {b m p e : ℕ}
+    (hb : 0 < b) (hm : 3 ≤ m) (hp : p.Prime) (he : 0 < e)
+    (form : b = m*p^e ∨ b+1 = m*p^e)
+    (large : (m+1)*(units m (2*m-3)).1 < m*p)
+    (clear : ¬ (p:ℤ) ∣ centralValue m) :
+    a (b*(b+1)) = 2*(b+1) :=
+  prime_power_blocks hb (by omega) hp he form (large_cube hm large) (fun h => clear (sole_long hm h large))
+
+end Boomerang
+
+#print Boomerang.Projection.long_block
+#print axioms Boomerang.Projection.long_block
+#print Boomerang.prime_power_central
+#print axioms Boomerang.prime_power_central
+
+namespace Boomerang.Projection
+
+def allOnes (m i : ℕ) : Vec := digitCol m (List.replicate i 1) (1,0)
+
+lemma allOnes_next (m i : ℕ) :
+    allOnes m (i+1) =
+    ((allOnes m i).1+m*(allOnes m i).2,(m:ℤ)*(allOnes m i).1) := by
+  simp [allOnes,digitCol,col,List.replicate_succ,act]
+
+lemma allOnes_pos (m i : ℕ) : 0 < (allOnes m i).1 ∧ 0 ≤ (allOnes m i).2 := by
+  induction i with
+  | zero => exact ⟨by change (0:ℤ) < 1; decide,le_rfl⟩
+  | succ i ih =>
+    rw [allOnes_next]
+    simp only
+    obtain ⟨h1,h2⟩ := ih
+    exact ⟨by positivity,by positivity⟩
+
+lemma odd_ratio (m i : ℕ) :
+    (m:ℤ)*(allOnes m (2*i+1)).1 ≤ ((i:ℤ)+1)*(allOnes m (2*i+1)).2 := by
+  induction i with
+  | zero => simp [allOnes,digitCol,col,act]
+  | succ i ih =>
+    rw [show 2*(i+1)+1 = 2*i+1+1+1 by omega,allOnes_next,allOnes_next]
+    simp only [Nat.cast_succ]
+    have h := (allOnes_pos m (2*i+1)).1
+    have hh := mul_le_mul_of_nonneg_left ih (show 0 ≤ (m:ℤ)^2 by positivity)
+    linarith only [hh,show 0 ≤ ((i:ℤ)+1)*m*(allOnes m (2*i+1)).1 by positivity]
+
+lemma units_as_column (m i : ℕ) :
+    digitCol m (List.replicate i 1) (1,1) =
+    (((units m i).1:ℤ),((units m i).2:ℤ)) := by
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    rw [List.replicate_succ,units]
+    change act (1,m) (digitCol m (List.replicate i 1) (1,1)) = _
+    rw [ih]
+    simp [act]
+
+lemma units_as_sum (m i : ℕ) :
+    ((units m i).1:ℤ) = (allOnes m i).1 + (allOnes m i).2 := by
+  have h := transpose (fun j => (j,m)) (List.replicate i 1) (1,1) (1,0)
+  rw [List.reverse_replicate] at h
+  change dot (1,0) (digitCol m (List.replicate i 1) (1,1)) =
+    dot (1,1) (allOnes m i) at h
+  rw [units_as_column] at h
+  simpa [dot] using h
+
+theorem central_comparison {m : ℕ} (hm : 3 ≤ m) :
+    ((m:ℤ)+1)*(units m (2*m-3)).1 ≤ 2*centralValue m := by
+  let i := 2*m-3
+  let x := (allOnes m i).1
+  let y := (allOnes m i).2
+  have h1 : 0 < x := (allOnes_pos m i).1
+  have h2 : 0 ≤ y := (allOnes_pos m i).2
+  have h3 : (m:ℤ)*x ≤ (↑(m-2:ℕ)+1)*y := by
+    have h := odd_ratio m (m-2)
+    rw [show 2*(m-2)+1=i by unfold i; omega] at h
+    exact h
+  have hxy : x ≤ y := by
+    have ht : ((m-2:ℕ):ℤ)+1 ≤ m := by omega
+    exact le_of_mul_le_mul_left (h3.trans (mul_le_mul_of_nonneg_right ht h2))
+      (show (0:ℤ) < m by omega)
+  have he : centralValue m = x+m*y := by
+    change (allOnes m (2*(m-1))).1 = _
+    rw [show 2*(m-1)=i+1 by unfold i; omega,allOnes_next]
+  rw [units_as_sum,he]
+  change ((m:ℤ)+1)*(x+y) ≤ 2*(x+m*y)
+  nlinarith [mul_le_mul_of_nonneg_left hxy (show 0 ≤ (m:ℤ)-1 by omega)]
+
+end Boomerang.Projection
+
+namespace Boomerang
+open Projection
+
+theorem prime_power_continuant {b m p e : ℕ}
+    (hb : 0 < b) (hm : 3 ≤ m) (hp : p.Prime) (he : 0 < e)
+    (form : b = m*p^e ∨ b+1 = m*p^e)
+    (large : centralValue m < (p:ℤ)) :
+    a (b*(b+1)) = 2*(b+1) := by
+  have hpos : 0 < centralValue m := (allOnes_pos m (2*(m-1))).1
+  apply prime_power_central hb hm hp he form
+  · have ht := central_comparison hm
+    have h : ((m:ℤ)+1)*(units m (2*m-3)).1 < m*(p:ℤ) := by
+      nlinarith [show (3:ℤ) ≤ m by omega]
+    exact_mod_cast h
+  · intro hd
+    exact (not_le.mpr large) (Int.le_of_dvd hpos hd)
+
+end Boomerang
+
+#print Boomerang.Projection.central_comparison
+#print axioms Boomerang.Projection.central_comparison
+#print Boomerang.prime_power_continuant
+#print axioms Boomerang.prime_power_continuant
+
+/-! Only a linear number of projected strings above the second cutoff. -/
+namespace Boomerang.Projection
+variable {m p : ℕ}
+
+def singleTwo (k i : ℕ) : List ℕ :=
+  List.replicate i 1 ++ 2 :: List.replicate (k-1-i) 1
+
+def nearWords (m : ℕ) : List (List ℕ) :=
+  let n := 2*m-3
+  List.replicate (n+1) 1 :: List.replicate n 1 ::
+    (List.range n).map (singleTwo n)
+
+def nearProduct (m : ℕ) : ℕ :=
+  ((nearWords m).map (fun w =>
+    if (totals w).1 < m ∧ (totals w).2 < m then blockValue m w else 1)).prod
+
+lemma pos_length (w : List ℕ) (pos : ∀ j ∈ w, 0 < j) : w.length ≤ w.sum := by
+  induction w with
+  | nil => simp
+  | cons j w ih =>
+    have h := pos j (by simp)
+    have ht := ih (fun i hi => pos i (by simp [hi]))
+    rw [List.length_cons,List.sum_cons]
+    omega
+
+lemma one_extra (w : List ℕ) (pos : ∀ j ∈ w, 0 < j) (hs : w.sum = w.length + 1) :
+    ∃ i < w.length, w = singleTwo w.length i := by
+  induction w with
+  | nil => simp at hs
+  | cons j w ih =>
+    have hj := pos j (by simp)
+    have ht : ∀ i ∈ w, 0 < i := fun i hi => pos i (by simp [hi])
+    have hw := pos_length w ht
+    rw [List.length_cons,List.sum_cons] at hs
+    by_cases h : j=1
+    · obtain ⟨i,hi,he⟩ := ih ht (by omega)
+      refine ⟨i+1,by simp [hi],?_⟩
+      rw [List.length_cons,singleTwo,List.replicate_succ,List.cons_append]
+      unfold singleTwo at he
+      rw [h,show w.length+1-1-(i+1)=w.length-1-i by omega]
+      exact congrArg (List.cons 1) he
+    · refine ⟨0,by simp,?_⟩
+      rw [List.length_cons,singleTwo,show j=2 by omega]
+      simpa using congrArg (List.cons 2) (full_digits ht (by omega))
+
+lemma near_mem (hm : 3 ≤ m) {w : List ℕ} (hf : fits m w) (hl : 2*m-4 < w.length) :
+    w ∈ nearWords m := by
+  obtain ⟨_,pos,h1,h2⟩ := hf
+  have len := pos_length w pos
+  have hs := total_sum w
+  change w ∈ List.replicate (2*m-3+1) 1 :: List.replicate (2*m-3) 1 ::
+    (List.range (2*m-3)).map (singleTwo (2*m-3))
+  rw [List.mem_cons,List.mem_cons]
+  by_cases hu : w.sum = w.length
+  · have he := full_digits pos hu.le
+    rcases (show w.length=2*m-3+1 ∨ w.length=2*m-3 by omega) with h|h
+    · left; rwa [h] at he
+    · right; left; rwa [h] at he
+  · obtain ⟨i,hi,he⟩ := one_extra w pos (by omega)
+    rw [show w.length=2*m-3 by omega] at hi he
+    exact Or.inr (Or.inr (List.mem_map.mpr ⟨i,List.mem_range.mpr hi,he.symm⟩))
+
+lemma divides_block {w : List ℕ} (h : resonates m p w) : p ∣ blockValue m w := by
+  have aux {z : ℤ} (hz : primeFactor p z) : p ∣ z.natAbs := by
+    simpa using Int.natAbs_dvd_natAbs.mpr hz.2
+  unfold blockValue
+  dsimp only
+  rcases h with h|⟨h1,h⟩|⟨h1,h⟩
+  · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (aux h) _) _
+  · rw [ite_eq_left h1]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (aux h) _) _
+  · rw [ite_eq_left h1]
+    exact dvd_mul_of_dvd_right (aux h) _
+
+theorem near_dvd (hm : 3 ≤ m) (h : blockPrime p m)
+    (large : (m+1)^2*(units m (2*m-4)).1 < m^2*p) : p ∣ nearProduct m := by
+  obtain ⟨w,hf,hd,hl⟩ := long_block (by omega : 0 < m) h
+    (show 2*(m-1) = (2*m-4)+2 by omega) large
+  have hw := near_mem hm hf hl
+  apply dvd_trans (divides_block hd)
+  apply divides_entries
+  exact List.mem_map.mpr ⟨w,hw,ite_eq_left hf.2.2⟩
+
+lemma near_cube (hm : 3 ≤ m) (large : (m+1)^2*(units m (2*m-4)).1 < m^2*p) :
+    3^(2*(m-1)) < (m*(m*p-1))^3 := by
+  have hlow := unit_lower hm (2*m-4)
+  have hbase : 3^(2*m-4) < p := by
+    by_contra! hle
+    have h := Nat.mul_le_mul (Nat.pow_le_pow_left (Nat.le_succ m) 2) (hle.trans hlow)
+    exact (not_le.mpr large) h
+  have hmp : 2 ≤ m*p := by
+    have hh : 1 ≤ p := Nat.zero_lt_of_lt hbase
+    nlinarith
+  have h1 : p ≤ m*(m*p-1) := by
+    have h2 := Nat.mul_le_mul_right (m*p-1) (show 2 ≤ m by omega)
+    have h3 := Nat.le_mul_of_pos_left p (by omega : 0 < m)
+    omega
+  have h2 : 2*(m-1) ≤ (2*m-4)*3 := by omega
+  calc
+    _ ≤ (3:ℕ)^((2*m-4)*3) := Nat.pow_le_pow_right (by decide) h2
+    _ = ((3:ℕ)^(2*m-4))^3 := pow_mul _ _ _
+    _ < _ := Nat.pow_lt_pow_left (hbase.trans_le h1) (by decide)
+
+end Boomerang.Projection
+
+namespace Boomerang
+open Projection
+
+theorem prime_power_near {b m p e : ℕ}
+    (hb : 0 < b) (hm : 3 ≤ m) (hp : p.Prime) (he : 0 < e)
+    (form : b = m*p^e ∨ b+1 = m*p^e)
+    (large : (m+1)^2*(units m (2*m-4)).1 < m^2*p)
+    (clear : ¬ p ∣ nearProduct m) :
+    a (b*(b+1)) = 2*(b+1) :=
+  prime_power_blocks hb (by omega) hp he form (near_cube hm large)
+    (fun h => clear (near_dvd hm h large))
+
+end Boomerang
+
+#print Boomerang.Projection.near_dvd
+#print axioms Boomerang.Projection.near_dvd
+#print Boomerang.prime_power_near
+#print axioms Boomerang.prime_power_near
+
+namespace Boomerang
+open Projection
+
+lemma small_factor_list {p t : ℕ} (hp : p.Prime) (hl : t < p) (l : List ℕ)
+    (h : l.all (fun x => decide (0 < x ∧ x ≤ t)) = true) :
+    ¬ p ∣ l.prod := by
+  induction l with
+  | nil => exact hp.not_dvd_one
+  | cons x l ih =>
+    simp only [List.all_cons,Bool.and_eq_true,decide_eq_true_eq] at h
+    rw [List.prod_cons,hp.dvd_mul]
+    rintro (hd|hd)
+    · exact (not_le.mpr hl) ((Nat.le_of_dvd h.1.1 hd).trans h.1.2)
+    · exact ih h.2 hd
+
+lemma near_from_factors {b m p e t : ℕ} (hb : 0 < b) (hm : 3 ≤ m)
+    (hp : p.Prime) (he : 0 < e) (form : b = m*p^e ∨ b+1 = m*p^e)
+    (hl : t < p) (limit : (m+1)^2*(units m (2*m-4)).1 < m^2*(t+1))
+    (l : List ℕ) (h : l.all (fun x => decide (0 < x ∧ x ≤ t)) = true)
+    (dv : nearProduct m ∣ l.prod) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply prime_power_near hb hm hp he form (limit.trans_le (Nat.mul_le_mul_left _ hl))
+  exact fun hd => small_factor_list hp hl l h (hd.trans dv)
+
+end Boomerang
+
+namespace Boomerang
+
+private def thirteenFactors : List ℕ :=
+  [41,19827308581104102535795241,44206949188779375079398240,
+   44441614001295296285221919,44626463881687395552860199,44765880447161843926891040,
+   44863168379446389089441079,44920633757815448500509839,2,
+   22469819360795164649974320,401,263699431391741285290037,
+   15864194544907596801407557,44920633757815448500509839,44863168379446389089441079,
+   44765880447161843926891040,44626463881687395552860199,44441614001295296285221919]
+
+set_option maxHeartbeats 1000000 in
+theorem thirteen_prime_large {b p e : ℕ} (hb : 0 < b) (hp : p.Prime) (he : 0 < e)
+    (form : b = 13*p^e ∨ b+1 = 13*p^e)
+    (large : 44920633757815448500509839 < p) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply near_from_factors hb (by decide : 3 ≤ 13) hp he form large
+    (by decide +kernel) thirteenFactors (by decide +kernel)
+  decide +kernel
+
+end Boomerang
+
+#print Boomerang.thirteen_prime_large
+#print axioms Boomerang.thirteen_prime_large
+
+namespace Boomerang
+
+private def nineteenFactors : List ℕ :=
+  [10877,1507238875308856982802628172628878982736621,8,
+   78111386801717048568481701554777304198724194,173,3621393588433840886671306881395530335881603,
+   9,69764681785175191903613322257960021447814151,8,
+   78631192906774821821614076662951042022319434,9,70001806286616970521154886066335493262047527,
+   2239,281729787836341681598793241736810722187353,8,
+   78923546361494207499031953273086977915094178,73,8654917614937177120657239017502817586738623,
+   9,70228833749164429436942381695211694470643223,8,
+   79017837773942594050639108024176349019338346,25,59134478394269350150397420255289297579133267,
+   17,12592738557273661702924104587965344421701067,9,
+   70228833749164429436942381695211694470643223,73,8654917614937177120657239017502817586738623,
+   8,78923546361494207499031953273086977915094178,2239,
+   281729787836341681598793241736810722187353,9,70001806286616970521154886066335493262047527,
+   8,78631192906774821821614076662951042022319434,9,
+   69764681785175191903613322257960021447814151,173,3621393588433840886671306881395530335881603]
+
+set_option maxHeartbeats 1000000 in
+theorem nineteen_prime_large {b p e : ℕ} (hb : 0 < b) (hp : p.Prime) (he : 0 < e)
+    (form : b = 19*p^e ∨ b+1 = 19*p^e)
+    (large : 82296211229863015090577420122963843244615222 < p) :
+    a (b*(b+1)) = 2*(b+1) := by
+  apply near_from_factors hb (by decide : 3 ≤ 19) hp he form large
+    (by decide +kernel) nineteenFactors (by decide +kernel)
+  decide +kernel
+
+end Boomerang
+
+#print Boomerang.nineteen_prime_large
+#print axioms Boomerang.nineteen_prime_large

@@ -53,7 +53,7 @@ def review(prompt, budget):
                 raise RuntimeError('Missing local model')
             body = dict(model='gpt-oss:20b', prompt=prompt, think='high', stream=False,
                         keep_alive=0, options=dict(num_thread=2, num_ctx=16384,
-                                                  num_predict=14000, temperature=0))
+                                                  num_predict=14000, temperature=float(os.getenv('BF_REVIEW_TEMP','0'))))
             print('Offline server PID', proc.pid, 'mask', mask.value, flush=True)
             req = urllib.request.Request(url+'/api/generate', json.dumps(body).encode(),
                                          headers={'Content-Type':'application/json'})

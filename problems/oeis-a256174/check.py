@@ -112,6 +112,153 @@ def main():
     if os.environ.get("BF_CERT"):
         import verify_three
         verify_three.main()
+    if os.environ.get("BF_GPU"):
+        import gpu_band
+        gpu_band.main()
+    if os.environ.get("BF_CUBE"):
+        import cube
+        cube.main()
+    if os.environ.get("BF_POWER_BAND"):
+        import power_band
+        power_band.main()
+    if os.environ.get("BF_POWER_GPU"):
+        import power_gpu
+        power_gpu.main()
+    if os.environ.get("BF_SCOUT"):
+        import probe
+        probe.main()
+    if os.environ.get("BF_BOX"):
+        import boxes
+        boxes.main()
+    if os.environ.get("BF_BATCH"):
+        import batch
+        batch.main()
+    if os.environ.get("BF_HEIGHTS"):
+        import heights
+        heights.main()
+    if os.environ.get("BF_PEAK"):
+        import peak
+        peak.main()
+    if os.environ.get("BF_ARC"):
+        import arc
+        arc.main()
+    if os.environ.get("BF_CHECK_BOX"):
+        import cover_box
+        cover_box.main()
+    if os.environ.get("BF_MID"):
+        import mid
+        mid.main()
+    if os.environ.get("BF_MEET"):
+        import meet
+        meet.main()
+    if os.environ.get("BF_HASH_MEET"):
+        import hash_meet
+        hash_meet.main()
+    if os.environ.get("BF_CUTS"):
+        import cuts
+        cuts.main()
+    if os.environ.get("BF_AUDIT_WIDE"):
+        import audit_wide
+        audit_wide.main()
+    if os.environ.get("BF_FIVE_CUTS"):
+        import five_cuts
+        five_cuts.main()
+    if os.environ.get("BF_VERIFY_MEET"):
+        import verify_meet
+        verify_meet.main()
+    if os.environ.get("BF_PATH"):
+        import path_moments
+        path_moments.main()
+    if os.environ.get("BF_RISE"):
+        import rise
+        rise.main()
+    if os.environ.get("BF_NET"):
+        import window_check
+        window_check.main()
+    if os.environ.get("BF_PASSAGE"):
+        import passage
+        passage.main()
+    if os.environ.get("BF_DOUBLE"):
+        import double
+        double.main()
+    if os.environ.get("BF_TENSOR"):
+        import tensor
+        tensor.main()
+    if os.environ.get("BF_CO3"):
+        import co3_audit
+        co3_audit.main()
+    if os.environ.get("BF_SKEL"):
+        import skeleton
+        skeleton.main()
+    if os.environ.get("BF_GAPS"):
+        import gaps
+        gaps.main()
+    if os.environ.get("BF_DEPTH"):
+        import depth
+        depth.main()
+    if os.environ.get("BF_TAIL"):
+        import tail_depth
+        tail_depth.main()
+    if os.environ.get("BF_CHANNELS"):
+        import channels
+        channels.main()
+    if os.environ.get("BF_TABLE"):
+        import reschedule
+        reschedule.main()
+    if os.environ.get("BF_SUFFIX"):
+        import suffix
+        suffix.main()
+    if os.environ.get("BF_FAST"):
+        import fast_tail
+        fast_tail.main()
+    if os.environ.get("BF_WHOLE"):
+        import whole
+        whole.main()
+    if os.environ.get("BF_FAMILY"):
+        import families
+        families.main()
+    if os.environ.get("BF_AUDIT5"):
+        import audit5
+        audit5.main()
+    if os.environ.get("BF_ENDPOINT5"):
+        import endpoint5
+        endpoint5.main()
+    if os.environ.get("BF_FOURCO"):
+        import four_cofactor
+        four_cofactor.main()
+    if os.environ.get("BF_FOURCORE"):
+        import four_core
+        four_core.main()
+    if os.environ.get("BF_RESERVE"):
+        import reserve
+        reserve.main()
+    if os.environ.get("BF_WEIGHT61"):
+        import weight61
+        weight61.main()
+    if os.environ.get("BF_SIGN61"):
+        import exponent61
+        exponent61.main()
+    if os.environ.get("BF_CERT61"):
+        import cert61
+        cert61.main()
+    if os.environ.get("BF_BASETABLE"):
+        import base_table
+        base_table.main()
+    if os.environ.get("BF_BASECHECK"):
+        import check_bases
+        check_bases.main()
+    if os.environ.get("BF_NINETEEN"):
+        import nineteen
+        nineteen.main()
+    if os.environ.get("BF_CERT19"):
+        import cert19
+        cert19.main()
+    if os.environ.get("BF_AUDIT19"):
+        import audit19
+        audit19.main()
+    if os.environ.get("BF_NEAR"):
+        import near
+        near.main()
     if os.environ.get("BF_BAND"):
         import band
         band.main()

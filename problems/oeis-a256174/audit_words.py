@@ -65,12 +65,14 @@ class Alphabet:
         return int(z[0]<0)+int(bool(self.follow[z[-1]]))
 
 
-def tables(A,s,n,kmin,kmax,level,extra,rmin,stop,cap=1600000):
+def tables(A,s,n,kmin,kmax,level,extra,rmin,stop,cap=1600000,*,mass_limit=None):
     # Activate candidates by increasing doubled mass, strictly greater
     # than that of each immediate constituent. Pair every compatible
     # atom and integral word, and every plateau and resonant separator.
     p,e=A.p,A.e
     maxmass=4*s-(2 if e==1 else 1)*n
+    if mass_limit is not None:
+        maxmass=min(maxmass,2*mass_limit)
     maxcost=2*(2*s-kmin)
     agenda=[[] for _ in range(maxmass+1)]
     atoms=defaultdict(list)

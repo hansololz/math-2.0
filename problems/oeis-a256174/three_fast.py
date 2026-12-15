@@ -6,16 +6,16 @@ from sympy import factorint
 from cofactor import mat, sole, finish, Limit
 
 
-def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, relax=False, limiting=False, light=False, firstonly=True):
-    assert sole(3,p,sign,typ,w) or relax
+def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, relax=False, limiting=False, light=False, firstonly=True,cofactor=3):
+    assert sole(cofactor,p,sign,typ,w) or relax
     q=p**e
-    least=3*(3*q+sign)
-    t=3*sign if limiting else least
-    B=3*q-(sign<0)
+    least=cofactor*(cofactor*q+sign)
+    t=cofactor*sign if limiting else least
+    B=cofactor*q-(sign<0)
     assert q>=3 and t%p
     P=q if limiting else p**prec
-    Z=3*q
-    primes=[] if limiting else [int(s**f) for s,f in factorint(t).items()]
+    Z=cofactor*q
+    primes=[] if limiting or cofactor!=3 else [int(s**f) for s,f in factorint(t).items()]
     # Every maximal prime power must divide a run, via the rank-one test.
     missing=tuple(a for a in primes if all((u*q)%a for u in w))
     K=mat(w,t)
@@ -42,14 +42,14 @@ def test(p, e, sign, typ, w, seconds=30, nodes=10**7, prec=128, trace=False, rel
             counts['mod']+=1
             return
         runs=n+bool(l)+bool(r)
-        s=3*q if limiting else B-max(1,(runs-1)//2)
-        if max(A,C)>=3*q or max(A,C)>s or (missing and (max(missing)>s-min(A,C)
+        s=Z if limiting else B-max(1,(runs-1)//2)
+        if max(A,C)>=Z or max(A,C)>s or (missing and (max(missing)>s-min(A,C)
                 or sum(missing)>2*s-A-C)):
             counts['size']+=1
             return
         if not l and not r:
             if A==C and not a%P and (not limiting or
-                    (2**w.count(2))*prod(u for _,u,_ in path)>=least):
+                    prod(w)*prod(u for _,u,_ in path)>=least):
                 counts['front']+=1
                 if firstonly:
                     raise Limit('terminal')
