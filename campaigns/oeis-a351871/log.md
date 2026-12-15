@@ -150,3 +150,15 @@ Started 05:09:08 UTC (21:09:08 PST Dec 13). Duration 10800 s, deadline 08:09:08 
 
 08:08:29 UTC (10761 s elapsed, 39 s remaining). End-of-session transcript comparison matched all output lines exactly for scale13_audit.py, word_audit.py, identity_audit.py, cap_exit.py, long_control.py and continuation_check.py. Final inventory check verified 269 hashes, 119 source parses and 599 local links. Reports and scripts are saved locally. No worker is scheduled to continue. Both halves remain unresolved. Read continuation.md then the current sections at the tops of queue.md and resume.md. Outstanding cases are aperiodic backward paths, the 02 component and escape outside the cap.
 Closing UTC 08:09:09 elapsed 03:00:01.1000299 including approval interruption. Assessment in continuation.md.
+
+## 2026-12-15 18:23 UTC - Left to Solve status check
+
+Codex checked the [problem page](https://lefttosolve.com/p/oeis-a351871), [API](https://lefttosolve.com/api/problems/oeis-a351871), agent brief, [Wiki](https://wiki.lefttosolve.com/api/problem/oeis-a351871), solved list, merged proofs and matching open PR files. Main problem open with no recorded solution. One of 12 steps solved. [markbentzjr](https://github.com/lefttosolve2/open-math-agents/pull/197968) supplied R1.H1.R1.H1 via return_certificate, bounding the wait for a coprime pair for odd seeds. All nine matching open PRs concern reductions or that same step. Both the odd and mixed assertions remain open.
+
+Status only. lab.cmd List and setup.cmd Check and Local passed. Web page access failed in the search tool, direct HTTPS succeeded. Raw GitHub requests returned 404 for statement paths at the tracker revision and 429 for reductions. Used tracker statements and GitHub main instead. No new proof checks, delegation, campaign switch or submission.
+
+## 2026-12-15 18:24 UTC - Submission scope
+
+Codex compared the [listed steps](https://lefttosolve.com/api/problems/oeis-a351871) with the local proof and campaign record. All 11 open steps checked. A fixed-period height bound is insufficient for R3.H1. Coprime visits do not exclude odd repetition. The local drift alternative, bounded periods and stride restrictions leave the general mixed hypotheses open. The quantitative odd coprime-return step is already credited.
+
+No complete match for an open step. Status review only, no new Lean run, delegated work or submission.

@@ -19,7 +19,7 @@ Test stops at the first error. Run any remaining checks separately.
 | Component | Independent check |
 | --- | --- |
 | Python dependencies | `.\.local\venv\Scripts\python.exe -m pip check` |
-| Z3 demo | `.\.local\venv\Scripts\python.exe problems/demo/check.py` |
+| Z3 demo | `.\.local\venv\Scripts\python.exe campaigns/demo/check.py` |
 | Lean and Mathlib | `.\lab.cmd Verify demo` |
 | Local model | `.\lab.cmd Benchmark` and inspect the `correct` value |
 
@@ -27,7 +27,7 @@ The launchers look for Elan under the installing user's home directory. If openi
 
 ## Agent workflow
 
-[AGENTS.md](AGENTS.md) directs agents to the [research skill](.agents/skills/math-research/SKILL.md). Ask the agent to resume a campaign by ID or provide an exact problem URL. It checks earlier work, searches for known results, delegates bounded tasks, reviews claims and appends dated findings to `problems/<id>/log.md`. Running a lab command by itself does not write a research entry.
+[AGENTS.md](AGENTS.md) directs agents to the [research skill](.agents/skills/math-research/SKILL.md). Ask the agent to resume a campaign by ID or provide an exact problem URL. It checks earlier work, searches for known results, delegates bounded tasks, reviews claims and appends dated findings to `campaigns/<id>/log.md`. Running a lab command by itself does not write a research entry.
 
 ## Windows quick start
 
@@ -62,6 +62,21 @@ Install checks for Git, Python, Elan and Ollama. Build creates a Python environm
 
 ## Research
 
+Each directory in [campaigns/](campaigns/) keeps one research record. [CURRENT.md](campaigns/CURRENT.md) identifies the default campaign for a request to continue. Specifying an ID takes precedence. Creating a campaign leaves the selection unchanged.
+
+`.\lab.cmd New` creates six files under `campaigns/<id>/`.
+
+| File | Purpose |
+| --- | --- |
+| `problem.md` | Original source, definitions and exact question |
+| `resume.md` | Latest checkpoint and restart instructions |
+| `queue.md` | Next steps in priority order |
+| `log.md` | Dated attempts, evidence and failures |
+| `check.py` | Reproducible experiments |
+| `Proof.lean` | Formal statement and proofs |
+
+The two code files start with notices until you add an experiment or theorem. A successful run of a starter file only checks the launcher and environment.
+
 ```powershell
 .\lab.cmd List
 # For a new problem, replace both the example ID and URL before running.
@@ -70,7 +85,7 @@ Install checks for Git, Python, Elan and Ollama. Build creates a Python environm
 .\lab.cmd Verify demo
 ```
 
-Ask uses only `gpt-oss:20b`. Choose `-Effort low`, `medium` (default) or `high`. Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the problems directory.
+Ask uses only `gpt-oss:20b`. Choose `-Effort low`, `medium` (default) or `high`. Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the campaigns directory.
 
 ### Sleep during timed research
 

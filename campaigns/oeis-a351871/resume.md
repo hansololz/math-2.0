@@ -11,7 +11,7 @@ From the project root, PowerShell
     .\lab.cmd List
     (Get-Process -Id $PID).ProcessorAffinity=3
     $py=(Resolve-Path .\.local\venv\Scripts\python.exe).Path
-    Set-Location .\problems\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871
     & $py inventory.py
     & $py scale13_audit.py
     & $py word_audit.py
@@ -35,7 +35,7 @@ From C:\Users\david\math-2.0 use
 
     .\lab.cmd List
     .\lab.cmd Verify oeis-a351871
-    Set-Location .\problems\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871
     $py='..\..\.local\venv\Scripts\python.exe'
     & $py inventory.py
     & $py last_checks.py
@@ -56,7 +56,7 @@ Session Dec 13 2026 PST 16:53:31 to 20:53:31, verification reserve 20:33:31. Che
 
     .\lab.cmd Run oeis-a351871
     .\lab.cmd Verify oeis-a351871
-    Push-Location problems/oeis-a351871
+    Push-Location campaigns/oeis-a351871
     ..\..\.local\venv\Scripts\python.exe drift.py
     ..\..\.local\venv\Scripts\python.exe neutral.py
     ..\..\.local\venv\Scripts\python.exe -c "from neutral import enumerate_period;[enumerate_period(p) for p in (8,9,10)]"
@@ -88,7 +88,7 @@ This supersedes all old task lists above. Four-hour deadline 20:53:31 PST. Do no
     .\lab.cmd List
     .\lab.cmd Run oeis-a351871
     .\lab.cmd Verify oeis-a351871
-    Set-Location .\problems\oeis-a351871
+    Set-Location .\campaigns\oeis-a351871
     $py='..\..\.local\venv\Scripts\python.exe'
     & $py last_checks.py
     & $py period_audit.py

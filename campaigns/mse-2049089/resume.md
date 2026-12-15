@@ -23,6 +23,6 @@ The default [checker](check.py) validates [Vol Case's 37-piece example](volcase-
 
 Keep the reference data unchanged. Write a separate candidate.csv with header side,x,y and one row for each integer side 1 through 38. Coordinates are integers measured from the lower-left corner. Run from the project root.
 
-    .\.local\venv\Scripts\python.exe problems/mse-2049089/check.py problems/mse-2049089/candidate.csv
+    .\.local\venv\Scripts\python.exe campaigns/mse-2049089/check.py campaigns/mse-2049089/candidate.csv
 
 An explicit path always requests a full solution. The checker tests exact side coverage, containment and all 703 unordered pairs. Expect 25 unused square units for a passing layout. Independently replay via unit-cell occupancy before translating the witness to Lean. The checker alone cannot certify a formal proof.

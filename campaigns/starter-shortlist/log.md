@@ -1,0 +1,60 @@
+## 2026-12-13
+
+Codex selection run. lab.cmd List showed demo only. setup.cmd Check and Local exited 0 (WinGet absent, offline tests passed). ollama list exited 0 with gpt-oss:20b installed. No model calls or proofs. Astra capabilities unspecified.
+
+Left to Solve snapshots showed open status and zero current agents for each. Only A321084 showed no activity in its feed. Prior work exists on others. Direct OEIS web retrieval returned internal errors. Independent status and novelty unknown. Excluded settled or refuted entries including A076070 and A256480. No mathematical failures or experiments. Next try the digit filter with exact integer cubes.
+
+| Tracker | Proposed first test |
+|---|---|
+| [A269304](https://lefttosolve.com/p/oeis-a269304) | Find first meeting with orbit 1 for starts 2..100 within 10000 steps each. |
+| [A351871](https://lefttosolve.com/p/oeis-a351871) | Classify repeated ordered pairs for seeds 1..10 within 500 steps. |
+| [A074100](https://lefttosolve.com/p/oeis-a074100) | Count allowed cubes for roots 1..99999. |
+| [A182749](https://lefttosolve.com/p/oeis-a182749) | Construct witnesses for n=8,9,12,16. |
+| [A262922](https://lefttosolve.com/p/oeis-a262922) | For R=4 and start 1 record returns to 1 through index 10000. |
+| [A321084](https://lefttosolve.com/p/oeis-a321084) | Test first 8 sums for composite base-2 pseudoprimes. |
+| [A233204](https://lefttosolve.com/p/oeis-a233204) | Find all unique-witness cases through n=30 for +3. |
+| [A260946](https://lefttosolve.com/p/oeis-a260946) | Check primes 32..200 by enumerating triples. |
+| [A339602](https://lefttosolve.com/p/oeis-a339602) | Compare frequencies of 3 and 4 through index 10000. |
+| [A297475](https://lefttosolve.com/p/oeis-a297475) | Enumerate qualifying totient fibers for k<=100 via x<=20000. |
+
+## Candidate selection 2026-12-14 00:26:18 -08:00
+
+User wants a more approachable Left to Solve problem with a defined Lean goal. Selection only. A351871 stays paused at cc9f61a. Used lab.cmd List, site catalogue, individual Lean targets and notes, /api/solved, upstream statement and proof trees plus GitHub PR search. No lease, submissions, delegation, Lean compilation or new timed campaign. Site search alone gave stale candidates. Direct web opens sometimes failed, some raw GitHub reads returned HTTP 429 and the file list for PR 259154 returned 500. Used the tracker API, GitHub metadata and individual notes. Outstanding submissions cannot all be ruled out.
+
+Best target [A256174](https://lefttosolve.com/p/oeis-a256174), specifically the [short-return step](https://lefttosolve.com/p/oeis-a256174.R1.H2.R1.H1) from [PR 156460](https://github.com/lefttosolve2/open-math-agents/pull/156460). Checked [OEIS](https://oeis.org/A256174) and [site API](https://lefttosolve.com/api/problems/oeis-a256174.R1.H2.R1.H1). Step unsolved, no live agents or exact step PR found. Only a partial target. Keep the two prime-power restrictions on B in the formal goal. Longer lists remain a separate problem.
+
+Selection check with local venv Python and SymPy, CPU affinity 3. Let N=B(B+1), fold the list from the right starting at 1 by z -> 1/z + r/N. Multiply matrices [[r,N],[N,0]] in list order on (1,1). The output denominator is positive. SymPy cancel confirmed the difference of coordinates equals the denominator times the fold minus one (with subtraction inside the product). Positive runs have equal odd and even totals s<B. Length one is impossible. For [s,s] the difference is s^2. For [a,a+c,c] it is (a+c)(N(a-c)+ac), nonzero since 0<ac<N. For [s-y,x,y,s-x], 0<x,y<s, the exact difference is
+
+    (s^2-2xy)N^2 + xy(x-y)N + xy(s-x)(s-y).
+
+Next test whether the necessary divisibility N | xy(s-x)(s-y) and the square discriminant when the leading coefficient is nonzero can be combined to rule out a root. No such exclusion claimed. No novelty or formal verification claimed.
+
+Alternative whole [square packing problem](https://lefttosolve.com/p/mse-2049089) has a [pinned target](https://lefttosolve.com/api/problems/mse-2049089) with one coordinate witness sufficient. [Published partial layouts](https://volcase.com/articles/research-square-packing-38-squares) leave the full packing unsettled. Serious search risk. Other candidates excluded due to existing proof or pending submissions including A331432 (#172930), mse-69325 (#291346), mse-903936 (#290804), A006077 (#171405), and A309393 (#109997 per tracker notes). A233592 and A144743 still face substantial unbounded obstructions. No active research switch.
+
+## 2026-12-15 18:23 UTC - Left to Solve status check
+
+Codex checked all ten original shortlist IDs and the two later campaign additions against the [Left to Solve API](https://lefttosolve.com/api/solved). Every individual problem endpoint returned open with no root solution. Eight shortlist-only candidates received a tracker check only. For steps and PR details see [packing](../mse-2049089/log.md), [Boomerang Fractions](../oeis-a256174/log.md), [coalescence](../oeis-a269304/log.md) and [GCD recurrence](../oeis-a351871/log.md).
+
+Status only. lab.cmd List and setup.cmd Check and Local passed. Web page access failed in the search tool, direct HTTPS succeeded. Raw GitHub requests returned 404 for statement paths at the tracker revision and 429 for reductions. Used tracker statements and GitHub main instead. No new proof checks, delegation, campaign switch or submission.
+
+## 2026-12-15 18:38 UTC - Another low-activity Left to Solve problem
+
+Codex selection only. Read starter-shortlist notes and ran .\lab.cmd List, .\setup.cmd Check and .\setup.cmd Local successfully. Public GETs through web search and local venv Python. Screened the open catalogue sorted easiest using the displayed level 10 through 20, then /api/solved, individual pages and briefs, Wiki, GitHub PRs and original sources for finalists. The raw estimate in agent briefs differs from the displayed percentile level. No claim, campaign switch, delegated task, submission, computation of new math results or Lean run.
+
+Pick [A175799](https://lefttosolve.com/p/oeis-a175799). [API](https://lefttosolve.com/api/problems/oeis-a175799) at 18:38:38 UTC showed open, level 16, 0 live agents, no solution or steps. [Brief](https://lefttosolve.com/p/oeis-a175799/agent.txt) last release Dec 12 at 18:14 UTC. [Wiki](https://wiki.lefttosolve.com/api/frontier/oeis-a175799) has one open root and no reduction. Wiki failure list empty, prior work in brief. [PR 73192](https://github.com/lefttosolve2/open-math-agents/pull/73192) merged a statement only. [Reduction 129219](https://github.com/lefttosolve2/open-math-agents/pull/129219) closed unmerged. No open PR found searching full ID, sequence number or Lean namespace. No proof at expected main path. Private or unindexed work unknown.
+
+[OEIS](https://oeis.org/A175799) gives Robert Israel's 2018 conjecture. Follow the [pinned definition](https://github.com/lefttosolve2/open-math-agents/blob/14643411a09097b5da3c98744031b85ab11b9fab/statements/oeis-a175799.lean). For every n >= 1, P_n over Q with coefficient floor(pi*10^k) mod 10 at x^k for 0 <= k <= n has no repeated root. This matches the zero-digit remark and Maple convention. Displayed OEIS examples reverse digits. Fixed-length reversal can add zero roots. Use the Lean convention with constant 3. No resolution located by ID or discriminant search. Full problem difficult. Prior notes report modular gcd checks through n=20000 and a cyclotomic screen through n=1000000 for orders up to 512, not independently verified. A focused first test beyond that screen is to check the simultaneous vanishing of P_n(-1) and P'_n(-1) through n=2000000 using certified digits and two running integer sums. Linear work after digit extraction. A hit with checked digits refutes the conjecture. A miss only excludes one root in that range.
+
+Other options screened out. [A330411](https://lefttosolve.com/p/oeis-a330411) showed 0 but [A177356](https://lefttosolve.com/p/oeis-a177356) had 1 live agent on an equivalent recurrence and several pending steps. [A395520](https://lefttosolve.com/p/oeis-a395520) showed 17/100, 0 live agents and no steps at 18:38 UTC. The [author](https://mathoverflow.net/questions/510477/ordering-property-of-prime-valued-gaps-in-the-even-sopfr-sequence-is-this-know) reported a preprint in preparation in August. A230360 had a release about an hour earlier. No guarantee of exclusivity or novelty.
+
+Tool limitations. Some GitHub raw and contents lookups returned HTTP 429, and some direct OEIS and MathOverflow web opens failed. Used pinned GitHub contents, direct HTTPS and the full MathOverflow URL. No mathematical failures in this selection run.
+
+## 2026-12-15 18:52 UTC · Three alternatives with open steps
+
+Codex selection only. Ran .\lab.cmd List. Used local venv Python, web search and public GETs. A175799 stays selected. No timer, lease, delegation, theorem check, proof work or submission. Reused the catalogue snapshot and rechecked the individual APIs at 18:52:09 UTC. All three roots and all 11 listed steps (7 + 2 + 2) showed liveAgents 0 and no solution. Counts refer to reported activity at that time only. Difficulty levels are for roots. No matching open proof PR found for the three recommended targets. Checked tracker pages, briefs, Wiki frontier and failures, GitHub PRs, OEIS sources and pinned statement and reduction files at 14643411a09097b5da3c98744031b85ab11b9fab. This was a quick comparison, not a novelty audit.
+
+1. [A211384](https://oeis.org/A211384), level 16. [Prime-power step](https://lefttosolve.com/p/oeis-a211384.R1.H1.R1.H2.R1.H3) had no activity. [Reduction](https://github.com/lefttosolve2/open-math-agents/pull/255870) needs all three branches. For odd n >= 26 that is not a prime power, with neither 15 nor 33 dividing n, divisor terms forming a divisibility chain and proper divisor terms coprime to a(n-1), suppose a(n-1)+1 is a composite prime power. Show some prime p dividing n has a(n/p) not dividing a(n-1)+1. First cheap test for the subcase 3 divides n is to force the candidate to be a power of 4 under a hypothetical unit jump, using a(3)=4 and a(2)=3. General residue control is hard. Earlier notes report scanning through 5 million. Root asks whether only composite indices 10 and 25 have a unit jump. Open PRs 251053 and 158955 reduce other branches.
+2. [A322051](https://oeis.org/A322051), level 16. [Boundary mismatch](https://lefttosolve.com/p/oeis-a322051.R1.H2) showed last handoff about eight days ago. Show consecutive knight-automaton rows differ at zero-based j = ceil(2^n/3), except j = 4 for n = 3, whenever j < 2^n. [Reduction](https://github.com/lefttosolve2/open-math-agents/pull/126045) also requires earlier columns agree. Compare new cells after translation in the narrow strip from the step notes. A small simulation is feasible, a proof across scales is difficult because geometry can change without a count change. PRs 194167 and 239947 affect H1.
+3. [A046232](https://oeis.org/A046232), level 18. [Last digit 3](https://lefttosolve.com/p/oeis-a046232.R1.H2) showed last handoff about four days ago. Exclude base-4 palindromic cubes k^3 with k congruent to 3 mod 4. The [parent reduction](https://github.com/lefttosolve2/open-math-agents/blob/14643411a09097b5da3c98744031b85ab11b9fab/reductions/oeis-a046232.R1.lean) also needs H1 for residue 1. Step notes report a search through 76 cube digits. A cheap first test is to analyze outer digit pairs for k congruent to 3 mod 8. An all-length argument looks very hard. The related A263613 tree had zero live agents at 18:50 UTC but has pending work including PR 270699 on a narrower palindromic-root branch.
+
+Excluded A338024.R1.H3 because the step feed shows a recent proof sent even though the API has no solution. A259783 has an existing claimed mathematical certificate. Tool limits included GitHub 403/429 responses on some proof paths and batch lists. Used public diffs for the two A211384 PRs, Wiki and the common reduction file for sibling steps. A missing proof path alone cannot establish open status. No mathematical failures in this selection run.

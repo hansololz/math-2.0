@@ -40,7 +40,7 @@ The scripts and sample files exist. Installation and test results remain unconfi
 2. **Prepare Windows.** For the current configuration, install or update WSL2 without a separate distribution, restart if requested, then install Git, Docker Desktop and Ollama. Start Docker in Linux container mode and start Ollama. Reopen PowerShell.
 3. **Build the lab.** The Build stage initializes Git if needed, validates Compose, builds both images and runs both demos. Keep the results of each step.
 4. **Prepare local inference.** The Models stage pulls both Qwen3 sizes. Budget roughly 15 GB for models plus separate space for images and Mathlib. Check GPU use with `ollama ps` after inference.
-5. **Verify the setup.** The Test stage repeats both demos and writes `.local/benchmark.csv`. Expect the [computation](../problems/demo/check.py) to check 0 through 999 and both parity classes. Inspect the [Lean proof](../problems/demo/Proof.lean) of divisibility of n(n+1) by 2 for every natural number, including its axioms. This is a known theorem.
+5. **Verify the setup.** The Test stage repeats both demos and writes `.local/benchmark.csv`. Expect the [computation](../campaigns/demo/check.py) to check 0 through 999 and both parity classes. Inspect the [Lean proof](../campaigns/demo/Proof.lean) of divisibility of n(n+1) by 2 for every natural number, including its axioms. This is a known theorem.
 6. **Start the first research problem.** Choose a candidate using the cycle below. Confirm that the notes are searchable and that another session can reproduce the first result.
 
 ## Research cycle
@@ -84,4 +84,4 @@ These are new suggestions to address the gaps. They remain open for discussion.
 
 ## 2026-12-13 Native Windows update
 
-Docker deferred. README.md describes the new default. Offline tests passed. WinGet unavailable in the execution shell, full installation pending. See problems/demo/log.md for evidence and the next check.
+Docker deferred. README.md describes the new default. Offline tests passed. WinGet unavailable in the execution shell, full installation pending. See campaigns/demo/log.md for evidence and the next check.

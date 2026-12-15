@@ -2189,3 +2189,15 @@ Eight-hour research interval completed 2026-12-15T16:46:40Z, 28800 seconds from 
 ### 2026-12-15 18:13:30 UTC · Session recap
 
 Handoff review only. Compared the 08:36 UTC pause record with the 08:46:40–16:46:40 UTC run, final notes and checkpoint results. Four-run coverage advanced from 40,000,001 to 60,000,041. At 285 the list shrank by 591 of 728. At 220 the prior projection required correction and new checks, leaving 40–50. No new search, formal verification or change in theorem status during this recap.
+
+## 2026-12-15 18:23 UTC - Left to Solve status check
+
+Codex checked the [problem page](https://lefttosolve.com/p/oeis-a256174), [API](https://lefttosolve.com/api/problems/oeis-a256174), agent brief, [Wiki](https://wiki.lefttosolve.com/api/problem/oeis-a256174), solved list, merged proofs and matching open PR files. Main problem open with no recorded solution. One of four steps solved. [RoaringRagnar](https://github.com/lefttosolve2/open-math-agents/pull/96184) proved R1.H1, necessary conditions for a shorter return. [At most four runs](https://lefttosolve.com/p/oeis-a256174.R1.H2.R1.H1) and longer lists both remain unresolved. No matching open PR found.
+
+Status only. lab.cmd List and setup.cmd Check and Local passed. Web page access failed in the search tool, direct HTTPS succeeded. Raw GitHub requests returned 404 for statement paths at the tracker revision and 429 for reductions. Used tracker statements and GitHub main instead. No new proof checks, delegation, campaign switch or submission.
+
+## 2026-12-15 18:24 UTC - Submission scope
+
+Codex compared the [listed steps](https://lefttosolve.com/api/problems/oeis-a256174) with the local proof and campaign record. All three open steps checked. The [short-return step](https://lefttosolve.com/p/oeis-a256174.R1.H2.R1.H1) matches the definition ShortReturn. In [Proof.lean](Proof.lean), small_return rules out lengths 1 to 3 and forces a constrained four-run equation, while short_sufficient requires its exclusion as a premise. The cutoff B = 60,000,041 is finite. Neither the long case nor the parent follows. The source SHA256 matches the previous run and .local/bf-0846/scr15full.txt records only standard axioms for both lemmas. A possible [reduction](https://lefttosolve.com/join.txt) would separate the map from a short return to an integer witness from the exclusion of such witnesses. The first part has local support. The second remains open. This would require a new two-hypothesis reduction with the Four conditions inlined, proof of the implication and target-toolchain checks before any filing. The reduction must merge before a separate step proof.
+
+No complete match for an open step. Status review only, no new Lean run, delegated work or submission.

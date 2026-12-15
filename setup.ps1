@@ -60,7 +60,7 @@ try {
             $python='./.local/venv/Scripts/python.exe'
             Invoke-Step $python -m pip install z3-solver
             Invoke-Step $python -c 'import z3'
-            Invoke-Step $python problems/demo/check.py
+            Invoke-Step $python campaigns/demo/check.py
         }
         Extras {
             Initialize-LabPython
@@ -99,7 +99,7 @@ try {
             & ./setup.ps1 Offline
             Invoke-Step ./.local/venv/Scripts/python.exe -m pip check
             Invoke-Step ./.local/venv/Scripts/python.exe -c 'import z3'
-            Invoke-Step ./.local/venv/Scripts/python.exe problems/demo/check.py
+            Invoke-Step ./.local/venv/Scripts/python.exe campaigns/demo/check.py
             & ./lab.ps1 Verify demo
             $results=& ./lab.ps1 Benchmark
             $results

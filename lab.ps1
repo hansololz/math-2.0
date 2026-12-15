@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
-$dir="problems/$Id"
+$dir="campaigns/$Id"
 function Invoke-LocalMath($tag,$question) {
     $body=@{model=$tag;prompt=$question;stream=$false;think=$Effort;options=@{num_ctx=8192;num_predict=4096;temperature=0}} | ConvertTo-Json -Depth 4
     $timer=[Diagnostics.Stopwatch]::StartNew()
@@ -21,7 +21,7 @@ function Invoke-LocalMath($tag,$question) {
 function Invoke-Experiment {
     $python="$PSScriptRoot/.local/venv/Scripts/python.exe"
     if (!(Test-Path $python)) { throw 'Run setup.cmd Python first.' }
-    Push-Location problems
+    Push-Location campaigns
     try {
         & $python @args
         if ($LASTEXITCODE) { throw 'Python failed' }
@@ -37,13 +37,18 @@ switch ($Action) {
     }
     New {
         if ($Source -notmatch '^https://[^\s]+$') { throw 'Provide -Source https://...' }
-        if (Test-Path $dir) { throw 'Problem already exists.' }
+        if (Test-Path -LiteralPath $dir) { throw 'Campaign already exists.' }
         New-Item -ItemType Directory -Path $dir | Out-Null
         @("# $Id","","Source $Source","Recorded $(Get-Date -Format yyyy-MM-dd)","","## Exact statement","","## Status and references","","## Definitions and quantifiers") | Set-Content "$dir/problem.md" -Encoding UTF8
         @('# Research log','','## Attempts and evidence','','## Gaps and failed approaches','','## Next step') | Set-Content "$dir/log.md" -Encoding UTF8
+        @("# Resume $Id",'','Read [the statement](problem.md), [research log](log.md) and [queue](queue.md). No session has started.','','## Latest checkpoint') | Set-Content "$dir/resume.md" -Encoding UTF8
+        @("# $Id research queue",'','1. Confirm the exact statement and definitions in [problem.md](problem.md).','2. Review previous attempts and identify the first unresolved step.') | Set-Content "$dir/queue.md" -Encoding UTF8
+        $utf8 = [System.Text.UTF8Encoding]::new($false)
+        [System.IO.File]::WriteAllText("$PSScriptRoot/$dir/check.py", "print('No experiment defined for $Id yet.')`n", $utf8)
+        [System.IO.File]::WriteAllText("$PSScriptRoot/$dir/Proof.lean", "import Mathlib`n`n-- $Id. Add the exact statement from problem.md before starting a proof.`n#eval IO.println `"No theorem defined yet.`"`n", $utf8)
         "Created $dir"
     }
-    List { Get-ChildItem problems -Directory | Select-Object -ExpandProperty Name }
+    List { Get-ChildItem campaigns -Directory | Select-Object -ExpandProperty Name }
     Run {
         if (Test-Path "$dir/check.ps1") { & "./$dir/check.ps1" }
         else { Invoke-Experiment "$Id/check.py" }

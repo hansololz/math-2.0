@@ -47,3 +47,15 @@ At the user's request all further research is on A351871. No universal merging p
 independent.py confirmed the complete preceding prefix through 336798559 by trial division. witness.py checked the pair 1 and 336798560 through 10^17. deep.py then ran 6444037 combined minimum advances from the sorted pair, ending at 1000025844920236615 (336798560) and 1000000983047613877 (1). Thus the least seed failing to meet 1 by 10^18 is 336798560. The extra deep_audit.py replay was deliberately interrupted after 1500000 logged advances. The original run checked each factorization. No statement about eventual nonmeeting.
 
 For all starts <=10^11 the first crossings numbered 1458900, then 9 at 10^13 and 7 at 10^15. The independent labelled runs labels.txt and labels-final.txt both matched, 19188213 and 6511387 advances. seven.txt gives witnesses. All seven still distinct at 10^16, see the cut 16 lines of path*.txt. The extension to 10^17 was stopped intentionally. For future reproduction only, use the project interpreter from here on independent.py, witness.py, deep.py (resumes deep-state.json), deep_audit.py, labels.py and -c "from labels import final;final()", then seven.py. Archive existing path logs before repeating seven.py as it writes fresh logs. Process pool interruption errors are expected.
+
+## 2026-12-15 18:23 UTC - Left to Solve status check
+
+Codex checked the [problem page](https://lefttosolve.com/p/oeis-a269304), [API](https://lefttosolve.com/api/problems/oeis-a269304), agent brief, [Wiki](https://wiki.lefttosolve.com/api/problem/oeis-a269304), solved list, merged proofs and matching open PR files. Main problem open with no recorded solution. Zero of 16 steps solved. Both matching open PRs [222132](https://github.com/lefttosolve2/open-math-agents/pull/222132) and [221940](https://github.com/lefttosolve2/open-math-agents/pull/221940) propose reductions. Universal merging remains unresolved.
+
+Status only. lab.cmd List and setup.cmd Check and Local passed. Web page access failed in the search tool, direct HTTPS succeeded. Raw GitHub requests returned 404 for statement paths at the tracker revision and 429 for reductions. Used tracker statements and GitHub main instead. No new proof checks, delegation, campaign switch or submission.
+
+## 2026-12-15 18:24 UTC - Submission scope
+
+Codex compared the [listed steps](https://lefttosolve.com/api/problems/oeis-a269304) with the local proof and campaign record. All 16 open steps checked. Crossing and criterion in Proof.lean reformulate merging. Unbounded cofactors and finite orbit checks give no general residue escape, descent, adjacent merging or merging for all starts without predecessors.
+
+No complete match for an open step. Status review only, no new Lean run, delegated work or submission.
