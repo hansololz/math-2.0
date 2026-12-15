@@ -64,5 +64,18 @@ def main():
     $job=[Peak]::new(%d,%d,%d,$env:BF_INPUT)
     $job.Run()
     """%(b,p,sec)
-    subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',run],
-                    check=True,env=opts,timeout=sec+45)
+    def run_search():
+        subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',run],
+                       check=True,env=opts,timeout=sec+45)
+    opts.pop('BF_PEAK_AUDIT_PATH',None)
+    if os.getenv('BF_PEAK_AUDIT'):
+        import tempfile
+        import audit_peak
+        assert __debug__ and len(spec)==1 and 'BF_PROJECTION' in opts
+        with tempfile.TemporaryDirectory(dir=base) as td:
+            f=Path(td)/'parts.bin'
+            opts['BF_PEAK_AUDIT_PATH']=str(f)
+            run_search()
+            audit_peak.verify(f,b,p,spec[0],sec)
+    else:
+        run_search()

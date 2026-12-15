@@ -6,6 +6,7 @@ from fractions import Fraction as F
 from math import isqrt
 from pathlib import Path
 import json
+import os
 
 
 def audit(name,first,last):
@@ -28,6 +29,16 @@ def main():
     a=audit('gpu-band-1-2-10000000.jsonl',2,10000000)
     b=audit('cube-wide-10000000.jsonl',1,10000000)
     assert a==b==(11073033655299,[[117,91,75],[1160,1025,656]])
+    requested=int(os.environ.get('BF_AUDIT_WIDE','1'))
+    lower=10000001
+    while lower<=requested:
+        limit=min(requested,30000000) if lower<=30000000 else requested
+        subtotal=audit(f'gpu-band-1-{lower}-{limit}.jsonl',lower,limit)
+        inner=audit(f'cube-wide-{lower}-{limit}.jsonl',(7*lower+9)//10,limit)
+        assert subtotal==inner
+        a=(a[0]+subtotal[0],a[1]+subtotal[1])
+        print('Combined',limit,a[0],len(a[1]))
+        lower=limit+1
     for s,x,y in a[1]:
         U=x*y
         d=x-y

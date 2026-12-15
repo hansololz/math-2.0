@@ -6505,3 +6505,1436 @@ end Boomerang
 
 #print Boomerang.nineteen_prime_large
 #print axioms Boomerang.nineteen_prime_large
+
+namespace Boomerang.Projection.Cyclic
+variable {p q e T : ℕ}
+
+def tr (f : ℕ → Vec) (rs : List ℕ) : ℤ :=
+  (col f rs (1,0)).1 + (col f rs (0,1)).2
+
+def scale (f : ℕ → Vec) (rs : List ℕ) : ℤ :=
+  (rs.map (fun r => (f r).2)).prod
+
+lemma linear (f : ℕ → Vec) (rs : List ℕ) (v : Vec) :
+    col f rs v =
+      (v.1*(col f rs (1,0)).1 + v.2*(col f rs (0,1)).1,
+       v.1*(col f rs (1,0)).2 + v.2*(col f rs (0,1)).2) := by
+  induction rs with
+  | nil => simp [col]
+  | cons r rs ih =>
+    change act (f r) (col f rs v) = (_, _)
+    rw [ih]
+    simp only [col,List.foldr_cons,act,Prod.mk.injEq]
+    constructor <;> ring
+
+lemma rotate (f : ℕ → Vec) (a b : List ℕ) : tr f (a++b) = tr f (b++a) := by
+  unfold tr
+  simp only [Five.col_append]
+  rw [linear f a (col f b (1,0)),linear f a (col f b (0,1)),
+    linear f b (col f a (1,0)),linear f b (col f a (0,1))]
+  ring
+
+lemma det (f : ℕ → Vec) (rs : List ℕ) :
+    (col f rs (1,0)).1 * (col f rs (0,1)).2 -
+    (col f rs (1,0)).2 * (col f rs (0,1)).1 =
+      (-1:ℤ)^rs.length * scale f rs ^ 2 := by
+  induction rs with
+  | nil => norm_num [col,scale]
+  | cons i rs ih =>
+    have hs : scale f (i::rs) = (f i).2 * scale f rs := by simp [scale]
+    rw [hs,List.length_cons,pow_succ]
+    simp only [col,List.foldr_cons,act] at ih ⊢
+    linear_combination -(f i).2^2 * ih
+
+lemma characteristic (f : ℕ → Vec) (rs : List ℕ) (u : ℤ)
+    (h : col f rs (1,1) = (u,u)) :
+    u * tr f rs = u^2 + (-1:ℤ)^rs.length * scale f rs ^ 2 := by
+  rw [linear] at h
+  simp only [one_mul,Prod.mk.injEq] at h
+  rw [← det]
+  unfold tr
+  linear_combination (u-(col f rs (0,1)).2) * h.1 + (col f rs (0,1)).1 * h.2
+
+lemma light_coeff (hp : p.Prime) (hq : q=p^e) (i : ℕ) (hi : p ≤ den q i) :
+    IsCoprime (p:ℤ) (num q i:ℤ) ∧ (p:ℤ) ∣ (den q i:ℤ)*T := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have hd : p ∣ den q i := by
+    obtain ⟨k,_,hk⟩ := (Nat.dvd_prime_pow hp).mp (show den q i ∣ p^e from hq ▸ den_dvd q i)
+    cases k with
+    | zero => simp only [pow_zero] at hk; have := hp.one_lt; omega
+    | succ k => rw [hk,pow_succ]; exact dvd_mul_left _ _
+  refine ⟨Nat.isCoprime_iff_coprime.mpr ?_,dvd_mul_of_dvd_left (by exact_mod_cast hd) _⟩
+  exact (Nat.Coprime.of_dvd_right hd
+    (Nat.coprime_div_gcd_div_gcd (Nat.gcd_pos_of_pos_right i hq0))).symm
+
+
+lemma peel (hp : p.Prime) (hq : q=p^e) (a b : List ℕ) (i : ℕ)
+    (hi : p ≤ den q i)
+    (h : (p:ℤ) ∣ (col (Projection.norm q T) (a ++ i::b) (1,0)).1) :
+    (p:ℤ) ∣ (col (Projection.norm q T) a (1,0)).1 ∨
+    (p:ℤ) ∣ (col (Projection.norm q T) b (1,0)).1 := by
+  let f := Projection.norm q T
+  obtain ⟨hc,hd⟩ := light_coeff (T:=T) hp hq i hi
+  let X := col f a (1,0)
+  let Y := col f a (0,1)
+  let Z := col f b (1,0)
+  have dvd : (p:ℤ) ∣ (num q i:ℤ) * (X.1 * Z.1) := by
+    rw [Five.col_append] at h
+    change (p:ℤ) ∣ (col f a (act (f i) Z)).1 at h
+    rw [linear] at h
+    change (p:ℤ) ∣ ((num q i:ℤ)*Z.1 + den q i*(T:ℤ)*Z.2)*X.1 +
+        (den q i*(T:ℤ)*Z.1)*Y.1 at h
+    convert dvd_sub h (dvd_mul_of_dvd_left hd (Z.2*X.1+Z.1*Y.1)) using 1
+    ring
+  exact (Nat.prime_iff_prime_int.mp hp).dvd_or_dvd (hc.dvd_of_dvd_mul_left dvd)
+
+lemma trace_peel (hp : p.Prime) (hq : q=p^e) (i : ℕ) (rs : List ℕ)
+    (hi : p ≤ den q i)
+    (h : (p:ℤ) ∣ tr (Projection.norm q T) (i::rs)) :
+    (p:ℤ) ∣ (col (Projection.norm q T) rs (1,0)).1 := by
+  obtain ⟨hc,hd⟩ := light_coeff (T:=T) hp hq i hi
+  apply hc.dvd_of_dvd_mul_left
+  let x := col (Projection.norm q T) rs (1,0)
+  let y := col (Projection.norm q T) rs (0,1)
+  change (p:ℤ) ∣ (num q i:ℤ)*x.1 + den q i*(T:ℤ)*x.2 + den q i*(T:ℤ)*y.1 at h
+  change (p:ℤ) ∣ (num q i:ℤ)*x.1
+  convert dvd_sub h (dvd_mul_of_dvd_left hd (x.2+y.1)) using 1
+  ring
+
+def pole (p q T : ℕ) (w : List ℕ) : Prop :=
+  w ≠ [] ∧ (∀ r ∈ w, q ∣ r) ∧
+    (p:ℤ) ∣ (digitCol T (w.map (num q)) (1,0)).1
+
+lemma entire (hp : p.Prime) (hq : q=p^e) (a : List ℕ)
+    (ha : ∀ r ∈ a, den q r < p)
+    (h : (p:ℤ) ∣ (col (Projection.norm q T) a (1,0)).1) :
+    pole p q T a := by
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  refine ⟨?_, fun r hr => (den_one hq0 r).mp (unit_digit hp hq (ha r hr)).1, ?_⟩
+  · rintro rfl
+    exact factor_not_one hp ⟨one_ne_zero,h⟩
+  rw [← high_col hp hq T a ha]
+  suffices col (proj q p T) a (1,0) = col (Projection.norm q T) a (1,0) by rw [this]; exact h
+  clear h
+  induction a with
+  | nil => rfl
+  | cons i rs ih =>
+    change act (proj q p T i) (col _ rs (1,0)) = act _ (col _ rs (1,0))
+    rw [ih (fun r hr => ha r (by simp [hr]))]
+    simp [proj,ha i (by simp)]
+
+lemma locate (hp : p.Prime) (hq : q=p^e) (rs : List ℕ)
+    (h : (p:ℤ) ∣ (col (Projection.norm q T) rs (1,0)).1) :
+    ∃ x w y, rs = x ++ w ++ y ∧ pole p q T w ∧
+      (x = [] ∨ ∃ u r, x = u ++ [r] ∧ ¬ q ∣ r) ∧
+      (y = [] ∨ ∃ r v, y = r :: v ∧ ¬ q ∣ r) := by
+  by_cases hit : ∃ r ∈ rs, p ≤ den q r
+  · obtain ⟨a,i,b,hs,ha,hi⟩ := light_split q p rs hit
+    rw [hs] at h ⊢
+    have hi₀ : ¬ q ∣ i := by
+      intro hv
+      rw [(den_one (hq.symm ▸ pow_pos hp.pos e) i).mpr hv] at hi
+      exact hp.one_lt.not_ge hi
+    rcases peel hp hq a b i hi h with h1|h2
+    · exact ⟨[],a,i::b,rfl,entire hp hq a ha h1, Or.inl rfl, Or.inr ⟨i,b,rfl,hi₀⟩⟩
+    · obtain ⟨x,w,y,hw,hp',hx,hy⟩ := locate hp hq b h2
+      refine ⟨a ++ i::x,w,y,by simp [hw],hp',Or.inr ?_,hy⟩
+      rcases hx with rfl|⟨u,r,hx,hr⟩
+      · exact ⟨a,i,rfl,hi₀⟩
+      · exact ⟨a ++ i::u,r,by simp [hx],hr⟩
+  · push Not at hit
+    exact ⟨[],rs,[],by simp,entire hp hq rs hit h,Or.inl rfl,Or.inl rfl⟩
+termination_by rs.length
+decreasing_by rw [hs,List.length_append,List.length_cons]; omega
+
+theorem trace_block (hp : p.Prime) (hq : q=p^e) (rs : List ℕ)
+    (h : (p:ℤ) ∣ tr (Projection.norm q T) rs)
+    (a b : List ℕ) (i : ℕ) (split : rs = a ++ i::b) (hi : ¬ q ∣ i) :
+    ∃ x w y, b ++ a = x ++ w ++ y ∧ pole p q T w ∧
+      (x = [] ∨ ∃ u r, x = u ++ [r] ∧ ¬ q ∣ r) ∧
+      (y = [] ∨ ∃ r v, y = r :: v ∧ ¬ q ∣ r) := by
+  rw [split,rotate,List.cons_append] at h
+  have hl : p ≤ den q i := by
+    by_contra! hu
+    exact hi ((den_one (hq.symm ▸ pow_pos hp.pos e) i).mp (unit_digit hp hq hu).1)
+  exact locate hp hq _ (trace_peel hp hq _ _ hl h)
+
+#print trace_block
+#print axioms trace_block
+
+/-- Divisibility of both the normalized eigenvalue u and its complementary factor
+by p suffices for a maximal vanishing high block. -/
+theorem return_block (hp : p.Prime) (hq : q=p^e) (rs : List ℕ)
+    (u : ℤ) (hu : u ≠ 0) (hret : col (Projection.norm q T) rs (1,1) = (u,u))
+    (hu₁ : (p:ℤ) ∣ u) (hu₂ : u * p ∣ scale (Projection.norm q T) rs ^ 2)
+    (a b : List ℕ) (i : ℕ) (split : rs = a ++ i::b) (hi : ¬ q ∣ i) :
+    ∃ x w y, b ++ a = x ++ w ++ y ∧ pole p q T w ∧
+      (x = [] ∨ ∃ u r, x = u ++ [r] ∧ ¬ q ∣ r) ∧
+      (y = [] ∨ ∃ r v, y = r :: v ∧ ¬ q ∣ r) := by
+  apply trace_block hp hq rs _ a b i split hi
+  have hv := characteristic _ _ _ hret
+  obtain ⟨v,hv'⟩ := hu₂
+  have ht : tr (Projection.norm q T) rs = u + p * ((-1:ℤ)^rs.length * v) := by
+    apply mul_left_cancel₀ hu
+    rw [hv,hv']
+    ring
+  rw [ht]
+  exact dvd_add hu₁ (dvd_mul_right _ _)
+
+#print return_block
+#print axioms return_block
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+def units275 (r : ℕ) : ℕ :=
+  if 25 ∣ r then 6*(r/25) else if 5 ∣ r then 1 else 0
+
+lemma high275 {r : ℕ} (hr : 0 < r) (hq : 25 ∣ r) :
+    6 ≤ units275 r ∧ 25 * units275 r = 6*r := by
+  rw [units275, ite_eq_left hq]
+  omega
+
+lemma factor275 (r : ℕ) (hr : 0 < r) :
+    (5:ℤ)^2 ∣ (5:ℤ)^(units275 r) * (Projection.norm 25 3036 r).2 := by
+  by_cases hq : 25 ∣ r
+  · exact dvd_mul_of_dvd_left (pow_dvd_pow 5 (le_trans (by decide : 2 ≤ 6) (high275 hr hq).1)) _
+  by_cases hp : 5 ∣ r
+  · have hv : 5 ≤ den 25 r := by
+      by_contra! hh
+      exact hq ((den_one (by decide : 0 < 25) r).mp
+        ((below_prime (by decide : Nat.Prime 5) (by decide : 25 = 5^2) r).mp hh))
+    have hd := (light_coeff (T:=3036) (by decide : Nat.Prime 5)
+        (by decide : 25 = 5^2) r hv).2
+    rw [units275,ite_eq_right hq,ite_eq_left hp,pow_one,pow_two]
+    exact mul_dvd_mul (dvd_refl _) hd
+  · have hg : Nat.gcd r 25 = 1 := by
+      have hc : Nat.Coprime r 5 := ((Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 5)).mpr hp).symm
+      exact (hc.pow_right 2).gcd_eq_one
+    simp [units275,hq,hp,Projection.norm,den,hg]
+
+lemma pole275 (w : List ℕ) (hr : ∀ r ∈ w, 0 < r) (hw : pole 5 25 3036 w) :
+    19 ≤ (w.map units275).sum := by
+  have hv := fun r h => high275 (hr r h) (hw.2.1 r h)
+  have hn := hw.1
+  have hd := hw.2.2
+  by_contra! hs
+  have hl : w = [25] ∨ w = [50] ∨ w = [75] ∨ w = [25,25] ∨
+      w = [25,50] ∨ w = [50,25] ∨ w = [25,25,25] := by
+    match w with
+    | [] => exact False.elim (hn rfl)
+    | [r] =>
+      have := hv r (by simp)
+      simp at hs ⊢
+      omega
+    | [r,s] =>
+      have hx := hv r (by simp)
+      have hy := hv s (by simp)
+      simp at hs ⊢
+      omega
+    | [r,s,t] =>
+      have hx := hv r (by simp)
+      have hy := hv s (by simp)
+      have hz := hv t (by simp)
+      simp at hs ⊢
+      omega
+    | r::s::t::u::ws =>
+      have hx := hv r (by simp)
+      have hy := hv s (by simp)
+      have hz := hv t (by simp)
+      have hu := hv u (by simp)
+      simp at hs
+      omega
+  rcases hl with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> exact (by decide : ¬ _ ) hd
+
+lemma trace_of_denominator {p z : ℕ} (f : ℕ → Vec) (rs : List ℕ)
+    (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (p:ℤ) a) (hb : IsCoprime (p:ℤ) b)
+    (hret : col f rs (1,1) = (u,u))
+    (hratio : (p:ℤ)^z * (u*b) = scale f rs * a)
+    (hd : (p:ℤ)^(z+1) ∣ scale f rs) (hp : 0 < p) :
+    (p:ℤ) ∣ tr f rs := by
+  have hpu : (p:ℤ) ∣ u := by
+    apply hb.dvd_of_dvd_mul_right
+    apply (mul_dvd_mul_iff_left (show (p:ℤ)^z ≠ 0 by positivity)).mp
+    rw [hratio, ← pow_succ]
+    exact dvd_mul_of_dvd_left hd _
+  have ht := characteristic f rs u hret
+  have hv : (tr f rs - u) * a = (-1:ℤ)^rs.length * scale f rs * p^z * b := by
+    apply mul_left_cancel₀ hu
+    linear_combination a * ht - ((-1:ℤ)^rs.length * scale f rs) * hratio
+  have hpt : (p:ℤ) ∣ tr f rs - u := by
+    apply ha.dvd_of_dvd_mul_right
+    rw [hv]
+    have he : (p:ℤ) ∣ scale f rs :=
+      dvd_trans (dvd_pow_self _ (Nat.succ_ne_zero z)) hd
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right he _) _) _
+  simpa using dvd_add hpt hpu
+
+lemma trace_of_numerator {p z : ℕ} (f : ℕ → Vec) (rs : List ℕ)
+    (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (p:ℤ) a) (hb : IsCoprime (p:ℤ) b)
+    (hret : col f rs (1,1) = (u,u))
+    (hratio : u*b = scale f rs * p^z * a)
+    (hd : (p:ℤ)^(z+1) ∣ scale f rs) :
+    (p:ℤ) ∣ tr f rs := by
+  obtain ⟨d,hd'⟩ := hd
+  rw [pow_succ] at hd'
+  have hpu : (p:ℤ) ∣ u := by
+    apply hb.dvd_of_dvd_mul_right
+    rw [hratio, hd']
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) _) _
+  have ht := characteristic f rs u hret
+  have hv : (tr f rs - u) * a = (-1:ℤ)^rs.length * p * d * b := by
+    apply mul_left_cancel₀ hu
+    linear_combination a * ht - ((-1:ℤ)^rs.length * p * d) * hratio +
+      ((-1:ℤ)^rs.length * scale f rs * a) * hd'
+  have hpt : (p:ℤ) ∣ tr f rs - u := by
+    apply ha.dvd_of_dvd_mul_right
+    rw [hv]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) _
+  simpa using dvd_add hpt hpu
+
+lemma discounted_scale {p e : ℕ} (f : ℕ → Vec) (c : ℕ → ℕ) (rs : List ℕ)
+    (h : ∀ r ∈ rs, (p:ℤ)^e ∣ (p:ℤ)^(c r) * (f r).2) :
+    (p:ℤ)^(e*rs.length) ∣ (p:ℤ)^((rs.map c).sum) * scale f rs := by
+  induction rs with
+  | nil => simp [scale]
+  | cons r rs ih =>
+    have hh := mul_dvd_mul (h r (by simp)) (ih (fun a ha => h a (by simp [ha])))
+    have hs : scale f (r::rs) = (f r).2 * scale f rs := by simp [scale]
+    rw [List.length_cons,show e*(rs.length+1)=e+e*rs.length by ring,pow_add,
+      List.map_cons,List.sum_cons,pow_add,hs]
+    convert hh using 1
+    ring
+
+/-- A cost lower bound from a cyclic pole, valid for either sign of
+the exponent of the multiplier. The cost is measured in integer units. -/
+theorem cost_bonus {p q e T z h extra : ℕ} (hp : p.Prime) (hq : q=p^e)
+    (c d : ℕ → ℕ) (rs : List ℕ) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (p:ℤ) a) (hb : IsCoprime (p:ℤ) b)
+    (hret : col (Projection.norm q T) rs (1,1) = (u,u))
+    (hratio : (p:ℤ)^z * (u*b) = scale (Projection.norm q T) rs * a ∨
+        u*b = scale (Projection.norm q T) rs * p^z * a)
+    (hscale : ∀ r ∈ rs, (p:ℤ)^e ∣ (p:ℤ)^(d r) * (Projection.norm q T r).2)
+    (hhigh : ∀ r ∈ rs, q ∣ r → e ≤ d r)
+    (hbonus : (rs.map d).sum + extra ≤ (rs.map c).sum)
+    (hgap : ∀ w : List ℕ, (∀ r ∈ w, r ∈ rs) → pole p q T w → h ≤ (w.map c).sum) :
+    min h (e*rs.length+extra-z) ≤ (rs.map c).sum := by
+  by_contra! low
+  have hp0 := hp.pos
+  have hd : (p:ℤ)^(z+1) ∣ scale (Projection.norm q T) rs := by
+    have hg := discounted_scale (p:=p) (e:=e) _ d rs hscale
+    have hle : (rs.map d).sum + (z+1) ≤ e*rs.length := by omega
+    have hh := dvd_trans (pow_dvd_pow (p:ℤ) hle) hg
+    rw [pow_add] at hh
+    exact (mul_dvd_mul_iff_left (by positivity : (p:ℤ)^((rs.map d).sum) ≠ 0)).mp hh
+  have ht : (p:ℤ) ∣ tr (Projection.norm q T) rs := by
+    rcases hratio with h₁ | h₂
+    · exact trace_of_denominator _ rs u a b hu ha hb hret h₁ hd hp0
+    · exact trace_of_numerator _ rs u a b hu ha hb hret h₂ hd
+  have light : ∃ r ∈ rs, ¬q ∣ r := by
+    by_contra! allhigh
+    have aux : ∀ xs : List ℕ, (∀ r ∈ xs, e ≤ d r) →
+        e*xs.length ≤ (xs.map d).sum := by
+      intro xs
+      induction xs with
+      | nil => simp
+      | cons i xs ih =>
+        intro hx
+        have h₁ := hx i (by simp)
+        have h₂ := ih fun r h => hx r (by simp [h])
+        simp only [List.length_cons,Nat.mul_add,Nat.mul_one,List.map_cons,List.sum_cons]
+        omega
+    have := aux rs fun r hr => hhigh r hr (allhigh r hr)
+    omega
+  obtain ⟨r,hr',hn⟩ := light
+  obtain ⟨l,t,split⟩ := List.append_of_mem hr'
+  obtain ⟨x,w,y,hw,hw',_⟩ := trace_block (T:=T) hp hq rs ht l t r split hn
+  have sub : ∀ i ∈ w, i ∈ rs := by
+    intro i hi
+    have hmem : i ∈ t ++ l := by rw [hw]; simp [hi]
+    rw [split]
+    simp at hmem ⊢
+    tauto
+  have hprice := hgap w sub hw'
+  have he := congrArg (fun v : List ℕ => (v.map c).sum) hw
+  rw [split] at low
+  simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons] at low he
+  omega
+
+#print cost_bonus
+#print axioms cost_bonus
+
+theorem cost_bound {p q e T z h : ℕ} (hp : p.Prime) (hq : q=p^e)
+    (c : ℕ → ℕ) (rs : List ℕ) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (p:ℤ) a) (hb : IsCoprime (p:ℤ) b)
+    (hret : col (Projection.norm q T) rs (1,1) = (u,u))
+    (hratio : (p:ℤ)^z * (u*b) = scale (Projection.norm q T) rs * a ∨
+        u*b = scale (Projection.norm q T) rs * p^z * a)
+    (hscale : ∀ r ∈ rs, (p:ℤ)^e ∣ (p:ℤ)^(c r) * (Projection.norm q T r).2)
+    (hhigh : ∀ r ∈ rs, q ∣ r → e ≤ c r)
+    (hgap : ∀ w : List ℕ, (∀ r ∈ w, r ∈ rs) → pole p q T w → h ≤ (w.map c).sum) :
+    min h (e*rs.length-z) ≤ (rs.map c).sum := by
+  exact cost_bonus (extra:=0) hp hq c c rs u a b hu ha hb hret hratio hscale hhigh
+    (by simp) hgap
+
+#print cost_bound
+#print axioms cost_bound
+
+/-- A multiplier exponent of -39 or 39 at 5 forces at least 76 units
+of the excess budget in the normalized product for 275 * 276. -/
+theorem price275 (rs : List ℕ) (hr : ∀ r ∈ rs, 0 < r)
+    (hlen : 29 ≤ rs.length) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (5:ℤ) a) (hb : IsCoprime (5:ℤ) b)
+    (hret : col (Projection.norm 25 3036) rs (1,1) = (u,u))
+    (hratio : (5:ℤ)^39 * (u*b) = scale (Projection.norm 25 3036) rs * a ∨
+        u*b = scale (Projection.norm 25 3036) rs * 5^39 * a) :
+    76 ≤ 4*(rs.map units275).sum := by
+  have hh : min 19 (2*rs.length-39) ≤ (rs.map units275).sum := by
+    apply cost_bound (T:=3036) (z:=39) (by decide : Nat.Prime 5)
+      (by decide : 25 = 5^2) units275 rs u a b hu ha hb hret hratio
+    · exact fun r h => factor275 r (hr r h)
+    · exact fun r h hq => le_trans (by decide : 2 ≤ 6) (high275 (hr r h) hq).1
+    · exact fun w sub hw => pole275 w (fun r h => hr r (sub r h)) hw
+  omega
+
+#print price275
+#print axioms price275
+
+theorem allocation275 (r : ℕ) (hr : 1 ≤ r) (h : r ≤ 247) :
+    4*units275 r + (if 4 ∣ r then 3 else 0) + (if 3 ∣ r then 2 else 0)
+      + (if 11 ∣ r then 10 else 0) ≤ r-1 := by
+  have checked : ∀ i : Fin 248, 1 ≤ i.val →
+      4*units275 i.val + (if 4 ∣ i.val then 3 else 0) + (if 3 ∣ i.val then 2 else 0)
+        + (if 11 ∣ i.val then 10 else 0) ≤ i.val-1 := by decide +kernel
+  exact checked ⟨r,by omega⟩ hr
+
+#print allocation275
+#print axioms allocation275
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Wide
+
+/-- The integer tests shared by the subtotal and inner-run loops. -/
+def Hit (s x y : ℤ) : Prop :=
+  let u := x*y
+  let d := x-y
+  let e := 2*x*y-s^2
+  let t := 2*x*y+min (3*d) (x-1)
+  2 ≤ s ∧ x < s ∧ y < x ∧ 0 < y ∧ s ≤ 2*y ∧ 7*s ≤ 10*x ∧
+  0 < |e| ∧ |e| ≤ 2*d ∧ |e| ≤ 3*d ∧ -x < e ∧ e ≤ x ∧
+  2*x*y ≤ s^2+x ∧ s^2+x < 2*x*(y+1) ∧
+  s^2 ≤ t ∧ t < (s+1)^2 ∧
+  ∃ z : ℤ, z^2 = u*(u*d^2+4*e*((s-x)*(s-y))) ∧
+    z^2 = (u*(x+y)-2*s*e)^2-4*(s^2-u)^3
+
+private theorem orderedHit {s x y : ℤ}
+    (hy : 0 < y) (hd : y < x) (hxs : x < s) (hs : s ≤ 2*y)
+    (he : 0 < |2*x*y-s^2|) (hu : |2*x*y-s^2| ≤ 2*(x-y))
+    (z : ℤ) (hz : z^2 = x*y*(x*y*(x-y)^2+4*(2*x*y-s^2)*((s-x)*(s-y)))) :
+    Hit s x y := by
+  have hl := abs_le.mp hu
+  have hsq : s^2 < 2*x^2 := by
+    nlinarith only [hl.1, mul_pos (show 0 < x-1 by omega) (sub_pos.mpr hd)]
+  have ht : 7*s ≤ 10*x := by
+    by_contra! h
+    nlinarith only [hsq, sq_nonneg x, mul_pos (sub_pos.mpr h) (show 0 < 7*s+10*x by omega)]
+  have hh : s^2+x < 2*x*(y+1) := by linarith only [hl.1,hs,hxs]
+  have htop : 2*x*y+min (3*(x-y)) (x-1) < (s+1)^2 := by
+    linarith only [hl.2,hs,hxs, min_le_right (3*(x-y)) (x-1)]
+  unfold Hit
+  dsimp only
+  refine ⟨by omega,hxs,hd,hy,hs,ht,he,hu,by omega,by omega,by omega,by omega,hh,
+    ?_,htop,z,hz,?_⟩
+  · rw [← sub_le_iff_le_add']
+    apply le_min <;> omega
+  · rw [hz]
+    ring
+
+/-- The square descends through any positive common scale. -/
+theorem scaled_hit {g s x y : ℤ} (hg : 0 < g) (hx : 0 < x) (hy : 0 < y)
+    (hxs : x < s) (hys : y < s) (h1 : s ≤ 2*x) (h2 : s ≤ 2*y)
+    (he : 0 < |2*(g*x)*(g*y)-(g*s)^2|)
+    (hu : |2*(g*x)*(g*y)-(g*s)^2| ≤ 2*|g*x-g*y|)
+    (k : ℤ) (hk : k^2 = (g*x)*(g*y)*((g*x)*(g*y)*(g*x-g*y)^2+
+        4*(2*(g*x)*(g*y)-(g*s)^2)*((g*s-g*x)*(g*s-g*y)))) :
+    Hit s x y ∨ Hit s y x := by
+  have hpos := sq_pos_of_pos hg
+  rw [show 2*(g*x)*(g*y)-(g*s)^2 = g^2*(2*x*y-s^2) by ring,
+      abs_mul, abs_of_pos hpos] at he hu
+  rw [← mul_sub, abs_mul, abs_of_pos hg] at hu
+  have he' := pos_of_mul_pos_right he hpos.le
+  have hu' : |2*x*y-s^2| ≤ 2*|x-y| := by
+    apply le_of_mul_le_mul_left _ hg
+    nlinarith only [hu, mul_nonneg (show 0 ≤ g^2-g by nlinarith) (abs_nonneg (2*x*y-s^2))]
+  let D := x*y*(x*y*(x-y)^2+4*(2*x*y-s^2)*((s-x)*(s-y)))
+  have hs : k^2 = (g^3)^2*D := by rw [hk]; dsimp [D]; ring
+  have hd : (g^3)^2 ∣ k^2 := ⟨D,hs⟩
+  obtain ⟨z,hz⟩ := (IsIntegrallyClosed.pow_dvd_pow_iff (by decide : (2:ℕ) ≠ 0)).mp hd
+  have hZ : z^2 = D := by
+    rw [hz,mul_pow] at hs
+    exact mul_left_cancel₀ (by positivity : (g^3)^2 ≠ 0) hs
+  rcases lt_or_ge y x with h|h
+  · rw [abs_of_pos (sub_pos.mpr h)] at hu'
+    exact .inl (orderedHit hy h hxs h2 he' hu' z hZ)
+  · rw [abs_of_nonpos (sub_nonpos.mpr h), neg_sub] at hu'
+    have hlt : x < y := by omega
+    rw [show 2*x*y = 2*y*x by ring] at he' hu'
+    right
+    apply orderedHit hx hlt hys h1 he' hu' z
+    rw [hZ]
+    dsimp [D]
+    ring
+
+#print Hit
+#print scaled_hit
+#print axioms scaled_hit
+
+end Boomerang.Wide
+
+namespace Boomerang.Wide
+
+/-- A balanced return of length at most four yields a hit at each common scale. -/
+theorem coverage {n : ℕ} (rs : List ℕ) (ne : rs ≠ []) (len : rs.length ≤ 4)
+    (pos : ∀ r ∈ rs, 0 < r)
+    (bal : let t := rs.foldr (fun r (t : ℕ × ℕ) => (t.2 + r, t.1)) (0, 0)
+           t.1 = t.2 ∧ t.1^2 ≤ 4*n)
+    (ret : rs.foldr (fun (r : ℕ) (z : ℚ) => z⁻¹ + r / n) 1 = 1) :
+    ∃ a x y c : ℕ, rs = [a,x,y,c] ∧
+      ∀ g s u v : ℤ, 0 < g → (x:ℤ)+c = g*s → (x:ℤ) = g*u → (y:ℤ) = g*v →
+        Hit s u v ∨ Hit s v u := by
+  obtain ⟨a,x,y,c,rfl,hx,hy,he,hu,k,hk⟩ := interval rs ne len pos bal ret
+  refine ⟨a,x,y,c,rfl,?_⟩
+  intro g s u v hg h h1 h2
+  have ha := pos a (by simp)
+  have hb := pos x (by simp)
+  have hd := pos y (by simp)
+  have hc := pos c (by simp)
+  simp only [List.foldr_cons,List.foldr_nil,zero_add] at bal
+  rw [h,h1,h2] at he hu hk
+  apply scaled_hit hg _ _ _ _ _ _ he hu k hk
+  · exact pos_of_mul_pos_right (by omega : 0 < g*u) hg.le
+  · exact pos_of_mul_pos_right (by omega : 0 < g*v) hg.le
+  · exact lt_of_mul_lt_mul_left (by omega : g*u < g*s) hg.le
+  · exact lt_of_mul_lt_mul_left (by omega : g*v < g*s) hg.le
+  · apply le_of_mul_le_mul_left _ hg
+    rw [mul_left_comm g 2 u]
+    omega
+  · apply le_of_mul_le_mul_left _ hg
+    rw [mul_left_comm g 2 v]
+    omega
+
+#print coverage
+#print axioms coverage
+
+/-- The finite hypothesis is the exclusion tested by the two enumerations. -/
+theorem bounded {n S : ℕ} (empty : ∀ s x y : ℤ, s ≤ S → ¬Hit s x y)
+    (rs : List ℕ) (ne : rs ≠ []) (len : rs.length ≤ 4)
+    (pos : ∀ r ∈ rs, 0 < r)
+    (bal : let t := rs.foldr (fun r (t : ℕ × ℕ) => (t.2 + r, t.1)) (0, 0)
+           t.1 = t.2 ∧ t.1^2 ≤ 4*n ∧ t.1 ≤ S) :
+    rs.foldr (fun (r : ℕ) (z : ℚ) => z⁻¹ + r / n) 1 ≠ 1 := by
+  intro ret
+  obtain ⟨a,x,y,c,rfl,h⟩ := coverage rs ne len pos ⟨bal.1,bal.2.1⟩ ret
+  simp only [List.foldr_cons,List.foldr_nil,zero_add] at bal
+  have hs : (x:ℤ)+c ≤ S := by omega
+  rcases h 1 ((x:ℤ)+c) x y (by decide) (one_mul _).symm (one_mul _).symm
+    (one_mul _).symm with H|H
+  · exact empty _ _ _ hs H
+  · exact empty _ _ _ hs H
+
+#print bounded
+#print axioms bounded
+
+end Boomerang.Wide
+
+namespace Boomerang.Projection.Cyclic
+
+lemma required_high {p q e T : ℕ} (hp : p.Prime) (hq : q=p^e)
+    {rs : List ℕ} (ne : rs ≠ []) {u : ℤ}
+    (hret : col (Projection.norm q T) rs (1,1) = (u,u)) :
+    ∃ r ∈ rs, q ∣ r := by
+  by_contra! no
+  let f := Projection.norm q T
+  have hq0 : 0 < q := hq.symm ▸ pow_pos hp.pos e
+  have aux : ∀ w : List ℕ, (∀ r ∈ w, r ∈ rs) →
+      (¬(p:ℤ) ∣ (col f w (1,1)).1) ∧ (w ≠ [] → (p:ℤ) ∣ (col f w (1,1)).2) := by
+    intro w
+    induction w with
+    | nil => exact fun _ => ⟨(Nat.prime_iff_prime_int.mp hp).not_dvd_one,by simp⟩
+    | cons r w ih =>
+      intro sub
+      have ht := (ih fun j h => sub j (by simp [h])).1
+      have hl : p ≤ den q r := by
+        by_contra! h
+        exact no r (sub r (by simp)) ((den_one hq0 r).mp ((below_prime hp hq r).mp h))
+      obtain ⟨a,b⟩ := light_coeff (T:=T) hp hq r hl
+      let v := col f w (1,1)
+      change (¬(p:ℤ) ∣ (num q r:ℤ)*v.1 + den q r*(T:ℤ)*v.2) ∧
+          (r::w ≠ [] → (p:ℤ) ∣ den q r*(T:ℤ)*v.1)
+      constructor
+      · intro h
+        apply ht
+        apply a.dvd_of_dvd_mul_left
+        simpa only [add_sub_cancel_right] using dvd_sub h (dvd_mul_of_dvd_left b v.2)
+      · exact fun _ => dvd_mul_of_dvd_left b _
+  have h := aux rs fun _ h => h
+  change col f rs (1,1) = (u,u) at hret
+  rw [hret] at h
+  exact h.1 (h.2 ne)
+
+lemma simple_price {p T z h : ℕ} (hp : p.Prime)
+    (c : ℕ → ℕ) (rs : List ℕ) (ne : rs ≠ []) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (p:ℤ) a) (hb : IsCoprime (p:ℤ) b)
+    (hret : col (Projection.norm p T) rs (1,1) = (u,u))
+    (hratio : (p:ℤ)^z * (u*b) = scale (Projection.norm p T) rs * a ∨
+        u*b = scale (Projection.norm p T) rs * p^z * a)
+    (hh : ∀ r ∈ rs, p ∣ r → 1 ≤ c r)
+    (hg : ∀ w : List ℕ, (∀ r ∈ w, r ∈ rs) → pole p p T w → h ≤ (w.map c).sum) :
+    min h (max 1 (rs.length-z)) ≤ (rs.map c).sum := by
+  have hq : p=p^1 := by simp
+  have hscale : ∀ r ∈ rs, (p:ℤ)^1 ∣ (p:ℤ)^(c r)*(Projection.norm p T r).2 := by
+    intro r hr
+    by_cases high : p ∣ r
+    · exact dvd_mul_of_dvd_left (pow_dvd_pow _ (hh r hr high)) _
+    have hl : p ≤ den p r := by
+      by_contra! h
+      exact high ((den_one hp.pos r).mp ((below_prime hp hq r).mp h))
+    rw [pow_one]
+    exact dvd_mul_of_dvd_right (light_coeff (T:=T) hp hq r hl).2 _
+  have h₁ := cost_bound (T:=T) (z:=z) hp hq c rs u a b hu ha hb hret hratio hscale hh hg
+  obtain ⟨r,hr,hd⟩ := required_high (T:=T) hp hq ne hret
+  have hj := hh r hr hd
+  have h₂ : 1 ≤ (rs.map c).sum := by
+    obtain ⟨l,t,rfl⟩ := List.append_of_mem hr
+    simp only [List.map_append,List.map_cons,List.sum_append,List.sum_cons]
+    omega
+  omega
+
+def ord16 (r : ℕ) : ℕ :=
+  if 16 ∣ r then 4 else if 8 ∣ r then 3 else if 4 ∣ r then 2 else if 2 ∣ r then 1 else 0
+
+def fee16 (r : ℕ) : ℕ :=
+  if 32 ∣ r then 30 else if 16 ∣ r then 15 else ord16 r
+
+lemma bonus16 {rs : List ℕ} (hit : ∃ r ∈ rs, 16 ∣ r) :
+    (rs.map ord16).sum + 11 ≤ (rs.map fee16).sum := by
+  have base : ∀ w : List ℕ, (w.map ord16).sum ≤ (w.map fee16).sum := by
+    intro w
+    induction w with
+    | nil => simp
+    | cons r w ih =>
+      simp only [List.map_cons,List.sum_cons]
+      have h : ord16 r ≤ fee16 r := by
+        unfold fee16 ord16
+        split_ifs <;> omega
+      omega
+  obtain ⟨r,hr,hd⟩ := hit
+  obtain ⟨l,t,rfl⟩ := List.append_of_mem hr
+  have hl := base l
+  have ht := base t
+  have hj : ord16 r + 11 ≤ fee16 r := by
+    simp only [ord16,fee16,hd,ite_true]
+    split <;> decide
+  simp only [List.map_append,List.map_cons,List.sum_append,List.sum_cons]
+  omega
+
+lemma pole16 (w : List ℕ) (hw : pole 2 16 4641 w) : 30 ≤ (w.map fee16).sum := by
+  have hh : ∀ i ∈ w, 15 ≤ fee16 i := by
+    intro i hi
+    simp only [fee16,hw.2.1 i hi,ite_true]
+    split <;> decide
+  match w with
+  | [] => exact False.elim (hw.1 rfl)
+  | [r] =>
+    have h := hw.2.1 r (by simp)
+    have hn : (2:ℤ) ∣ (num 16 r : ℤ) := by
+      simpa [digitCol,col,act] using hw.2.2
+    have hn' : 2 ∣ num 16 r := by exact_mod_cast hn
+    rw [num,Nat.gcd_eq_right h] at hn'
+    have hd : 32 ∣ r := by omega
+    simp [fee16,hd]
+  | r::t::l =>
+    have h := hh r (by simp)
+    have hj := hh t (by simp)
+    simp only [List.map_cons,List.sum_cons]
+    omega
+
+/-- The dyadic charge for B = 272. The multiplier may have either sign of valuation. -/
+theorem price272_16 (rs : List ℕ) (ne : rs ≠ []) (hs : ∀ r ∈ rs, r < 272)
+    (z : ℕ) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (2:ℤ) a) (hb : IsCoprime (2:ℤ) b)
+    (hret : col (Projection.norm 16 4641) rs (1,1) = (u,u))
+    (hratio : (2:ℤ)^z * (u*b) = scale (Projection.norm 16 4641) rs * a ∨
+        u*b = scale (Projection.norm 16 4641) rs * 2^z * a) :
+    min 30 (max 15 (4*rs.length+11-z)) ≤ (rs.map fee16).sum := by
+  have hit := required_high (T:=4641) (by decide : Nat.Prime 2) (by decide : 16 = 2^4) ne hret
+  have hbonus := bonus16 hit
+  have hl : min 30 (4*rs.length+11-z) ≤ (rs.map fee16).sum := by
+    apply cost_bonus (T:=4641) (z:=z) (extra:=11) (by decide : Nat.Prime 2)
+      (by decide : 16 = 2^4) fee16 ord16 rs u a b hu ha hb hret hratio
+    · have tab : ∀ i : Fin 272, (2:ℤ)^4 ∣ (2:ℤ)^(ord16 i.val) *
+          (Projection.norm 16 4641 i.val).2 := by decide +kernel
+      exact fun r h => tab ⟨r,hs r h⟩
+    · exact fun r _ h => by simp [ord16,h]
+    · exact hbonus
+    · exact fun w _ h => pole16 w h
+  obtain ⟨r,hr,hd⟩ := hit
+  have hj : 4 ≤ (rs.map ord16).sum := by
+    obtain ⟨l,t,rfl⟩ := List.append_of_mem hr
+    have h : ord16 r = 4 := by simp [ord16,hd]
+    simp only [List.map_append,List.map_cons,List.sum_append,List.sum_cons,h]
+    omega
+  omega
+
+#print fee16
+#print ord16
+#print price272_16
+#print axioms price272_16
+
+def units272_3 (r : ℕ) : ℕ :=
+  if 3 ∣ r then if r = 21 then 1 else min 3 (r/3) else 0
+
+private def low272_3 (i : Fin 3) : ℕ := if i.val = 2 then 21 else (i.val+1)*3
+
+private lemma table3 (r : ℕ) (hr : 0 < r ∧ r < 272) (hd : 3 ∣ r) :
+    1 ≤ units272_3 r ∧ (units272_3 r < 3 → ∃ i : Fin 3, r = low272_3 i) := by
+  have tab : ∀ a : Fin 272, 0 < a.val → 3 ∣ a.val →
+      1 ≤ units272_3 a.val ∧ (units272_3 a.val < 3 → ∃ i : Fin 3, a.val = low272_3 i) := by decide +kernel
+  exact tab ⟨r,hr.2⟩ hr.1 hd
+
+private lemma pole272_3 (w : List ℕ) (hr : ∀ r ∈ w, 0 < r ∧ r < 272)
+    (hw : pole 3 3 24752 w) : 3 ≤ (w.map units272_3).sum := by
+  have hv := fun r h => table3 r (hr r h) (hw.2.1 r h)
+  have hd := hw.2.2
+  by_contra! hs
+  match w with
+  | [] => exact hw.1 rfl
+  | [r1] =>
+    have hc : ∀ i1 : Fin 3,
+        ([low272_3 i1].map units272_3).sum < 3 →
+        ¬ (3:ℤ) ∣ (digitCol 24752 ([low272_3 i1].map (num 3)) (1,0)).1 := by decide +kernel
+    have short := hs
+    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil] at short
+    obtain ⟨i1,rfl⟩ := (hv r1 (by simp)).2 (by omega)
+    exact hc i1 hs hd
+  | [r1,r2] =>
+    have hc : ∀ i1 i2 : Fin 3,
+        ([low272_3 i1,low272_3 i2].map units272_3).sum < 3 →
+        ¬ (3:ℤ) ∣ (digitCol 24752 ([low272_3 i1,low272_3 i2].map (num 3)) (1,0)).1 := by decide +kernel
+    have short := hs
+    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil] at short
+    obtain ⟨i1,rfl⟩ := (hv r1 (by simp)).2 (by omega)
+    obtain ⟨i2,rfl⟩ := (hv r2 (by simp)).2 (by omega)
+    exact hc i1 i2 hs hd
+  | r1::r2::r3::tail =>
+    have h1 := (hv r1 (by simp)).1
+    have h2 := (hv r2 (by simp)).1
+    have h3 := (hv r3 (by simp)).1
+    simp only [List.map_cons,List.sum_cons] at hs
+    omega
+
+theorem price272_3 (rs : List ℕ) (ne : rs ≠ []) (hs : ∀ r ∈ rs, 0 < r ∧ r < 272)
+    (z : ℕ) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (3:ℤ) a) (hb : IsCoprime (3:ℤ) b)
+    (hret : col (Projection.norm 3 24752) rs (1,1) = (u,u))
+    (hratio : (3:ℤ)^z * (u*b) = scale (Projection.norm 3 24752) rs * a ∨
+        u*b = scale (Projection.norm 3 24752) rs * 3^z * a) :
+    min 3 (max 1 (rs.length-z)) ≤ (rs.map units272_3).sum := by
+  apply simple_price (T:=24752) (z:=z) (by decide : Nat.Prime 3) units272_3 rs ne u a b hu ha hb hret hratio
+  · exact fun r h hd => (table3 r (hs r h) hd).1
+  · exact fun w sub hw => pole272_3 w (fun r h => hs r (sub r h)) hw
+
+#print units272_3
+#print price272_3
+#print axioms price272_3
+
+def units272_7 (r : ℕ) : ℕ :=
+  if 7 ∣ r then min 5 (r/7) else 0
+
+private def low272_7 (i : Fin 4) : ℕ := (i.val+1)*7
+
+private lemma table7 (r : ℕ) (hr : 0 < r ∧ r < 272) (hd : 7 ∣ r) :
+    1 ≤ units272_7 r ∧ (units272_7 r < 5 → ∃ i : Fin 4, r = low272_7 i) := by
+  have tab : ∀ a : Fin 272, 0 < a.val → 7 ∣ a.val →
+      1 ≤ units272_7 a.val ∧ (units272_7 a.val < 5 → ∃ i : Fin 4, a.val = low272_7 i) := by decide +kernel
+  exact tab ⟨r,hr.2⟩ hr.1 hd
+
+private lemma pole272_7 (w : List ℕ) (hr : ∀ r ∈ w, 0 < r ∧ r < 272)
+    (hw : pole 7 7 10608 w) : 5 ≤ (w.map units272_7).sum := by
+  have hv := fun r h => table7 r (hr r h) (hw.2.1 r h)
+  have hd := hw.2.2
+  by_contra! hs
+  match w with
+  | [] => exact hw.1 rfl
+  | [r1] =>
+    have hc : ∀ i1 : Fin 4,
+        ([low272_7 i1].map units272_7).sum < 5 →
+        ¬ (7:ℤ) ∣ (digitCol 10608 ([low272_7 i1].map (num 7)) (1,0)).1 := by decide +kernel
+    have short := hs
+    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil] at short
+    obtain ⟨i1,rfl⟩ := (hv r1 (by simp)).2 (by omega)
+    exact hc i1 hs hd
+  | [r1,r2] =>
+    have hc : ∀ i1 i2 : Fin 4,
+        ([low272_7 i1,low272_7 i2].map units272_7).sum < 5 →
+        ¬ (7:ℤ) ∣ (digitCol 10608 ([low272_7 i1,low272_7 i2].map (num 7)) (1,0)).1 := by decide +kernel
+    have short := hs
+    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil] at short
+    obtain ⟨i1,rfl⟩ := (hv r1 (by simp)).2 (by omega)
+    obtain ⟨i2,rfl⟩ := (hv r2 (by simp)).2 (by omega)
+    exact hc i1 i2 hs hd
+  | [r1,r2,r3] =>
+    have hc : ∀ i1 i2 i3 : Fin 4,
+        ([low272_7 i1,low272_7 i2,low272_7 i3].map units272_7).sum < 5 →
+        ¬ (7:ℤ) ∣ (digitCol 10608 ([low272_7 i1,low272_7 i2,low272_7 i3].map (num 7)) (1,0)).1 := by decide +kernel
+    have short := hs
+    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil] at short
+    obtain ⟨i1,rfl⟩ := (hv r1 (by simp)).2 (by omega)
+    obtain ⟨i2,rfl⟩ := (hv r2 (by simp)).2 (by omega)
+    obtain ⟨i3,rfl⟩ := (hv r3 (by simp)).2 (by omega)
+    exact hc i1 i2 i3 hs hd
+  | [r1,r2,r3,r4] =>
+    have hc : ∀ i1 i2 i3 i4 : Fin 4,
+        ([low272_7 i1,low272_7 i2,low272_7 i3,low272_7 i4].map units272_7).sum < 5 →
+        ¬ (7:ℤ) ∣ (digitCol 10608 ([low272_7 i1,low272_7 i2,low272_7 i3,low272_7 i4].map (num 7)) (1,0)).1 := by decide +kernel
+    have short := hs
+    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil] at short
+    obtain ⟨i1,rfl⟩ := (hv r1 (by simp)).2 (by omega)
+    obtain ⟨i2,rfl⟩ := (hv r2 (by simp)).2 (by omega)
+    obtain ⟨i3,rfl⟩ := (hv r3 (by simp)).2 (by omega)
+    obtain ⟨i4,rfl⟩ := (hv r4 (by simp)).2 (by omega)
+    exact hc i1 i2 i3 i4 hs hd
+  | r1::r2::r3::r4::r5::tail =>
+    have h1 := (hv r1 (by simp)).1
+    have h2 := (hv r2 (by simp)).1
+    have h3 := (hv r3 (by simp)).1
+    have h4 := (hv r4 (by simp)).1
+    have h5 := (hv r5 (by simp)).1
+    simp only [List.map_cons,List.sum_cons] at hs
+    omega
+
+theorem price272_7 (rs : List ℕ) (ne : rs ≠ []) (hs : ∀ r ∈ rs, 0 < r ∧ r < 272)
+    (z : ℕ) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (7:ℤ) a) (hb : IsCoprime (7:ℤ) b)
+    (hret : col (Projection.norm 7 10608) rs (1,1) = (u,u))
+    (hratio : (7:ℤ)^z * (u*b) = scale (Projection.norm 7 10608) rs * a ∨
+        u*b = scale (Projection.norm 7 10608) rs * 7^z * a) :
+    min 5 (max 1 (rs.length-z)) ≤ (rs.map units272_7).sum := by
+  apply simple_price (T:=10608) (z:=z) (by decide : Nat.Prime 7) units272_7 rs ne u a b hu ha hb hret hratio
+  · exact fun r h hd => (table7 r (hs r h) hd).1
+  · exact fun w sub hw => pole272_7 w (fun r h => hs r (sub r h)) hw
+
+#print units272_7
+#print price272_7
+#print axioms price272_7
+
+def units272_13 (r : ℕ) : ℕ :=
+  if 13 ∣ r then min 2 (r/13) else 0
+
+private def low272_13 (i : Fin 1) : ℕ := (i.val+1)*13
+
+private lemma table13 (r : ℕ) (hr : 0 < r ∧ r < 272) (hd : 13 ∣ r) :
+    1 ≤ units272_13 r ∧ (units272_13 r < 2 → ∃ i : Fin 1, r = low272_13 i) := by
+  have tab : ∀ a : Fin 272, 0 < a.val → 13 ∣ a.val →
+      1 ≤ units272_13 a.val ∧ (units272_13 a.val < 2 → ∃ i : Fin 1, a.val = low272_13 i) := by decide +kernel
+  exact tab ⟨r,hr.2⟩ hr.1 hd
+
+private lemma pole272_13 (w : List ℕ) (hr : ∀ r ∈ w, 0 < r ∧ r < 272)
+    (hw : pole 13 13 5712 w) : 2 ≤ (w.map units272_13).sum := by
+  have hv := fun r h => table13 r (hr r h) (hw.2.1 r h)
+  have hd := hw.2.2
+  by_contra! hs
+  match w with
+  | [] => exact hw.1 rfl
+  | [r1] =>
+    have hc : ∀ i1 : Fin 1,
+        ([low272_13 i1].map units272_13).sum < 2 →
+        ¬ (13:ℤ) ∣ (digitCol 5712 ([low272_13 i1].map (num 13)) (1,0)).1 := by decide +kernel
+    have short := hs
+    simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil] at short
+    obtain ⟨i1,rfl⟩ := (hv r1 (by simp)).2 (by omega)
+    exact hc i1 hs hd
+  | r1::r2::tail =>
+    have h1 := (hv r1 (by simp)).1
+    have h2 := (hv r2 (by simp)).1
+    simp only [List.map_cons,List.sum_cons] at hs
+    omega
+
+theorem price272_13 (rs : List ℕ) (ne : rs ≠ []) (hs : ∀ r ∈ rs, 0 < r ∧ r < 272)
+    (z : ℕ) (u a b : ℤ) (hu : u ≠ 0)
+    (ha : IsCoprime (13:ℤ) a) (hb : IsCoprime (13:ℤ) b)
+    (hret : col (Projection.norm 13 5712) rs (1,1) = (u,u))
+    (hratio : (13:ℤ)^z * (u*b) = scale (Projection.norm 13 5712) rs * a ∨
+        u*b = scale (Projection.norm 13 5712) rs * 13^z * a) :
+    min 2 (max 1 (rs.length-z)) ≤ (rs.map units272_13).sum := by
+  apply simple_price (T:=5712) (z:=z) (by decide : Nat.Prime 13) units272_13 rs ne u a b hu ha hb hret hratio
+  · exact fun r h hd => (table13 r (hs r h) hd).1
+  · exact fun w sub hw => pole272_13 w (fun r h => hs r (sub r h)) hw
+
+#print units272_13
+#print price272_13
+#print axioms price272_13
+
+theorem allocation272 (r : ℕ) (hr : 0 < r) (hs : r < 272) :
+    2*units272_3 r + 6*units272_7 r + 12*units272_13 r + fee16 r ≤ r-1 := by
+  have tab : ∀ i : Fin 272, 0 < i.val →
+      2*units272_3 i.val + 6*units272_7 i.val + 12*units272_13 i.val + fee16 i.val ≤ i.val-1 :=
+    by decide +kernel
+  exact tab ⟨r,hs⟩ hr
+
+#print allocation272
+#print axioms allocation272
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+/-- The multiplier of a returning fold is the first entry divided by N^k. -/
+def rawTop (N : ℕ) (rs : List ℕ) : ℤ :=
+  (col (fun r => ((r:ℤ),(N:ℤ))) rs (1,1)).1
+
+/-- The absolute p-adic valuation is z. -/
+def ValuationAt (p z : ℕ) (x y : ℤ) : Prop :=
+  ∃ a b : ℤ, IsCoprime (p:ℤ) a ∧ IsCoprime (p:ℤ) b ∧
+    ((p:ℤ)^z * (x*b) = y*a ∨ x*b = y*p^z*a)
+
+lemma same_scale (q T : ℕ) (rs : List ℕ) :
+    let f := Projection.norm q T
+    let g := fun r : ℕ => ((r:ℤ),((q*T:ℕ):ℤ))
+    let v := col f rs (1,1)
+    let w := col g rs (1,1)
+    let d := ((q*T:ℕ):ℤ)^rs.length
+    w.1 * scale f rs = d*v.1 ∧ w.2 * scale f rs = d*v.2 := by
+  induction rs with
+  | nil => simp [col,scale]
+  | cons r rs ih =>
+    let f := Projection.norm q T
+    let N : ℤ := (q*T:ℕ)
+    let g := fun i : ℕ => ((i:ℤ),N)
+    let v := col f rs (1,1)
+    let w := col g rs (1,1)
+    let D := scale f rs
+    let d := N^rs.length
+    change w.1*D = d*v.1 ∧ w.2*D = d*v.2 at ih
+    have h : (r:ℤ)*(f r).2 = N*(f r).1 := by
+      have hn : (q:ℤ)*num q r = r*den q r := by exact_mod_cast num_den q r
+      change (r:ℤ)*(den q r * (T:ℤ)) = ((q*T:ℕ):ℤ)*num q r
+      rw [Nat.cast_mul]
+      linear_combination -(T:ℤ)*hn
+    have hp : scale f (r::rs) = (f r).2*D := by simp [D,scale]
+    change ((r:ℤ)*w.1+N*w.2)*scale f (r::rs) =
+      N^(r::rs).length*((f r).1*v.1+(f r).2*v.2) ∧
+      (N*w.1)*scale f (r::rs) = N^(r::rs).length*((f r).2*v.1)
+    rw [hp,List.length_cons,pow_succ]
+    change _ = d*N*_ ∧ _ = d*N*_
+    constructor
+    · linear_combination ((r:ℤ)*(f r).2)*ih.1 + (N*(f r).2)*ih.2 + (d*v.1)*h
+    · linear_combination (N*(f r).2)*ih.1
+
+theorem normalized_return {q T p z : ℕ} (hq : 0 < q) (ht : 0 < T)
+    (rs : List ℕ) (pos : ∀ r ∈ rs, 0 < r)
+    (ret : rs.foldr (fun (r : ℕ) (x : ℚ) => x⁻¹ + r/(q*T:ℕ)) 1 = 1)
+    (val : ValuationAt p z (rawTop (q*T) rs) (((q*T:ℕ):ℤ)^rs.length)) :
+    ∃ u : ℤ, 0 < u ∧ col (Projection.norm q T) rs (1,1) = (u,u) ∧
+      ValuationAt p z u (scale (Projection.norm q T) rs) := by
+  let f := Projection.norm q T
+  let v := col f rs (1,1)
+  let M := rawTop (q*T) rs
+  let d := ((q*T:ℕ):ℤ)^rs.length
+  let D := scale f rs
+  obtain ⟨hx,hy,h⟩ := den_reps hq ht rs pos
+  change 0 < v.1 at hx
+  change 0 < v.2 at hy
+  rw [ret] at h
+  have eq : v.1 = v.2 := by
+    apply Int.cast_injective (α:=ℚ)
+    exact (div_eq_one_iff_eq (by positivity : (v.2:ℚ) ≠ 0)).mp h.symm
+  have hm : M*D=d*v.1 := (same_scale q T rs).1
+  have hd : d ≠ 0 := by dsimp [d]; positivity
+  obtain ⟨a,b,ha,hb,hv⟩ := val
+  refine ⟨v.1,hx,Prod.ext rfl eq.symm,a,b,ha,hb,?_⟩
+  change (p:ℤ)^z*(M*b)=d*a ∨ M*b=d*p^z*a at hv
+  change (p:ℤ)^z*(v.1*b)=D*a ∨ v.1*b=D*p^z*a
+  rcases hv with h₁|h₂
+  · left
+    apply mul_left_cancel₀ hd
+    linear_combination D*h₁ - ((p:ℤ)^z*b)*hm
+  · right
+    apply mul_left_cancel₀ hd
+    linear_combination D*h₂ - b*hm
+
+#print ValuationAt
+#print rawTop
+#print normalized_return
+#print axioms normalized_return
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+lemma sum_fees272 (rs : List ℕ) (hs : ∀ r ∈ rs, 0 < r ∧ r < 272) :
+    rs.length + 2*(rs.map units272_3).sum + 6*(rs.map units272_7).sum +
+      12*(rs.map units272_13).sum + (rs.map fee16).sum ≤ rs.sum := by
+  induction rs with
+  | nil => simp
+  | cons r t ih =>
+    obtain ⟨a,b⟩ := hs r (by simp)
+    have h := allocation272 r a b
+    have hi := ih fun i h => hs i (by simp [h])
+    simp only [List.map_cons,List.sum_cons,List.length_cons]
+    omega
+
+/-- Simultaneous prime-power charges on a returning fold at N = 272 * 273. -/
+theorem total272 (rs : List ℕ) (ne : rs ≠ []) (hs : ∀ r ∈ rs, 0 < r ∧ r < 272)
+    (ret : rs.foldr (fun (r : ℕ) (x : ℚ) => x⁻¹ + r/74256) 1 = 1)
+    (z2 z3 z7 z13 : ℕ)
+    (v2 : ValuationAt 2 z2 (rawTop 74256 rs) (74256^rs.length))
+    (v3 : ValuationAt 3 z3 (rawTop 74256 rs) (74256^rs.length))
+    (v7 : ValuationAt 7 z7 (rawTop 74256 rs) (74256^rs.length))
+    (v13 : ValuationAt 13 z13 (rawTop 74256 rs) (74256^rs.length)) :
+    rs.length + 2*min 3 (max 1 (rs.length-z3)) + 6*min 5 (max 1 (rs.length-z7)) +
+      12*min 2 (max 1 (rs.length-z13)) + min 30 (max 15 (4*rs.length+11-z2)) ≤ rs.sum := by
+  have hp : ∀ r ∈ rs, 0 < r := fun r h => (hs r h).1
+  obtain ⟨u2,hu2,he2,a2,b2,ha2,hb2,h2⟩ :=
+    normalized_return (q:=16) (T:=4641) (p:=2) (z:=z2) (by decide) (by decide)
+      rs hp (by norm_num at ret ⊢; exact ret) (by norm_num; exact v2)
+  have bnd2 := price272_16 rs ne (fun r h => (hs r h).2) z2 u2 a2 b2 hu2.ne' ha2 hb2 he2 h2
+  obtain ⟨u3,hu3,he3,a3,b3,ha3,hb3,h3⟩ :=
+    normalized_return (q:=3) (T:=24752) (p:=3) (z:=z3) (by decide) (by decide)
+      rs hp (by norm_num at ret ⊢; exact ret) (by norm_num; exact v3)
+  have bnd3 := price272_3 rs ne hs z3 u3 a3 b3 hu3.ne' ha3 hb3 he3 h3
+  obtain ⟨u7,hu7,he7,a7,b7,ha7,hb7,h7⟩ :=
+    normalized_return (q:=7) (T:=10608) (p:=7) (z:=z7) (by decide) (by decide)
+      rs hp (by norm_num at ret ⊢; exact ret) (by norm_num; exact v7)
+  have bnd7 := price272_7 rs ne hs z7 u7 a7 b7 hu7.ne' ha7 hb7 he7 h7
+  obtain ⟨u13,hu13,he13,a13,b13,ha13,hb13,h13⟩ :=
+    normalized_return (q:=13) (T:=5712) (p:=13) (z:=z13) (by decide) (by decide)
+      rs hp (by norm_num at ret ⊢; exact ret) (by norm_num; exact v13)
+  have bnd13 := price272_13 rs ne hs z13 u13 a13 b13 hu13.ne' ha13 hb13 he13 h13
+  exact le_trans (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add
+    (Nat.add_le_add_left (Nat.mul_le_mul_left 2 bnd3) _)
+    (Nat.mul_le_mul_left 6 bnd7)) (Nat.mul_le_mul_left 12 bnd13)) bnd2)
+      (sum_fees272 rs hs)
+
+#print total272
+#print axioms total272
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+private def light13 (r : ℕ) : ℕ := if 13 ∣ r then 0 else 1
+
+private lemma scale13 (rs : List ℕ) (hr : ∀ r ∈ rs, r < 169) :
+    scale (Projection.norm 13 5712) rs =
+      (13:ℤ)^(rs.map light13).sum * 5712^rs.length := by
+  have tab : ∀ i : Fin 169, (Projection.norm 13 5712 i.val).2 =
+      (13:ℤ)^(light13 i.val) * 5712 := by decide +kernel
+  induction rs with
+  | nil => simp [scale]
+  | cons r rs ih =>
+    have h := tab ⟨r,hr r (by simp)⟩
+    have ht := ih (fun j hj => hr j (by simp [hj]))
+    change (Projection.norm 13 5712 r).2 * scale (Projection.norm 13 5712) rs = _
+    simp only [List.map_cons,List.sum_cons,List.length_cons,pow_add,pow_one]
+    rw [ht]
+    change (Projection.norm 13 5712 r).2 = (13:ℤ)^(light13 r) * 5712 at h
+    rw [h]
+    ring
+
+private lemma almost_all_light (rs : List ℕ) (hr : ∀ r ∈ rs, 0 < r ∧ r < 169)
+    (he : ∀ l i, rs = l ++ [i] → i ≤ 102)
+    (hc : rs.length ≤ (rs.map light13).sum+1) :
+    let w := col (Projection.norm 13 5712) rs (1,1)
+    (¬ (13:ℤ) ∣ w.1) ∧ (rs.length ≤ (rs.map light13).sum → rs ≠ [] → (13:ℤ) ∣ w.2) := by
+  let f := Projection.norm 13 5712
+  have ht : ∀ i : Fin 169, 0 < i.val →
+      (¬(13:ℤ) ∣ (Projection.norm 13 5712 i.val).1) ∧
+      (¬13 ∣ i.val → (13:ℤ) ∣ (Projection.norm 13 5712 i.val).2) ∧
+      (13 ∣ i.val → i.val ≤ 102 → ¬(13:ℤ) ∣
+        (Projection.norm 13 5712 i.val).1 + (Projection.norm 13 5712 i.val).2) := by decide +kernel
+  have count : ∀ v : List ℕ, (v.map light13).sum ≤ v.length := by
+    intro v
+    induction v with
+    | nil => simp
+    | cons i v ih =>
+      simp only [List.map_cons,List.sum_cons,List.length_cons,light13]
+      split <;> omega
+  induction rs with
+  | nil => exact ⟨by decide, by simp⟩
+  | cons r rs ih =>
+    have h := hr r (by simp)
+    have le : light13 r ≤ 1 := by unfold light13; split <;> decide
+    simp only [List.map_cons,List.sum_cons,List.length_cons] at hc
+    obtain ⟨ha,hb⟩ := ih (fun i hi => hr i (by simp [hi]))
+      (fun l i eq => he (r::l) i (by rw [eq]; rfl)) (by omega)
+    have hi : (¬(13:ℤ) ∣ (f r).1) ∧ (¬13 ∣ r → (13:ℤ) ∣ (f r).2) ∧
+        (13 ∣ r → r ≤ 102 → ¬(13:ℤ) ∣ (f r).1 + (f r).2) := ht ⟨r,h.2⟩ h.1
+    let v := col f rs (1,1)
+    change (¬(13:ℤ) ∣ (f r).1*v.1 + (f r).2*v.2) ∧
+      ((r::rs).length ≤ ((r::rs).map light13).sum → r::rs ≠ [] → (13:ℤ) ∣ (f r).2*v.1)
+    constructor
+    · intro hd
+      have hv : (13:ℤ) ∣ (f r).2*v.2 := by
+        by_cases high : 13 ∣ r
+        · by_cases ne : rs = []
+          · subst rs
+            change (13:ℤ) ∣ (f r).1*1+(f r).2*1 at hd
+            simp only [mul_one] at hd
+            exact (hi.2.2 high (he [] r rfl) hd).elim
+          have hl : light13 r = 0 := by simp [light13,high]
+          exact dvd_mul_of_dvd_right (hb (by omega) ne) _
+        · exact dvd_mul_of_dvd_left (hi.2.1 high) _
+      have hm : (13:ℤ) ∣ (f r).1*v.1 := by simpa using dvd_sub hd hv
+      exact ha (((Nat.prime_iff_prime_int.mp (by decide : Nat.Prime 13)).dvd_or_dvd hm).resolve_left hi.1)
+    · intro hle _
+      simp only [List.map_cons,List.sum_cons,List.length_cons] at hle
+      apply dvd_mul_of_dvd_left
+      apply hi.2.1
+      intro high
+      have := count rs
+      have hl : light13 r = 0 := by simp [light13,high]
+      omega
+
+/-- At the remaining 243 candidate, the positive valuation of 50 at 13
+requires at least 52 digits under the energy-derived size bounds. -/
+theorem length243 (rs : List ℕ) (hr : ∀ r ∈ rs, 0 < r ∧ r < 169)
+    (he : ∀ l i, rs = l ++ [i] → i ≤ 102)
+    (ret : rs.foldr (fun (r : ℕ) (x : ℚ) => x⁻¹ + r/74256) 1 = 1)
+    (a b : ℤ) (hb : IsCoprime (13:ℤ) b)
+    (val : rawTop 74256 rs*b = 74256^rs.length * 13^50 * a) :
+    52 ≤ rs.length := by
+  let f := Projection.norm 13 5712
+  let D := scale f rs
+  let v := col f rs (1,1)
+  let d := (74256:ℤ)^rs.length
+  have hs : D=(13:ℤ)^(rs.map light13).sum * 5712^rs.length :=
+    scale13 rs (fun r h => (hr r h).2)
+  have hD : D ≠ 0 := by rw [hs]; positivity
+  have hm : rawTop 74256 rs*D=d*v.1 := by
+    have m := (same_scale 13 5712 rs).1
+    change rawTop (13*5712) rs*D = (((13*5712:ℕ):ℤ)^rs.length)*v.1 at m
+    norm_num at m
+    exact m
+  have hv : v.1*b=D*13^50*a := by
+    apply mul_left_cancel₀ (show d ≠ 0 by dsimp [d]; positivity)
+    change rawTop 74256 rs*b=d*13^50*a at val
+    linear_combination D*val - b*hm
+  have htop : (13:ℤ) ∣ v.1 := by
+    apply hb.dvd_of_dvd_mul_right
+    rw [hv]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (dvd_pow_self _ (by decide : 50 ≠ 0)) _) _
+  obtain ⟨_,hy,h⟩ := den_reps (by decide : 0 < 13) (by decide : 0 < 5712)
+    rs (fun r h => (hr r h).1)
+  change 0 < v.2 at hy
+  have eq : v.1 = v.2 := by
+    apply Int.cast_injective (α:=ℚ)
+    apply (div_eq_one_iff_eq (by positivity : (v.2:ℚ) ≠ 0)).mp
+    norm_num at h
+    exact h.symm.trans ret
+  have hc := characteristic f rs v.1 (Prod.ext rfl eq.symm)
+  change v.1*tr f rs = v.1^2+(-1:ℤ)^rs.length*D^2 at hc
+  have hd : (13:ℤ)^50 ∣ (-1:ℤ)^rs.length*D := by
+    apply (show IsCoprime ((13:ℤ)^50) b from hb.pow_left).dvd_of_dvd_mul_right
+    refine ⟨(tr f rs-v.1)*a,?_⟩
+    apply mul_left_cancel₀ hD
+    linear_combination (tr f rs-v.1)*hv - b*hc
+  have hu : (13:ℤ)^50 ∣ D := by
+    have hi : ((-1:ℤ)^rs.length)^2 = 1 := by rw [← pow_mul,mul_comm,pow_mul]; norm_num
+    have ht := dvd_mul_of_dvd_left hd ((-1:ℤ)^rs.length)
+    rwa [mul_right_comm,← pow_two,hi,one_mul] at ht
+  rw [hs] at hu
+  have cop : IsCoprime (13:ℤ) 5712 :=
+    Nat.isCoprime_iff_coprime.mpr (by decide : Nat.Coprime 13 5712)
+  have hh := (show IsCoprime ((13:ℤ)^50) (5712^rs.length) from cop.pow_left.pow_right).dvd_of_dvd_mul_right hu
+  have hlen : 50 ≤ (rs.map light13).sum := by
+    have hle := Int.le_of_dvd (by positivity : 0 < (13:ℤ)^(rs.map light13).sum) hh
+    exact (Nat.pow_le_pow_iff_right (by decide : 1 < 13)).mp (by exact_mod_cast hle)
+  by_contra! hbad
+  exact (almost_all_light rs hr he (by omega)).1 htop
+
+#print length243
+#print axioms length243
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+/-- The raw run matrix has first row (i,N) and second row (N,0). -/
+def runMat (N : ℤ) (i : ℕ) : Vec := (i,N)
+
+private lemma pull_factor {p N T : ℤ} {e : ℕ} (hp : p ≠ 0) (hN : N = p^e*T)
+    (hT : IsCoprime p T) (l : List ℕ) (v : Vec) (j : ℕ)
+    (hx : p^(2*e*l.length+j) ∣ (col (runMat N) l v).1)
+    (hy : p^(2*e*l.length+j) ∣ (col (runMat N) l v).2) :
+    p^j ∣ v.1 ∧ p^j ∣ v.2 := by
+  induction l with
+  | nil => simpa [col] using And.intro hx hy
+  | cons r l ih =>
+    let w := col (runMat N) l v
+    let k := 2*e*l.length+j
+    have h : 2*e*(r::l).length+j = k+e*2 := by simp only [List.length_cons,k]; ring
+    rw [h,pow_add,pow_mul] at hx hy
+    change p^k * (p^e)^2 ∣ (r:ℤ)*w.1 + N*w.2 at hx
+    change p^k * (p^e)^2 ∣ N*w.1 at hy
+    have cancel : ∀ a : ℤ, p^k * (p^e)^2 ∣ N^2*a → p^k ∣ a := by
+      intro a ha
+      have hc : IsCoprime (p^k) (T^2) := hT.pow_left.pow_right
+      apply hc.dvd_of_dvd_mul_left
+      apply (mul_dvd_mul_iff_right (show (p^e)^2 ≠ 0 from pow_ne_zero _ (pow_ne_zero _ hp))).mp
+      convert ha using 1
+      rw [hN]
+      ring
+    apply ih
+    · apply cancel
+      convert dvd_mul_of_dvd_left hy N using 1
+      change N^2*w.1 = _
+      ring
+    · apply cancel
+      convert dvd_sub (dvd_mul_of_dvd_left hx N) (dvd_mul_of_dvd_left hy (r:ℤ)) using 1
+      change N^2*w.2 = _
+      ring
+
+/-- Pull the known divisibility of the entire image back through the
+remaining list l and then use the bottom entry at the next digit r. -/
+theorem gain_prefix {p N T : ℤ} {e : ℕ} (hp : p ≠ 0) (hN : N = p^e*T)
+    (hT : IsCoprime p T) (l rs : List ℕ) (r j z : ℕ) (v : Vec)
+    (bound : 2*e*l.length+(e+j) ≤ e*(l ++ r::rs).length+z)
+    (u a b : ℤ) (hb : IsCoprime p b)
+    (image : col (runMat N) (l ++ r::rs) v = (u,u*v.2))
+    (val : u*b = N^(l ++ r::rs).length * p^z * a) :
+    p^j ∣ (col (runMat N) rs v).1 := by
+  let d := 2*e*l.length+(e+j)
+  have hu : p^d ∣ u := by
+    apply (show IsCoprime (p^d) b from hb.pow_left).dvd_of_dvd_mul_right
+    rw [val]
+    apply dvd_mul_of_dvd_left
+    apply dvd_trans (pow_dvd_pow p bound)
+    rw [pow_add,pow_mul]
+    exact mul_dvd_mul (pow_dvd_pow_of_dvd (show p^e ∣ N from ⟨T,hN⟩) _) (dvd_refl _)
+  have eq : col (runMat N) l (col (runMat N) (r::rs) v) = (u,u*v.2) := by
+    simpa only [col,List.foldr_append] using image
+  have h := (pull_factor hp hN hT l (col (runMat N) (r::rs) v) (e+j)
+    (by rw [eq]; exact hu) (by rw [eq]; exact dvd_mul_of_dvd_left hu _)).2
+  change p^(e+j) ∣ N*(col (runMat N) rs v).1 at h
+  apply (show IsCoprime (p^j) T from hT.pow_left).dvd_of_dvd_mul_left
+  apply (mul_dvd_mul_iff_left (pow_ne_zero e hp)).mp
+  rw [← mul_assoc,← hN,← pow_add]
+  exact h
+
+/-- The transpose exchanges the common multiplier with the signed
+complementary multiplier on the vector (1,-1). -/
+theorem dual_gain (N p : ℤ) (z : ℕ) (rs : List ℕ) (u a b : ℤ)
+    (hn : N ≠ 0) (image : col (runMat N) rs (1,1) = (u,u))
+    (val : p^z * (u*b) = N^rs.length * a) :
+    ∃ w : ℤ, col (runMat N) rs.reverse (1,-1) = (w,-w) ∧
+      w*a = N^rs.length * p^z * ((-1:ℤ)^rs.length*b) := by
+  let f := runMat N
+  have h := characteristic f rs u image
+  have sd : scale f rs = N^rs.length := by
+    simp [scale,f,runMat]
+  rw [sd] at h
+  change col f rs (1,1) = (u,u) at image
+  rw [linear] at image
+  simp only [one_mul,Prod.mk.injEq] at image
+  refine ⟨tr f rs-u,?_,?_⟩
+  · have h₁ := transpose f rs (1,0) (1,-1)
+    have h₂ := transpose f rs (0,1) (1,-1)
+    simp only [dot,one_mul,zero_mul,add_zero,zero_add,neg_one_mul] at h₁ h₂
+    change col f rs.reverse (1,-1) = _
+    apply Prod.ext
+    · simp only [← h₁,tr]
+      linear_combination -image.2
+    · simp only [← h₂,tr]
+      linear_combination image.1
+  · apply mul_left_cancel₀ (pow_ne_zero rs.length hn)
+    linear_combination -(tr f rs-u)*val + (p^z*b)*h
+
+#print runMat
+#print gain_prefix
+#print axioms gain_prefix
+#print dual_gain
+#print axioms dual_gain
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+private def mat243 (r : ℕ) : Vec := (r,74256)
+
+/-- If a return at N=74256 has multiplier divisible by 13^50 at 13,
+its chronological prefix rs before digit r satisfies this congruence.
+Lists here are in reverse chronological order. -/
+theorem prefix243 (l rs : List ℕ) (r j : ℕ)
+    (bound : 2*l.length+(j+1) ≤ (l ++ r::rs).length+50)
+    (pos : ∀ i ∈ l ++ r::rs, 0 < i)
+    (ret : (l ++ r::rs).foldr (fun (i : ℕ) (x : ℚ) => x⁻¹ + i/74256) 1 = 1)
+    (u v : ℤ) (hv : IsCoprime (13:ℤ) v)
+    (val : rawTop 74256 (l ++ r::rs)*v = 74256^(l ++ r::rs).length * 13^50 * u) :
+    (13:ℤ)^j ∣ rawTop 74256 rs := by
+  let w := l ++ r::rs
+  have hr : (col mat243 w (1,1)).1 = (col mat243 w (1,1)).2 := by
+    obtain ⟨_,hy,h⟩ := den_reps (by decide : 0 < 1) (by decide : 0 < 74256) w pos
+    have eq : Projection.norm 1 ((74256:ℕ):ℤ) = mat243 := by
+      funext i
+      simp [mat243,Projection.norm,den,num]
+    rw [eq] at h hy
+    apply Int.cast_injective (α:=ℚ)
+    apply (div_eq_one_iff_eq (by positivity : ((col mat243 w (1,1)).2:ℚ) ≠ 0)).mp
+    norm_num at h
+    exact h.symm.trans ret
+  apply gain_prefix (p:=13) (e:=1) (N:=74256) (T:=5712)
+    (by decide) (by decide) (Nat.isCoprime_iff_coprime.mpr (by decide : Nat.Coprime 13 5712))
+    l rs r j 50 (1,1) (by omega) (rawTop 74256 w) u v hv _ val
+  change col mat243 w (1,1) = (rawTop 74256 w,rawTop 74256 w*1)
+  rw [mul_one]
+  exact Prod.ext rfl hr.symm
+
+#print prefix243
+#print axioms prefix243
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+private lemma first_units (a b : ℕ) (ha : 0 < a ∧ a ≤ 102) (hb : 0 < b ∧ b < 169)
+    (h2 : (13:ℤ)^2 ∣ (b:ℤ)*((a:ℤ)+74256)+74256^2) :
+    13 ∣ a ∧ 13 ∣ b := by
+  have hd : (13:ℤ)^2 ∣ (b:ℤ)*((a:ℤ)+74256) := by
+    simpa using dvd_sub h2 (by decide : (13:ℤ)^2 ∣ 74256^2)
+  clear h2
+  have hp : Prime (13:ℤ) := Nat.prime_iff_prime_int.mp (by decide : Nat.Prime 13)
+  have he := hp.dvd_or_dvd (dvd_trans (dvd_pow_self 13 (by decide : 2 ≠ 0)) hd)
+  rcases he with ⟨x,hx⟩|⟨x,hx⟩
+  · rw [hx,mul_assoc,pow_two] at hd
+    have hh := hp.dvd_or_dvd ((mul_dvd_mul_iff_left (by decide : (13:ℤ) ≠ 0)).mp hd)
+    clear hd
+    omega
+  · rw [hx,← mul_assoc,mul_comm (b:ℤ) 13,mul_assoc,pow_two] at hd
+    have hh := hp.dvd_or_dvd ((mul_dvd_mul_iff_left (by decide : (13:ℤ) ≠ 0)).mp hd)
+    clear hd
+    omega
+
+/-- At k at most 53 the first two chronological runs together cost at least 48. -/
+theorem first_two243 (l : List ℕ) (a b c d : ℕ)
+    (hl : l.length ≤ 49) (ha : 0 < a ∧ a ≤ 102) (hb : 0 < b ∧ b < 169)
+    (hc : 0 < c ∧ c < 169) (height : a+c ≤ b+102)
+    (pos : ∀ r ∈ l ++ [d,c,b,a], 0 < r)
+    (ret : (l ++ [d,c,b,a]).foldr (fun (r : ℕ) (x : ℚ) => x⁻¹ + r/74256) 1 = 1)
+    (u v : ℤ) (hv : IsCoprime (13:ℤ) v)
+    (val : rawTop 74256 (l ++ [d,c,b,a])*v = 74256^(l.length+4) * 13^50 * u) :
+    13 ∣ a ∧ 13 ∣ b ∧ 52 ≤ a+b := by
+  have h3 := prefix243 l [c,b,a] d 4 (by simp; omega) pos ret u v hv
+    (by simpa using val)
+  have eq : (l ++ [d]) ++ c::[b,a] = l ++ [d,c,b,a] := by simp
+  have h2 := prefix243 (l ++ [d]) [b,a] c 2 (by simp; omega)
+    (by rw [eq]; exact pos) (by rw [eq]; exact ret) u v hv
+    (by rw [eq]; simpa using val)
+  have div : 13 ∣ a ∧ 13 ∣ b := by
+    apply first_units a b ha hb
+    simpa [rawTop,col,act,pow_two] using h2
+  refine ⟨div.1,div.2,?_⟩
+  by_contra! bad
+  have cases : a=13 ∧ b=13 ∨ a=13 ∧ b=26 ∨ a=26 ∧ b=13 := by omega
+  clear h2 pos ret val
+  rcases cases with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · have tab : ∀ i : Fin 169, 13+i.val ≤ 13+102 →
+        ¬ (13:ℤ)^4 ∣ rawTop 74256 [i.val,13,13] := by decide +kernel
+    exact tab ⟨c,hc.2⟩ height h3
+  · have tab : ∀ i : Fin 169, 13+i.val ≤ 26+102 →
+        ¬ (13:ℤ)^4 ∣ rawTop 74256 [i.val,26,13] := by decide +kernel
+    exact tab ⟨c,hc.2⟩ height h3
+  · have tab : ∀ i : Fin 169, 26+i.val ≤ 13+102 →
+        ¬ (13:ℤ)^4 ∣ rawTop 74256 [i.val,13,26] := by decide +kernel
+    exact tab ⟨c,hc.2⟩ height h3
+
+#print first_two243
+#print axioms first_two243
+
+end Boomerang.Projection.Cyclic
+
+namespace Boomerang.Projection.Cyclic
+
+private def evens (rs : List ℕ) : ℕ := (rs.map fun i => if 2 ∣ i then 1 else 0).sum
+
+private lemma parity_lower (rs : List ℕ) :
+    ((totals rs).1+(rs.length+1)/2)%2 + ((totals rs).2+rs.length/2)%2 ≤ evens rs := by
+  induction rs with
+  | nil => decide
+  | cons r rs ih =>
+    simp only [evens,List.map_cons,List.sum_cons] at ih ⊢
+    rw [totals_cons,List.length_cons]
+    simp only
+    split <;> omega
+
+private lemma even_factor (rs : List ℕ) :
+    (2:ℤ)^evens rs ∣ (col (runMat 48620) rs (1,1)).1 ∧
+    (2:ℤ)^evens rs ∣ (col (runMat 48620) rs (1,1)).2 := by
+  induction rs with
+  | nil => simp [evens,col]
+  | cons r rs ih =>
+    let a : ℕ := if 2 ∣ r then 1 else 0
+    have dr : (2:ℤ)^a ∣ (r:ℤ) := by
+      dsimp only [a]
+      split
+      · rw [pow_one]; omega
+      · simp
+    have dn : (2:ℤ)^a ∣ 48620 := by unfold a; split <;> decide
+    have e : evens (r::rs) = a+evens rs := rfl
+    rw [e,pow_add]
+    exact ⟨dvd_add (mul_dvd_mul dr ih.1) (mul_dvd_mul dn ih.2),mul_dvd_mul dn ih.1⟩
+
+/-- The negative 2-exponent of magnitude 59 rules out 31 runs at
+N=48620 when both parity totals are even. -/
+theorem exclude31 (rs : List ℕ) (len : rs.length = 31)
+    (ev : 2 ∣ (totals rs).1 ∧ 2 ∣ (totals rs).2)
+    (pos : ∀ r ∈ rs, 0 < r)
+    (ret : rs.foldr (fun (i : ℕ) (x : ℚ) => x⁻¹ + i/48620) 1 = 1)
+    (a b : ℤ) (ha : IsCoprime (2:ℤ) a)
+    (val : 2^59 * (rawTop 48620 rs*b) = 48620^rs.length * a) : False := by
+  let f := runMat 48620
+  have image : col f rs (1,1) = (rawTop 48620 rs,rawTop 48620 rs) := by
+    obtain ⟨_,hy,h⟩ := den_reps (by decide : 0 < 1) (by decide : 0 < 48620) rs pos
+    have eq : Projection.norm 1 ((48620:ℕ):ℤ) = f := by
+      funext i
+      simp [f,runMat,Projection.norm,den,num]
+    rw [eq] at h hy
+    refine Prod.ext rfl (Eq.symm ?_)
+    apply Int.cast_injective (α:=ℚ)
+    apply (div_eq_one_iff_eq (by positivity : ((col f rs (1,1)).2:ℚ) ≠ 0)).mp
+    norm_num at h
+    exact h.symm.trans ret
+  obtain ⟨w,hw,hval⟩ := dual_gain 48620 2 59 rs _ a b (by decide) image val
+  match rs with
+  | [] => simp at len
+  | [_] => simp at len
+  | r::t::l =>
+    have hr : (4:ℤ) ∣ (r:ℤ) := by
+      have e : (r::t::l).reverse = l.reverse ++ t::[r] := by simp
+      have h := gain_prefix (N:=48620) (p:=2) (e:=2) (T:=12155)
+        (by decide) (by decide) (Nat.isCoprime_iff_coprime.mpr (by decide : Nat.Coprime 2 12155))
+        l.reverse [r] t 3 59 (1,-1) (by simp at len ⊢; omega) w ((-1)^(r::t::l).length*b)
+        a ha (by rw [← e]; simpa using hw) (by rw [← e,List.length_reverse]; exact hval)
+      norm_num [col,act,runMat] at h
+      omega
+    have h4 : (4:ℤ) ∣ (col f (t::l) (1,1)).1 ∧ (4:ℤ) ∣ (col f (t::l) (1,1)).2 := by
+      have bound := parity_lower (t::l)
+      rw [totals_cons] at ev
+      rw [List.length_cons] at len
+      have hd := pow_dvd_pow (2:ℤ) (show 2 ≤ evens (t::l) by omega)
+      exact ⟨dvd_trans hd (even_factor _).1,dvd_trans hd (even_factor _).2⟩
+    have h16 : (16:ℤ) ∣ rawTop 48620 (r::t::l) :=
+      dvd_add (mul_dvd_mul hr h4.1) (mul_dvd_mul (by decide : (4:ℤ) ∣ 48620) h4.2)
+    have bad : (2:ℤ)^63 ∣ 48620^31 := by
+      apply (show IsCoprime ((2:ℤ)^63) a from ha.pow_left).dvd_of_dvd_mul_right
+      rw [← len,← val]
+      exact mul_dvd_mul (dvd_refl ((2:ℤ)^59)) (dvd_mul_of_dvd_left h16 b)
+    exact (by decide : ¬(2:ℤ)^63 ∣ 48620^31) bad
+
+#print exclude31
+#print axioms exclude31
+
+end Boomerang.Projection.Cyclic

@@ -46,12 +46,18 @@ def main():
     windows=[]
     reqs=[]
     fs=factors(b*(b+1))
+    kmin=int(os.getenv('BF_MIN_K','1'))
+    kmax=int(os.getenv('BF_MAX_K',str(2*b)))
+    assert 1<=kmin<=kmax
     assert fs[p]==1
     keys=sorted(fs,key=lambda q:q**fs[q])
     for B,s,z,mi,ma,en,op in rows(b,b):
         if not lo<=s<=hi or 2*s-mi>cap or 2*s-mi<rcap:continue
         if os.getenv('BF_SIGNED'):
             if z[p]!=int(os.environ['BF_SIGNED']):continue
+        mi=max(mi,kmin)
+        ma=min(ma,kmax)
+        if mi>ma:continue
         a=costs(b,s,z,mi,ma,fs,en,p)
         if not a:continue
         reqs.append(a[2])
@@ -64,6 +70,27 @@ def main():
     pr=[q**fs[q] for q in keys]
     partial=[0]*len(keys)
     mins=[min(pay[q] for pay in reqs) if q!=p else 0 for q in keys]
+    cyclic=os.getenv('BF_CYCLIC_FEE')
+    if cyclic:
+        from cyclic import fees272,credits272,credits220,verify_prices
+        assert len(spec)==1
+        assert not any(os.getenv('BF_'+v) for v in ('PLAIN','BOTH','CAPS','DISCOUNTS'))
+        s,mi,ma,_,E,*zz=spec[0]
+        verify_prices()
+        if b==272:
+            assert p==17 and pr==[3,7,13,16,17]
+            mins=fees272(s,mi,dict(zip(keys,zz)))
+            allocate=credits272
+            if os.getenv('BF_EARLY13')=='1':
+                assert s==243 and 52<=mi<=ma<=53 and zz[2]==50 and E==2125530
+                assert 169**3>2*E and 2*103**3>E and os.getenv('BF_TIGHT')=='1'
+                mins[2]=48
+                allocate=lambda r:credits272(r,True)
+        else:
+            assert b==220 and p==13 and pr==[4,5,11,13,17]
+            assert s==196 and mi==31 and zz==[-59,22,-12,-1,13]
+            mins=[4,16,52,0,32]
+            allocate=credits220
     if os.getenv('BF_BOTH'):
         assert len(spec)==1
         s,mi,ma,_,E,*zz=spec[0]
@@ -95,10 +122,14 @@ def main():
     if os.getenv('BF_PLAIN'):stem+='-plain'
     if os.getenv('BF_WINDOW'):stem+='-proj'
     if os.getenv('BF_BOTH'):stem+='-both'
+    if cyclic:stem+='-cyclic'
+    if os.getenv('BF_MIN_K') or os.getenv('BF_MAX_K'):stem+=f'-k{kmin}-{kmax}'
     inp=base/(stem+'.in')
     inp.write_text(''.join(' '.join(map(str,x))+'\n' for x in [pr,mins,*spec]),encoding='ascii')
     opts=dict(os.environ,BF_SRC=str(base/'Window.cs'),BF_INPUT=str(inp))
     opts['BF_PARTIAL']=' '.join(map(str,partial))
+    if cyclic:
+        opts['BF_ALLOC']=' '.join(str(c) for r in range(1,s+1) for c in allocate(r))
     if len(spec)==1 and not os.getenv('BF_PLAIN') and os.getenv('BF_WINDOW'):
         opts['BF_PROJECTION']=' '.join(map(str,windows[0]))
         print('projection limits',windows[0],flush=True)

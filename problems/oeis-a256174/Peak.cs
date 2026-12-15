@@ -6,6 +6,14 @@ using System.Collections.Generic;
 using System.Numerics;
 
 public sealed class Peak {
+    BinaryWriter audit;
+    int exported;
+    void Export(int side,int gain,string w) {
+        if(audit==null)return;
+        if(++exported>1200000||w.Length>600)throw new Exception("export guard");
+        audit.Write(side);audit.Write(gain);audit.Write(w.Length);
+        foreach(int r in w)audit.Write((ushort)r);
+    }
     readonly int N,p,T,s,M,rho,lim,seconds,rhoNet,baseFee;
     readonly int[] primes,needs,inv;
     readonly int rigid,rigidSign;
@@ -199,6 +207,7 @@ public sealed class Peak {
         // Store lengths incremented by one, so 0 means missing.
         if(bounds!=null&&k==Kind.I) {
             if(x.m==M&&x.a+x.b!=x.d+x.e)return;
+            Export(0,0,x.w);
             span[x.m]=Math.Max(span[x.m],x.j+1);
         }
         if(x.m<=s) {
@@ -259,8 +268,10 @@ public sealed class Peak {
             // In the second pass with two short children, the final r
             // may be short too, so record before applying the mass split.
             int side=x.sign<0?1:0;
-            if(j+1>aligned[side,x.g,m]&&Test(x.w+y.w,m,x.g,true,0)>=0)
-                aligned[side,x.g,m]=j+1;
+            if((audit!=null||j+1>aligned[side,x.g,m])&&Test(x.w+y.w,m,x.g,true,0)>=0) {
+                aligned[side,x.g,m]=Math.Max(aligned[side,x.g,m],j+1);
+                Export(2*x.sign,x.g,x.w+y.w);
+            }
         }
         BigInteger a=y.a*x.a+y.b*x.b,d=T*(y.d*x.a+y.e*x.b);
         if(a%p!=0||d%p==0)throw new Exception("ascent");
@@ -279,6 +290,7 @@ public sealed class Peak {
                 minGain[h,g]=Math.Min(minGain[h,g],c+r-1);
                 minNet[h,g]=Math.Min(minNet[h,g],net);
                 if(bounds!=null)gains[h,g,m+r]=Math.Max(gains[h,g,m+r],j+2);
+                Export(x.sign,g,w);
                 peaks++;
             }
             BigInteger aa=r*a+d,bb=N*a;
@@ -414,6 +426,11 @@ public sealed class Peak {
         Console.WriteLine("undecided {0} of {1}",left,input.Length);
     }
     public void Run() {
+        string path=Environment.GetEnvironmentVariable("BF_PEAK_AUDIT_PATH");
+        if(!string.IsNullOrEmpty(path)) {
+            if(bounds==null)throw new Exception("Need a single projected case");
+            audit=new BinaryWriter(File.Open(path,FileMode.CreateNew));
+        }
         next=30;
         Seed();
         stream=true;
@@ -430,5 +447,9 @@ public sealed class Peak {
         foreach(Node x in G)Join(Kind.G,x,byI[x.key],false);
         Report("finished");
         Decide();
+        if(audit!=null) {
+            audit.Write(3);audit.Write(exported);audit.Write(0);audit.Dispose();
+            Console.WriteLine("Export complete {0}",exported);
+        }
     }
 }

@@ -13,9 +13,24 @@ public sealed class Middle {
     readonly int[][] rows;
     readonly int[,] cost,energy,side;
     readonly int[][] pay;
+    readonly int[][] reduced;
     readonly Stopwatch watch=Stopwatch.StartNew();
     readonly int[] deficits;
     readonly bool arc;
+    readonly bool runArc=Environment.GetEnvironmentVariable("BF_RUN_ARC")=="1";
+    readonly bool widthArc=Environment.GetEnvironmentVariable("BF_WIDTH")=="1";
+    readonly bool lengthIndex=Environment.GetEnvironmentVariable("BF_SIDE")=="1";
+    readonly bool pivotIndex=Environment.GetEnvironmentVariable("BF_PIVOT")=="1";
+    readonly bool dominant=Environment.GetEnvironmentVariable("BF_DOMINANT")=="1";
+    readonly bool rayLimit=Environment.GetEnvironmentVariable("BF_RAY")=="1";
+    readonly bool twoSmall=Environment.GetEnvironmentVariable("BF_TWO_SMALL")=="1";
+    readonly bool three=Environment.GetEnvironmentVariable("BF_THREE")=="1";
+    int[,,] headCap;
+    readonly int targetHeight,targetEnd;
+    readonly bool replay=Environment.GetEnvironmentVariable("BF_REPLAY")=="1";
+    readonly List<string>[] interiors;
+    readonly List<string>[,] endpoints,atZero;
+    long recorded,joined,within,balanced;
     readonly int rigid,orient;
     long attempts,products,closures,prefixes,found,stored;
     int next=30;
@@ -23,6 +38,7 @@ public sealed class Middle {
     class W {
         public string text;
         public int m,c,rate,idx;
+        public int aa=-1,bb,dd,ff;
         public BigInteger a,b,d,f;
         public W(string w,int mass,int net,BigInteger A,BigInteger B,BigInteger D,BigInteger F) {
             text=w;m=mass;c=m-w.Length;rate=net;a=A;b=B;d=D;f=F;
@@ -52,15 +68,34 @@ public sealed class Middle {
         powers=Parse(lines[0]);
         rows=new int[lines.Length-1][];
         for(int i=0;i<rows.Length;i++)rows[i]=Parse(lines[i+1]);
+        if(dominant&&(replay||rows.Length!=1||rows[0][3]==0))
+            throw new ArgumentException("dominant climb needs one nonzero height");
+        targetHeight=Math.Abs(rows[0][3]);
+        targetEnd=rows[0][3]<0?1:0;
+        if(rayLimit&&!dominant)throw new ArgumentException("ray limit requires dominant climb");
         p=powers[powers.Length-1];n=B*(B+1);t=n/p;
         if(p*t!=n||t%p==0||B>300||p>100||p<5)throw new ArgumentException();
         inverses=new int[p];
         for(int i=1;i<p;i++)for(int j=1;j<p;j++)if(i*j%p==1)inverses[i]=j;
+        bool cyclic=B!=272&&Environment.GetEnvironmentVariable("BF_CYCLIC_FEE")=="1";
+        bool multi=B==272&&Environment.GetEnvironmentVariable("BF_CYCLIC_FEE")=="1";
+        if(multi&&(rows.Length!=1||lines[0]!="16 3 7 13 17"))throw new Exception("fee row");
+        if(cyclic) {
+            if(B!=275||rows.Length!=1||rows[0][0]!=247||rows[0][1]!=29||
+                rows[0][10]!=-39||lines[0]!="4 3 25 11 23")throw new Exception("cyclic fee input");
+        }
         prices=new int[powers.Length-1];deficits=new int[prices.Length];
         for(int j=0;j<prices.Length;j++) {
-            if(powers[j]>=p)throw new ArgumentException("core not biggest");
+            // A larger power matters only if one digit can cover it and p.
+            if(powers[j]>=p && powers[j]*p<=B)throw new ArgumentException("overlapping larger power");
             int val=Inf;
             foreach(int[] v in rows)val=Math.Min(val,v[8+powers.Length+j]);
+            if(cyclic)val=(new int[]{3,2,76,10})[j];
+            if(multi) {
+                int k=rows[0][1],z=Math.Abs(rows[0][8+j]);
+                int floor=j==0?Math.Max(15,4*k-z+11):(powers[j]-1)*Math.Max(1,k-z);
+                val=Math.Min(floor,(new int[]{30,6,30,24})[j]);
+            }
             prices[j]=val;required+=val;
         }
         foreach(int[] v in rows) {
@@ -75,8 +110,35 @@ public sealed class Middle {
                 pay[r][j]=powers[j]-1;rem-=pay[r][j];
                 if(h==-1||powers[h]<powers[j])h=j;
             }
-            if(h>=0&&r%p!=0)pay[r][h]+=rem;
+            if(multi) {
+                int[] v=pay[r];
+                if(r%16!=0)for(int h2=r;h2%2==0;h2/=2)v[0]++;
+                if(r%32==0)v[0]=30;
+                if(r%3==0&&r!=21)v[1]=Math.Min(6,r/3*2);
+                if(r%7==0)v[2]=Math.Min(30,r/7*6);
+                if(r%13==0)v[3]=Math.Min(24,r/13*12);
+                rem=r-1-v[0]-v[1]-v[2]-v[3];
+            } else if(cyclic) {
+                if(r%25==0)pay[r][2]+=rem;
+                else if(r%5==0){pay[r][2]=4;rem-=4;}
+            } else if(h>=0&&r%p!=0)pay[r][h]+=rem;
             if(rem<0)throw new Exception("fees");
+        }
+        if(multi&&Environment.GetEnvironmentVariable("BF_SINGLE")=="1"){
+            // If a high is known to have non-high neighbours on both
+            // sides, it cannot be part of a vanishing string unless
+            // it already vanishes by itself. Keep equality credit.
+            reduced=new int[s+1][];
+            for(int r=1;r<=s;r++){
+                reduced[r]=new int[prices.Length];
+                for(int j=0;j<prices.Length;j++){
+                    int q=powers[j],mod=j==0?2:q;
+                    int k=rows[0][1],z=Math.Abs(rows[0][8+j]);
+                    int J=j==0?Math.Max(15,4*k-z+11):(q-1)*Math.Max(1,k-z);
+                    int w=Math.Min(q-1,pay[r][j]);
+                    reduced[r][j]=r%(q*mod)==0?pay[r][j]:(w*prices[j]+J-1)/J;
+                }
+            }
         }
         // Lower bound on the price of ANY contiguous pure-high word
         // whose continuant is zero mod p, by projective shortest paths.
@@ -92,11 +154,40 @@ public sealed class Middle {
             }
         }
         rho=best[0];
-        if(3*rho+required<=budget) {
+        int tripleBudget=budget,tripleFees=required;
+        if(multi) {
+            // Three separators in one integral atom need four light
+            // digits and three pure blocks of length at least two.
+            if(p*p<=s)throw new Exception("short separator");
+            int k=Math.Max(rows[0][1],Math.Abs(rows[0][3])+10);
+            tripleBudget=2*s-k;tripleFees=0;
+            for(int j=0;j<prices.Length;j++){
+                int z=Math.Abs(rows[0][8+j]);
+                int floor=j==0?Math.Max(15,4*k-z+11):(powers[j]-1)*Math.Max(1,k-z);
+                tripleFees+=Math.Min(floor,(new int[]{30,6,30,24})[j]);
+            }
+        }
+        if(three){
+            if(!twoSmall||4*rho+required<=budget||3L*p*(rho/p+1)+4<=s)
+                throw new Exception("three-separator limits");
+        }else if(3*rho+tripleFees<=tripleBudget) {
             foreach(int[] v in rows)if(v[2]-Math.Abs(v[3])>=7)
                 throw new Exception("Three separators not covered");
         }
         arc=rows.Length==1;
+        if(replay) {
+            if(!arc)throw new Exception("Replay needs one input");
+            interiors=new List<string>[full+1];
+            for(int i=0;i<=full;i++)interiors[i]=new List<string>();
+            interiors[0].Add("");
+            endpoints=new List<string>[2,full+1];atZero=new List<string>[2,full+1];
+            for(int i=0;i<2;i++) {
+                for(int j=0;j<=full;j++) {
+                    endpoints[i,j]=new List<string>();atZero[i,j]=new List<string>();
+                }
+                endpoints[i,0].Add("");
+            }
+        }
         if(arc)for(int i=0;i<powers.Length;i++) {
             int a=rows[0][8+i];
             if(Math.Abs(a)+1==rows[0][2]&&(n/powers[i])%powers[i]!=0) {
@@ -154,7 +245,13 @@ public sealed class Middle {
             if(arc)moment+=r*((6L*(x+y-r)-3*m)*(k+z)+2L*r*(k+2*z));
             up=!up;
             int[] a=pay[r];
-            for(int j=0;j<deficits.Length;j++)deficits[j]-=a[j];
+            if(reduced==null) {
+                for(int j=0;j<deficits.Length;j++)deficits[j]-=a[j];
+            } else for(int j=0;j<deficits.Length;j++)if(a[j]!=0){
+                int q=powers[j];
+                bool open=r%q==0&&(i==0||i+1==len||w[i-1]%q==0||w[i+1]%q==0);
+                deficits[j]-=open?a[j]:reduced[r][j];
+            }
         }
         if(x>side[g,len]||y>side[g,len]||initial&&len!=0&&2*w[0]>s)return -1;
         for(int j=0;j<deficits.Length;j++)value+=Math.Max(0,deficits[j]);
@@ -171,6 +268,23 @@ public sealed class Middle {
                 if((BigInteger)dist*dist*m>(BigInteger)free*factor)return -1;
             } else if(dist*dist*m>free*factor)return -1;
             long bound=4L*s*s*s*s-48L*row[5];
+            if(runArc) {
+                long outside=full-m,H=Math.Min(outside,h-(m-len)+3);
+                if(H<Math.Abs(z))return -1;
+                long ceiling=4*E-6*z*mean+3L*m*z*z+H*H*(3*outside-2*H);
+                long minArea=Math.Max(0,2*Math.Abs(mean-(long)m*z)-(2*outside*H-H*H-(long)z*z));
+                if(4L*full*ceiling-3*minArea*minArea<4*bound)return -1;
+                if(widthArc) {
+                    long shift=Math.Abs(z),width=(Math.Min(outside,h-(m-len)+4)+shift)/2;
+                    long freeMass=outside+shift-2*width;
+                    long total=Math.Abs(mean-(long)m*z)+(m-shift)*(width-shift);
+                    long extra=Math.Max(0,total-freeMass*width);
+                    long e4=4*E-6*z*mean+3L*m*z*z-shift*shift*shift+
+                        width*width*(width*2+3*freeMass)+
+                        3*(width-shift)*(total+Math.Abs(mean-(long)m*z));
+                    if(full*e4-3*extra*extra<bound)return -1;
+                }
+            }
             long a=s-y,b=s-x;
             long A=mean+2*a*a-z*z;
             if(8*s*(E+2*a*a*a-(long)z*z*z)-3*A*A<bound) {
@@ -225,12 +339,83 @@ public sealed class Middle {
             }
         }
     }
+    // Two separators may fit below the small mass cutoff. The second
+    // separator to be registered triggers both chronological orders.
+    void SmallPair(W left,W right){
+        int j=left.text.Length+right.text.Length+3;
+        int mass=left.m+right.m,price=left.rate+right.rate;
+        if(price+required>cost[0,j])return;
+        int top=Math.Min(s-mass-1,cost[0,j]-left.c-right.c+2);
+        for(int i=1;i<top;i++)if(i%p!=0){
+            W u=Concat(Light(i),left,0);
+            for(int r=1;r+i<=top;r++)if(r%p!=0){
+                Tick();
+                BigInteger f=(r*u.a+n*u.d)/p;
+                if(f%p==0)continue;
+                W pending=new W(u.text+(char)r,u.m+r,left.rate,
+                    f,(r*u.b+n*u.f)/p,t*u.a,t*u.b);
+                Close(pending,right,false,false);
+            }
+        }
+    }
+    // Append an exposed light to a pending scaled product after its
+    // separator, requiring that this is not yet an integral closure.
+    W NextLight(W y,int r){
+        BigInteger aa=(r*y.a+n*y.d)/p;
+        if(aa%p==0)return null;
+        string w=y.text+(char)r;
+        int net=Allowed(w,y.m+r,1,false);
+        if(net<0)return null;
+        return new W(w,y.m+r,net,aa,(r*y.b+n*y.f)/p,t*y.a,t*y.b);
+    }
+    void ThreeGaps(W x,W y,W z){
+        int m=x.m+y.m+z.m,j=x.text.Length+y.text.Length+z.text.Length+4;
+        if(m+4>full)return;
+        int cap=cost[0,j];
+        if(x.rate+y.rate+z.rate+required>cap)return;
+        int top=Math.Min(full-m-1,cap-x.c-y.c-z.c+3);
+        for(int i=1;i<=s&&i+2<=top;i++)if(i%p!=0){
+            W a=Concat(Light(i),x,0);
+            for(int r=1;r<=s&&r+i+1<=top;r++)if(r%p!=0){
+                Tick();
+                W b=NextLight(a,r);
+                if(b==null||b.rate+y.rate+z.rate+required>cap)continue;
+                W c=Concat(b,y,0);
+                for(int u=1;u<=s&&i+r+u<=top;u++)if(u%p!=0){
+                    Tick();
+                    W d=NextLight(c,u);
+                    if(d!=null&&d.rate+z.rate+required<=cap)Close(d,z,true,false);
+                }
+            }
+        }
+    }
+    void Triples(W gap){
+        // All-small triples are visited in order at the final sweep.
+        // If one gap is large it can occur in any of the three positions.
+        foreach(W b in gaps){
+            if(gap.rate+b.rate+rho+required>budget)break;
+            foreach(W c in gaps){
+                if(gap.rate+b.rate+c.rate+required>budget)break;
+                ThreeGaps(gap,b,c);
+                if(gap.m>s){ThreeGaps(b,gap,c);ThreeGaps(b,c,gap);}
+            }
+        }
+    }
     void Surround(W gap,bool large) {
         int top=large?full:s;
         int l=gap.text.Length+2;
         if(gap.m+2>top)return;
         int max=Math.Min(Math.Min(s,top-gap.m-1),cost[0,l]-gap.c+1);
         for(int i=1;i<=max;i++)if(i%p!=0)Close(Light(i),gap,large,false);
+        if(three&&large&&gap.rate+2*rho+required<=budget)Triples(gap);
+        if(twoSmall&&!large&&gap.rate+rho+required<=budget){
+            foreach(W prior in gaps){
+                if(prior.m+gap.m+3>s)break;
+                if(prior.rate+gap.rate+required>budget)continue;
+                SmallPair(gap,prior);
+                if(prior!=gap)SmallPair(prior,gap);
+            }
+        }
         // If there are two separators one of them is small.
         if(!large||gap.rate+rho+required>budget||gap.m+rho+3>full)return;
         max=Math.Min(Math.Min(s,top-gap.m-rho-2),budget-gap.c-rho+1);
@@ -251,12 +436,48 @@ public sealed class Middle {
             }
         }
     }
+    // Pull a projective ray back through the integral matrix by adjugation.
+    int Pull(W x,int k){
+        if(x.m==0)return k;
+        if(x.aa<0){
+            x.aa=(int)(x.a%p);x.bb=(int)(x.b%p);
+            x.dd=(int)(x.d%p);x.ff=(int)(x.f%p);
+        }
+        int f=k==p?1:k,g=k==p?0:1;
+        int a=((x.ff*f-x.bb*g)%p+p)%p,b=((x.aa*g-x.dd*f)%p+p)%p;
+        if(a==0&&b==0)throw new Exception("singular pull");
+        return b==0?p:a*inverses[b]%p;
+    }
+    void HeadLimits(){
+        // A non-resonant large integral word is only used in Jump.
+        // The complete table of possible short heads is known now.
+        int J=rows[0][2]-targetHeight;
+        headCap=new int[p,J+1,full+1];
+        for(int i=0;i<p;i++){
+            foreach(G h in from[i]){
+                int mass=full-h.w.m-(targetHeight-h.gain);
+                for(int j=0;j<=J;j++){
+                    int l=j+h.w.text.Length;
+                    if(l>full||cost[h.gain,l]<0)break;
+                    int rate=cost[h.gain,l]-required-h.w.rate;
+                    headCap[i,j,mass]=Math.Max(headCap[i,j,mass],rate+1);
+                }
+            }
+            for(int j=0;j<=J;j++)for(int m=full-1;m>s;m--)
+                headCap[i,j,m]=Math.Max(headCap[i,j,m],headCap[i,j,m+1]);
+        }
+    }
     // The pivot is the first atom to bring mass to at least half.
     void Product(W u,W a,W v,bool large) {
         Tick();
         int m=u.m+a.m+v.m,j=u.text.Length+a.text.Length+v.text.Length;
         if(a.rate+u.rate+v.rate+required>cost[0,j]||m-j>cost[0,j])return;
         if(2*u.m>=m||2*v.m>m||large!=(m>s))throw new Exception("midpoint");
+        int key=-1;
+        if(large&&rayLimit){
+            key=Pull(u,Pull(a,v.idx));
+            if(key!=p&&a.rate+u.rate+v.rate>=headCap[key,j,m])return;
+        }
         W y=a;
         if(u.m+v.m>0) {
             string w=string.Concat(u.text,a.text,v.text);
@@ -265,8 +486,10 @@ public sealed class Middle {
             y=u.m==0?Concat(a,v,rate):v.m==0?Concat(u,a,rate):Concat(Concat(u,a,0),v,rate);
         }
         y.idx=ray(-y.b,y.a);
+        if(key>=0&&y.idx!=key)throw new Exception("pull mismatch");
         if(m==full&&y.a+y.b!=y.d+y.f)return;
         products++;
+        if(replay)Note(interiors[m],y.text);
         longest[m]=Math.Max(longest[m],j+1);
         if(!large) {
             if(++stored>1500000)throw new Exception("storage limit");
@@ -287,9 +510,45 @@ public sealed class Middle {
         public Pair(W a,W b){x=a;y=b;rate=x.rate+y.rate;}
     }
     readonly List<Pair> pairs=new List<Pair>();
+    readonly List<List<Pair>> byLength=new List<List<Pair>>();
+    void IndexSides(){
+        if(!lengthIndex)throw new ArgumentException("pivot needs side index");
+        // For any nonsingleton pivot the remaining two sides fit
+        // after paying for a closed atom. Group first by length.
+        int least=p*p>s?4:3,room=full-p*(rho/p+1)-2;
+        var lists=new List<W>[full+1];
+        for(int i=0;i<=full;i++)lists[i]=new List<W>();
+        foreach(var list in words)foreach(var x in list)lists[x.text.Length].Add(x);
+        foreach(var list in lists)list.Sort((x,y)=>x.rate.CompareTo(y.rate));
+        for(int j=0;j+least<=full&&cost[0,j+least]>=0;j++){
+            int cap=cost[0,j+least]-required-rho;
+            for(int i=0;i<=j;i++)foreach(var x in lists[i]){
+                if(x.rate>cap)break;
+                foreach(var y in lists[j-i]){
+                    if(y.rate+x.rate>cap)break;
+                    if(x.m+y.m>room)continue;
+                    if(pairs.Count>=8000000)throw new Exception("pivot index limit");
+                    pairs.Add(new Pair(x,y));
+                }
+            }
+        }
+    }
     void Expand(W a) {
         // If pivot exceeds s both side words together have mass < s.
-        if(a.m>s) {
+        if(a.m>s||pivotIndex&&a.text.Length>1) {
+            if(lengthIndex) {
+                for(int j=0;j<byLength.Count;j++){
+                    int joined=j+a.text.Length;
+                    if(joined>full||cost[0,joined]<0)break;
+                    int left=cost[0,joined]-required-a.rate;
+                    foreach(Pair q in byLength[j]){
+                        if(q.rate>left)break;
+                        int m=q.x.m+q.y.m+a.m;
+                        if(m>s&&m<=full&&q.x.m*2<m&&q.y.m*2<=m)Product(q.x,a,q.y,true);
+                    }
+                }
+                return;
+            }
             foreach(Pair q in pairs) {
                 if(q.rate+a.rate+required>budget)break;
                 if(q.x.m+q.y.m+a.m<=full)Product(q.x,a,q.y,true);
@@ -297,7 +556,7 @@ public sealed class Middle {
         } else {
             // For small pivots l-r<a and r-l<=a.
             for(int l=0;l<=s;l++)foreach(W u in words[l]) {
-                if(u.rate+a.rate+required>budget)continue;
+                if(u.rate+a.rate+required>budget)break;
                 int lo=Math.Max(Math.Max(0,l-a.m+1),s+1-l-a.m);
                 int hi=Math.Min(s,Math.Min(a.m+l,full-a.m-l));
                 for(int r=lo;r<=hi;r++)foreach(W v in words[r]) {
@@ -308,7 +567,10 @@ public sealed class Middle {
         }
     }
     void Build() {
-        if(2*rho<=s)throw new Exception("two small gaps may fit");
+        // Every separator contains a pure high block of mass > rho
+        // (its net excess is at least rho), hence a multiple of p.
+        if(!twoSmall&&2L*p*(rho/p+1)<=s&&2*rho+required<=budget)
+            throw new Exception("two small gaps may fit");
         words[0].Add(one);rays[0].Add(one);longest[0]=1;
         for(int m=p;m<=s;m++) {
             if(m%p==0) {
@@ -323,17 +585,37 @@ public sealed class Middle {
                 }
             }
         }
-        for(int l=0;l<=s;l++)foreach(W x in words[l])for(int r=0;l+r<s;r++)
+        if(pivotIndex)IndexSides();
+        else for(int l=0;l<=s;l++)foreach(W x in words[l])for(int r=0;l+r<s;r++)
             foreach(W y in words[r]) {
+                if(lengthIndex){
+                    // This list is used only around a pivot of mass >s.
+                    // A high atom alone cannot be that large. Two lights
+                    // and a pure pole are necessary in a closed atom.
+                    int sideLength=x.text.Length+y.text.Length;
+                    int least=p*p>s?4:3;
+                    if(sideLength+least>full||cost[0,sideLength+least]<0)continue;
+                    if(x.rate+y.rate+rho+required>cost[0,sideLength+least])continue;
+                }
                 if(pairs.Count>2000000)throw new Exception("side limit");
                 pairs.Add(new Pair(x,y));
             }
         pairs.Sort((x,y)=>x.rate.CompareTo(y.rate));
+        int count=pairs.Count;
+        if(lengthIndex){
+            foreach(Pair pair in pairs){
+                int j=pair.x.text.Length+pair.y.text.Length;
+                while(byLength.Count<=j)byLength.Add(new List<Pair>());
+                byLength[j].Add(pair);
+            }
+            pairs.Clear();
+            pairs.TrimExcess();
+        }
         Comparison<W> byPrice=(x,y)=>x.rate.CompareTo(y.rate);
         gaps.Sort(byPrice);
         foreach(List<W> w in words)w.Sort(byPrice);
         foreach(List<W> w in rays)w.Sort(byPrice);
-        Console.WriteLine("small resonances {0} side pairs {1}",gaps.Count,pairs.Count);
+        Console.WriteLine("small resonances {0} side pairs {1}",gaps.Count,count);
     }
 
     // Form every possible climb up to its first visit to a given height.
@@ -346,8 +628,10 @@ public sealed class Middle {
         int j=x.text.Length+tail.text.Length,a=head.sign,g=head.gain;
         int cap=cost[g+1,j+1],c=m-j;
         if(c>cap||required+x.rate+tail.rate>cap)return;
-        if(j+1>zeros[a,g,m]&&Allowed(x.text+tail.text,m,g,true)>=0)
-            zeros[a,g,m]=j+1;
+        if((replay||j+1>zeros[a,g,m])&&Allowed(x.text+tail.text,m,g,true)>=0) {
+            zeros[a,g,m]=Math.Max(zeros[a,g,m],j+1);
+            if(replay)Note(atZero[a,g],x.text+tail.text);
+        }
         BigInteger f=tail.a*x.a+tail.b*x.b,d=t*(tail.d*x.a+tail.f*x.b);
         if(f%p!=0||d%p==0)throw new Exception("wrong input");
         f/=p;
@@ -361,7 +645,10 @@ public sealed class Middle {
             string w=x.text+tail.text+(char)r;
             int net=Allowed(w,m+r,h,true);
             if(net<0||!gain&&net+rho+required>cap)continue;
-            if(gain)stops[a,h,m+r]=Math.Max(stops[a,h,m+r],j+2);
+            if(gain) {
+                stops[a,h,m+r]=Math.Max(stops[a,h,m+r],j+2);
+                if(replay)Note(endpoints[a,h],w);
+            }
             BigInteger X=r*f+d,Y=n*f;
             if(gain){X/=p;Y/=p;}
             Path(new G{w=new W(w,m+r,net,X,Y,0,0),sign=a,gain=h,idx=ray(X,Y)},large);
@@ -369,15 +656,67 @@ public sealed class Middle {
     }
     void Path(G x,bool large) {
         prefixes++;
-        if(!large) {
+        if(dominant&&x.gain>=targetHeight)return;
+        // The two-small joins can run immediately. For a later large
+        // integral tail, reserve its mass > s plus the unearned gains.
+        if(!large&&(!dominant||x.w.m+targetHeight-x.gain<s)) {
             if(++stored>1500000)throw new Exception("path storage");
-            shortPaths.Add(x);
+            if(!dominant)shortPaths.Add(x);
             from[x.idx].Add(x);
         }
         foreach(W t0 in rays[x.idx]) {
             if(t0.rate+x.w.rate+required>budget)break;
             Jump(x,t0,large);
+            if(dominant&&!large)Jump(x,t0,true);
         }
+    }
+    void Note(List<string> list,string w) {
+        if(++recorded>1500000)throw new Exception("replay memory limit");
+        list.Add(w);
+    }
+    static int Mass(string w) {
+        int sum=0;
+        foreach(int r in w)sum+=r;
+        return sum;
+    }
+    void TryWord(string l,string gap,string r) {
+        if((++joined&65535)==0&&watch.Elapsed.TotalSeconds>timeout)throw new TimeoutException("replay");
+        int k=l.Length+gap.Length+r.Length;
+        if(k<rows[0][1]||k>rows[0][2])return;
+        within++;
+        int first=0,pos=0;
+        foreach(int i in l)if((pos++&1)==0)first+=i;
+        foreach(int i in gap)if((pos++&1)==0)first+=i;
+        for(int i=r.Length-1;i>=0;i--)if((pos++&1)==0)first+=r[i];
+        if(first!=s)return;
+        balanced++;
+        char[] arr=r.ToCharArray();Array.Reverse(arr);
+        string w=l+gap+new string(arr);
+        BigInteger x=1,y=1;
+        foreach(int i in w) {
+            BigInteger a=i*x+n*y;
+            y=n*x;x=a;
+        }
+        if(x==y)throw new Exception("return "+string.Join(",",Array.ConvertAll(w.ToCharArray(),c=>(int)c)));
+    }
+    void Replay() {
+        for(int f=0;f<=full;f++) {
+            int b=f-rows[0][3];
+            if(b<0||b>full)continue;
+            foreach(string l in endpoints[0,f])foreach(string r in endpoints[1,b]) {
+                Tick();
+                int m=full-Mass(l)-Mass(r);
+                if(m<0||longest[m]==0||longest[m]-1+l.Length+r.Length<rows[0][1])continue;
+                foreach(string gap in interiors[m])TryWord(l,gap,r);
+            }
+            foreach(string l in atZero[0,f])foreach(string r in atZero[1,b]) {
+                Tick();
+                int m=full-Mass(l)-Mass(r);
+                if(m>=1&&m<=s&&m%p!=0)TryWord(l,((char)m).ToString(),r);
+            }
+        }
+        Console.WriteLine("Replay complete records {0} joined {1} length {2} balanced {3} returns 0",
+            recorded,joined,within,balanced);
     }
     void Conclude() {
         // Maximum length + 1 of (climb + climb + integral), or of
@@ -423,6 +762,7 @@ public sealed class Middle {
     public void Check() {
         Build();
         for(int i=0;i<2;i++) {
+            if(dominant&&i!=targetEnd)continue;
             stops[i,0,0]=1;
             int y=i==0?1:-1;
             Path(new G{w=new W("",0,0,1,y,0,0),idx=ray(1,y),sign=i,gain=0},false);
@@ -434,10 +774,20 @@ public sealed class Middle {
             Jump(head,word,true);
         }
         Report("short prefixes");
+        if(rayLimit)HeadLimits();
         foreach(List<W> list in atoms)foreach(W a in list)Expand(a);
         Report("small pivots");
         foreach(W gap in gaps)Surround(gap,true);
         Report("complete");
+        if(dominant) {
+            int best=0;
+            for(int h=1;h<=targetHeight;h++)for(int m=1;m<=full;m++)
+                if(stops[targetEnd,h,m]>0)best=h;
+            Console.WriteLine("dominant end {0} reached {1} required {2}, pending {3} of 1",
+                              targetEnd,best,targetHeight,best<targetHeight?0:1);
+            return;
+        }
         Conclude();
+        if(replay)Replay();
     }
 }

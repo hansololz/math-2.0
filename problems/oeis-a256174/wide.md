@@ -1,6 +1,6 @@
 # Four balanced runs at smaller denominators
 
-**Informal computational proof.** No nonempty balanced return of at most four positive runs is possible at an integer denominator \(N\) satisfying \(4N\ge s^2\) if the primitive subtotal is at most 10,000,000. In particular the four-run exclusion in the original problem holds for all \(1\le B\le10,000,001\), since \(s<B\) there. This extends the [earlier check](band.md) to a larger range of denominators and subtotals. Use the reverse chronological list convention of [the problem](problem.md).
+**Informal computational proof.** No nonempty balanced return of at most four positive runs is possible at an integer denominator \(N\) satisfying \(4N\ge s^2\) if the primitive subtotal is at most 40,000,000. In particular the four-run exclusion in the original problem holds for all \(1\le B\le40,000,001\), since \(s<B\) there. This extends the [earlier check](band.md) to a larger range of denominators and subtotals. Use the reverse chronological list convention of [the problem](problem.md).
 
 ## Necessary conditions
 
@@ -49,9 +49,11 @@ In particular \(C>0\). On the other hand \(4N\ge s^2\) in the cleared equation g
 \]
 or \(CE\le2s^2(ds^2+4V)\), a contradiction. Integrality gives \(E\le2d\). This also rules out \(d=0\).
 
-These steps are **Lean-verified** in [Proof.lean](Proof.lean) as `Wide.band` and `Wide.interval`. The following steps use separate arithmetic and finite enumeration.
+These steps are **Lean-verified** in [Proof.lean](Proof.lean) as `Wide.band` and `Wide.interval`.
 
 ## Coverage
+
+The reduction to the integer search is **Lean-verified** in [Proof.lean](Proof.lean). In the namespace `Boomerang.Wide`, `scaled_hit` proves the square and interval conditions after dividing by any positive common scale, allowing either ordering. `coverage` gives this implication directly for a balanced return. `Hit` includes both square formulas, the stricter bound \(|E|\le2d\), and the integer inequalities that identify each rounding operation below. `bounded` excludes a return of subtotal at most \(S\) **assuming** there are no hits up to \(S\). The finite enumeration discharging this assumption is outside Lean.
 
 Divide \(s,x,y\) by any common factor \(g\). The new \(E,d,Z\) are the old values divided by \(g^2,g,g^6\), respectively. Thus the inequalities persist, and the integer \(Z/g^6\) is a rational square, hence an integer square. This permits a cap on the primitive subtotal. Swap the inner entries if necessary to ensure \(x>y\). This preserves the tests. Now \(2d<x\) since \(2y\ge s>x\), and \(s^2\le2xy+2d=2x^2-2(x-1)d<2x^2\).
 
@@ -101,3 +103,56 @@ The [first pass](gpu-band-1-2-10000000.jsonl) reported 11,073,033,655,299 candid
 Both ratios are greater than 2. Their absolute roots are all strictly below \(s^2/4\).
 
 The [second pass](cube-wide-10000000.jsonl) independently counted the same 11,073,033,655,299 candidates, with 12 modular survivors and exactly the same two hits. Both runs exited successfully. The [saved-file audit](audit_wide.py) checks the ranges, counts and examples again with integer matrix calculations. Run it with `$env:BF_AUDIT_WIDE='1'` and `.\lab.cmd Run oeis-a256174` under the same CPU controls. Reproducing the exclusion requires the two full enumerations above.
+
+## Extension through 30,000,000
+
+Both passes were continued with \(L=10{,}000{,}001\le s\le S=30{,}000{,}000\). The first walks the new subtotals directly. In the second start at \(x=\lceil 7L/10\rceil\). Since \(|2x(x-d)-s^2|\le x\), a necessary interval for the difference is
+\[
+ x-\frac{S^2+x}{2x}\le d\le x-\frac{L^2-x}{2x}.
+\]
+Both bounds increase with \(x>0\), so the lower bound at the first \(x\) in a group and the upper bound at the last cover the whole group. The kernel also checks the lower and upper limits on \(s\) itself. For a split test through 1,300, the two sides at each of six different cut points had counts, modular survivors and exact hits adding up to the unsplit run. On \(1{,}001\le s\le2{,}000\), direct Python enumeration and the split inner-run kernel agreed on 331,461 and the single hit at 1,160.
+
+All active square-root targets are below \(2S^2+S<1.81\cdot10^{15}\). The integer checks bounding the square root and the signed adjustment \(2sE\) fit 64 bits. The latter has absolute value at most \(2S^2\) on selected pairs. Both passes keep the same moduli, with reduced products bounded as in [band.md](band.md). The whole discriminant is evaluated in arbitrary precision on each modular survivor. The second kernel schedules at most 100 million active pairs per launch, the first at most 150 million slots, both well inside the unsigned counter limit.
+
+| New range only | Candidates | Modular survivors | Square hits |
+|---|---:|---:|---:|
+| [Subtotal pass](gpu-band-1-10000001-30000000.jsonl) | 88,584,343,401,249 | 20,302 | 0 |
+| [Inner-run pass](cube-wide-10000001-30000000.jsonl) | 88,584,343,401,249 | 160 | 0 |
+
+Together with the first range this gives **99,657,377,056,548** candidates in each enumeration and just the two out-of-range examples above. Each of the two new searches and the combined saved-file audit exited successfully.
+
+Reproduce the additional searches in separate shells at the project root. Omit `BF_SAVE` to avoid overwriting existing result files.
+
+~~~powershell
+(Get-Process -Id $PID).ProcessorAffinity=12
+$env:BF_FROM='10000001'
+$env:BF_GPU='30000000'
+$env:BF_WIDE='1'
+$env:BF_CHUNK='150000000'
+$env:BF_SEC='5400'
+.\lab.cmd Run oeis-a256174
+~~~
+
+~~~powershell
+(Get-Process -Id $PID).ProcessorAffinity=12
+$env:BF_MIN_S='10000001'
+$env:BF_CUBE='30000000'
+$env:BF_WIDE='1'
+$env:BF_SEC='13000'
+.\lab.cmd Run oeis-a256174
+~~~
+
+To check just the four saved files and replay the hits use `BF_AUDIT_WIDE=30000000` and `.\lab.cmd Run oeis-a256174` under mask 3.
+
+## Extension through 40,000,000
+
+Both searches continued with \(30000001\le s\le40000000\). The inner-run lower cutoff on \(x\) was 21,000,001. The same arithmetic bounds apply with \(S=40000000\). In particular \(2S^2+3S<3.21\cdot10^{15}<2^{52}\), \(2s|E|\le2S^2\) on selected pairs, and \(3d,10x\) fit unsigned 32-bit integers. The kernels check the corresponding floor inequalities for square roots. The prior small controls passed in the two runs.
+
+| Additional range | Candidates | Modular survivors | Square hits |
+|---|---:|---:|---:|
+| [Subtotal pass](gpu-band-1-30000001-40000000.jsonl) | 77,511,310,480,885 | 17,871 | 0 |
+| [Inner-run pass](cube-wide-30000001-40000000.jsonl) | 77,511,310,480,885 | 126 | 0 |
+
+Both enumerations and the saved-file audit completed successfully. The full count through 40 million is **177,168,687,537,433** per method. The two hits at 117 and 1,160 still lie outside the necessary inequalities. The [formal reduction](Proof.lean) leaves the finite no-hit hypothesis to these searches.
+
+Use the two commands immediately above in separate fresh shells, changing the initial subtotal in each to 30000001 and the upper limit to 40000000. Keep the wide and chunk settings. The six-file check uses `BF_AUDIT_WIDE=40000000` and `.\lab.cmd Run oeis-a256174` with mask 12.

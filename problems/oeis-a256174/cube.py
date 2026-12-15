@@ -12,15 +12,18 @@ from time import monotonic, sleep
 
 from band_cuda import Device, U, Q
 
-MAX = 30000000
+# 2*MAX**2 + 3*MAX < 2**52. Even the control span leaves
+# 2*s*abs(e) below 2**54 and all residue products below 2**56.
+MAX = 40000000
 LIMIT = 100000
 KERNEL = r"""
 typedef long long I;
 typedef unsigned long long L;
 extern "C" __global__ void test(const unsigned char* bits, unsigned* buf,
-                       unsigned base, unsigned bound, unsigned control) {
+                       unsigned base, unsigned bound, unsigned control,
+                       unsigned lower, unsigned offset) {
     unsigned x = base+blockIdx.y;
-    unsigned d = 1+blockIdx.x*blockDim.x+threadIdx.x;
+    unsigned d = offset+blockIdx.x*blockDim.x+threadIdx.x;
     bool active = 2*d<x;
     unsigned y = active ? x-d : x;
     L u = (L)x*y;
@@ -31,7 +34,7 @@ extern "C" __global__ void test(const unsigned char* bits, unsigned* buf,
     L square = (L)s*s;
     if (active && (square>target || square+2*s+1<=target)) atomicAdd(buf+2,1);
     I e = 2*(I)u-(I)square;
-    bool selected = active && x<s && s<=bound && s<=2*y && e!=0 && e<=(I)span
+    bool selected = active && x<s && lower<=s && s<=bound && s<=2*y && e!=0 && e<=(I)span
                    && (control!=2 || (e<=(I)x && 10*x>=7*s));
     unsigned mask=__ballot_sync(0xffffffff,selected);
     if ((threadIdx.x&31)==0 && mask) atomicAdd(buf+1,(unsigned)__popc(mask));
@@ -81,8 +84,9 @@ class Checker:
         dev.call('cuMemcpyHtoD_v2',self.bits,bits,C.c_size_t(len(bits)))
         self.buf = dev.alloc(4*(2*LIMIT+3))
 
-    def batch(self,lo,hi,bound,control,stop):
+    def batch(self,lo,hi,bound,control,stop,lower=2):
         assert 1<=lo<=hi<=bound<=MAX
+        assert 2<=lower<=bound
         pos = lo
         scanned = left = 0
         exact = []
@@ -91,9 +95,18 @@ class Checker:
                 raise TimeoutError((lo,hi,pos))
             length = min(hi-pos+1,65535,200000000//hi)
             last = pos+length-1
+            # For the wide nearest-integer test, |2xy-s^2| <= x.
+            # Both bounds on d below are monotone increasing in x.
+            start,end=1,(last-1)//2
+            if control==2 and lower>2:
+                start=max(start,pos-(bound**2+pos)//(2*pos))
+                end=min(end,last-(lower**2-last+2*last-1)//(2*last))
+            if end<start:
+                pos=last+1
+                continue
             self.dev.call('cuMemsetD32_v2',self.buf,0,C.c_size_t(3))
-            self.dev.launch(self.kernel,((last+511)//512,length,1),
-                            [self.bits,self.buf,U(pos),U(bound),U(control)])
+            self.dev.launch(self.kernel,((end-start+256)//256,length,1),
+                            [self.bits,self.buf,U(pos),U(bound),U(control),U(lower),U(start)])
             counts = (U*3)()
             self.dev.call('cuMemcpyDtoH_v2',counts,self.buf,C.c_size_t(12))
             count,total,bad = counts
@@ -111,7 +124,7 @@ class Checker:
                     s = isqrt(2*u+(min(x-1,t) if control==2 else t))
                     if control==2:
                         assert y==(s*s+x)//(2*x) and 10*x>=7*s
-                    assert x<s<=min(2*y,bound)
+                    assert x<s<=min(2*y,bound) and lower<=s
                     e = 2*u-s*s
                     assert 0<abs(e)<=t
                     z = (u*(x+y)-2*s*e)**2-4*(s*s-u)**3
@@ -132,6 +145,14 @@ def main():
     wide = int(os.getenv('BF_WIDE','0'))
     assert wide in (0,1)
     label = 'wide-' if wide else ''
+    lower=int(os.getenv('BF_MIN_S','2'))
+    assert 2<=lower<=limit and (wide or lower==2)
+    first=1 if lower==2 else (7*lower+9)//10
+    if lower>2:
+        label+=f'{lower}-'
+        first=int(os.getenv('BF_FIRST_X',str(first)))
+        assert (7*lower+9)//10<=first<=limit
+        if first!=(7*lower+9)//10:label+=f'x{first}-'
     path = Path(__file__).with_name(f'cube-{label}{limit}.jsonl')
     if save and path.exists():
         raise FileExistsError(str(path))
@@ -147,11 +168,17 @@ def main():
         a,b,c = checker.batch(1,1300,1300,2,stop)
         assert a==186286 and c==[(117,91,75),(1160,1025,656)]
         print('Wide controls',a,c,flush=True)
+        if lower>2:
+            for cut in (3,117,118,800,1160,1161):
+                ref=checker.batch(1,cut-1,cut-1,2,stop)
+                new=checker.batch((7*cut+9)//10,1300,1300,2,stop,cut)
+                assert ref[0]+new[0]==a and ref[1]+new[1]==b and sorted(ref[2]+new[2])==c
+            print('Split controls passed',flush=True)
         n = m = k = 0
-        for pos in range(1,limit+1,100000):
+        for pos in range(first,limit+1,100000):
             last = min(limit,pos+99999)
             t = monotonic()
-            a,b,c = checker.batch(pos,last,limit,2*wide,stop)
+            a,b,c = checker.batch(pos,last,limit,2*wide,stop,lower)
             seconds = monotonic()-t
             if save:
                 with path.open('a',encoding='ascii') as f:

@@ -20,18 +20,33 @@ public sealed class Window {
     readonly int[,] minGain,minNet;
     readonly int[][] credit;
     readonly int[] digitNet, moduli, tinv;
-    readonly bool closeCheck;
+    readonly bool closeCheck,allDigits;
+    readonly int[] atEquality;
+    readonly bool runArc=Environment.GetEnvironmentVariable("BF_RUN_ARC")=="1";
+    readonly bool widthArc=Environment.GetEnvironmentVariable("BF_WIDTH")=="1";
+    readonly bool compact=Environment.GetEnvironmentVariable("BF_COMPACT")=="1";
+    readonly bool early13=Environment.GetEnvironmentVariable("BF_EARLY13")=="1";
+    readonly bool near7=Environment.GetEnvironmentVariable("BF_NEAR7")=="1";
+    readonly bool useContext=Environment.GetEnvironmentVariable("BF_CONTEXT")=="1";
+    int[] context;
     readonly Stopwatch timer=Stopwatch.StartNew();
     long calls,offers,accepted,ints,atoms,peaks,saved,joins;
     int next;
     const int INF=999999;
     enum Kind { A,I,R,P,G }
+    struct Cache {
+        public int z,area,energy,a,b,d,e;
+        public long moment;
+    }
+    Cache recent;
     struct Node {
         public readonly string w;
         public readonly int m,j,c,g,sign,key;
         public int net;
+        public Cache q;
         public readonly BigInteger a,b,d,e;
         public Node(string word,int mass,BigInteger A,BigInteger B,BigInteger D,BigInteger E,int ray,int gain,int end) {
+            q=default(Cache);
             net=0;w=word; m=mass; j=w.Length; c=m-j; g=gain; sign=end; key=ray;
             a=A; b=B; d=D; e=E;
         }
@@ -79,6 +94,9 @@ public sealed class Window {
                 }
             }
         M=2*s;
+        if(near7&&(B!=272||prime!=17||lines[0]!="3 7 13 16 17"||
+            s!=243||input[0][3]!=-18||input[0][6]!=-50||input[0][7]!=50))
+            throw new Exception("near7 row");
         string extra=Environment.GetEnvironmentVariable("BF_PROJECTION");
         if(!string.IsNullOrEmpty(extra)) {
             if(input.Length!=1)throw new Exception("projection needs one row");
@@ -108,6 +126,39 @@ public sealed class Window {
             if(k>=0)credit[r][k]+=total;
         }
         string caps=Environment.GetEnvironmentVariable("BF_DISCOUNTS");
+        string alloc=Environment.GetEnvironmentVariable("BF_ALLOC");
+        if(!string.IsNullOrEmpty(alloc)) {
+            if(!((B==272&&prime==17)||(B==220&&prime==13))||!string.IsNullOrEmpty(caps))
+                throw new Exception("allocation");
+            allDigits=true;
+            if(Environment.GetEnvironmentVariable("BF_TIGHT")=="1") {
+                if(lines[0]!=(B==272?"3 7 13 16 17":"4 5 11 13 17"))throw new Exception("powers");
+                atEquality=new int[primes.Length];
+                int[] row=input[0];
+                for(int i=0;i<primes.Length;i++){
+                    int q=primes[i],k=row[1],n=Math.Abs(row[5+i]);
+                    atEquality[i]=q==16?Math.Max(15,4*k-n+11):
+                        q==4?Math.Max(3,2*k-n+1):(q-1)*Math.Max(1,k-n);
+                    if(early13&&q==13) {
+                        if(B!=272||s!=243||k<52||row[2]>53||row[5+i]!=50||needs[i]!=48)
+                            throw new Exception("13 endpoint");
+                        continue;
+                    }
+                    if(atEquality[i]<needs[i])throw new Exception("equality fees");
+                }
+            }
+            int[] a=Parse(alloc);
+            if(a.Length!=s*needs.Length)throw new Exception("allocation length");
+            for(int r=1;r<=s;r++) {
+                int left=r-1;
+                for(int i=0;i<needs.Length;i++){
+                    int fee=a[(r-1)*needs.Length+i];
+                    if(fee<0)throw new Exception("negative fee");
+                    credit[r][i]=fee;left-=fee;
+                }
+                if(left<0)throw new Exception("overlap");
+            }
+        }
         digitNet=new int[s+1];
         moduli=new int[needs.Length]; tinv=new int[needs.Length];
         if(!string.IsNullOrEmpty(caps)) {
@@ -141,6 +192,7 @@ public sealed class Window {
             dist[y]=Math.Min(dist[y],dist[x]+v);
         }
         rhoNet=dist[p];
+        if(allDigits)Console.WriteLine("Cyclic fees {0} net cap {1} rhoNet {2}",baseFee,lim-baseFee,rhoNet);
         // Type 0 integral, 1 light. Higher indices relax the absolute
         // height change by g. These maxima may come from different rows.
         maxC=new int[M+1,M+1];maxE=new int[M+1,M+1];maxS=new int[M+1,M+1];
@@ -176,6 +228,37 @@ public sealed class Window {
     }
     // Checks on a known contiguous subword.
     readonly int[] fees=new int[16];
+    // Upper credit on a substring. For a pole, only open or vanishing
+    // maximal high intervals count. For equality, prorate the total
+    // payment for the necessary number of high / partially high digits.
+    int Discount(string w,int i) {
+        int q=primes[i],l=w.Length,eq=0,eligible=0;
+        if(early13&&q==13) {
+            int L=0,R=0;
+            for(int t=0;t<l&&w[t]%13==0;t++)L+=credit[w[t]][i];
+            for(int t=l-1;t>=0&&w[t]%13==0;t--)R+=credit[w[t]][i];
+            return Math.Max(L,R);
+        }
+        int mod=q%2==0?2:q,T2=N/q%mod;
+        T2=T2*T2%mod;
+        for(int t=0;t<l;) {
+            int r=w[t];
+            if(r%q!=0) {
+                if(q==16)eq+=r%2!=0?0:r%4!=0?1:r%8!=0?2:3;
+                if(q==4&&r%2==0)eq++;
+                t++;continue;
+            }
+            int a=t,amt=0,x=1,y=0;
+            while(t<l&&w[t]%q==0) {
+                r=w[t++];
+                int z=(r/q*x+T2*y)%mod;
+                y=x;x=z;
+                eq+=q-1;amt+=credit[r][i];
+            }
+            if(a==0||t==l||x==0)eligible+=amt;
+        }
+        return Math.Max(eligible,(eq*needs[i]+atEquality[i]-1)/atEquality[i]);
+    }
     int lastNet;
     int Test(string w,int m,int g,bool anchor,int reserve) {
         offers++;
@@ -202,13 +285,15 @@ public sealed class Window {
             eng+=sg*((long)y*y*y-(long)z*z*z);area+=r*(y+z);
             if(bounds!=null)lin+=3L*r*(y+z)*(2*(a+b)-r-m)+(long)sg*r*r*r;
             z=y;sg=-sg;
+            if(atEquality!=null)continue;
             int[] add=credit[r];
             for(int i=0;i<primes.Length;i++) {
                 if(fees[i]<=0||(add[i]==0&&(!closeCheck||r%primes[i]!=0)))continue;
                 int q=primes[i];
                 // A singleton not at a boundary cannot witness a pole
                 // after a non-high unless its digit is divisible by p*q.
-                if(closeCheck) {
+                if(allDigits)fees[i]-=add[i];
+                else if(closeCheck) {
                     if(t>0&&w[t-1]%q==0)continue;
                     int u=t,x=1,prev=0,pay=0;
                     while(u<j&&w[u]%q==0) {
@@ -230,6 +315,21 @@ public sealed class Window {
         if(!anchor) E-=3*returned*returned/(4*(m+az));
         if(E>e)return -1;
         if(bounds!=null) {
+            if(runArc) {
+                long R=M-m,P=Math.Min(R,h-c+3);
+                if(P<az)return -1;
+                long score=4*eng-6*z*area+3L*m*z*z+P*P*(3*R-2*P);
+                long lower=Math.Max(0,2*Math.Abs(area-(long)m*z)-(2*R*P-P*P-az*az));
+                if(4L*M*score-3*lower*lower<4*floorTrace)return -1;
+                if(widthArc) {
+                    long width=(Math.Min(R,h-c+4)+az)/2,gap=width-az;
+                    long t=Math.Abs(area-(long)m*z);
+                    long cap=4*eng-6*z*area+3L*m*z*z+3*(m-az)*gap*gap+6*t*gap+
+                        width*width*(3*(R+az)-4*width)-az*az*az;
+                    long loss=Math.Max(0,(m-az)*gap+t-(R+az-2*width)*width);
+                    if(M*cap-3*loss*loss<floorTrace)return -1;
+                }
+            }
             long u=s-a,v=s-b,w0=z;
             long ar=area+2*v*v-w0*w0;
             long t0=8L*s*(eng+2*v*v*v-w0*w0*w0)-3*ar*ar;
@@ -242,8 +342,14 @@ public sealed class Window {
             long dist=Math.Max(0,Math.Max(Math.Abs(lin)-12L*bounds[2],12L*bounds[1]-Math.Abs(lin)));
             if(dist*dist>4L*(e-norm)*((long)M*M*M-(long)m*m*m))return -1;
         }
-        for(int i=0;i<primes.Length;i++)if(fees[i]>0)c+=fees[i];
+        if(atEquality!=null) {
+            for(int i=0;i<primes.Length;i++)if(needs[i]>0) {
+                c+=Math.Max(0,needs[i]-Discount(w,i));
+                if(c>h)return -1;
+            }
+        }else for(int i=0;i<primes.Length;i++)if(fees[i]>0)c+=fees[i];
         if(c+(reserve==0?0:rhoNet)>h)return -1;
+        if(compact)recent=new Cache{z=z,area=(int)area,energy=(int)eng,moment=lin};
         lastNet=c-baseFee;
         accepted++;
         return c;
@@ -259,6 +365,14 @@ public sealed class Window {
     bool Wanted() { return stream!=Short(lastNet); }
     void Emit(Kind k,Node x) {
         x.net=x.j==0?0:lastNet;
+        if(compact){
+            if(x.j!=0)x.q=recent;
+            int mod=p*p;
+            x.q.a=((int)(x.a%mod)+mod)%mod;
+            x.q.b=((int)(x.b%mod)+mod)%mod;
+            x.q.d=((int)(x.d%mod)+mod)%mod;
+            x.q.e=((int)(x.e%mod)+mod)%mod;
+        }
         // Store lengths incremented by one, so 0 means missing.
         if(bounds!=null&&k==Kind.I) {
             if(x.m==M&&x.a+x.b!=x.d+x.e)return;
@@ -278,12 +392,79 @@ public sealed class Window {
         price[x.j]=Math.Min(price[x.j],x.c);
         Emit(Kind.A,x);
     }
+    // Cheap version of a subset of Test. All passing words still face
+    // the complete digit scan. Here r=0 means no final digit.
+    bool Possible(ref Node x,ref Node y,int r,int g,bool anchor) {
+        int m=x.m+y.m+r,j=x.j+y.j+(r==0?0:1),h=maxC[g,j],e=maxE[g,j];
+        if(m-j>h||r*r*(long)r>2L*e)return false;
+        int u=x.q.z,sg=x.j%2==0?1:-1;
+        int z=u+sg*y.q.z;
+        long ab=sg*y.q.area+2L*u*y.m;
+        long area=ab+x.q.area;
+        long eng=x.q.energy+(long)y.q.energy+3L*u*(ab-u*y.m);
+        long lin=x.q.moment+sg*y.q.moment+3L*(x.m*ab-(long)y.m*x.q.area);
+        if(r!=0){
+            int sign=(j%2==1?1:-1);
+            long ext=(2*z+sign*r)*(long)r;
+            lin+=sign*(long)r*r*r+3L*((m-r)*ext-r*area);
+            eng+=(long)r*r*r+3L*z*(ext-z*r);
+            area+=ext;
+            z+=sign*r;
+        }
+        long az=Math.Abs(z);
+        if(m+az>2*maxS[g,j])return false;
+        long ret=area+az*z,en=eng+az*az*az;
+        if(!anchor)en-=3*ret*ret/(4*(m+az));
+        if(en>e)return false;
+        if(bounds==null)return true;
+        long norm=eng-(3*area*area+4*m-1)/(4*m);
+        long dist=Math.Max(0,Math.Max(Math.Abs(lin)-12L*bounds[2],12L*bounds[1]-Math.Abs(lin)));
+        if(dist*dist>4L*(e-norm)*((long)M*M*M-(long)m*m*m))return false;
+        if(!runArc||!widthArc)return true;
+        long R=M-m,width=(Math.Min(R,h-(m-j)+4)+az)/2,gap=width-az;
+        long t=Math.Abs(area-(long)m*z);
+        long cap=4*eng-6*z*area+3L*m*z*z+3*(m-az)*gap*gap+
+            6*t*gap+width*width*(3*(R+az)-4*width)-az*az*az;
+        long loss=Math.Max(0,(m-az)*gap+t-(R+az-2*width)*width);
+        return M*cap-3*loss*loss>=floorTrace;
+    }
+    int First(ref Node x,ref Node y,bool rise){
+        int k=rise?x.q.b:x.q.d;
+        int a=(y.q.a*x.q.a+y.q.b*k)%(p*p);
+        int d=(y.q.d*x.q.a+y.q.e*k)%p;
+        if(a%p!=0||d==0)throw new Exception("compact alignment");
+        return (p-d*(T%p)*inv[a/p]%p)%p;
+    }
+    // Before a large I, charge the short G (or just the input ray
+    // of an R) and any integral atoms prepended by subsequent Cat.
+    // Stop at rhoNet since a nonsingleton atom already costs that.
+    void Context(){
+        if(!compact||!near7)throw new Exception("context needs compact negative climb");
+        context=new int[p+1];
+        for(int i=0;i<p;i++)context[i]=rhoNet;
+        foreach(Node h in G)context[h.key]=Math.Min(context[h.key],h.net);
+        for(int j=0;j<p;j++)for(int i=0;i<=p;i++)for(int r=p;r<=s;r+=p){
+            int dest=Ray((r/p)*(i==p?1:i)+T*(i==p?0:1),T*(i==p?1:i));
+            context[dest]=Math.Min(context[dest],context[i]+digitNet[r]);
+        }
+        Console.WriteLine("Context minima "+string.Join(" ",context));
+    }
     void Cat(Node x,Node y) {
         Tick();
         int m=x.m+y.m;
         if(x.c+y.c>maxC[0,x.j+y.j])return;
+        int extra=0;
+        if(context!=null) {
+            int a0=(y.q.a*x.q.a+y.q.b*x.q.d)%p;
+            int b0=(y.q.a*x.q.b+y.q.b*x.q.e)%p;
+            if(a0==0&&b0==0)throw new Exception("singular context");
+            extra=context[a0==0?p:(p-b0)*inv[a0]%p];
+            if(x.net+y.net+extra+baseFee>lim)return;
+        }
+        if(compact&&!Possible(ref x,ref y,0,0,false))return;
         string w=x.w+y.w;
         if(Test(w,m,0,false,0)<0||!Wanted())return;
+        if(lastNet+extra+baseFee>lim)return;
         BigInteger a=y.a*x.a+y.b*x.d,b=y.a*x.b+y.b*x.e;
         Node z=new Node(w,m,a,b,y.d*x.a+y.e*x.d,y.d*x.b+y.e*x.e,Kernel(a,b),0,0);
         Emit(Kind.I,z);
@@ -295,10 +476,16 @@ public sealed class Window {
         if(cap<c)return;
         int room=Math.Min(s,Math.Min(M-m,cap-c+1));
         if(room<1)return;
-        BigInteger a=y.a*x.a+y.b*x.d,d=y.d*x.a+y.e*x.d;
-        if(a%p!=0||d%p==0)throw new Exception("resonance");
-        int first=(p-(int)(d%p)*(T%p)*inv[(int)(a/p%p)]%p)%p;
-        BigInteger b=y.a*x.b+y.b*x.e,e=y.d*x.b+y.e*x.e;
+        BigInteger a=0,b=0,d=0,e=0;
+        int first;
+        bool pending=compact;
+        if(compact)first=First(ref x,ref y,false);
+        else {
+            a=y.a*x.a+y.b*x.d;d=y.d*x.a+y.e*x.d;
+            if(a%p!=0||d%p==0)throw new Exception("resonance");
+            first=(p-(int)(d%p)*(T%p)*inv[(int)(a/p%p)]%p)%p;
+            b=y.a*x.b+y.b*x.e;e=y.d*x.b+y.e*x.e;
+        }
         int slack=Math.Min(cap-baseFee,stream?lim-baseFee:(lim-baseFee)/2)-x.net-y.net;
         if(slack<0)return;
         bool only=cap-baseFee-x.net-y.net<rhoNet||c+rho>cap;
@@ -308,14 +495,35 @@ public sealed class Window {
             bool ok=r%p==first;
             if(digitNet[r]>slack-(ok?0:(!stream?0:rhoNet)))continue;
             if(!ok&&(c+r-1+rho>cap||x.net+y.net+digitNet[r]+rhoNet+baseFee>cap))continue;
+            if(compact&&!Possible(ref x,ref y,r,ok?0:1,false))continue;
             string w=x.w+y.w+(char)r;
             if(Test(w,m+r,ok?0:1,false,ok?0:rho)<0)continue;
             if(!Wanted())continue;
+            if(pending){
+                a=y.a*x.a+y.b*x.d;d=y.d*x.a+y.e*x.d;
+                b=y.a*x.b+y.b*x.e;e=y.d*x.b+y.e*x.e;
+                pending=false;
+            }
             int den=ok?p*p:p;
             BigInteger aa=(r*a+N*d)/den,bb=(r*b+N*e)/den;
             Node z=new Node(w,m+r,aa,bb,N*a/den,N*b/den,ok?Kernel(aa,bb):0,0,0);
             if(ok)Atom(z);else Emit(Kind.P,z);
         }
+    }
+    // Negative endpoint, where the required changes at 7 and 17
+    // are +50 and +18. Each light can add at most one to the height.
+    bool Feasible7(string w) {
+        int slack=input[0][2]-50;
+        BigInteger a=1,b=-1;
+        foreach(int r in w) {
+            BigInteger u=r*a+N*b,v=N*a;
+            int used=2;
+            while(used>0&&u%7==0&&v%7==0){u/=7;v/=7;used--;}
+            slack-=used;
+            if(slack<0)return false;
+            a=u;b=v;
+        }
+        return true;
     }
     void Ascend(Node x,Node y) {
         Tick();
@@ -324,7 +532,7 @@ public sealed class Window {
         if(cap<c)return;
         int room=Math.Min(s,Math.Min(M-m,cap-c+1));
         if(room<1)return;
-        if(bounds!=null&&stream) {
+        if(bounds!=null&&stream&&!near7) {
             // Record the aligned inputs for a possible central zero.
             // In the second pass with two short children, the final r
             // may be short too, so record before applying the mass split.
@@ -332,11 +540,17 @@ public sealed class Window {
             if(j+1>aligned[side,x.g,m]&&Test(x.w+y.w,m,x.g,true,0)>=0)
                 aligned[side,x.g,m]=j+1;
         }
-        BigInteger a=y.a*x.a+y.b*x.b,d=T*(y.d*x.a+y.e*x.b);
-        if(a%p!=0||d%p==0)throw new Exception("ascent");
-        a/=p;
-        int first=Ray(-d,a);
-        if(first==p)first=0;
+        BigInteger a=0,d=0;
+        int first;
+        bool pending=compact;
+        if(compact)first=First(ref x,ref y,true);
+        else {
+            a=y.a*x.a+y.b*x.b;d=T*(y.d*x.a+y.e*x.b);
+            if(a%p!=0||d%p==0)throw new Exception("ascent");
+            a/=p;
+            first=Ray(-d,a);
+            if(first==p)first=0;
+        }
         int slack=Math.Min(cap-baseFee,stream?lim-baseFee:(lim-baseFee)/2)-x.net-y.net;
         if(slack<0)return;
         bool only=cap-baseFee-x.net-y.net<rhoNet||c+rho>cap;
@@ -346,15 +560,22 @@ public sealed class Window {
             bool ok=r%p==first;
             if(digitNet[r]>slack-(ok?0:(!stream?0:rhoNet)))continue;
             if(!ok&&(c+r-1+rho>cap||x.net+y.net+digitNet[r]+rhoNet+baseFee>cap))continue;
+            if(compact&&!Possible(ref x,ref y,r,x.g+(ok?1:0),true))continue;
             string w=x.w+y.w+(char)r;
             int g=x.g+(ok?1:0),net=Test(w,m+r,g,true,ok?0:rho);
             if(net<0||!Wanted())continue;
+            if(near7&&!Feasible7(w))continue;
+            if(pending) {
+                a=(y.a*x.a+y.b*x.b)/p;d=T*(y.d*x.a+y.e*x.b);
+                pending=false;
+            }
             if(ok) {
                 int h=x.sign<0?1:0;
                 minGain[h,g]=Math.Min(minGain[h,g],c+r-1);
                 minNet[h,g]=Math.Min(minNet[h,g],net);
                 if(bounds!=null)gains[h,g,m+r]=Math.Max(gains[h,g,m+r],j+2);
                 peaks++;
+                if(near7&&g==18)continue;
             }
             BigInteger aa=r*a+d,bb=N*a;
             if(ok){aa/=p;bb/=p;}
@@ -431,7 +652,7 @@ public sealed class Window {
     void Seeds() {
         // The two empty prefixes already have unit top.
         foreach(int sign in new int[]{1,-1})
-            Emit(Kind.G,new Node("",0,1,sign,0,0,Ray(1,sign),0,sign));
+            if(!near7||sign==-1)Emit(Kind.G,new Node("",0,1,sign,0,0,Ray(1,sign),0,sign));
         Emit(Kind.I,new Node("",0,1,0,0,1,Kernel(1,0),0,0));
         // Identity kernel has x=0, not y=0. Set with the kernel routine.
         for(int r=1;r<=s;r++) {
@@ -452,6 +673,26 @@ public sealed class Window {
         bins.Clear();
         Report("small");
         Console.WriteLine("A={0} P={1} I={2} R={3} G={4}",A.Count,P.Count,I.Count,R.Count,G.Count);
+        if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BF_DYADIC"))) {
+            Dyadic("A",A); Dyadic("R",R); Dyadic("I",I); Dyadic("P",P); Dyadic("G",G);
+        }
+    }
+    void Dyadic(string label,List<Node> list) {
+        int[] best=new int[M+1],count=new int[M+1],total=new int[M+1];
+        string[] word=new string[M+1];
+        int max=0;
+        for(int i=0;i<=M;i++)best[i]=INF;
+        foreach(Node x in list) {
+            int val=0;
+            foreach(int r in x.w)val+=r%2==1?2:r%4==2?1:0;
+            max=Math.Max(max,val);
+            if(val*(lim-baseFee)>=59*x.net)count[val]++;
+            total[val]++;
+            if(best[val]>x.net){best[val]=x.net;word[val]=x.w;}
+        }
+        Console.WriteLine(label+" Max "+max);
+        for(int i=0;i<=max;i++)if(total[i]>0)Console.WriteLine("{0} {1} {2} {3} {4} {5}",
+            label,i,best[i],count[i],total[i],string.Join(",",Array.ConvertAll(word[i].ToCharArray(),c=>(int)c)));
     }
     static string ListCosts(int[,] values,int end,int M) {
         string s="";
@@ -516,6 +757,7 @@ public sealed class Window {
             Report("partial preparation only");return;
         }
         stream=true;
+        if(useContext)Context();
         Comparison<Node> cmp=(x,y)=>x.net.CompareTo(y.net);
         A.Sort(cmp);I.Sort(cmp);P.Sort(cmp);R.Sort(cmp);G.Sort(cmp);
         for(int h=0;h<=p;h++){byI[h].Sort(cmp);byG[h].Sort(cmp);}
@@ -529,6 +771,11 @@ public sealed class Window {
         Report("wrap");
         foreach(Node x in G)Join(Kind.G,x,byI[x.key],false);
         Report("finished");
+        if(near7){
+            Console.WriteLine("negative end costs"+ListCosts(minGain,1,M));
+            Console.WriteLine("undecided {0} of 1",minGain[1,18]==INF?0:1);
+            return;
+        }
         Decide();
     }
 }

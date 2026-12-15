@@ -169,6 +169,30 @@ def main():
     if os.environ.get("BF_PATH"):
         import path_moments
         path_moments.main()
+    if os.environ.get("BF_GAIN13"):
+        import gain13
+        gain13.main()
+    if os.environ.get("BF_AUDIT13"):
+        import audit13
+        audit13.main()
+    if os.environ.get("BF_PREFIX285"):
+        import prefix285
+        prefix285.main()
+    if os.environ.get("BF_EVEN220"):
+        import even220
+        even220.main()
+    if os.environ.get("BF_AUDIT220"):
+        import audit220
+        audit220.main()
+    if os.environ.get("BF_GROUP285") or os.environ.get("BF_RAW285"):
+        import group285
+        group285.main()
+    if os.environ.get("BF_MOMENT6"):
+        import moment6
+        moment6.main()
+    if os.environ.get("BF_AUDIT_MOMENT6"):
+        import audit_moment6
+        audit_moment6.main()
     if os.environ.get("BF_RISE"):
         import rise
         rise.main()
@@ -223,6 +247,12 @@ def main():
     if os.environ.get("BF_ENDPOINT5"):
         import endpoint5
         endpoint5.main()
+    if os.environ.get("BF_CYCLIC"):
+        import cyclic
+        cyclic.main()
+    if os.environ.get("BF_RANGE_CHECKS"):
+        import range_checks
+        range_checks.main()
     if os.environ.get("BF_FOURCO"):
         import four_cofactor
         four_cofactor.main()

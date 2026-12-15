@@ -16,14 +16,16 @@ The full lower bound remains open. The verified construction above supplies the 
 
 | Scope | Result | Evidence |
 |---|---|---|
-| \(1\le B\le219\) and \(221\le B\le229\) | Exact minimum at all lengths | [Independent finite computations](range219.md) |
+| \(1\le B\le300\) except 220 and 285 | Exact minimum at all lengths | [Earlier range](range219.md), [new finite computations](range271.md) and [272](case272.md) |
 | \(1\le B\le100000\) | A shorter return would require at least 13 runs | [Computational proof](twelve.md) |
-| \(1\le B\le10000001\) or a cofactor at most 1500 | No shorter return with at most four runs | [Range](wide.md) and [cofactor](power-large.md) computations |
+| \(1\le B\le40000001\) or a cofactor at most 1500 | No shorter return with at most four runs | [Range](wide.md) and [cofactor](power-large.md) computations |
 | Cofactor at most 10, respectively at most 5 | At least six, respectively seven runs in a shorter return | [Five](five-family.md) and [six](parity.md) run checks |
 | Any fixed cofactor, outside an explicit finite set of prime bases | Exact minimum at every positive exponent | [Lean product criterion and lists for 3 through 7](prime-bases.md), [smaller lists at large primes](continuant.md) |
 | Cofactor 3 or 4 | Stronger results specific to these families | [Three](three-power.md), [four](four-cofactor.md), [base 19](base19.md) |
 
-A cofactor \(m\) here means \(B\) or \(B+1\) equals \(mp^e\) with \(p\) prime and \(e\ge1\). At \(B=220\) there is still a candidate with subtotal \(s=196\), discussed in [the fifth-count bound](endpoint5.md). No shorter return has been found. The sections below record how earlier results evolved.
+A cofactor \(m\) here means \(B\) or \(B+1\) equals \(mp^e\) with \(p\) prime and \(e\ge1\). The remaining gaps through 300 are [220 at subtotal 196, with 38 to 50 runs](case220.md) and [285, with 730 multiplier rows still under review](case285.md). No shorter return has been found. See also the [fifth-count bound](endpoint5.md) and [circular sixth-count bound](moment6.md).
+
+The [cyclic prime-power test](cyclic.md) locates a maximal vanishing block, possibly crossing the original word boundary. The Lean-verified results in [Proof.lean](Proof.lean) include a general integer cost bound, the 76-unit estimate used at 275, the simultaneous prime-power estimate at 272 and the [prefix congruence in both orientations](prefix.md). The multiplier sieve and the final word searches are separate computations. The sections below record how earlier results evolved.
 
 ## First milestone
 
