@@ -1,6 +1,7 @@
 """Finite audit of A211384 and the prime-power branch H3, through n = 10000."""
 
 from math import gcd, lcm
+from os import environ
 from pathlib import Path
 from sys import argv
 
@@ -46,6 +47,10 @@ def audit(limit=10_000):
 
 
 if __name__ == "__main__":
+    if "A211384_BLOCKS" in environ:
+        from scan import run
+        run(int(environ["A211384_BLOCKS"]))
+        raise SystemExit
     values = audit()
     if len(argv) == 2:
         # Optional local copy of https://oeis.org/A211384/b211384.txt
