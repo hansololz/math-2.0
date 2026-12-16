@@ -8,15 +8,14 @@ import ctypes as ct
 from datetime import datetime,timezone
 from hashlib import sha256
 from math import gcd,isqrt
-from mmap import mmap,ACCESS_COPY
 from pathlib import Path
 from struct import unpack_from
 from sys import argv
 from time import monotonic,process_time
 import json
 
-import psutil
-
+from mapped_input import map_input
+from memory_guard import check_memory
 from check_records import records
 from wide_records import WORK
 
@@ -40,8 +39,8 @@ def certificate():
 
 def check(c,d,pilot,deadline):
     def guard():
-        if (datetime.now(timezone.utc)>=deadline or (WORK/'pause').exists() or
-                psutil.virtual_memory().available < (6<<30)):
+        check_memory()
+        if datetime.now(timezone.utc)>=deadline or (WORK/'pause').exists():
             raise TimeoutError
     start,cpu=monotonic(),process_time()
     guard()
@@ -66,11 +65,9 @@ def check(c,d,pilot,deadline):
     data=[]
     for i in range(500):
         guard()
-        with (BASE/f'{i:05}.bin').open('rb') as f:
-            buf=mmap(f.fileno(),0,access=ACCESS_COPY)
+        buf=map_input(BASE/f'{i:05}.bin', ptrs, i)
         assert sha256(buf).hexdigest()==rows[i]['sha256']
         data.append(buf)
-        ptrs[i]=ct.addressof(ct.c_char.from_buffer(buf))
         sizes[i]=len(buf)
 
     ps=[]

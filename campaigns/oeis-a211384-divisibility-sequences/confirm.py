@@ -17,6 +17,8 @@ from functools import lru_cache
 from sympy import integer_nthroot
 import json
 
+from memory_guard import check_memory
+
 B = 10**5
 CACHE = Path(__file__).resolve().parents[2]/'.local'/'a211384-run'/'table'
 REPORT = CACHE/'checked.jsonl'
@@ -93,6 +95,7 @@ def check(blocks, until):
         return int.from_bytes(data[l:r], byteorder='little')
 
     def stop():
+        check_memory()
         return datetime.now(UTC) >= until or (CACHE/'hold-check').exists()
 
     prev = 0

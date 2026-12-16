@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory,Position=0)]
-    [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Solve','Awake','AwakeStatus','StopAwake')]$Action,
+    [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Solve','Memory','Awake','AwakeStatus','StopAwake')]$Action,
     [Parameter(Position=1)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,63}$')][string]$Id='demo',
     [string]$Source,[string]$Prompt,[string]$Coefficients,[int]$Modulus,
     [ValidateSet('gpt-oss:20b')][string]$Model='gpt-oss:20b',
@@ -26,12 +26,46 @@ if ($Action -in 'Run','Verify','Awake','AwakeStatus','StopAwake') {
     if (!$folder) { throw "Unknown campaign '$Id'. Run lab.cmd List." }
     $dir = "campaigns/$folder"
 }
+function Get-LabMemory {
+    $mem = Get-CimInstance -ClassName Win32_PerfRawData_PerfOS_Memory
+    if ($null -eq $mem.AvailableBytes -or $null -eq $mem.CommittedBytes -or $mem.CommitLimit -le 0) {
+        throw 'Windows memory counters unavailable. Deferred the operation.'
+    }
+    $ram = [long]$mem.AvailableBytes
+    $commit = [long]$mem.CommitLimit - [long]$mem.CommittedBytes
+    # Leave room for the installed 13 GB model plus its context and runtime.
+    $model = 16GB
+    [pscustomobject]@{
+        AvailableRamGiB = [math]::Round($ram / 1GB, 2)
+        CommitHeadroomGiB = [math]::Round($commit / 1GB, 2)
+        WorkerReady = ($ram -ge 6GB -and $commit -ge 8GB)
+        ModelReady = ($ram -ge (6GB + $model) -and $commit -ge (8GB + $model))
+    }
+}
+function Assert-LabMemory([switch]$ForModel) {
+    $state = Get-LabMemory
+    if (!$state.WorkerReady -or ($ForModel -and !$state.ModelReady)) {
+        $need = if ($ForModel) { '22 GiB RAM and 24 GiB commit' } else { '6 GiB RAM and 8 GiB commit' }
+        throw "Deferred $Action. Available RAM $($state.AvailableRamGiB) GiB, commit headroom $($state.CommitHeadroomGiB) GiB. Need $need free. Retry after other jobs finish."
+    }
+}
 function Invoke-LocalMath($tag,$question) {
-    $body=@{model=$tag;prompt=$question;stream=$false;think=$Effort;options=@{num_ctx=8192;num_predict=4096;temperature=0}} | ConvertTo-Json -Depth 4
-    $timer=[Diagnostics.Stopwatch]::StartNew()
-    $r=Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:11434/api/generate' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 600
-    if (!$r.done -or !$r.response) { throw 'No completed response' }
-    [pscustomobject]@{model=$tag;seconds=[math]::Round($timer.Elapsed.TotalSeconds,2);tokens=$r.eval_count;reason=$r.done_reason;answer=$r.response.Trim()}
+    $gate = [Threading.Mutex]::new($false, 'Local\MathLab-Ollama')
+    $owned = $false
+    try {
+        try { $owned = $gate.WaitOne(0) }
+        catch [Threading.AbandonedMutexException] { $owned = $true }
+        if (!$owned) { throw 'Another lab Ollama request is running. Retry after it finishes.' }
+        Assert-LabMemory -ForModel
+        $body=@{model=$tag;prompt=$question;stream=$false;think=$Effort;keep_alive=0;options=@{num_ctx=8192;num_predict=4096;temperature=0}} | ConvertTo-Json -Depth 4
+        $timer=[Diagnostics.Stopwatch]::StartNew()
+        $r=Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:11434/api/generate' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 600
+        if (!$r.done -or !$r.response) { throw 'No completed response' }
+        [pscustomobject]@{model=$tag;seconds=[math]::Round($timer.Elapsed.TotalSeconds,2);tokens=$r.eval_count;reason=$r.done_reason;answer=$r.response.Trim()}
+    } finally {
+        if ($owned) { $gate.ReleaseMutex() }
+        $gate.Dispose()
+    }
 }
 function Invoke-Experiment {
     $python="$PSScriptRoot/.local/venv/Scripts/python.exe"
@@ -46,9 +80,14 @@ switch ($Action) {
     { $_ -in 'Awake','AwakeStatus','StopAwake' } {
         & "$PSScriptRoot/research-awake.ps1" -Action $Action -Id $folder -UntilUtc $UntilUtc
     }
+    Memory { Get-LabMemory }
     Solve {
-        $roots=@(& ./solve.ps1 -Coefficients $Coefficients -Modulus $Modulus)
-        if ($roots.Count) { $roots } else { 'No solutions' }
+        $found = $false
+        & ./solve.ps1 -Coefficients $Coefficients -Modulus $Modulus | ForEach-Object {
+            $found = $true
+            $_
+        }
+        if (!$found) { 'No solutions' }
     }
     New {
         if ($Source -notmatch '^https://[^\s]+$') { throw 'Provide -Source https://...' }
@@ -76,10 +115,12 @@ switch ($Action) {
     }
     List { Get-ChildItem campaigns -Directory | Select-Object -ExpandProperty Name }
     Run {
+        if ($folder -ne 'demo') { Assert-LabMemory }
         if (Test-Path "$dir/check.ps1") { & "./$dir/check.ps1" }
         else { Invoke-Experiment "$folder/check.py" }
     }
     Verify {
+        Assert-LabMemory
         $proof=(Resolve-Path "$dir/Proof.lean").Path
         . "$PSScriptRoot/local-lean.ps1"
         Push-Location .local/mathlib

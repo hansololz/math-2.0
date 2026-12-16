@@ -9,6 +9,8 @@ from pathlib import Path
 from sys import argv
 from time import monotonic
 
+from memory_guard import check_memory
+
 CACHE = Path(__file__).resolve().parents[2]/'.local'/'a211384-run'/'table'
 SMALL = (2,3,5,7,11,13,17,19,23)
 DIVISORS = {prod(p for j,p in enumerate(SMALL) if mask>>j & 1): mask
@@ -30,6 +32,7 @@ def build(blocks, until):
             break
         if path(i).exists() and path(i).stat().st_size==200000:
             continue
+        check_memory()
         data = (CACHE/f'{i:05d}.bin').read_bytes()
         assert sha256(data).hexdigest() == checked[i]['sha256']
         offsets = memoryview(data)[:400004].cast('I')
@@ -46,6 +49,7 @@ def build(blocks, until):
 
 
 def masks(blocks):
+    check_memory(2 * (100000 * blocks + 1))
     table = array('H',[0])
     if blocks>1000:
         with Path(__file__).with_name('wide.csv').open(encoding='ascii') as src:

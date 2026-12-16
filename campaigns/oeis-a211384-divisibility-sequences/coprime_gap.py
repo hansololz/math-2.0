@@ -12,6 +12,7 @@ from pathlib import Path
 from sys import argv
 import json
 
+from memory_guard import check_memory
 from gap_bound import neighbors
 from check_records import records
 from wide import B,CACHE,WORK,DATA,convert,wide_lib,value,reblock
@@ -31,6 +32,7 @@ def pair(deadline=None):
         from stream import Operands
 
         def guard():
+            check_memory()
             if datetime.now(timezone.utc)>=deadline:
                 raise TimeoutError
 
@@ -44,6 +46,7 @@ def pair(deadline=None):
         if u==n:
             return sparse
         j=(u-1)//B
+        check_memory(3 * int(rows[j]['bytes']))
         if j<500:
             buf=(CACHE/f'{j:05}.bin').read_bytes()
         else:

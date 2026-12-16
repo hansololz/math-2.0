@@ -9,13 +9,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timezone
 from hashlib import sha256
 from math import gcd
-from mmap import mmap,ACCESS_COPY
 from sys import argv
 from time import monotonic,process_time
 import json
 
-import psutil
-
+from mapped_input import map_input
+from memory_guard import check_memory
 from check_records import records
 from wide import (B,CACHE,WORK,DATA,P,U,address,convert,reblock,
                   prime_powers,wide_lib,term,value,elapsed)
@@ -31,6 +30,7 @@ class Operands:
     def __init__(self,blocks,guard):
         self.guard=guard
         self.lib=wide_lib()
+        check_memory(2 * (B * blocks + 1))
         self.s=array('H',[0])*(B*blocks+1)
         self.lib.sieve(self.s.buffer_info()[0],B*blocks)
         assert self.s.itemsize==2 and self.s[101]==0 and self.s[15]==3
@@ -49,11 +49,10 @@ class Operands:
         self.expanded=self.restored=0
         for i,r in enumerate(records('verification')[:500]):
             guard()
-            with (CACHE/f'{i:05d}.bin').open('rb') as src:
-                buf=mmap(src.fileno(),0,access=ACCESS_COPY)
+            buf=map_input(CACHE/f'{i:05d}.bin', self.views[0], i)
             assert sha256(buf).hexdigest()==r['sha256']
             self.raw[i]=buf
-            self.bind(i,buf)
+            self.views[1][i]=len(buf)
 
     def bind(self,i,buf):
         ptr,size=self.views
@@ -79,6 +78,7 @@ class Operands:
             self.guard()
             r=self.old[j]
             if j<1343:
+                check_memory(3 * r['bytes'])
                 packed=bytearray((DATA/f'{j:05d}.dif').read_bytes())
                 assert sha256(packed).hexdigest()==r['delta']
                 buf=convert(self.lib,packed,bytearray(r['bytes']),False)
@@ -107,8 +107,8 @@ def main(stage,blocks,until,pool):
     t,cpu=monotonic(),process_time()
 
     def guard():
-        if (datetime.now(UTC)>=until or (WORK/'pause-stream').exists() or
-                psutil.virtual_memory().available < (6<<30)):
+        check_memory()
+        if datetime.now(UTC)>=until or (WORK/'pause-stream').exists():
             raise TimeoutError
 
     guard()

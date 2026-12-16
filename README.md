@@ -91,6 +91,36 @@ The two code files start with notices until you add an experiment or theorem. A 
 
 Ask uses only `gpt-oss:20b`. Choose `-Effort low`, `medium` (default) or `high`. Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the campaigns directory.
 
+### Memory during research
+
+Run `.\lab.cmd Memory` to see available RAM, remaining Windows commit
+capacity and whether the launcher would allow a worker or model request.
+Commit headroom is the system commit limit minus current committed bytes.
+It can run low even with free RAM.
+
+| Operation | Minimum available RAM | Minimum commit headroom |
+| --- | ---: | ---: |
+| `Run` except the offline demo, and `Verify` | 6 GiB | 8 GiB |
+| `Ask` and `Benchmark` | 22 GiB | 24 GiB |
+
+The launcher checks before starting. It allows one lab model request per
+Windows session at a time and asks Ollama to unload the model after the
+response. The additional 16 GiB is an estimate for the local 20B model
+and its runtime. Other programs and direct API calls can still consume
+memory. These checks do not reserve capacity or change the paging file.
+
+The [A211384 block workers](campaigns/oeis-a211384-divisibility-sequences/reproduce.md)
+also check while running. On a memory stop, let other jobs finish, check
+headroom again and resume from the last complete block. For a new heavy
+worker, check both counters between batches and allow for upcoming allocations.
+
+Run the memory tests without loading a model or exhausting real memory.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/memory.ps1
+.\.local\venv\Scripts\python.exe campaigns/oeis-a211384-divisibility-sequences/test_memory.py
+```
+
 ### Sleep during timed research
 
 The math-research workflow asks Windows to prevent automatic idle sleep until the session deadline. The display can turn off and you can still put the computer to sleep manually. The hidden PowerShell helper releases its request when stopped or when the deadline arrives. It leaves your power plan unchanged.

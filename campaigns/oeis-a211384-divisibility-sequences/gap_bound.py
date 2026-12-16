@@ -18,6 +18,7 @@ from time import monotonic,process_time
 import json
 
 from check_records import records
+from memory_guard import check_memory
 from confirm import CACHE,primes_to
 from wide_records import B,WORK
 
@@ -217,6 +218,7 @@ def main():
     pilot='--pilot' in argv[2:]
 
     def guard():
+        check_memory()
         if datetime.now(timezone.utc)>=deadline or (WORK/'pause').exists():
             raise TimeoutError
 

@@ -13,15 +13,14 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from math import gcd, isqrt
-import mmap
 from pathlib import Path
 from shutil import disk_usage
 from struct import unpack_from
 from sys import argv
 from time import monotonic, process_time
 
-import psutil
-
+from mapped_input import map_input
+from memory_guard import check_memory
 from scan import B, CACHE, ROOT
 
 HERE = Path(__file__).resolve().parent
@@ -89,6 +88,7 @@ def convert(lib,buf,out,pack):
 
 
 def reblock(lib,i,views,s,seed,mode,capacity):
+    check_memory(capacity + 4 * (2 * B + 8))
     events = (U*(2*B+8))()
     buf = bytearray(capacity)
     ptrs,lens = views
@@ -117,6 +117,7 @@ def verify_old(row,old):
 
 
 def main(stage,blocks,until):
+    import psutil
     assert __debug__ and stage in ('pilot','extend','compare','refill')
     assert 500<=blocks<=2685 and B==100000 and c.sizeof(P)==8
     assert stage!='refill' or 1000<blocks<=1343
@@ -153,11 +154,12 @@ def main(stage,blocks,until):
 
     def guard():
         if (datetime.now(UTC)>=until or (WORK/'pause').exists() or
-                disk_usage(DATA).free<50*SCALE or used>LIMIT or
-                psutil.virtual_memory().available<6*SCALE):
-            raise TimeoutError('Time, pause, storage or memory limit')
+                disk_usage(DATA).free<50*SCALE or used>LIMIT):
+            raise TimeoutError('Time, pause or storage limit')
+        check_memory()
 
     guard()
+    check_memory(2 * (B * blocks + 1))
     s=array('H',[0])*(B*blocks+1)
     assert s.itemsize==2
     lib.sieve(s.buffer_info()[0],B*blocks)
@@ -167,11 +169,10 @@ def main(stage,blocks,until):
     loaded={}
     for i in range(500):
         guard()
-        with (CACHE/f'{i:05d}.bin').open('rb') as src:
-            mem=mmap.mmap(src.fileno(),0,access=mmap.ACCESS_COPY)
+        mem=map_input(CACHE/f'{i:05d}.bin', ptrs, i)
         assert len(mem)==old[i]['bytes'] and sha256(mem).hexdigest()==old[i]['sha256']
         loaded[i]=mem
-        ptrs[i],lens[i]=address(mem),len(mem)
+        lens[i]=len(mem)
     print('Prefix checked',stage,blocks,elapsed(start,cpu),flush=True)
 
     def dependencies(i):
@@ -188,6 +189,7 @@ def main(stage,blocks,until):
                 ptrs[k],lens[k]=None,0
         for k in sorted(need-set(loaded)):
             r=rows[k-500]
+            check_memory(3 * r['bytes'])
             packed=bytearray((DATA/f'{k:05d}.dif').read_bytes())
             assert sha256(packed).hexdigest()==r['delta']
             mem=convert(lib,packed,bytearray(r['bytes']),False)
@@ -206,6 +208,7 @@ def main(stage,blocks,until):
                 buf,r=reblock(lib,i,(ptrs,lens),s,seed,mode,old[i]['bytes'])
                 verify_old(r,old[i])
                 assert sum(j==2 for _,j in pp[i])==r['squares_tested']
+                check_memory(2 * len(buf))
                 packed=convert(lib,buf,bytearray(len(buf)),True)
                 copy=convert(lib,packed,bytearray(len(buf)),False)
                 assert sha256(copy).hexdigest()==r['sha256']
@@ -236,6 +239,7 @@ def main(stage,blocks,until):
             if stage=='refill':
                 assert row=={k:v for k,v in rows[i-500].items() if k!='delta'}
             if i<keep or stage=='refill':
+                check_memory(len(raw))
                 packed=convert(lib,raw,bytearray(len(raw)),True)
                 row['delta']=sha256(packed).hexdigest()
                 if used+len(packed)>LIMIT:

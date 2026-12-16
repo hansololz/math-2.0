@@ -18,6 +18,8 @@ from pathlib import Path
 from sys import argv
 from time import monotonic,process_time
 
+from memory_guard import check_memory
+
 Q = 2**84
 M = 2**5 * 3**3 * 5**2 * 7**2
 CACHE = Path(__file__).resolve().parents[2]/'.local'/'a211384-run'/'table'
@@ -56,6 +58,7 @@ class Paused(Exception):
 
 
 def guard():
+    check_memory()
     if datetime.now(UTC) >= until or (CACHE/'hold-cert').exists():
         raise Paused()
 
@@ -116,6 +119,7 @@ class Lower:
         self.valuations = valuations
         self.bound = blocks*100000
         assert M<=self.bound and max(H,cap)*Y<=self.bound
+        check_memory(2 * (self.bound + 1))
         self.flags = check_flags(blocks)
         self.H,self.Y,self.cap = H,Y,cap
         P = list_primes(self.bound)

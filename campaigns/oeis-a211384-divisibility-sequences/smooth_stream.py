@@ -8,8 +8,7 @@ from hashlib import sha256
 from math import gcd, lcm
 from sys import argv
 
-import psutil
-
+from memory_guard import check_memory
 from check_records import records
 from check_smooth97 import TAIL, remaining
 from stream import B, LEDGER, MAX, Operands, START, WORK, reblock, value
@@ -21,10 +20,11 @@ POINTS = [11*73**4, 17*73**4, Q]
 
 def main(until, pilot):
     def guard():
-        if (datetime.now(timezone.utc) >= until or (WORK/'pause-stream').exists()
-                or psutil.virtual_memory().available < (6 << 30)):
+        check_memory()
+        if datetime.now(timezone.utc) >= until or (WORK/'pause-stream').exists():
             raise TimeoutError
 
+    guard()
     remaining()
     # At this cutoff these are the only new maximal divisors on the
     # index side or new factors on the predecessor side for the seven rows.

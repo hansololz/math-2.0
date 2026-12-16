@@ -20,6 +20,7 @@ from time import monotonic, process_time
 
 import psutil
 
+from memory_guard import check_memory
 from confirm import factors_segment
 from masks import PRODUCT, DIVISORS, SMALL
 from power_sieve import power_candidate, test
@@ -58,6 +59,7 @@ class Source:
 
     def expand(self,i):
         assert 500<=i<1343
+        check_memory(3 * int(self.rows[i]['bytes']))
         raw=(W/'packed'/f'{i:05d}.dif').read_bytes()
         vals=[]
         h=sha256()
@@ -207,9 +209,11 @@ def main(stage,blocks,deadline):
     start,cpu=monotonic(),process_time()
 
     def stop():
-        if (datetime.now(UTC)>=deadline or (W/'pause').exists() or
-                psutil.virtual_memory().available<6*1024**3):
-            raise TimeoutError('Time, pause or memory bound')
+        check_memory()
+        if datetime.now(UTC)>=deadline or (W/'pause').exists():
+            raise TimeoutError('Time or pause bound')
+
+    stop()
 
     with (HERE/'verification.csv').open() as f:
         archive=list(csv.DictReader(f))

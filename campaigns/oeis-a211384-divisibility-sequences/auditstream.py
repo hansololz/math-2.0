@@ -16,8 +16,7 @@ from sys import argv,byteorder
 from time import monotonic,process_time,sleep
 import json
 
-import psutil
-
+from memory_guard import check_memory
 from stream import Operands,B,WORK,LEDGER,START,MAX
 from power_sieve import power_candidate,test
 from wide import P,U,address,elapsed
@@ -91,6 +90,7 @@ class Review:
         t,cpu=monotonic(),process_time()
         self.z.prepare(i)
         cap=expected['bytes']
+        check_memory(cap)
         data=bytearray(cap)
         ptr,sizes=self.z.views
         code=self.lib.review(i,ptr,sizes,len(ptr),self.primes,len(self.primes),
@@ -158,8 +158,8 @@ def main(stage,start,stop,deadline,stride):
     t,cpu=monotonic(),process_time()
 
     def guard():
-        if (datetime.now(UTC)>=deadline or (WORK/'pause-audit').exists() or
-                psutil.virtual_memory().available < (6<<30)):
+        check_memory()
+        if datetime.now(UTC)>=deadline or (WORK/'pause-audit').exists():
             raise TimeoutError
 
     guard()

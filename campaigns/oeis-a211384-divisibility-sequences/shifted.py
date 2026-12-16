@@ -12,11 +12,12 @@ from datetime import datetime,timezone
 from hashlib import sha256
 import json
 from math import gcd,isqrt
-from mmap import mmap,ACCESS_COPY
 from sys import argv
 from time import monotonic,process_time
 import psutil
 
+from mapped_input import map_input
+from memory_guard import check_memory
 from check_antecedent import first_odd
 from confirm import classify,primes_to
 from wide import (B,HERE,CACHE,DATA,WORK,U,P,address,wide_lib,reblock,
@@ -102,9 +103,10 @@ def run(blocks,until):
     assert len(psutil.Process().cpu_affinity())<=3
     start,c0=monotonic(),process_time()
     def guard():
-        if (datetime.now(timezone.utc)>=until or (WORK/'pause').exists() or
-                psutil.virtual_memory().available<6*1024**3):
-            raise TimeoutError('Time, memory or pause. Last complete block retained.')
+        check_memory()
+        if datetime.now(timezone.utc)>=until or (WORK/'pause').exists():
+            raise TimeoutError('Time or pause. Last complete block retained.')
+    guard()
     lib=wide_lib('shifted.dll')
     lib.shifted.argtypes=[U,P,U,U,P]
     control(lib)
@@ -130,9 +132,9 @@ def run(blocks,until):
     def load(i):
         guard()
         if i<500:
-            with (CACHE/f'{i:05}.bin').open('rb') as f:
-                raw=mmap(f.fileno(),0,access=ACCESS_COPY)
+            raw=map_input(CACHE/f'{i:05}.bin', ptrs, i)
         else:
+            check_memory(3 * int(meta[i]['bytes']))
             enc=bytearray((DATA/f'{i:05}.dif').read_bytes())
             assert sha256(enc).hexdigest()==packed[i]
             raw=convert(lib,enc,bytearray(int(meta[i]['bytes'])),False)
@@ -141,12 +143,16 @@ def run(blocks,until):
     def require(i):
         if i not in parts:
             parts[i]=load(i)
-            ptrs[i],lens[i]=address(parts[i]),len(parts[i])
+            if i>=500:
+                ptrs[i]=address(parts[i])
+            lens[i]=len(parts[i])
     if blocks>1000:
+        check_memory(2 * blocks * B)
         odd=first_odd(blocks*B,primes_to(isqrt(blocks*B)))
         for i in range(500):
             require(i)
     if blocks>HOLD:
+        check_memory(2 * (blocks * B + 1))
         sieve=array('H',[0])*(blocks*B+1)
         lib.sieve(sieve.buffer_info()[0],blocks*B)
         pp=prime_powers(blocks*B)
@@ -170,7 +176,7 @@ def run(blocks,until):
             raw,row=reblock(lib,i,(ptrs,lens),sieve,seed,0,int(meta[i]['bytes']))
             row['families']=[[p,j,gcd(value(parts[0],p-1),value(raw,p**j))] for p,j in pp[i]]
             assert row=={k:v for k,v in meta[i].items() if k!='delta'}
-        status=lib.shifted(i,address(raw),len(raw),FINAL*B,out)
+        status=lib.shifted(i,ptrs[i] if i<500 else address(raw),len(raw),FINAL*B,out)
         assert status==0
         candidates=out[1:out[0]+1]
         rec=dict(end=(i+1)*B,sha256=meta[i]['sha256'],powers=candidates)

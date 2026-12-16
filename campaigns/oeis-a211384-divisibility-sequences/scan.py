@@ -14,6 +14,7 @@ from pathlib import Path
 from shutil import disk_usage
 from time import monotonic, process_time
 import json
+from memory_guard import check_memory
 from power_sieve import power_candidate, test
 
 B = 100_000
@@ -105,6 +106,7 @@ def run(blocks):
     start = monotonic()
     until = datetime.fromisoformat(environ['A211384_UNTIL']).astimezone(UTC)
     def stop():
+        check_memory()
         return datetime.now(UTC) >= until or (CACHE / 'pause').exists()
     rows = [] if not MANIFEST.exists() else [json.loads(line) for line in MANIFEST.read_text().splitlines()]
     table = Table()
@@ -122,6 +124,7 @@ def run(blocks):
         return
     prev = (int(rows[-1]['last'],16) if len(rows)>keep else
             table.get(len(rows)*B) if rows else 0)
+    check_memory(2 * (blocks * B + 1))
     s = smallest_factors(blocks*B)
     print(f'Resuming after {len(rows)*B}, sieve and cache checked in {monotonic()-start:.2f}s',flush=True)
     control = ROOT / '.local' / 'selection-1215' / 'audit19bfile'

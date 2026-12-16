@@ -7,6 +7,22 @@ and local Lean and Mathlib 4.36.0. Run the project readiness checks in
 The commands here perform local computations. They make no tracker claims
 or submissions.
 
+## Memory checks
+
+Use `.\lab.cmd Memory` before launching workers. The scan, replay and
+verification workers call [check_memory](memory_guard.py) at their block
+checks and before large allocations. A memory stop raises `MemoryError`
+with both readings. Keep completed records and retry the same range when
+there is enough headroom and time. Check the last complete record before
+restarting after a power loss. A partial final line needs separate review.
+
+For the native routines, [map_input](mapped_input.py) uses the CPython
+buffer API to pin read-only inputs to the lifetime of their pointer table.
+The 500 retained blocks total 25.48 GiB. Windows [charges a copy-on-write
+view against system commit](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile)
+for the whole view. Keep these files immutable throughout a run. Only
+scratch and output buffers need writable storage.
+
 ## Short checks
 
 The following commands need no precomputed sequence cache. On the

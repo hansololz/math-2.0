@@ -14,6 +14,7 @@ import json
 
 from density import cells, primes, UNIT
 from masks import masks, CACHE
+from memory_guard import check_memory
 
 
 def up(x,y):
@@ -38,6 +39,7 @@ class OneSide:
         self.calls = self.visits = 0
 
     def guard(self):
+        check_memory()
         if datetime.now(timezone.utc) >= self.until or (CACHE/'hold-sides').exists():
             raise Stop()
 
