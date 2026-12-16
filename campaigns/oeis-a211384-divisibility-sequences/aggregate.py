@@ -19,6 +19,10 @@ if '--valuations' in argv:
     argv.remove('--valuations')
     PREFIX = 'hybrid-1000-100000-997-2500-valuations'
     TARGET = HERE/'density-100m.csv'
+elif '--overlap' in argv:
+    argv.remove('--overlap')
+    PREFIX = 'hybrid-2000-100000-997-2500-overlap'
+    TARGET = HERE/'density-200m.csv'
 M = 1_058_400
 U = 10**24
 Q = 2**84

@@ -251,6 +251,15 @@ Let \(L_n=\operatorname{lcm}_{d\mid n,\ d<n}A(d)\), with positive divisors.
 * **summable_moduli** gives \(\sum_{n\ \text{composite}}1/L_n<\infty\)
   by comparison with \(\sum n^{-3/2}\).
 
-Both are Lean-verified independently of the informal superpolynomial
-argument. A unit jump requires \(A(n-1)\equiv -1\pmod{L_n}\). No
-probability assumption on that residue enters either statement.
+Both are Lean-verified. A [second proof](acceleration.md) now establishes
+superpolynomial growth in Lean and gives the following stronger estimates.
+
+* **modulus_superpolynomial** gives \(L_n\ge Cn^k\) eventually on the
+  composite indices, for every pair of natural numbers \(k,C\). Indeed
+  \(A(d)\ge Cd^{2k}\) eventually at the same divisor \(d\).
+* **summable_weighted_moduli** gives
+  \(\sum_{n\ \text{composite}}n^k/L_n<\infty\) for each natural \(k\).
+  Apply the preceding estimate with exponent \(k+2\) and \(C=1\).
+
+A unit jump requires \(A(n-1)\equiv -1\pmod{L_n}\). No probability
+assumption on that residue enters any of these statements.

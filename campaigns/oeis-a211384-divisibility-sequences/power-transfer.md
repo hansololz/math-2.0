@@ -35,6 +35,30 @@ a unit jump to a prime power at a mixed index. The equivalence uses
 only Lean-checked small cases. It sharpens the question without
 settling either side.
 
+## What fixed divisor tests can miss
+
+Take \(n=5q\), with \(q>5\) prime. A jump to a prime power requires
+\(A(5)=7,\ A(q)=7^j,\ A(5q)=7^u\) with \(1<j<u\).
+The odd prime jump at \(q\) and the proposed jump at \(5q\) then require
+\[
+  A(d)\mid 7^j-1\quad(d\mid q-1),\qquad
+  A(e)\mid 7^u-1\quad(e\mid5q-1).
+\]
+For every fixed cutoff \(D\), arbitrarily large primes \(q\) pass
+**all** these tests restricted to \(d,e\le D\), simultaneously for
+every \(j\) and every even \(u\). Indeed Dirichlet's theorem supplies
+arbitrarily large primes \(q\equiv-1\pmod{D!}\). Every tested \(d\)
+then divides both \(q+1\) and \(q-1\), hence divides 2. Similarly
+every tested \(e\) divides \(5(q+1)-(5q-1)=6\). Now \(A(2)=3\) and
+\(A(6)=12\), with \(7\equiv1\pmod3\) and \(7^2\equiv1\pmod{12}\).
+
+This obstruction to a fixed cutoff is Lean-verified as
+**seven_fixed_cutoff**. It gives no prime with \(A(q)=7^j\).
+The [lower sieve](growing-cutoff.md) extends the obstruction to a
+cutoff of \((5q)^{1/16}\) for even \(j\) and \(u\). An
+[upper bound](sieve.md) counts candidates satisfying the actual
+overlap and coprimality conditions.
+
 ## The two finite hypotheses
 
 * \(P(B)\) excludes \(A(q)=r^j\) for primes \(19<q\le B\), prime \(r\)
@@ -166,6 +190,25 @@ sieve, compares all pairs, checks all the gcds and applies the separate
 integer root checker to every survivor. Both use the verified table and
 flags. The tail terms for this check come from the same digest-checked
 reconstruction. See [h3.csv](h3.csv) for per-block counts.
+
+## H3 through 268,500,000
+
+In the next 168,500,000 indices, 67,717,470 pass the initial conditions
+and 26,952 reach the power test. Together there are **107,409,180** basic
+candidates and **46,735** after the chain and gcd tests. None satisfies
+all the H3 assumptions. The extension uses [check_wide.py](check_wide.py)
+and a second [divisor and power check](shifted.py).
+
+For a separate check, take every index from 2 through 268,500,000
+and ask whether \(A(n-1)+1\) is any perfect power, including powers
+with composite base. The only indices found were
+\[
+ 3,\ 6,\ 13,\ 19,\ 33,\ 57,\ 65,\ 97,\ 106,\ 115 .
+\]
+The unfiltered search uses a single GMP perfect-power test per term.
+The [hit checker](shifted_records.py) independently enumerates every
+power through the last hit. The bases 161 and 209 at 97 and 106
+are composite. Perfect powers need not be unit jumps.
 
 ## Exponent bounds beyond the scan
 

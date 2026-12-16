@@ -8,6 +8,7 @@ For the joint tree, skip strings of neutral primes in a forward loop.
 from array import array
 from bisect import bisect_right
 from collections import Counter
+from csv import DictReader
 from datetime import datetime, timezone
 from functools import lru_cache
 from hashlib import sha256
@@ -61,14 +62,28 @@ def guard():
 
 def check_flags(blocks):
     rows = [json.loads(line) for line in (CACHE/'checked.jsonl').read_text().splitlines()]
-    assert len(rows) >= blocks
+    assert len(rows) >= min(blocks,1000)
     result = array('H',[0])
     factors = [2,3,5,7,11,13,17,19,23]
     if blocks>500:
         ledger = [json.loads(line) for line in (CACHE/'tail-checks.jsonl').read_text().splitlines()]
-        assert len(ledger)>=blocks-500
+        assert len(ledger)>=min(blocks,1000)-500
+    if blocks>1000:
+        folder=CACHE.parents[1]/'a211384-dec16'
+        extra=[json.loads(line) for line in (folder/'independent.jsonl').read_text().splitlines()[:1000]]
+        with Path(__file__).with_name('wide.csv').open(encoding='ascii') as src:
+            archive=list(DictReader(src))
+        assert len(extra)==len(archive)==1000
     for i in range(blocks):
         guard()
+        if i>=1000:
+            raw=(folder/f'{i:05d}.flags').read_bytes()
+            a,b=extra[i-1000],archive[i-1000]
+            assert (i+1)*100000==a['end']==int(b['end']) and len(raw)==200000
+            assert a['sha256']==b['sha256']
+            assert a['flags_sha256']==b['flags_sha256']==sha256(raw).hexdigest()
+            result.frombytes(raw)
+            continue
         if i>=500:
             # tail_flags.py verifies both byte-wise extraction methods before
             # it discards each reconstituted SHA-256 checked block.
@@ -97,7 +112,7 @@ def check_flags(blocks):
 
 
 class Lower:
-    def __init__(self,blocks,H,Y,cap,valuations):
+    def __init__(self,blocks,H,Y,cap,valuations,overlap=False):
         self.valuations = valuations
         self.bound = blocks*100000
         assert M<=self.bound and max(H,cap)*Y<=self.bound
@@ -107,6 +122,19 @@ class Lower:
         assert P[:5]==[2,3,5,7,11] and P[9999]==104729
         self.ps = P[4:]
         self.cut = bisect_right(self.ps,Y)
+        self.overlap = overlap
+        if overlap:
+            # Lower bound the probability of no simultaneous selections.
+            tail = 100000
+            assert self.bound>=tail
+            self.legal=[0]*(self.cut+1)
+            z=Q*(tail-1)//tail
+            for j in range(bisect_right(self.ps,tail)-1,-1,-1):
+                q=self.ps[j]
+                z=z*q*(q-2)//((q-1)**2)
+                if j<=self.cut:
+                    self.legal[j]=z
+            assert min(self.legal)>0
         self.memo = {}
         self.bases = P[:self.cut+4]
         self.nodes = 0
@@ -219,7 +247,18 @@ class Lower:
                     power *= p
                 mass = mass*(p-2)//p
             start = self.cut
-        last = join(self.one(e,b,start),self.one(o,a,start))
+        x,y = self.one(e,b,start),self.one(o,a,start)
+        last = join(x,y)
+        if self.overlap and a+b<511:
+            bit = 1
+            while bit&(a+b):
+                bit *= 2
+            u,v = max(x,self.one(e,b+bit,start)),max(y,self.one(o,a+bit,start))
+            # Independent rejection includes both sides passing their
+            # original tests but failing the extra-prime test.
+            extra = last+(u-x)*(v-y)//Q
+            z = self.legal[start]
+            last = max(last,(extra+z-Q)*Q//z)
         return rejected + mass*last//Q
 
 
@@ -234,7 +273,7 @@ def main(blocks,H,Y,cap,label):
         reference[e,o] = (c,x)
     classes = base_classes()
     assert classes==Counter({k:v[0] for k,v in reference.items()})
-    engine = Lower(blocks,H,Y,cap,label=='valuations')
+    engine = Lower(blocks,H,Y,cap,label in ('valuations','overlap'),label=='overlap')
     result = CACHE.parent/(name+'-lower.jsonl')
     total = 0
     maxdiff = 0

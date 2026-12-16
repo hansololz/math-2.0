@@ -105,6 +105,19 @@ def hybrid(blocks,H,Y,cap,until,label):
     flags = masks(blocks)
     engine = Suffix(flags,until,Y,cap)
     stats = [0,0,0]
+    if label=='overlap':
+        # Condition independent sides on avoiding simultaneous membership
+        # at each prime. Upper-bound the reciprocal normalizing factor.
+        last = 100000
+        correction = [None]*(engine.K+1)
+        factor = up(UNIT*last,last-1)
+        for i in reversed(range(bisect_right(engine.ps,last))):
+            q = engine.ps[i]
+            factor = up(factor*(q-1)**2,q*(q-2))
+            if i<=engine.K:
+                correction[i] = factor
+        assert all(c>=UNIT for c in correction)
+
     def walk(e,o,i):
         a,b = flags[e],flags[o]
         if a&b:
@@ -114,10 +127,21 @@ def hybrid(blocks,H,Y,cap,until,label):
             stats[1]+=1
             if stats[1]%20000==0:
                 engine.guard()
-            return mul(engine.side(e,b,i),engine.side(o,a,i))
+            x,y = engine.side(e,b,i),engine.side(o,a,i)
+            basic = mul(x,y)
+            if label!='overlap' or (a|b)==511:
+                return basic
+            # One extra prime cannot occur on both sides, even when its
+            # first appearance would be via primes outside the joint tree.
+            free = 511^(a|b)
+            bit = free & -free
+            u = min(x,engine.side(e,b|bit,i))
+            v = min(y,engine.side(o,a|bit,i))
+            both = up(x*y-(x-u)*(y-v),UNIT)
+            return min(basic,mul(both,correction[i]))
         stats[2]+=1
         p = engine.ps[i]
-        if label=='valuations':
+        if label in ('valuations','overlap'):
             power = p
             # Partition mod p^h with the maximum h satisfying eo*p^h <= N.
             while power*p*e*o<=engine.n:

@@ -8,6 +8,9 @@ This uses the same obstruction as the [earlier residue calculation](https://gith
 The calculations here apply it to products and powers of primes, including
 indices arbitrarily far beyond the direct search.
 
+See also the [reduction for odd 97-smooth indices](smooth97.md)
+and [how far the predecessor cutoff can grow](power-gaps.md).
+
 ## The part checked entirely in Lean
 
 [Proof.lean](Proof.lean) proves the following statements in namespace Lowell
@@ -161,6 +164,37 @@ numerical data.
   both sides. For \(k\equiv2\bmod4\) we have \(k\ge6\), \(5\mid n\)
   and \(64\mid n-1\). Both \(A(5)\) and \(A(64)\) are multiples of 7.
 
+## What a fixed predecessor cutoff can prove
+
+For **any** integer \(p\ge2\), the following two conditions are equivalent.
+
+1. There are fixed \(D,N\) such that for every \(k>N\) with \(p^k-1\)
+   composite there exist \(u\mid p^k\) and \(d\mid p^k-1\), \(d\le D\),
+   with \(\gcd(A(u),A(d))>1\).
+2. There is a \(j\) with \(\gcd(A(p^j),A(p-1))>1\).
+
+The reverse implication is the family test with \(u=p^j\), \(d=p-1\).
+Conversely, take a prime \(s>\max(D,N,2)\) and put \(k=s^2\).
+The predecessor is composite, since \(p^s-1\) is a proper divisor
+greater than 1. Every positive \(d\le D\) dividing the predecessor
+is coprime to \(p\), and so also divides \(p^{\varphi(d)}-1\).
+As \(0<\varphi(d)\le d<s\), the exponents have gcd 1. Taking the
+gcd of the two powers minus one gives \(d\mid p-1\). Hence the
+common factor in condition 1 also divides \(A(p^k)\) and \(A(p-1)\).
+
+In particular \(A(1)=1\) rules out condition 2 for base 2. For
+arbitrarily large exponents with composite predecessor every bounded
+predecessor divisor test fails even if one can choose **any** divisor of
+\(2^k\). This explains why a fixed table and the odd-prime predecessor
+rule together cannot finish this family. It says nothing about other
+proof methods or about the occurrence of a jump. See **power_cutoff_iff**,
+**binary_cutoff** and **square_exponent_barrier** in the
+[local Lean audit](lean-audit.md).
+
+For a [growing cutoff](power-gaps.md), the same obstruction occurs for
+infinitely many composite predecessors at \(2^k\), even through a
+cutoff larger than \(\sqrt{k}\log k\) by an unbounded factor.
+
 ## Two surviving powers
 
 The finite scan and orders settle \(59^k\) for \(2\le k\le12\).
@@ -193,3 +227,11 @@ of \(Q-1\). That forces each such divisor to be at least \(Q\).
 The smaller primes admit trial division. With the option
 **--table** the program checks both remainders from the regenerated
 data after the H3 pass. Without it the remainders are recorded inputs.
+
+At the higher cutoff \(268500000\) the only change to the two maximal
+index divisors is \(2^{26}\) becoming \(2^{28}\).
+[cross_wide.py](cross_wide.py) verifies
+\(A(2^{28})\bmod A(223)=550733\), still coprime to 2510821.
+The same obstruction persists for any cutoff at least 268500000
+and strictly below \(2^{29}\), since both large predecessor primes
+and \(59^5\) exceed \(2^{29}\).

@@ -1,5 +1,107 @@
 ﻿# Resume A211384
 
+Active session from 2026-12-16T08:16:04Z for nine more hours (32400 s) until 2026-12-16T17:16:04Z. See log.md for latest checkpoints. First task is the p=5 simultaneous power test in queue.md. No authority to post or submit.
+
+### Checkpoint at 14:44 UTC
+
+The [audited proof](lean-audit.md) now has 92 checked theorem statements,
+including three more in [the power argument](power-gaps.md).
+See [growing-cutoff.md](growing-cutoff.md) for the semiprime limitation.
+The two recurrence and H3 passes agree through 268500000. The shifted
+perfect-power search found exactly ten hits, all at indices through
+115. Newest results and unsuccessful attempts are in [log.md](log.md).
+
+The active recurrence extension is stream.py stream 5029 with prefetch
+ending by 16:55 UTC. auditstream.py has finished blocks [2685,2697),
+is checking [2697,3730) and [3730,4510), and needs [4510,5029) next.
+After that run stream_records.py --write, --match and no arguments
+and smooth_stream.py with a UTC cutoff. See [reproduce.md](reproduce.md)
+for the root launch commands. Preserve the ignored data for resumption.
+
+### Earlier checkpoint at 13:03 UTC
+
+The [statement audit](lean-audit.md) now covers 89 statements. The
+[new growth estimate](progressions.md) combines a formal implication
+with an external theorem on primes. See [gap.md](gap.md) for the
+determinant bound that handles coprime moduli. The odd 97-smooth
+reduction has passed its initial check, with seven families still to
+investigate. See check_smooth97.py and the latest log.
+
+The first 200M density pass is complete. Its wrapper reported a process
+exit-code error, and resuming the full ledger directly passed. The
+second density calculation is active. The shifted and independent jobs
+below continue. In addition stream.py is extending the direct test to
+502900000 to reach the predecessor factor of 83 times 59 to the fourth.
+Both passes need to agree on every block before extending the claimed
+bound. The segmented verification in auditstream.py has completed
+blocks [2685,2697). Its next interval begins at block 2697. Reuse
+the four active processor slots. Check the transcripts, remaining time,
+pause markers and actual processes before restarting any command.
+
+```powershell
+$w = '.local/a211384-dec16'
+$dir = 'campaigns/oeis-a211384-divisibility-sequences'
+$py = '.\.local\venv\Scripts\python.exe'
+(Get-Process -Id $PID).ProcessorAffinity = 3
+.\lab.cmd AwakeStatus oeis-a211384
+& $py "$dir/stream_records.py" --pilot
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$w/watch-stream.ps1" -Stage stream -Blocks 5029 -UntilUtc 2026-12-16T16:55:00Z
+```
+
+The pilot wrapper audit.ps1 takes -Stage auditstream -First 2685
+-Blocks 2697 -Stride 1 -Mask 4 -UntilUtc 2026-12-16T13:18:00Z.
+For later jobs use the intervals and UTC stops in the subsequent log,
+without duplicating active work. Once all jobs are done check
+stream_records.py --write and --match. Recheck the two complementary
+density ledgers and the archived extension, then finish the status
+update and stop the sleep request.
+
+### Earlier checkpoint at 11:39 UTC
+
+The [new argument](acceleration.md) and the fixed-cutoff limitation at
+indices 5q passed local Lean 4.36.0 with the usual axiom checks. See
+[log.md](log.md) at 08:44 UTC. Both H3 and the full target remain open.
+The [sieve](sieve.md) and [factor-count bounds](jump-factors.md)
+passed the integrated build and axiom checks at 09:22. Two independent
+informal arguments concern [the factor deficit](deficit.md) and
+[all terms](all-factors.md). Check the log for the later cutoff proof.
+
+The two passes agree through 200 million and wide_records.py passed
+all archive checks. The direct pass to 268.5 million completed at
+11:13 UTC. The independent pass is checking the extension. There is
+also an all-index test of the shifted power premise in shifted.py.
+Each saves one checkpoint per 100000 terms. Use the following
+from the project root only within the active window. Check first for
+a running worker and any exception in the latest transcript. The
+independent replay has its own resume ledger. It uses a single CPU
+thread and the same two-processor affinity mask as the previous run.
+
+```powershell
+$w = '.local/a211384-dec16'
+.\lab.cmd AwakeStatus oeis-a211384
+Get-Content "$w/independent-113743.txt","$w/shifted-111405.txt","$w/hybrid-113748.txt" -Tail 2
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$w/watch.ps1" -Stage independent -Blocks 2685 -UntilUtc 2026-12-16T15:30:00Z
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$w/watch.ps1" -Stage shifted -Blocks 2685 -UntilUtc 2026-12-16T16:55:00Z
+```
+
+After the extended replay passes, run wide_records.py --extra --write,
+--extra --match and --extra using the project venv and CPU affinity 3.
+The CRT experiment is the new one-prime refinement in [density.md](density.md).
+Use the following only after the archive checks, with appropriate UTC
+cutoffs for the remaining time. The two stages are sequential. Check
+for other workers and files requesting a pause first.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$w/track-crt.ps1" -Program hybrid -UntilUtc 2026-12-16T14:10:00Z
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$w/track-crt.ps1" -Program certify_density -UntilUtc 2026-12-16T16:55:00Z
+```
+
+Then aggregate.py --overlap --export and --overlap --compare. Keep the
+100M density result until both computations agree and the CRT argument passes
+review. The previous runs and their exact steps are below.
+
+## Previous session
+
 The user requested a 12-hour run, starting 2026-12-15T19:38:06Z and ending
 2026-12-16T07:38:06Z. The full 43200 seconds elapsed. The desk confirmed
 release at 07:37:54 UTC. Sleep prevention is inactive and no research

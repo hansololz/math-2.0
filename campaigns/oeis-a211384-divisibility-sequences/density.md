@@ -1,5 +1,9 @@
 # Sifting all unit jumps by consecutive divisors
 
+The upper asymptotic density of all unit jumps in [A211384](problem.md)
+is **less than 0.225735**. This uses the finite calculation at 200 million
+below. It also bounds the density of all pairs with coprime adjacent terms.
+
 Write \(E,O\) for the even and odd members of the pair \(n,n-1\), in
 that order. If \(e\mid E\), \(o\mid O\) and \(\gcd(A(e),A(o))>1\),
 then \(\gcd(A(n),A(n-1))>1\). This rules out any unit jump.
@@ -97,19 +101,73 @@ start at different primes. The constraint on the retained divisor is
 \(dY\le N\). Thus the additional intervals above \(L\) contain no prime
 already processed by the joint tree.
 
+## A common prime that first appears after the joint tree
+
+The option **overlap** uses the same valuation splits as the larger
+tree and also considers a small prime \(\ell\) absent from both masks
+at a leaf. Choose the smallest such prime among the nine. The remaining
+choices can introduce \(\ell\) on at most one side of a unit jump.
+The test is useful even when neither current divisor term provides it.
+
+For each unsplit prime \(r\), temporarily generate two independent
+Bernoulli indicators, each with probability \(1/(r-1)\). Condition
+on never selecting both sides at any prime. The conditioning probability
+is \(Z=\prod_r(1-1/(r-1)^2)\). At each prime, the resulting probabilities
+are \(1/r,1/r,1-2/r\), exactly the joint CRT law. Thus the conditional
+probability of passing a necessary test is at most its unconditional
+probability divided by \(Z\).
+
+Use the full decreasing events described above. Let the two original
+tests have probabilities \(x,y\), and the two tests also forbidding
+\(\ell\) on the respective sides have probabilities \(u,v\). A jump
+requires both original tests and at least one of the stronger tests.
+This is decreasing on the full product space, so replacing both
+probabilities of selection \(1/(r-1)\) by \(1/r\) can only increase
+the unconditional probability. Now the sides are independent, so
+with \(x,y,u,v\) evaluated at \(1/r\) the new upper bound is
+\[
+              \frac{xy-(x-u)(y-v)}{Z}.
+\]
+Take the smaller of this and the original \(xy\) upper bound. If the
+two masks already contain all nine primes between them, use only the
+original bound.
+
+The numerator is coordinatewise nondecreasing on
+\(0\le u\le x,\ 0\le v\le y\), as seen by its four partial derivatives.
+The domain is convex, so this also holds for simultaneous increases
+whose endpoints lie in the domain. It is safe to use the four cheaper
+upper bounds, replacing the two stronger ones by their minima with the
+corresponding weaker bounds. This step does not require the cheaper
+tests themselves to be decreasing.
+
+For \(r>100000\) a lower bound for the tail of \(Z\) is \(99999/100000\),
+by telescoping over every integer above 100000. Include the factors
+for the remaining unsplit primes through 100000 individually. The first
+program rounds \(1/Z\) upward. The second rounds \(Z\) downward and
+uses the complementary probability, adding the independent probability
+of both sides failing the strengthened test while passing the original.
+If the resulting unconditional rejection lower bound is \(b\), a
+conditional rejection lower bound is \((b+Z-1)/Z\), increasing in both
+arguments. Take the maximum with the original rejection bound.
+
+[leaf_check.py](leaf_check.py) separately enumerates every nested
+pair of decreasing tests on three coordinates, using exact rational
+arithmetic. It checks three different prime triples, 14196 unordered
+cases each, against the exact joint law and both rounding directions.
+
 ## Arithmetic and limitations
 
-All probabilities use scale \(10^{24}\). Every positive sum, product or
+The first calculation uses scale \(10^{24}\). Every positive sum, product or
 average is rounded upward at the division step. In particular multiplication
 by \(1-1/q\) replaces \(z\) by \(z-\lfloor z/q\rfloor\). The reported
-integer divided by the scale is an upper bound, not an estimated frequency.
+integer divided by the scale is a rigorous upper bound given the finite inputs.
 All given prime lists are finite. The residue \(n\equiv1\) modulo the whole
 period can never be excluded by the gcd criterion on that period alone,
 since the divisor of \(n\) detected there is 1.
 
 ## Verified finite inputs and resulting bounds
 
-The base used in both final runs is \(M=1058400=2^5 3^3 5^2 7^2\).
+The base used in all three runs is \(M=1058400=2^5 3^3 5^2 7^2\).
 The computation covers all 875 pairs of gcds. A cap on \(d\) means
 retaining the longest prefix of the increasing list of prime factors
 of the current side, repeated with multiplicity, whose product fits.
@@ -118,8 +176,9 @@ of the current side, repeated with multiplicity, whose product fits.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [density.csv](density.csv) | 50000000 | 50000 | 997 | 500 | 0.246545 |
 | [density-100m.csv](density-100m.csv) | 100000000 | 100000 | 997 | 2500 | 0.235389 |
+| [density-200m.csv](density-200m.csv) | 200000000 | 100000 | 997 | 2500 | 0.225735 |
 
-The second run uses a refinement of the joint tree. At the split for
+The last two runs use a refinement of the joint tree. At the split for
 \(p\), take the largest \(h\) with \(eo p^h\le N\). This is at least 1
 because \(eo\le H\) and \(HY\le N\). The side containing \(p\) is
 split further by its valuation through \(h\), with \(h\) representing
@@ -137,9 +196,12 @@ independent disjoint prime ranges it uses
 \(u+(1-u)v\), rounded down. The same formula is conservative for the
 opposite sides by the separation inequality. The recurrence on the first
 prime is also accumulated by rounding discarded mass down. The prefix
-flags were reconstructed directly, while the second half was checked
-against the hash ledger of [tail_flags.py](tail_flags.py), which extracted
-masks twice during the digest-checked reconstruction.
+flags through 50 million were reconstructed directly. The next 50 million
+were checked against the hash ledger of [tail_flags.py](tail_flags.py),
+which extracted masks twice during the digest-checked reconstruction.
+For entries above 100 million [check_wide.py](check_wide.py) constructs
+the masks using gcds and checks each by separate modular tests. Both
+density programs match the mask hashes in [wide.csv](wide.csv).
 
 [aggregate.py](aggregate.py) checks each stored class weight by enumerating
 residues, then sums both bounds as exact fractions. For the second run the
@@ -149,9 +211,20 @@ lower-rejection computation gives the upper bound
  <0.235389.
 \]
 The other implementation gives \(235388504533109055039736/10^{24}\).
-These are two rounded upper bounds on survival, not two endpoints of a
-confidence interval. The largest difference after rounding to the same
+Both bounds are rounded upwards. The largest difference at the same
 scale in a single class was \(190892/10^{24}\).
+
+The 200 million run also applies the one-prime test after the joint tree.
+Its two rounded upper bounds are
+\[
+ \frac{225734226204037166544166}{10^{24}},
+ \qquad
+ \frac{2310664455995448432479828028313}{10236216699840988148072133427200}.
+\]
+Both are below \(0.225735\). The largest per-class difference after rounding
+to the common scale is \(350108/10^{24}\). The [reproduction steps](reproduce.md)
+include the two independent evaluations and the exact aggregation.
+
 The claim is a mathematical reduction with finite arithmetic evidence.
 It is not Lean-verified. The heuristic simulation in [estimate.py](estimate.py)
 has no role in the bound.

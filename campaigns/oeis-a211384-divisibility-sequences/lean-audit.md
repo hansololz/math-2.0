@@ -2,15 +2,15 @@
 
 Generated from the successful 2026-12-16 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `9db183571150f474364c456bd8db47da2d01e473500f2382278047ae2e996318`.
+LF source SHA-256 `e877ee93475fddd4bcac7641ec7114e4d23320a1c7385bc1ba21ecfd541369f4`.
 
-These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The last theorem proves an equivalence. The conjecture is still open.
+These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
 ## Axiom reports
 
 * `value625` uses no axioms.
-* `small_three_blocks` uses only `propext`.
-* The other 44 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* `small_three_blocks` and `covered_progression` use only `propext`.
+* The other 89 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
@@ -46,6 +46,41 @@ def OMA.R_oeis_a211384_R1_H1_R1_H2_R1.H3 : Prop :=
                           OMA.S_oeis_a211384.a e ∣ OMA.S_oeis_a211384.a d) →
                   (∀ d < n, d ∣ n → (OMA.S_oeis_a211384.a d).Coprime (OMA.S_oeis_a211384.a (n - 1))) →
                     ∃ p, Nat.Prime p ∧ p ∣ n ∧ ¬OMA.S_oeis_a211384.a (n / p) ∣ OMA.S_oeis_a211384.a (n - 1) + 1
+
+def Lowell.sqset : ℕ → Finset ℕ :=
+fun Y => filter Squarefree (Icc 1 Y)
+
+def Lowell.sieveMass : ℕ → ℝ :=
+fun Y => ∑ d ∈ sqset Y, 1 / ↑d
+
+def Lowell.primeOverlap : ℕ → Prop :=
+fun n =>
+  2 ≤ n ∧
+    ∀ (p : ℕ),
+      Nat.Prime p →
+        p ∣ n →
+          (OMA.S_oeis_a211384.a p).Coprime (OMA.S_oeis_a211384.a (n - 1)) ∧
+            ∀ (q : ℕ), Nat.Prime q → q ∣ n → ¬(OMA.S_oeis_a211384.a p).Coprime (OMA.S_oeis_a211384.a q)
+
+def Lowell.littlePrimes : ℕ → Finset ℕ :=
+fun Y => filter Nat.Prime (Icc 1 Y)
+
+def Lowell.primeMass : ℕ → ℝ :=
+fun Y => ∑ p ∈ littlePrimes Y, 1 / ↑p
+
+def Lowell.covers : ℕ → ℕ → Finset ℕ → Prop :=
+fun Y n S =>
+  (∀ p ∈ S, p ∣ n) ∧
+    ∀ q ∈ littlePrimes Y, q ∉ S → q ∣ n → ∃ p ∈ S, ¬(OMA.S_oeis_a211384.a p).Coprime (OMA.S_oeis_a211384.a q)
+
+def Lowell.separated : Finset ℕ → Prop :=
+fun S => ∀ p ∈ S, ∀ q ∈ S, p ≠ q → (OMA.S_oeis_a211384.a p).Coprime (OMA.S_oeis_a211384.a q)
+
+def Lowell.ProgressionGrid : ℕ → ℕ → ℕ → Prop :=
+fun p k m =>
+  ∀ (L : ℕ),
+    40 * p * m ≤ L →
+      L ≤ 47 * p * m → ∃ t, Nat.Prime t ∧ 3 ≤ t ∧ k * (k - 1) ∣ t - 1 ∧ L ≤ (k - 1) * t ∧ (k - 1) * t ≤ L + m
 ```
 
 ## Density and prime factors
@@ -418,4 +453,458 @@ H3 ↔
   ∀ (n : ℕ),
     2 ≤ n →
       OMA.S_oeis_a211384.a n = OMA.S_oeis_a211384.a (n - 1) + 1 → IsPrimePow (OMA.S_oeis_a211384.a n) → IsPrimePow n
+```
+
+## Fixed-cutoff obstruction and faster growth
+
+### seven_fixed_cutoff
+
+```lean
+∀ (D N : ℕ),
+  ∃ q > N,
+    Nat.Prime q ∧
+      5 < q ∧
+        (∀ (d : ℕ), 0 < d → d ≤ D → d ∣ q - 1 → ∀ (j : ℕ), OMA.S_oeis_a211384.a d ∣ 7 ^ j - 1) ∧
+          ∀ (e : ℕ), 0 < e → e ≤ D → e ∣ 5 * q - 1 → ∀ (t : ℕ), OMA.S_oeis_a211384.a e ∣ 7 ^ (2 * t) - 1
+```
+
+### growth_acceleration
+
+```lean
+∀ᶠ (p : ℕ) in atTop,
+  Nat.Prime p →
+    ∀ (R : ℕ),
+      0 < R →
+        100 * R ^ 2 ≤ p →
+          ∀ᶠ (n : ℕ) in atTop,
+            R * OMA.S_oeis_a211384.a p * OMA.S_oeis_a211384.a n ≤ OMA.S_oeis_a211384.a (12 * p * n)
+```
+
+### growth_fourth
+
+```lean
+∀ (k : ℕ), ∀ᶠ (n : ℕ) in atTop, n ^ k ≤ a n ^ 4
+```
+
+### growth_superpolynomial
+
+```lean
+∀ (k C : ℕ), ∀ᶠ (n : ℕ) in atTop, C * n ^ k ≤ a n
+```
+
+### modulus_superpolynomial
+
+```lean
+∀ (k C : ℕ),
+  ∀ᶠ (n : ℕ) in atTop, ¬Nat.Prime n → C * n ^ k ≤ n.properDivisors.lcm OMA.S_oeis_a211384.a
+```
+
+### summable_weighted_moduli
+
+```lean
+∀ (k : ℕ),
+  Summable fun n => if 2 ≤ n ∧ ¬Nat.Prime n then ↑n ^ k / ↑(n.properDivisors.lcm a) else 0
+```
+
+## A sieve for the prime-power step
+
+### missing_residues
+
+```lean
+∀ {X Y : ℕ},
+  1 ≤ Y →
+    ∀ T ⊆ range X,
+      ∀ (b : ℕ → ℕ), (∀ n ∈ T, ∀ (p : ℕ), Nat.Prime p → p ≤ Y → n % p ≠ b p % p) → ↑(#T) * sieveMass Y ≤ ↑X + ↑Y ^ 4
+```
+
+### sieveMass_lower
+
+```lean
+∀ (Y : ℕ), Real.log ↑(Y + 1) ≤ 2 * sieveMass Y
+```
+
+### overlap_of_power_jump
+
+```lean
+∀ {n : ℕ}, 2 ≤ n → a n = a (n - 1) + 1 → IsPrimePow (a n) → primeOverlap n
+```
+
+### overlap_of_h3_conditions
+
+```lean
+∀ {n : ℕ},
+  26 ≤ n →
+    ¬IsPrimePow n →
+      (∀ (d e : ℕ),
+          d ∣ n →
+            e ∣ n → OMA.S_oeis_a211384.a d ∣ OMA.S_oeis_a211384.a e ∨ OMA.S_oeis_a211384.a e ∣ OMA.S_oeis_a211384.a d) →
+        (∀ d < n, d ∣ n → (OMA.S_oeis_a211384.a d).Coprime (OMA.S_oeis_a211384.a (n - 1))) → primeOverlap n
+```
+
+### overlap_missing
+
+```lean
+∀ {p q : ℕ},
+  Nat.Prime p → Nat.Prime q → p ≠ q → ∃ b, ∀ (n : ℕ), primeOverlap n → p ∣ n → n / p % q ≠ b % q
+```
+
+### overlap_sieve
+
+```lean
+∀ {X Y : ℕ},
+  1 ≤ Y →
+    ∀ T ⊆ range X,
+      (∀ n ∈ T, primeOverlap n) →
+        ↑(#T) * Real.log ↑(Y + 1) ≤ 2 * (↑X + ↑Y ^ 4 + 2 * (↑X * primeMass Y + ↑Y * (1 + ↑Y ^ 4)))
+```
+
+### jump_power_sieve
+
+```lean
+∀ {X Y : ℕ},
+  1 ≤ Y →
+    ↑(#({n ∈ range X | 2 ≤ n ∧ a n = a (n - 1) + 1 ∧ IsPrimePow (a n)})) * Real.log ↑(Y + 1) ≤
+      2 * (↑X + ↑Y ^ 4 + 2 * (↑X * primeMass Y + ↑Y * (1 + ↑Y ^ 4)))
+```
+
+### primeMass_bound
+
+```lean
+∀ {Y : ℕ}, 1 ≤ Y → primeMass Y ≤ 9 + 4 * Real.log (1 + Real.log ↑Y)
+```
+
+### overlap_count
+
+```lean
+∀ {X : ℕ},
+  1 ≤ X →
+    ∀ T ⊆ range X, (∀ n ∈ T, primeOverlap n) → ↑(#T) * Real.log ↑X ≤ ↑X * (240 + 80 * Real.log (1 + Real.log ↑X))
+```
+
+### jump_power_count
+
+```lean
+∀ (X : ℕ),
+  1 ≤ X →
+    ↑(#({n ∈ range X | 2 ≤ n ∧ a n = a (n - 1) + 1 ∧ IsPrimePow (a n)})) * Real.log ↑X ≤
+      ↑X * (240 + 80 * Real.log (1 + Real.log ↑X))
+```
+
+### fixed_base_count
+
+```lean
+∀ (X r : ℕ),
+  1 ≤ X → Nat.Prime r → ↑(#({n ∈ range X | 2 ≤ n ∧ a n = a (n - 1) + 1 ∧ ∃ t, a n = r ^ t})) * Real.log ↑X ≤ 20 * ↑X
+```
+
+## Prime representatives
+
+### missing_except
+
+```lean
+∀ {X Y : ℕ},
+  1 ≤ Y →
+    ∀ T ⊆ range X,
+      ∀ S ⊆ littlePrimes Y,
+        (∀ p ∈ littlePrimes Y, p ∉ S → ∃ b, ∀ m ∈ T, m % p ≠ b % p) →
+          ↑(#T) * sieveMass Y ≤ (↑X + ↑Y ^ 4) * ∏ p ∈ S, ↑p / (↑p - 1)
+```
+
+### exists_cover
+
+```lean
+∀ (Y n : ℕ), ∃ S ⊆ littlePrimes Y, covers Y n S ∧ separated S
+```
+
+### separated_le_factors
+
+```lean
+∀ {n Y : ℕ} {S : Finset ℕ},
+  2 ≤ n → S ⊆ littlePrimes Y → (∀ p ∈ S, p ∣ n) → separated S → #S ≤ #(a n).primeFactors
+```
+
+### separated_sieve
+
+```lean
+∀ {X Y k : ℕ},
+  1 ≤ Y →
+    Y ^ (k + 4) ≤ X →
+      ∀ T ⊆ range X,
+        (∀ n ∈ T,
+            2 ≤ n ∧
+              (OMA.S_oeis_a211384.a n).Coprime (OMA.S_oeis_a211384.a (n - 1)) ∧
+                ∀ S ⊆ littlePrimes Y, (∀ p ∈ S, p ∣ n) → separated S → #S ≤ k) →
+          ∀ {z : ℝ},
+            0 ≤ z → z ≤ 1 → ↑(#T) * z ^ k * Real.log ↑(Y + 1) ≤ 6 * ↑X * ∏ p ∈ littlePrimes Y, (1 + z / (↑p - 1))
+```
+
+### few_factors_sieve
+
+```lean
+∀ {X Y k : ℕ},
+  1 ≤ Y →
+    Y ^ (k + 4) ≤ X →
+      ∀ T ⊆ range X,
+        (∀ n ∈ T,
+            2 ≤ n ∧
+              (OMA.S_oeis_a211384.a n).Coprime (OMA.S_oeis_a211384.a (n - 1)) ∧
+                #(OMA.S_oeis_a211384.a n).primeFactors ≤ k) →
+          ∀ {z : ℝ},
+            0 ≤ z → z ≤ 1 → ↑(#T) * z ^ k * Real.log ↑(Y + 1) ≤ 6 * ↑X * ∏ p ∈ littlePrimes Y, (1 + z / (↑p - 1))
+```
+
+### jump_factors_sieve
+
+```lean
+∀ {X Y k : ℕ},
+  1 ≤ Y →
+    Y ^ (k + 4) ≤ X →
+      ∀ {z : ℝ},
+        0 ≤ z →
+          z ≤ 1 →
+            ↑(#({n ∈ range X | 2 ≤ n ∧ a n = a (n - 1) + 1 ∧ #(a n).primeFactors ≤ k})) * z ^ k * Real.log ↑(Y + 1) ≤
+              6 * ↑X * ∏ p ∈ littlePrimes Y, (1 + z / (↑p - 1))
+```
+
+## Uniform bounds for the number of factors
+
+### squarefree_product
+
+```lean
+∀ {Y : ℕ},
+  2 ≤ Y → ∏ p ∈ littlePrimes Y, (1 + 1 / ↑p) ≤ 2 * (1 + 16 * Real.log ↑Y)
+```
+
+### shifted_prime_sum
+
+```lean
+∀ {Y : ℕ},
+  2 ≤ Y → ∑ p ∈ littlePrimes Y, 1 / (↑p - 1) ≤ Real.log (2 * (1 + 16 * Real.log ↑Y)) + 2
+```
+
+### prime_product_bound
+
+```lean
+∀ {Y : ℕ},
+  2 ≤ Y →
+    ∀ {z : ℝ},
+      0 ≤ z → ∏ p ∈ littlePrimes Y, (1 + z / (↑p - 1)) ≤ Real.exp (z * (Real.log (2 * (1 + 16 * Real.log ↑Y)) + 2))
+```
+
+### factors_moment
+
+```lean
+∀ {X k : ℕ},
+  1 ≤ X →
+    ∀ T ⊆ range X,
+      (∀ n ∈ T,
+          2 ≤ n ∧
+            (OMA.S_oeis_a211384.a n).Coprime (OMA.S_oeis_a211384.a (n - 1)) ∧
+              #(OMA.S_oeis_a211384.a n).primeFactors ≤ k) →
+        ∀ {z : ℝ},
+          0 ≤ z →
+            z ≤ 1 →
+              ↑(#T) * (1 + Real.log ↑X) * z ^ k ≤ 6 * (↑k + 6) * ↑X * Real.exp (z * (6 + Real.log (1 + Real.log ↑X)))
+```
+
+### factors_count
+
+```lean
+∀ {X k : ℕ},
+  1 ≤ X →
+    ∀ T ⊆ range X,
+      (∀ n ∈ T,
+          2 ≤ n ∧
+            (OMA.S_oeis_a211384.a n).Coprime (OMA.S_oeis_a211384.a (n - 1)) ∧
+              #(OMA.S_oeis_a211384.a n).primeFactors ≤ k) →
+        ↑(#T) * (1 + Real.log ↑X) ≤ 6 * (↑k + 6) * ↑X * Real.exp 1 * (6 + Real.log (1 + Real.log ↑X)) ^ k
+```
+
+### factors_tail
+
+```lean
+∀ {X k : ℕ},
+  1 ≤ X →
+    ∀ T ⊆ range X,
+      (∀ n ∈ T,
+          2 ≤ n ∧
+            (OMA.S_oeis_a211384.a n).Coprime (OMA.S_oeis_a211384.a (n - 1)) ∧
+              #(OMA.S_oeis_a211384.a n).primeFactors ≤ k) →
+        ∀ {t : ℝ},
+          0 < t →
+            t ≤ 1 →
+              ↑k ≤ t ^ 2 * Real.log (1 + Real.log ↑X) →
+                ↑(#T) * (1 + Real.log ↑X) ^ (1 - t) ^ 2 ≤ 6 * (↑k + 6) * ↑X * Real.exp 6
+```
+
+### jump_factors_tail
+
+```lean
+∀ {X k : ℕ},
+  1 ≤ X →
+    ∀ {t : ℝ},
+      0 < t →
+        t ≤ 1 →
+          ↑k ≤ t ^ 2 * Real.log (1 + Real.log ↑X) →
+            ↑(#({n ∈ range X | 2 ≤ n ∧ a n = a (n - 1) + 1 ∧ #(a n).primeFactors ≤ k})) *
+                (1 + Real.log ↑X) ^ (1 - t) ^ 2 ≤
+              6 * (↑k + 6) * ↑X * Real.exp 6
+```
+
+### covered_progression
+
+```lean
+∀ {P u s M : ℕ},
+  u * s ≡ 1 [MOD P] →
+    (∀ (j : ℕ), 1 ≤ j → j ≤ M → ∃ l, 1 < l ∧ l ≤ s ∧ l ∣ P ∧ l ∣ u + j) →
+      ∀ (j : ℕ), 1 ≤ j → j ≤ M → ¬Nat.Prime (s * j + 1)
+```
+
+### covered_predecessor
+
+```lean
+∀ {s M b d t : ℕ},
+  Nat.Prime s →
+    M < s → (∀ (j : ℕ), 1 ≤ j → j ≤ M → ¬Nat.Prime (s * j + 1)) → 2 ≤ b → d ≤ s * M → d ∣ b ^ s ^ t - 1 → d ∣ b - 1
+```
+
+### proportional_cutoff
+
+```lean
+∀ (M N : ℕ),
+  ∃ s > N, Nat.Prime s ∧ ∀ (b d t : ℕ), 2 ≤ b → d ≤ s * M → d ∣ b ^ s ^ t - 1 → d ∣ b - 1
+```
+
+## Fixed predecessor cutoffs for powers
+
+### predecessor_divisor
+
+```lean
+∀ {p k d : ℕ}, 2 ≤ p → 1 ≤ k → d ∣ p ^ k - 1 → k.Coprime d.totient → d ∣ p - 1
+```
+
+### square_exponent_barrier
+
+```lean
+∀ {p s : ℕ},
+  2 ≤ p → Nat.Prime s → 2 ≤ p ^ s ^ 2 - 1 ∧ ¬Nat.Prime (p ^ s ^ 2 - 1) ∧ ∀ d < s, d ∣ p ^ s ^ 2 - 1 → d ∣ p - 1
+```
+
+### binary_cutoff
+
+```lean
+∀ (D N : ℕ),
+  ∃ k > N,
+    2 ≤ 2 ^ k - 1 ∧
+      ¬Nat.Prime (2 ^ k - 1) ∧
+        ∀ (u d : ℕ), u ∣ 2 ^ k → d ≤ D → d ∣ 2 ^ k - 1 → (OMA.S_oeis_a211384.a u).Coprime (OMA.S_oeis_a211384.a d)
+```
+
+### power_cutoff_iff
+
+```lean
+∀ {p : ℕ},
+  2 ≤ p →
+    ((∃ D N,
+        ∀ k > N,
+          2 ≤ p ^ k - 1 →
+            ¬Nat.Prime (p ^ k - 1) →
+              ∃ u d, u ∣ p ^ k ∧ d ≤ D ∧ d ∣ p ^ k - 1 ∧ ¬(OMA.S_oeis_a211384.a u).Coprime (OMA.S_oeis_a211384.a d)) ↔
+      ∃ j, ¬(a (p ^ j)).Coprime (a (p - 1)))
+```
+
+## Bounding individual increments
+
+### interval_moduli
+
+```lean
+∀ {b n M : ℕ},
+  2 ≤ b →
+    b ≤ n → (∀ (i : ℕ), b < i → i ≤ n → i.properDivisors.lcm OMA.S_oeis_a211384.a ≤ M) → a n ≤ a b + (n - b) * M
+```
+
+### inverse_interval
+
+```lean
+∀ {n b C D v M : ℕ},
+  2 ≤ b →
+    b < n →
+      (∀ (i : ℕ), b < i → i < n → i.properDivisors.lcm OMA.S_oeis_a211384.a ≤ M) →
+        C ∣ a n →
+          D ∣ a (n - 1) →
+            C * v ≡ 1 [MOD D] →
+              v < D → a n = a (n - 1) + 1 → ∃ t, a b < C * (v + D * t) ∧ C * (v + D * t) ≤ a b + (n - 1 - b) * M + 1
+```
+
+### cofactor_modulus
+
+```lean
+∀ {n : ℕ},
+  0 < n → n.properDivisors.lcm a = (Finset.image (fun x => n / x) n.primeFactors).lcm a
+```
+
+### shared_lcm
+
+```lean
+∀ (s : Finset ℕ) (j : ℕ),
+  (s.lcm fun i => a (j.gcd i)) * (insert j s).lcm a ∣ a j * s.lcm a
+```
+
+### neighbor_exists
+
+```lean
+∀ {C D : ℕ},
+  0 < C → ∀ (Y : ℕ), ∃ h v k l, 0 < v ∧ v * k = h * l + 1 ∧ h * C ≤ v * D ∧ l * D < k * C ∧ l ≤ Y ∧ Y < l + v
+```
+
+### neighbor_gap
+
+```lean
+∀ {C D h v k l x y : ℕ},
+  0 < C →
+    0 < v →
+      v * k = h * l + 1 → h * C ≤ v * D → l * D < k * C → y < l + v → D * y < C * x → k * C - l * D ≤ C * x - D * y
+```
+
+### certified_gap
+
+```lean
+∀ {n b C D h v k l M : ℕ},
+  2 ≤ b →
+    b < n →
+      (∀ (i : ℕ), b < i → i < n → i.properDivisors.lcm OMA.S_oeis_a211384.a ≤ M) →
+        C ∣ a n →
+          D ∣ a (n - 1) →
+            0 < v →
+              v * k = h * l + 1 →
+                h * C ≤ v * D → l * D < k * C → a b + (n - 1 - b) * M < D * (l + v) → k * C - l * D ≤ a n - a (n - 1)
+```
+
+## Multiplicative growth from primes in progressions
+
+### progression_step
+
+```lean
+∀ {k p t m : ℕ},
+  100 ≤ p →
+    p ≤ k →
+      Nat.Prime k →
+        Nat.Prime t →
+          3 ≤ t →
+            m ≤ t →
+              k * (k - 1) ∣ t - 1 →
+                a (k * t) < p / 10 * (a p * a m) →
+                  a (k * t) < a ((k - 1) * t) + a p * a m → a (k - 1) * a (k * t) = a k * a ((k - 1) * t)
+```
+
+### growth_grid
+
+```lean
+∀ {p q m : ℕ},
+  100 ≤ p →
+    0 < m →
+      Nat.Prime p →
+        Nat.Prime q →
+          2 * p < q →
+            10 * q ≤ 21 * p → ProgressionGrid p p m → ProgressionGrid p q m → p / 10 * (a p * a m) ≤ a (50 * p * m)
 ```

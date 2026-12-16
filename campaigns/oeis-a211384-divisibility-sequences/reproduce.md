@@ -32,6 +32,14 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/check_smooth.py" --logic-only
 & $py "$dir/aggregate.py"
 & $py "$dir/aggregate.py" --valuations
+& $py "$dir/wide_records.py" --extra
+& $py "$dir/shifted_records.py"
+& $py "$dir/check_smooth97.py"
+& $py "$dir/check_mixed_orders.py"
+& $py "$dir/check_gap.py"
+& $py "$dir/coprime_gap.py"
+& $py "$dir/stream_records.py"
+& $py "$dir/aggregate.py" --overlap
 $env:A211384_UNTIL = [datetime]::UtcNow.AddMinutes(2).ToString('yyyy-MM-ddTHH:mm:ssZ')
 & $py "$dir/check_tail.py"
 Remove-Item Env:A211384_UNTIL
@@ -68,7 +76,7 @@ a total alone does not certify a recurrence, a gcd or a class probability.
 
 Expect exit 0. The output is large because [Proof.lean](Proof.lean)
 prints the actual theorems as well as their axioms. Inspect the matching
-statements and all 46 axiom reports. The [local statement audit](lean-audit.md)
+statements and all 92 axiom reports. The [local statement audit](lean-audit.md)
 records the types and axiom groups for comparison. The run used only subsets of
 `propext`, `Classical.choice` and `Quot.sound`. Small table evaluations,
 including `Lowell.value625`, use kernel computation. Allow substantial
@@ -158,3 +166,100 @@ the exact arithmetic and independence argument. The final scripts
 import helpers from `density.py` and `sides.py`. The separate exploratory
 runs of these programs, `estimate.py` and `tree_bound.py` can be skipped.
 The simulations supply no proof evidence.
+
+## Extension above 100 million
+
+Use the same shell variables and the completed 100 million run including
+masks. The formulas below assume 64-bit little-endian Windows, the local
+Lean 4.36.0 installation and its static GMP library. The C files declare
+the relevant GMP ABI in [wide.c](wide.c). Inspect the source before
+compiling and run only in this environment. No additional package is
+required. Use a fresh scratch directory for an independent run. Preserve
+any ledgers needed for resumption. The packed lower operands alone need
+57,013,285,114 bytes, in addition to the earlier table and ledgers.
+
+```powershell
+$w = '.local/a211384-dec16'
+New-Item -ItemType Directory -Force -Path $w | Out-Null
+$t = "$HOME/.elan/toolchains/leanprover--lean4---v4.36.0"
+$env:PATH = "$t/bin;$env:PATH"
+foreach ($src in 'wide','shifted','check_gap','auditstream') {
+    $dll = if ($src -eq 'auditstream') { 'auditstream537' } else { $src }
+    clang -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/$src.c" -o "$w/$dll.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+    if ($LASTEXITCODE -ne 0) { throw "Build failed for $src" }
+}
+```
+
+Use an unexpired UTC cutoff for each stage. A block contains 100000
+terms. The second stage below authenticates the 50M prefix, reconstructs
+50M through 100M and first keeps differences only through 100M.
+The refill stage adds differences from 100M through 134.3M against those
+commitments. The 268.5M run then uses no additional difference files.
+
+```powershell
+& $py "$dir/wide.py" pilot 1000 $until
+& $py "$dir/wide.py" extend 2000 $until
+& $py "$dir/check_wide.py" independent 2000 $until
+& $py "$dir/wide_records.py" --match
+& $py "$dir/wide.py" refill 1343 $until
+& $py "$dir/wide.py" extend 2685 $until
+& $py "$dir/check_wide.py" independent 2685 $until
+& $py "$dir/wide_records.py" --extra --match
+& $py "$dir/shifted.py" shifted 2685 $until
+& $py "$dir/shifted_records.py" --match
+& $py "$dir/cross_wide.py"
+```
+
+The two recurrence implementations must agree block by block. The shifted
+calculation also checks the H3 tests independently from 100M and records
+the perfect powers among all predecessor terms plus one. Use the following
+after the above checks for the odd smooth result, the determinant bounds
+and the 200M density calculation. The last one uses only the data up to
+200M and can be performed as soon as that archive is checked.
+
+```powershell
+& $py "$dir/smooth97.py"
+& $py "$dir/check_smooth97.py" $until
+& $py "$dir/mixed_orders.py" 1000000 $until
+& $py "$dir/check_mixed_orders.py" --table
+& $py "$dir/gap_bound.py" $until
+& $py "$dir/check_gap.py" $until
+& $py "$dir/coprime_gap.py" $until
+& $py "$dir/leaf_check.py"
+& $py "$dir/hybrid.py" 2000 100000 997 2500 $until overlap
+& $py "$dir/certify_density.py" 2000 100000 997 2500 $until overlap
+& $py "$dir/aggregate.py" --overlap --compare
+```
+
+See [gap.md](gap.md) for the two independent modulus calculations and
+[smooth97.md](smooth97.md) for the reduction from arbitrary exponents.
+The density checker reads the first 1000 rows of the independent
+extension ledger and all masks from the two original halves.
+
+### Streaming above 268.5 million
+
+The two following stages regenerate later cofactor blocks in memory.
+The first uses a smallest-prime-factor sieve, gcds, exact division and
+rounding by quotient. The second uses segmented factorization, GMP LCMs
+in the opposite order and positive increments from remainders. Both
+authenticate the same earlier operand blocks. The prime and prime-square
+tests compare GMP perfect powers in the first pass with a modular filter
+and exact Python fallback in the second. For the fast filter the sum of at
+most 1024 products of unsigned 32-bit words and weights less than 2^20
+fits in 62 bits. The choice of test primes affects speed only.
+
+```powershell
+& $py "$dir/stream.py" stream 5370 $until
+& $py "$dir/auditstream.py" auditstream 2685 5370 $until
+& $py "$dir/stream_records.py" --match
+& $py "$dir/smooth_stream.py" $until
+```
+
+The optional --prefetch on the first command uses a second thread for
+lower operands. It retains the current input buffers until the block
+is complete. For independent checks of disjoint intervals, the bounds
+on the second command are inclusive at the start and exclusive at the
+end, in zero-based blocks. Each block uses the previous recorded
+terminal value as a proposed seed. The archive checker links each seed
+to the actual preceding result and verifies coverage before allowing
+an export. Each group resumes from its own last completed block.

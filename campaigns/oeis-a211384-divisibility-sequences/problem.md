@@ -30,14 +30,24 @@ See [the proof and exponent bounds](power-transfer.md).
 
 | Result | Evidence and scope |
 | --- | --- |
-| Through 100,000,000, the only composite unit jumps are at 10 and 25. | [Two exact recurrence passes](verification.csv), finite evidence. The [H3 check](h3.csv) found no index satisfying all its premises. |
+| Through 268,500,000, the only composite unit jumps are at 10 and 25. | Two exact recurrence passes with [initial](verification.csv), [extended](wide.csv) and [additional](wide-extra.csv) block records. |
 | All odd indices \(3^i5^j7^k>7\) have a unit jump exactly at 25. | [Lean-verified locally](smooth.md). The extension to odd composites with no prime factor above 53 uses finite computations. |
-| For 962 of the 1229 primes up to 10000, every exponent at least two is settled. | [Gcd witnesses](all-exponents.csv), the direct scan and the formal family theorem. The known exception is \(5^2\). |
+| Among odd composites with prime factors at most 97, only 25 and seven families remain possible. Up to \(X\), at most \(0.395445\log X+O(1)\) indices can give jumps. | [Finite reduction](smooth97.md) and [periodic exclusions](smooth-count.md) with computational premises. |
+| For 1500 prime bases, every exponent at least two is settled. | [Initial gcd witnesses](all-exponents.csv), [later](wide-gcd.csv) [witnesses](wide-gcd-extra.csv), the scan and the formal family theorem. The known exception is \(5^2\). |
 | Terms with fewer than any fixed number of distinct prime factors have natural density zero. | [Lean-verified locally](factor-density.md). In particular this holds for jumps to prime powers. |
-| \(A(n)/n^3\to\infty\) and reciprocal moduli at composite indices have finite sum. | [Lean-verified locally](growth.md). The stronger growth claim for every polynomial has an informal argument. |
-| The upper asymptotic density of all unit jumps is below 23.539 percent. | [Congruence argument](density.md) plus two finite computations. This is a bound over all indices, without a random-residue assumption. |
+| \(A(n)\) eventually exceeds every fixed polynomial, and reciprocal moduli at composite indices are summable with every polynomial weight. | [Lean-verified growth argument](acceleration.md) and [consequences](growth.md). |
+| Fixed cutoffs on the two predecessor divisor tests cannot settle the \(5q\) case of H3. | [Lean-verified obstruction](power-transfer.md#what-fixed-divisor-tests-can-miss). |
+| Infinitely many semiprimes pass all crossed-divisor tests with predecessor divisors through \(n^{1/16}\), including examples \(2q\) with composite predecessor. | [Informal proof using the lower sieve](growing-cutoff.md). |
+| At binary indices \(2^k\) with composite predecessor, a cutoff of order \(\sqrt{k}\log k\) can still miss every nontrivial predecessor divisor. | [Stronger estimate](power-gaps.md) using a covering theorem and Linnik's theorem, with the finite implications checked in Lean. |
+| A fixed predecessor cutoff can supply common factors for all sufficiently large powers with composite predecessor exactly when a single \(p-1\) witness exists. | [Lean-verified equivalence](smooth.md#what-a-fixed-predecessor-cutoff-can-prove). Base 2 has no such witness. |
+| The number of indices below \(X\) passing the H3 chain and coprimality tests in its mixed-index range is \(O(X\log\log X/\log X)\). | [Lean-verified finite inequalities](sieve.md), also covering all prime-power jumps. |
+| Jumps to values with at most \(c\log(1+\log X)\) distinct prime factors have count \(o(X)\) for any fixed \(0<c<1\). | [Lean-verified uniform inequalities](jump-factors.md) and an elementary limit. |
+| Two related counts apply to all terms with few prime factors and jumps losing many prime factors relative to their indices. | Informal proofs for [all terms](all-factors.md) and [the factor deficit](deficit.md). |
+| The upper asymptotic density of all unit jumps is below 22.5735 percent. | [Congruence argument](density.md) plus two finite computations using 200 million terms. This is a bound over all indices, without a random-residue assumption. |
+| For some constant \(c>0\), eventually \(A(n)\ge n^{c\log\log n}\). | [Informal proof](progressions.md) using Thorner and Zaman. The finite implication under the two prime assumptions is verified locally in Lean. |
+| At 380273043 the gap is at least \(2^{1478}\) even though the adjacent recurrence moduli are coprime. | [Determinant certificate](gap.md), a Lean-verified implication with computational premises. |
 
-The [46 audited statements](lean-audit.md) were checked locally with
+The [92 audited statements](lean-audit.md) were checked locally with
 Lean and Mathlib 4.36.0. The tracker's
 upstream revision pins 4.33.1. See [reproduction instructions](reproduce.md),
 [next questions](queue.md) and the [full research log](log.md).

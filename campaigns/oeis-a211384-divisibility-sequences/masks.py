@@ -1,5 +1,6 @@
 """Record divisibility by the first nine primes for CRT screening only."""
 from array import array
+from csv import DictReader
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -46,7 +47,18 @@ def build(blocks, until):
 
 def masks(blocks):
     table = array('H',[0])
+    if blocks>1000:
+        with Path(__file__).with_name('wide.csv').open(encoding='ascii') as src:
+            rows=list(DictReader(src))
+        assert 1000+len(rows)>=blocks
     for i in range(blocks):
+        if i>=1000:
+            raw=(CACHE.parents[1]/'a211384-dec16'/f'{i:05}.flags').read_bytes()
+            row=rows[i-1000]
+            assert int(row['end'])==(i+1)*100000 and len(raw)==200000
+            assert sha256(raw).hexdigest()==row['flags_sha256']
+            table.frombytes(raw)
+            continue
         with path(i).open('rb') as f:
             table.fromfile(f,100000)
     assert len(table) == 100000*blocks + 1 and list(table[:7]) == [0,0,2,1,3,8,3]
