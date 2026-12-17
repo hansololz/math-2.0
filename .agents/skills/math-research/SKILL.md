@@ -9,7 +9,7 @@ Run `.\lab.cmd List` from the project root. This launcher calls lab.ps1. For a r
 
 ## Work on one problem at a time
 
-Keep exactly one research problem active across analysis, searches, local model requests, verification and background jobs. Follow the user's chosen primary problem or resume the current one. If several are listed without a priority, start with the first. Related lemmas and independent checks must directly advance that problem. Reading earlier notes for reusable results is fine.
+Keep exactly one research problem active across analysis, searches, model requests, verification and background jobs. Follow the user's chosen primary problem or resume the current one. If several are listed without a priority, start with the first. Related lemmas and independent checks must directly advance that problem. Reading earlier notes for reusable results is fine.
 
 Keep backups paused. Do not switch automatically when a problem is solved, stalls or runs out of productive approaches. Record the outcome and remaining gaps. Switch only on the user's explicit instruction. Before switching, checkpoint the current campaign, finish or safely pause its jobs, verify that none of its workers remain active and save restart instructions. Never stop unrelated user processes.
 
@@ -31,15 +31,16 @@ Check `.\lab.cmd AwakeStatus <id>` at checkpoints and on resumption. If inactive
 
 ## Limit local resource use
 
-- Run `.\lab.cmd Memory` before heavy work and at checkpoints. Keep at least 6 GiB available RAM and 8 GiB Windows commit headroom across workers, including planned allocations. Check both between batches. Map immutable files read-only. Use `.\lab.cmd Ask` for Ollama so its additional memory check, request lock and model unload apply. If memory is low, record the readings, reduce concurrency or batch size and continue lighter work. Resume from the last complete checkpoint after capacity recovers.
-- Keep all research work combined at or below **30% of total machine CPU capacity** at a time. Share this budget across concurrent jobs, child processes, library threads, GPU preparation, Lean, solvers and Ollama. Check for existing workloads before starting or resuming. Leave extra headroom when the computer is busy.
-- For substantial computation, check for an available GPU and compatible installed software first. Prefer GPU execution when a small representative benchmark shows a benefit. Check precision and overflow against exact CPU controls. Independently verify witnesses and preserve exact coverage for exhaustive claims. If acceleration is unavailable or unsuitable, use the same capped CPU budget. Do not install software or change global settings.
-- Prefer a shared OS CPU quota for the research process tree where available. Otherwise bound worker counts and nested thread pools before launch, serialize heavy jobs and throttle in small batches. Monitor aggregate CPU during the pilot and throughout long runs. Reduce concurrency or pause promptly if usage approaches the ceiling. Worker counts and low priority alone do not guarantee a hard cap. If the limit cannot be maintained, defer the heavy run and continue with lighter work. Disclose any enforcement limitations.
+- Run `.\lab.cmd Memory` before heavy work and at checkpoints. Keep at least 6 GiB available RAM and 8 GiB Windows commit headroom across workers, including planned allocations. Check both between batches. Map immutable files read-only. Use `.\lab.cmd Memory -PlannedGiB N` with the estimated additional host allocation in GiB. If memory is low, record the readings, reduce concurrency or batch size and continue lighter work. Resume from the last complete checkpoint after capacity recovers.
+- Keep all research work combined at or below **30% of total machine CPU capacity** at a time. Share this budget across concurrent jobs, child processes, library threads, GPU preparation, Lean and solvers. Check for existing workloads before starting or resuming. Leave extra headroom when the computer is busy.
+- Before substantial computation, run `.\lab.cmd GPU` and check the installed compute backends. Check for NVIDIA runtime compilation with NVRTC even if nvcc and CuPy are absent. See the [GPU notes](../../../README.md#cpu-gpu-and-memory-during-research). Check `.\lab.cmd GPU -PlannedGiB N` for device memory, allowing for context and buffers. Leave at least 2 GiB of VRAM free and more if the display or another job needs it. Check utilization and headroom between batches. Defer or shrink GPU batches on a busy device.
+- Actively look for parallel parts such as independent integer tests, modular filters and independent parameter ranges. Pilot representative CPU and GPU batches, including transfers. Use the GPU where correct and beneficial. Keep sequential dependencies, arbitrary precision and independent validation on the CPU as appropriate. Compare against exact CPU controls for precision, overflow and coverage. Recheck witnesses independently. Use bounded CPU work if no suitable GPU path is available. Do not install software or change global settings.
+- The lab launcher shares the first 30% of logical processors rounded down (minimum one) across Run, Verify, Solve and Notebook and sets single-thread library defaults. Keep direct workers in that same pool or a subset. On hosts with fewer than four logical processors, affinity alone cannot enforce 30%. Prefer a shared OS CPU quota for the research process tree where available. Otherwise bound worker counts and nested thread pools before launch, serialize heavy jobs and throttle in small batches. Monitor aggregate CPU during the pilot and throughout long runs. Reduce concurrency or pause promptly if usage approaches the ceiling. Worker counts and low priority alone do not guarantee a hard cap. If the limit cannot be maintained, defer the heavy run and continue with lighter work. Disclose any enforcement limitations.
 - Reuse verified results, prune before enumeration, bound RAM and GPU memory, and avoid unnecessary disk writes, polling and duplicate runs. For heavy runs, log the device, CPU controls, observed usage when measurable, and any fallback or interruption. Checkpoint partial coverage before stopping.
 
 ## Use the native Windows environment
 
-Use the project launchers from PowerShell. On first use or after an environment change, run `.\setup.cmd Check` and `.\setup.cmd Local`. Check lists executables only. Local runs the offline solver tests and prepares the Python environment. For the full environment use `.\setup.cmd Test` with Ollama running. Inspect each result and the exit code. If a step fails, test independent components separately using the [readiness guide](../../../README.md#check-an-existing-installation). Never install packages or pull models as a side effect of a research request.
+Use the project launchers from PowerShell. On first use or after an environment change, run `.\setup.cmd Check` and `.\setup.cmd Local`. Check lists executables only. Local runs the offline solver tests and prepares the Python environment. For the full environment use `.\setup.cmd Test` without any local model dependency. Inspect each result and the exit code. If a step fails, test independent components separately using the [readiness guide](../../../README.md#check-an-existing-installation). Never install packages or pull models as a side effect of a research request.
 
 Use `.\.local\venv\Scripts\python.exe` for Python work. Run `.\lab.cmd Verify demo` to diagnose Lean before changing a proof. The launcher checks the user Elan installation. A file access error means verification is blocked. Preserve the error, continue independent work and leave the claim unverified. Never relax system permissions to pass a check.
 
@@ -90,25 +91,17 @@ Write the exact negation before investing in a long proof. Check small, boundary
 
 For a hard goal, identify a sufficient set of smaller claims and show how they imply the target. Track alternatives separately. Favor a step that removes a genuine obstruction, gives a reusable result or quickly falsifies a route. For a claimed optimum, separate the construction from the bound excluding every improvement. Keep the unresolved direction explicit in the handoff.
 
-## Delegate a bounded question
+## Model selection and token budget
 
-Use only `gpt-oss:20b` through local Ollama for delegated work. Check `ollama list` first. If unavailable, report it and continue with Codex and exact tools without substituting another model. Never automatically pull models, make paid requests, submit results or send private data externally.
+Use only OpenAI models available in the authorized session. Do not use Ollama, including for review or instructions in prior logs. Never pull models, start a local inference server, make automatic paid requests, submit results or send private data externally.
 
-Keep strategy, source assessment and final judgment with Codex. Use exact tools directly for deterministic calculations. Delegate only when checking the result costs less than doing the work directly. Choose `-Effort low` for examples and search terms, `medium` for drafts and experiments, and `high` for lemma development, Lean drafts and proof criticism.
+Use deterministic scripts and local tools directly for computation, comparisons, extraction and routine checks. If model choice is available and permitted, use the least expensive capable OpenAI model at low effort for simple tasks. Reserve stronger reasoning for proof design, substantive criticism and genuinely difficult work. If choice is unavailable, stay in the current OpenAI session. Do not launch another model solely to route a trivial task.
 
-Give one self-contained task with precise assumptions and an expected output.
-
-```powershell
-.\lab.cmd Ask -Effort low -Prompt "For every natural n including zero, 2 divides n(n+1). Suggest two boundary or parity tests with expected products. Give two lines only."
-```
-
-Inspect the answer and completion reason. Recompute examples, open citations and check each inference independently. If a draft fails, isolate the error and change strategy. Avoid repeated calls for agreement.
-
-Take over with Codex when a model misses a hypothesis, repeats a mistake or proposes a step as hard to check as to derive. Skip delegation for trivial work.
+Conserve Astra tokens by reading relevant sections, summarizing checkpoints and filtering long output locally. Reuse verified artifacts. Keep evidence needed to audit the result. Do not repeat calls for agreement.
 
 ## Challenge a proposed proof
 
-Before accepting a nontrivial argument, use a fresh high-effort call to `gpt-oss:20b` without prior conversation history. Treat this as same-model review when it also drafted the argument. First ask what follows from the premises alone when useful. Then give the exact claim and argument without the author's confidence or prior verdict. Ask for the first unjustified inference, a minimal counterexample or a missing hypothesis. Check the objection independently and record the resolution. If no critic is available, perform a separate adversarial pass and disclose that it was a self-review. Silence or agreement adds no proof evidence.
+Before accepting a nontrivial argument, perform a fresh adversarial review. Where authorized and useful, use a separate OpenAI review with precise hypotheses and no prior verdict. Otherwise independently rederive the key inference in the current session and disclose self-review. Identify the first unsupported step, a missing assumption or a minimal counterexample. Check objections with exact tools and record the resolution. Model agreement alone adds no proof evidence.
 
 ## Develop and verify
 

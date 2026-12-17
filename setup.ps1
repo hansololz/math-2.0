@@ -1,4 +1,4 @@
-param([ValidateSet('Check','Install','Build','Python','Extras','Lean','Models','Test','Offline','Local')]$Stage='Check')
+param([ValidateSet('Check','Install','Build','Python','Extras','Lean','Test','Offline','Local')]$Stage='Check')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/local-lean.ps1"
 Push-Location $PSScriptRoot
@@ -15,7 +15,7 @@ function Initialize-LabPython {
 try {
     switch ($Stage) {
         Check {
-            foreach ($name in 'winget','git','python','elan','lake','ollama','nvidia-smi') {
+            foreach ($name in 'winget','git','python','elan','lake','nvidia-smi','nvcc') {
                 $tool=Get-Command $name -ErrorAction SilentlyContinue
                 if ($tool) { "$name  $($tool.Source)" } else { "$name  missing from PATH" }
             }
@@ -36,7 +36,7 @@ try {
             if (!(Get-Command winget -ErrorAction SilentlyContinue)) {
                 throw 'Install Microsoft App Installer from https://apps.microsoft.com/detail/9nblggh4nns1 and reopen PowerShell.'
             }
-            foreach ($pair in @{'git'='Git.Git';'python'='Python.Python.3.15';'elan'='Lean.Elan';'ollama'='Ollama.Ollama'}.GetEnumerator()) {
+            foreach ($pair in @{'git'='Git.Git';'python'='Python.Python.3.15';'elan'='Lean.Elan'}.GetEnumerator()) {
                 $tool=Get-Command $pair.Key -ErrorAction SilentlyContinue
                 if (!$tool -or $tool.Source -like '*WindowsApps*python.exe') {
                     Invoke-Step winget install --id $pair.Value --exact --source winget
@@ -92,18 +92,12 @@ try {
             } finally { Pop-Location }
             & ./lab.ps1 Verify demo
         }
-        Models {
-            Invoke-Step ollama pull gpt-oss:20b
-        }
         Test {
             & ./setup.ps1 Offline
             Invoke-Step ./.local/venv/Scripts/python.exe -m pip check
             Invoke-Step ./.local/venv/Scripts/python.exe -c 'import z3'
             Invoke-Step ./.local/venv/Scripts/python.exe campaigns/demo/check.py
             & ./lab.ps1 Verify demo
-            $results=& ./lab.ps1 Benchmark
-            $results
-            if ($results.correct -contains $false) { throw 'Model arithmetic failed' }
         }
     }
 } finally { Pop-Location }

@@ -2,17 +2,18 @@
 
 ## Check an existing installation
 
-Open PowerShell as the Windows user who installed the tools. Start Ollama and run these commands from the project root. WinGet is only needed for the Install stage.
+Open PowerShell as the Windows user who installed the tools. Run these commands from the project root. WinGet is only needed for the Install stage.
 
 ```powershell
 .\setup.cmd Check
 .\setup.cmd Local
-ollama list
+.\lab.cmd Memory
+.\lab.cmd GPU
 .\setup.cmd Test
 $LASTEXITCODE
 ```
 
-Check reports executable paths. Local tests the solver and prepares the Python environment. Look for `gpt-oss:20b` in Ollama. Test checks PowerShell, Python dependencies and the Z3 import, the Z3 demo, Lean and finally GPT-OSS 20B. Expect exit code 0. Read the Lean warnings and printed axioms before accepting a proof. A demo pass only verifies the demo.
+Check reports executable paths. Local tests the solver and prepares the Python environment. Test checks PowerShell, Python dependencies, the Z3 import, the Z3 demo and Lean. GPU tools are optional. Expect exit code 0. Read the Lean warnings and printed axioms before accepting a proof. A demo pass only verifies the demo.
 
 Test stops at the first error. Run any remaining checks separately.
 
@@ -21,13 +22,12 @@ Test stops at the first error. Run any remaining checks separately.
 | Python dependencies | `.\.local\venv\Scripts\python.exe -m pip check` |
 | Z3 demo | `.\.local\venv\Scripts\python.exe campaigns/demo/check.py` |
 | Lean and Mathlib | `.\lab.cmd Verify demo` |
-| Local model | `.\lab.cmd Benchmark` and inspect the `correct` value |
 
 The launchers look for Elan under the installing user's home directory. If opening `Lake.olean` fails with Windows error 5, retry Verify in that user's PowerShell. Record verification as blocked until it passes. An access error alone does not justify reinstalling or changing permissions.
 
 ## Agent workflow
 
-[AGENTS.md](AGENTS.md) directs agents to the [research skill](.agents/skills/math-research/SKILL.md). Ask the agent to resume a campaign by ID or provide an exact problem URL. It checks earlier work, searches for known results, delegates bounded tasks, reviews claims and appends dated findings to `campaigns/<folder>/log.md`. Running a lab command by itself does not write a research entry.
+[AGENTS.md](AGENTS.md) directs agents to the [research skill](.agents/skills/math-research/SKILL.md). Ask the agent to resume a campaign by ID or provide an exact problem URL. It checks earlier work, searches for known results, reviews claims and appends dated findings to `campaigns/<folder>/log.md`. Running a lab command by itself does not write a research entry.
 
 ## Windows quick start
 
@@ -45,20 +45,19 @@ Solve prints every matching residue from zero through modulus minus one. Supply 
 
 Build attempts both stages independently. To retry a failed stage, run `.\setup.cmd Python` for Z3 or `.\setup.cmd Lean` for the Lean toolchain and Mathlib. Each stage checks its own demo.
 
-If Git, Python and Ollama are installed and WinGet has already downloaded Lean.Elan, run `.\setup.cmd Build` directly. Build initializes Elan from the installed WinGet package if needed. Reopen PowerShell after initialization so Lake is on PATH.
+If Git and Python are installed and WinGet has already downloaded Lean.Elan, run `.\setup.cmd Build` directly. Build initializes Elan from the installed WinGet package if needed. Reopen PowerShell after initialization so Lake is on PATH.
 
 Run each stage separately with network access. If WinGet is unavailable, check [App Installer](https://apps.microsoft.com/detail/9nblggh4nns1). Review package sources and prompts before installation.
 
 ```powershell
 .\setup.cmd Check
 .\setup.cmd Install
-# Reopen PowerShell here and start Ollama.
+# Reopen PowerShell here.
 .\setup.cmd Build
-.\setup.cmd Models
 .\setup.cmd Test
 ```
 
-Install checks for Git, Python, Elan and Ollama. Build creates a Python environment under .local, installs Z3, fetches Mathlib v4.36.0 and checks the Lean demo. Models downloads only `gpt-oss:20b` (roughly 14 GB). Test includes the Python and Lean demos and writes the arithmetic benchmark to .local/benchmark.csv. Inspect the Lean warnings and printed axioms before accepting a proof.
+Install checks for Git, Python and Elan. Build creates a Python environment under .local, installs Z3, fetches Mathlib v4.36.0 and checks the Lean demo. Test runs the Python and Lean demos. Inspect the Lean warnings and printed axioms before accepting a proof.
 
 ## Research
 
@@ -85,36 +84,56 @@ The two code files start with notices until you add an experiment or theorem. A 
 .\lab.cmd Run oeis-a211384-divisibility-sequences
 # For a new campaign, replace the example ID, title and source.
 # .\lab.cmd New example-1 -Title "Square packing" -Source https://example.org/problem/1
-.\lab.cmd Ask -Effort low -Prompt "Suggest edge cases for divisibility by two."
 .\lab.cmd Verify demo
 ```
 
-Ask uses only `gpt-oss:20b`. Choose `-Effort low`, `medium` (default) or `high`. Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the campaigns directory.
+Use OpenAI through the active session for research and review. The launchers make no model calls. The agent uses exact tools first and prefers a lower-cost OpenAI model for simple tasks when selection is available. Model selection depends on the session. Use the exact problem URL. Review code first because local programs run with your Windows permissions. Run prefers check.ps1 when present and otherwise runs check.py from the campaigns directory.
 
-### Memory during research
+### CPU, GPU and memory during research
 
-Run `.\lab.cmd Memory` to see available RAM, remaining Windows commit
-capacity and whether the launcher would allow a worker or model request.
-Commit headroom is the system commit limit minus current committed bytes.
-It can run low even with free RAM.
+`Run`, `Verify`, `Solve` and `Notebook` share one processor pool. On this
+16-thread machine the first four logical processors give a 25% ceiling
+for work that inherits the mask. A narrower parent mask stays in effect
+within this pool. The launcher sets OpenMP, MKL, OpenBLAS and Lean to
+one thread each for the command. Keep direct workers in this pool too.
+Affinity does not constrain unrelated processes or workers that reset
+their mask. On machines with fewer than four threads use additional
+throttling to stay within 30%.
 
-| Operation | Minimum available RAM | Minimum commit headroom |
-| --- | ---: | ---: |
-| `Run` except the offline demo, and `Verify` | 6 GiB | 8 GiB |
-| `Ask` and `Benchmark` | 22 GiB | 24 GiB |
+```powershell
+# Example capacity checks for a new batch needing 4 GiB host and 1 GiB device memory
+.\lab.cmd Memory -PlannedGiB 4
+.\lab.cmd GPU -PlannedGiB 1
+```
 
-The launcher checks before starting. It allows one lab model request per
-Windows session at a time and asks Ollama to unload the model after the
-response. The additional 16 GiB is an estimate for the local 20B model
-and its runtime. Other programs and direct API calls can still consume
-memory. These checks do not reserve capacity or change the paging file.
+`Memory` checks available RAM and Windows commit headroom (commit limit
+minus committed bytes). `Run` except the offline demo, `Verify` and
+`Notebook` require at least 6 GiB RAM and 8 GiB commit headroom above
+`-PlannedGiB` at launch. The default planned allocation is zero.
+`GPU` reports load and free memory for each NVIDIA device. Its
+`MemoryReady` flag allows for 2 GiB of free VRAM after the planned
+device allocation. These are capacity checks. They do not reserve memory.
+Recheck between batches and reduce load when the machine is busy.
+
+Use a small exact CPU control for GPU pilots. Prefer the GPU for independent
+batches when results match and timing including transfers improves.
+Use the CPU for sequential steps and independent verification. Each
+computation needs a suitable GPU implementation. The monitor alone
+does not accelerate arbitrary Python code.
+
+On this RTX 5080, the [CUDA driver wrapper](campaigns/oeis-a256174-boomerang-fractions/band_cuda.py)
+compiled an integer kernel with NVRTC and matched 65,536 CPU results.
+It can work without nvcc or CuPy. That specific wrapper looks for NVIDIA
+DLLs bundled with the existing Ollama installation. It loads no model
+and contacts no server. If those files are absent, use another verified
+backend or the CPU. Setup does not install that bundle.
 
 The [A211384 block workers](campaigns/oeis-a211384-divisibility-sequences/reproduce.md)
 also check while running. On a memory stop, let other jobs finish, check
 headroom again and resume from the last complete block. For a new heavy
 worker, check both counters between batches and allow for upcoming allocations.
 
-Run the memory tests without loading a model or exhausting real memory.
+Run the memory tests without exhausting real memory.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/memory.ps1

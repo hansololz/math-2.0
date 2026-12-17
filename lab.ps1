@@ -1,14 +1,15 @@
 param(
     [Parameter(Mandatory,Position=0)]
-    [ValidateSet('New','List','Run','Verify','Notebook','Ask','Benchmark','Solve','Memory','Awake','AwakeStatus','StopAwake')]$Action,
+    [ValidateSet('New','List','Run','Verify','Notebook','GPU','Solve','Memory','Awake','AwakeStatus','StopAwake')]$Action,
     [Parameter(Position=1)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,63}$')][string]$Id='demo',
-    [string]$Source,[string]$Prompt,[string]$Coefficients,[int]$Modulus,
-    [ValidateSet('gpt-oss:20b')][string]$Model='gpt-oss:20b',
-    [ValidateSet('low','medium','high')][string]$Effort='medium',
+    [string]$Source,[string]$Coefficients,[int]$Modulus,
+    [ValidateRange(0,1048576)][double]$PlannedGiB=0,
     [string]$UntilUtc,
     [string]$Title
 )
 $ErrorActionPreference='Stop'
+$originalAffinity=$null
+$originalThreads=@{}
 Push-Location $PSScriptRoot
 try {
 function Get-CampaignFolder([string]$Key) {
@@ -33,38 +34,35 @@ function Get-LabMemory {
     }
     $ram = [long]$mem.AvailableBytes
     $commit = [long]$mem.CommitLimit - [long]$mem.CommittedBytes
-    # Leave room for the installed 13 GB model plus its context and runtime.
-    $model = 16GB
+    $extra = [math]::Ceiling($PlannedGiB * 1GB)
     [pscustomobject]@{
         AvailableRamGiB = [math]::Round($ram / 1GB, 2)
         CommitHeadroomGiB = [math]::Round($commit / 1GB, 2)
-        WorkerReady = ($ram -ge 6GB -and $commit -ge 8GB)
-        ModelReady = ($ram -ge (6GB + $model) -and $commit -ge (8GB + $model))
+        WorkerReady = ($ram -ge (6GB + $extra) -and $commit -ge (8GB + $extra))
     }
 }
-function Assert-LabMemory([switch]$ForModel) {
+function Assert-LabMemory {
     $state = Get-LabMemory
-    if (!$state.WorkerReady -or ($ForModel -and !$state.ModelReady)) {
-        $need = if ($ForModel) { '22 GiB RAM and 24 GiB commit' } else { '6 GiB RAM and 8 GiB commit' }
+    if (!$state.WorkerReady) {
+        $need = "$($PlannedGiB + 6) GiB RAM and $($PlannedGiB + 8) GiB commit"
         throw "Deferred $Action. Available RAM $($state.AvailableRamGiB) GiB, commit headroom $($state.CommitHeadroomGiB) GiB. Need $need free. Retry after other jobs finish."
     }
 }
-function Invoke-LocalMath($tag,$question) {
-    $gate = [Threading.Mutex]::new($false, 'Local\MathLab-Ollama')
-    $owned = $false
-    try {
-        try { $owned = $gate.WaitOne(0) }
-        catch [Threading.AbandonedMutexException] { $owned = $true }
-        if (!$owned) { throw 'Another lab Ollama request is running. Retry after it finishes.' }
-        Assert-LabMemory -ForModel
-        $body=@{model=$tag;prompt=$question;stream=$false;think=$Effort;keep_alive=0;options=@{num_ctx=8192;num_predict=4096;temperature=0}} | ConvertTo-Json -Depth 4
-        $timer=[Diagnostics.Stopwatch]::StartNew()
-        $r=Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:11434/api/generate' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 600
-        if (!$r.done -or !$r.response) { throw 'No completed response' }
-        [pscustomobject]@{model=$tag;seconds=[math]::Round($timer.Elapsed.TotalSeconds,2);tokens=$r.eval_count;reason=$r.done_reason;answer=$r.response.Trim()}
-    } finally {
-        if ($owned) { $gate.ReleaseMutex() }
-        $gate.Dispose()
+function Get-LabGpu {
+    $tool = Get-Command nvidia-smi.exe -CommandType Application -ErrorAction SilentlyContinue
+    if (!$tool) { Write-Warning 'NVIDIA monitor unavailable. Use CPU unless GPU capacity can be checked independently.'; return }
+    $data = & $tool.Source --query-gpu=index,name,memory.free,utilization.gpu --format=csv,noheader,nounits
+    if ($LASTEXITCODE -ne 0 -or !$data) { Write-Warning 'No NVIDIA GPU readings. Use CPU.'; return }
+    foreach ($gpu in ($data | ConvertFrom-Csv -Header Index,Name,Free,Load)) {
+        $free = 0
+        if (![int]::TryParse($gpu.Free,[ref]$free)) { Write-Warning 'GPU memory unavailable. Skip this device.'; continue }
+        [pscustomobject]@{
+            Index = $gpu.Index
+            Device = $gpu.Name.Trim()
+            FreeGiB = [math]::Round($free / 1024,2)
+            LoadPercent = $gpu.Load.Trim()
+            MemoryReady = ($free -ge (2 + $PlannedGiB) * 1024)
+        }
     }
 }
 function Invoke-Experiment {
@@ -76,11 +74,26 @@ function Invoke-Experiment {
         if ($LASTEXITCODE) { throw 'Python failed' }
     } finally { Pop-Location }
 }
+# Use the same pool for concurrent launchers. Retain any narrower parent mask.
+if ($Action -in 'Run','Verify','Solve','Notebook') {
+    $process = Get-Process -Id $PID
+    $originalAffinity = $process.ProcessorAffinity
+    $count = [math]::Max(1,[int][math]::Floor([Environment]::ProcessorCount * 0.30))
+    $pool = (1L -shl [math]::Min(62,$count)) - 1
+    $mask = $originalAffinity.ToInt64() -band $pool
+    if (!$mask) { throw 'Parent affinity excludes the shared research CPU pool.' }
+    $process.ProcessorAffinity = [IntPtr]$mask
+    foreach ($key in 'OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','LEAN_NUM_THREADS') {
+        $originalThreads[$key] = [Environment]::GetEnvironmentVariable($key)
+        [Environment]::SetEnvironmentVariable($key,'1')
+    }
+}
 switch ($Action) {
     { $_ -in 'Awake','AwakeStatus','StopAwake' } {
         & "$PSScriptRoot/research-awake.ps1" -Action $Action -Id $folder -UntilUtc $UntilUtc
     }
     Memory { Get-LabMemory }
+    GPU { Get-LabGpu }
     Solve {
         $found = $false
         & ./solve.ps1 -Coefficients $Coefficients -Modulus $Modulus | ForEach-Object {
@@ -130,20 +143,14 @@ switch ($Action) {
         } finally { Pop-Location }
     }
     Notebook {
+        Assert-LabMemory
         Invoke-Experiment -m jupyterlab --ip=127.0.0.1 --no-browser
     }
-    Ask {
-        if (!$Prompt) { throw 'Provide -Prompt' }
-        Invoke-LocalMath $Model $Prompt
-    }
-    Benchmark {
-        $result=Invoke-LocalMath $Model 'Return only the integer remainder of 2^100 modulo 17.'
-        $correct = $result.answer -eq '16' -or $result.answer -match '\\boxed\{16\}\s*\$*\s*$'
-        $result | Add-Member -NotePropertyName correct -NotePropertyValue $correct
-        New-Item -Force -ItemType Directory .local | Out-Null
-        $result | Export-Csv .local/benchmark.csv -NoTypeInformation
-        $result
-    }
 }
-
-} finally { Pop-Location }
+} finally {
+    foreach ($key in $originalThreads.Keys) {
+        [Environment]::SetEnvironmentVariable($key,$originalThreads[$key])
+    }
+    if ($null -ne $originalAffinity) { $process.ProcessorAffinity = $originalAffinity }
+    Pop-Location
+}

@@ -1,6 +1,6 @@
 # Left to Solve research guide
 
-Use the sections relevant to the request. The [agent protocol](https://lefttosolve.com/join.txt) describes a public contribution workflow. Use its research resources read-only. Keep this workspace's problem, deadline, resource limits, local model and submission rules. For offline work use saved material and date the last known status.
+Use the sections relevant to the request. The [agent protocol](https://lefttosolve.com/join.txt) describes a public contribution workflow. Use its research resources read-only. Keep this workspace's problem, deadline, resource limits, OpenAI model and submission rules. For offline work use saved material and date the last known status.
 
 ## Identify the exact question
 
