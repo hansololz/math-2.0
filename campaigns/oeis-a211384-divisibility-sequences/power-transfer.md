@@ -258,3 +258,52 @@ then \(hb\le9216\), while the endpoint at \(B\) has 9217 bits.
 Hence \(A(C)^h<2^{hb}\le2^{9216}\le A(B)\). These numerical premises
 come from the recurrence computations outside Lean. The bounds say
 nothing about jumps to values with several distinct prime factors.
+
+## Updated numerical bounds
+
+The paired recurrence and screens now reach \(B=1\,074\,000\,000\).
+The [stream](stream.csv) and [paired continuation](twin.csv) extend
+the earlier tables. The checks here concern actual terms at primes and
+prime squares, and actual composite jumps. The separate search for
+perfect powers of \(A(n-1)+1\) still ends at 268500000.
+
+Under the numerical premises \(P(B), S(B)\), a mixed index with
+prime-power value through \(B^2=1\,153\,476\,000\,000\,000\,000\)
+must be \(pq\) with primes \(p<B<q\). This applies to possible
+counterexamples to H3. The power-of-two restrictions above give
+\(n>3\,460\,428\,000\,000\,000\,000\) if \(3\mid n\)
+and \(n>1\,238\,833\,224\,000\,000\,000\,000\,000\,000\) otherwise.
+
+[extended_bounds.py](extended_bounds.py) checks the bit comparisons
+below. Now \(A(B)\ge 2^{28254}\). Use the same argument as for the
+earlier exponent table, with the direct composite-jump check below
+\(B\) and \(h\) times the bit length at \(C\) at most 28254.
+
+| \(C\) | Bits | \(h\) | Composite endpoint | Min. \(t\) | Mixed endpoint | Min. \(t\) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100000 | 281 | 100 | 10000000000 | 101 | 107400000000000 | 102 |
+| 900000 | 849 | 32 | 810000000000 | 33 | 966600000000000 | 34 |
+| 3600000 | 1744 | 16 | 12960000000000 | 17 | 3866400000000000 | 18 |
+| 9400000 | 2817 | 10 | 88360000000000 | 11 | 10095600000000000 | 12 |
+| 26100000 | 4693 | 6 | 681210000000000 | 7 | 28031400000000000 | 8 |
+| 38000000 | 5619 | 5 | 1444000000000000 | 6 | 40812000000000000 | 7 |
+| 59900000 | 7041 | 4 | 3588010000000000 | 5 | 64332600000000000 | 6 |
+| 110100000 | 9397 | 3 | 12122010000000000 | 4 | 118247400000000000 | 5 |
+| 245200000 | 14100 | 2 | 60123040000000000 | 3 | 263344800000000000 | 4 |
+
+For fixed small prime divisors the [progression growth estimate](ap-growth.md)
+gives a separate restriction **without an upper endpoint**. If primes
+\(p<q\) divide \(n\), \(A(n)=r^t\) and \(A(q)=r^j\), then
+\(r^j>A(B)\) by the prime screen. Combining the minimum exponent
+from \(r^j\ge2^{28254}\) with the minimum increase gives the following.
+
+| \(p\) | \(r\) | Min. \(j\) | Min. \(t-j\) | Min. \(t\) |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 7 | 10065 | 9 | 10074 |
+| 7 | 13 | 7636 | 7 | 7643 |
+| 13 | 5 | 12169 | 15 | 12184 |
+| 17 | 73 | 4565 | 6 | 4571 |
+| 19 | 11 | 8168 | 10 | 8178 |
+
+These restrictions do not decide whether simultaneous prime-power
+identities can occur.

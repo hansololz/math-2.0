@@ -1050,3 +1050,610 @@ Replaced writable input mappings with read-only pinned buffers for native reader
 Local controls used Windows PowerShell and project CPython 3.15.2. setup.cmd Check and Local passed. The first tests/memory.ps1 run failed because the counter mock used the wrong PowerShell scope. Fixed that test and reran successfully, including simulated low RAM and low commit, model deferral and the mocked unload request. A separate process holding the mutex blocked a second request. No actual inference or research delegation. test_memory.py passed all four controls including a simulated block stop preserving a temporary ledger. Worker imports, lab.cmd Run oeis-a211384 (10,000 terms) and git diff --check passed.
 
 CPU-only regression on existing native DLLs and cache. Ran auditstream.py bench 2685 2687 with a four-minute cutoff and affinity mask 1. All three real blocks ending at 268.5M to 268.7M matched, 41.63 s wall and 30.88 s CPU, peak process commit 1182.75 MiB. For direct replay, copied the first stream record into a temporary ledger, set stream.LEDGER to that path and ran stream.main('stream',2688,deadline,pool) with a three-minute cutoff and one prefetch thread, mask 3. Both subsequent rows matched the existing ledger exactly, 25.21 s wall and 25.05 s CPU, peak process commit 1182.87 MiB. Tests were serial and left the real checkpoints unchanged. This verifies the memory changes on sampled blocks only. No new mathematical coverage. For future work, check .\lab.cmd Memory and use the restart interval in the 17:54 UTC entry.
+
+### 2026-12-16 18:18 UTC - Rough remaining effort estimate
+
+Codex, estimate only. Read the earlier runs, [local audit](lean-audit.md), [power transfer](power-transfer.md), [power examples](smooth.md) and latest worker records. Ran .\lab.cmd List, .\setup.cmd Check and .\setup.cmd Local successfully. [OEIS](https://oeis.org/A211384) still states Lowell's conjecture. The [root API](https://lefttosolve.com/api/problems/oeis-a211384) had no solution and the [frontier](https://wiki.lefttosolve.com/api/frontier/oeis-a211384) showed five required cases. GitHub open PR search for the ID found [158955](https://github.com/lefttosolve2/open-math-agents/pull/158955) and [251053](https://github.com/lefttosolve2/open-math-agents/pull/251053). Both matching files are further reductions. No complete proof found in this limited check.
+
+The two main runs used about 19 h 19 min of wall time through the last worker output. Use the 17:54 checkpoint for coverage (415.4M contiguous two-pass, 470.2M direct). To reach 537M takes 668 more direct blocks and 356 + 753 replay blocks, crediting the separate 451M to 461.7M replay. Recent transcript samples in .local/a211384-dec16 (stream-141524, auditstream-3730-144239, auditstream-4510-152108) averaged 5.55 s per direct block and 7.4 to 8.1 s per replay block. Allow roughly 2 to 4 more wall hours with the prior parallelism, cache, memory headroom and no further interruption. This only extends finite evidence.
+
+For the full conjecture, 100+ additional agent-hours is a speculative planning allowance, with no reliable completion time. Even density zero permits infinitely many exceptions. Recommend reassessing after 12 to 24 hours focused on a uniform exclusion, for example whether a gap estimate can rule out jumps at all sufficiently large powers of two without a bounded common-factor witness. No timed session, restart, model delegation, new proof, Lean run or submission. No new mathematical or environment failure. The first web output extraction returned no text, corrected by reading the result directly.
+
+## 2026-12-16 18:40:07 UTC - Thirteen further hours on A211384 (1 min elapsed, 778 min left)
+
+New session started 2026-12-16T18:39:02Z. Duration 13 hours (46800 s), deadline 2026-12-17T07:39:02Z. Codex, local work only with read-only public checks. Awake active PID 6100. Native List, setup Check, Local, ollama list (gpt-oss:20b available), lab Run oeis-a211384 and stream_records.py --pilot passed. Direct 470.2M, contiguous two-pass 415.4M, separate replay through 461.7M starting after 451M. Leave the torn audit ledger untouched. No prior workers or pause markers. 16 logical processors, system sampled at 3%, RAM/commit free 54/61 GiB. RTX 5080 available but no nvcc, CuPy or other Python CUDA stack for sequential GMP recurrence. Use four logical CPUs by inherited affinity (union 15, 25%), single nested threads, read-only mappings and worker memory checks, monitor usage. No shared job quota configured.
+
+Next from project root with project Python under the controls in reproduce.md run stream.py stream 5370 2026-12-16T22:45:00Z --prefetch and auditstream.py auditstream 4154 4510 2026-12-16T22:45:00Z 1 then 4617 5370. First aim for the divisor of 83*59^4-1 and 2^29. Reassess an extension toward 616318177 for the 2^37 case. Also target the uniform obstruction, starting with what controls gaps between consecutive multiples. Negation after confirming 10,25 is a composite n outside those two with every proper divisor term dividing A(n-1)+1.
+
+### 2026-12-16 18:43:32 UTC - Checkpoint recovery and next decisive range (4 min elapsed, 775 min left)
+
+Direct loading of the temporary PowerShell wrapper failed under the default policy before any work. Restarted via powershell.exe -NoProfile -ExecutionPolicy Bypass -Command with .local/a211384-dec16/dec17.ps1, no global settings changed. Direct and independent workers on masks 3 and 4 validated operands. Through 472.8M direct and 417.3M replay by 18:43, commit remaining 57 GiB and RAM 24.9. CPU sample over 85s below 17% combined.
+
+Read-only source refresh 18:41 UTC. [OEIS](https://oeis.org/A211384/internal) revision 29 via search still gives Lowell's conjecture. Direct web open of OEIS and Wiki endpoints failed, but the [root](https://lefttosolve.com/api/problems/oeis-a211384) and [frontier](https://wiki.lefttosolve.com/api/frontier/oeis-a211384) GETs via PowerShell had no solution, seven steps unsolved and the five prior leaves. Root and five leaf failure feeds empty. Same open GitHub PRs 251053 and 158955, last statement commit fe287b8c0acfb46a4d5ae8af5e28d5ca994b1fe3. No change to known status. Considered counting same-color semiprimes via a sieve at the least prime. The extra factor exp(-sum 1/q) over smaller same-color primes need not help sparsely represented colors. No improvement proved.
+Next aim for 715M to test 29^6, 616318177, 23*73^4 and especially 59^5=714924299. If gcd(A(59^5),3756)>1, all remaining powers of 59 are excluded by power_family. If 3 divides A(59^5), all odd multiples are excluded. To get there without writing a large new table, design a double calculation sharing only authenticated lower operands in memory. If speed permits extend toward 83*59^4 and 2^30. Pilot by reconstructing already checked blocks. The current two processes continue separately.
+
+### 2026-12-16 18:50:08 UTC - Paired calculation pilot and a candidate inequality for the open cases (11 min elapsed, 768 min left)
+
+Built wide1074.dll with -DDIRECT_LIMBS and auditstream1074.dll with standard byte conversion via local Lean 4.36.0 clang -O3 -ffreestanding. Both use the local GMP archive. The pilot python twin.py pilot 4155 4161 2026-12-16T18:56:00Z passed against the direct ledger and the independent segmented calculation, including two squares (94.82 wall, 92.48 CPU seconds, mask 8). The four processes for these tests used masks 3,4,8 with aggregate CPU sampled at 393/1600. Ram and commit remained above 23/54 GiB. Prior direct at 481.6M, replay 423.1M, new upper replay auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1 now on mask 8. The next uncovered segment is 5120 5370, use mask 4 once 4510 is complete. Recheck with stream_records.py --pilot and eventually --write, --match. New twin_records.py imports succeeded. No prospective coverage claimed.
+
+New proof candidate extending deficit.md. Write D(X) for the number of coprime adjacent pairs up to X divided by X. For each k>=1, aim for D(X) times the sum of 1/n over n<=X with Omega(n)>k and omega(A(n))<=k bounded by C_k (1+log log X)^(k-1), where Omega counts with multiplicity. At k=1 this concerns every composite prime-power term, hence every possible H3 violation. Assign one prime factor to each prime-index term. For colors with mass sum(1/p)>=2, union over the 2 choices of side avoided, then use the elementary sieve on the union of their primes. Light-color same-side collisions are bounded by a second moment on crossed pairs as in deficit.md. The heavy and light estimates can be applied separately according to whether a heavy color appears among the at most k used ones. Review before accepting. Also seek a constant-sharp asymptotic version by CRT.
+
+2026-12-16 18:50:29 UTC. 11 min elapsed, 768 min left. auditstream.py auditstream 4154 4510 2026-12-16T22:45:00Z 1. Mask 4, peak sampled CPU 6.34 percent, available RAM and commit GiB / readiness 23.67/55.13/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-replay-184051.txt
+
+    2026-12-16T18:50:29+00:00 auditstream 423700000 18269 4991 0 replay 11.49 wall 11.69 cpu 11.67 wall 578.39 cpu 576.75
+
+2026-12-16 18:50:57 UTC. 11 min elapsed, 768 min left. stream.py stream 5370 2026-12-16T22:45:00Z --prefetch. Mask 3, peak sampled CPU 10.02 percent, available RAM and commit GiB / readiness 23.9/54.8/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-direct-184038.txt
+
+    2026-12-16T18:50:57+00:00 stream 483200000 19353 483121097 277 [] [] 118 109 wall 4.89 cpu 8.98 wall 619.25 cpu 953.72
+
+2026-12-16 18:56:41 UTC. 17 min elapsed, 762 min left. auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1. Mask 8, peak sampled CPU 6.27 percent, available RAM and commit GiB / readiness 23.14/54.76/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-upper-184652.txt
+
+    2026-12-16T18:56:41+00:00 auditstream 468400000 19011 5064 0 replay 8.31 wall 8.50 cpu 8.47 wall 589.02 cpu 587.36
+
+2026-12-16 19:00:06 UTC. 21 min elapsed, 758 min left. auditstream.py auditstream 4154 4510 2026-12-16T22:45:00Z 1. Mask 4, peak sampled CPU 6.34 percent, available RAM and commit GiB / readiness 13.2/41.24/True/False. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-replay-184051.txt
+
+    2026-12-16T19:00:06+00:00 auditstream 430900000 18337 5066 0 replay 11.54 wall 11.76 cpu 11.73 wall 1154.88 cpu 1151.11
+
+2026-12-16 19:01:10 UTC. 22 min elapsed, 757 min left. stream.py stream 5370 2026-12-16T22:45:00Z --prefetch. Mask 3, peak sampled CPU 10.02 percent, available RAM and commit GiB / readiness 21/49.04/True/False. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-direct-184038.txt
+
+    2026-12-16T19:01:10+00:00 stream 494600000 19782 494528563 280 [] [] 218 204 wall 10.80 cpu 8.61 wall 1231.95 cpu 1813.94
+
+### 2026-12-16 19:01:58 UTC - Two formal implications and their scope (22 min elapsed, 757 min left)
+
+The native demo verification exited 0 with the ordinary three axioms. Scratch inputs under .local/a211384-dec16. transfer01 failed on the case n=1 of a local indicator and exploratory names. transfer02 rewrote the wrong sum in the CRT argument. transfer03 passed after specifying the function. transfer04 needed implicit sum_union_inter and Prime.primeFactors. transfer05 and 06 passed. Integrated into Proof.lean. The command .\lab.cmd Verify oeis-a211384 exited 0 after 127.53 seconds on mask 3, Lean 4.36.0. verify09.txt has 94 matching #print declarations and axiom reports, the prior 92 identical to verify08 and no new warnings, axioms or placeholders. Inspected both exact new statements over the real sequence. Lowell.harmonic_transfer and Lowell.jumps_zero_of_divergent_mixed use only propext, Classical.choice and Quot.sound. Updated lean-audit.md. Local formal verification covers (2) in harmonic.md and the density limit from unbounded finite reciprocal sums over mixed indices with prime-power values. It does not establish the premise. The argument with varying orderings and the finite X refinement still need adversarial review. Defer local model until the recurrence workload permits a serialized request. RAM low sample during compile 13.2 GiB, commit headroom 41.24, no guard trip.
+
+Next validate the counts with small CRT controls, then use stream_records.py --pilot when the gap closes. Current replay 431.9M, separate replay 471.7M, primary 494.7M at 19:01 UTC. After gap replay worker exits start auditstream.py auditstream 5120 5370 2026-12-16T22:45:00Z 1 on mask 4. Check prior jobs before resumption.
+
+2026-12-16 19:07:19 UTC. 28 min elapsed, 751 min left. auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1. Mask 8, peak sampled CPU 6.27 percent, available RAM and commit GiB / readiness 22.88/54.36/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-upper-184652.txt
+
+    2026-12-16T19:07:19+00:00 auditstream 475900000 19011 5056 0 replay 11.84 wall 12.05 cpu 12.00 wall 1226.51 cpu 1222.38
+
+### 2026-12-16 19:07:26 UTC - Short interval estimate and independent controls (28 min elapsed, 751 min left)
+
+check_harmonic.py passed with all 203 partitions of the first six primes, each counted through a complete period 30030. Also rechecked jumps to 10000, 720 actual term-factor orderings (mass 1/40), 24 artificial orderings (941/1280) and, after adding the sign test, all 64 subsets for the exact combined weight. stream_records.py --pilot interrupted by Select-Object -First returned -1. Capturing the entire output before selecting returned 0 through 435.5M, 1859 settled prime bases. At 19:07 the primary was at 501.8M, gap replay 436.2M and upper replay 475.8M. No resource issues detected.
+
+The finite-X plan now uses a single upper sieve for the initial sign pattern, stopped when the product crosses X^(1/8). See [interval-sieve.md](interval-sieve.md). It also treats weights increasing by a bounded factor per coordinate in initial intervals. The CRT model mean of the factor-loss weight for both sides together is exactly one because b>0 fair signs in each class agree with probability 2^(1-b). Proposed bounds include O(2^(-h)) for combined loss h, a uniform factorial bound for few factors in any interval, and the finite-X reciprocal bound. Related literature [Henriot, Theorem 1](https://arxiv.org/pdf/1102.1643) on Nair and Tenenbaum's results, checked 19:04 UTC, has a fixed-prime-divisor restriction for direct use with n(n-1). No appeal to it in the proof. Still pending adversarial review. Next inspect A(502870481) on completion of block 5029, then await independent coverage.
+
+2026-12-16 19:09:46 UTC. 30 min elapsed, 749 min left. auditstream.py auditstream 4154 4510 2026-12-16T22:45:00Z 1. Mask 4, peak sampled CPU 6.34 percent, available RAM and commit GiB / readiness 24.11/54.99/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-replay-184051.txt
+
+    2026-12-16T19:09:46+00:00 auditstream 438100000 18422 5028 1 replay 12.01 wall 12.21 cpu 12.14 wall 1735.06 cpu 1729.22
+
+### 2026-12-16 19:10:24 UTC - First divisor test at 83 times 59^4, three congruences instead of two (31 min elapsed, 748 min left)
+
+Provisional direct A(Q), Q=502870481, 19800 bits. Using the hash-checked A(59^4), A(83*59^3) values gives C=L(n) of 6558 bits at n=83*59^4=1005740963. D=L(n-1)=3A(Q) has 19801 bits. gcd(C,D)=1, already the first possible CRT jump has 26359 bits. A common factor is impossible even with all proper divisors if these values stand. The replay must still reach Q. Checked bit-length upper bounds near n with SymPy factorint for offsets 1..100049, exploratory only.
+
+New test using F=L(n-3), n-3=2^5*5*7*897983. Let u,v,w be terms at n,n-1,n-3 and seek v<=U and v-w<=H via interval_moduli. Find positive integers a,h,s with aDF-hCD congruent to s modulo CF. Then aDF(u-v)+hCD(v-w)+sv is a positive multiple of CDF. If aDF G+hCD H+sU < CDF, the gap exceeds G. Plan to generate h by continued fractions for CD/F and reduce a modulo C via a second approximation. Test with H=2^19805 then refine the global exponent U. If successful this certificate needs only terms through 502.9M. Current masks 3,4,8 cover 505.6M direct, 438.4M replay and separate replay to 477.9M.
+
+2026-12-16 19:11:16 UTC. 32 min elapsed, 747 min left. stream.py stream 5370 2026-12-16T22:45:00Z --prefetch. Mask 3, peak sampled CPU 10.02 percent, available RAM and commit GiB / readiness 22.35/53.22/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-direct-184038.txt
+
+    2026-12-16T19:11:16+00:00 stream 506900000 19800 506822509 282 [] [] 332 307 wall 4.83 cpu 4.81 wall 1838.26 cpu 2736.16
+
+### 2026-12-16 19:17:55 UTC - A 1582-bit lower-bound candidate at 1005740963 (38 min elapsed, 741 min left)
+
+triple.py --pilot with a UTC cutoff used a digest reconstruction of A(201148192) and A(143677280), the earlier short terms, and A(Q)-1 for the remaining large cofactor at n-3. F is 25110 bits. Local modulus bound at n-2 has exponent 19803. At U=2^32000 and above the first approximation failed. Exponents 31500,31000,30500,30000 produced lower bounds of 80,329,581,830 bits. The cached pilot at U=2^28500 and H=2^19805 gave a 1582-bit bound. This needs every modulus on (502900000,1005740962] bounded by 2^28470. First test with triple_sieve.py on the last 35 blocks using 30970 refined 42707 indices and passed. New DLL check_gap1006.dll built from extended check_gap.c. Full provisional segmented test triple_sieve.py 2026-12-16T20:20:00Z 28470 --provisional now through 860100000 (1064786 refinements). Independent method triple_support.py ready. No numerical proof yet.
+
+Local scratch Lean trilemma1 failed on unnecessary dsimp and the direction of the divisibility equivalence, trilemma2 still used the equivalence backwards. trilemma3 passed both base and derived implications with the three usual axioms. Added to Proof.lean pending integrated verification. Next launch replay 5120..5370 on mask 4 when 4154..4510 releases (443.8M now), and triple_support.py 2026-12-16T21:15:00Z 28470 --provisional on mask 3 after the C pass. With archived stream, repeat both global checks without --provisional and export via triple.py <UTC> --write, audit via check_triple.py <UTC>. See resume.md and the monitor entries. Resources within limits.
+
+2026-12-16 19:17:55 UTC. 38 min elapsed, 741 min left. auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1. Mask 8, peak sampled CPU 6.27 percent, available RAM and commit GiB / readiness 23.89/54.7/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-upper-184652.txt
+
+    2026-12-16T19:17:55+00:00 auditstream 483300000 19353 4992 0 replay 9.43 wall 9.68 cpu 9.66 wall 1863.41 cpu 1857.39
+
+2026-12-16 19:19:30 UTC. 40 min elapsed, 739 min left. auditstream.py auditstream 4154 4510 2026-12-16T22:45:00Z 1. Mask 4, peak sampled CPU 6.34 percent, available RAM and commit GiB / readiness 23.31/54.19/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-replay-184051.txt
+
+    2026-12-16T19:19:30+00:00 auditstream 445300000 18482 4958 1 replay 12.06 wall 12.28 cpu 12.27 wall 2319.48 cpu 2311.77
+
+2026-12-16 19:21:33 UTC. 42 min elapsed, 737 min left. stream.py stream 5370 2026-12-16T22:45:00Z --prefetch. Mask 3, peak sampled CPU 10.02 percent, available RAM and commit GiB / readiness 23.59/54.22/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-direct-184038.txt
+
+    2026-12-16T19:21:33+00:00 stream 516100000 20012 516062089 153 [] [] 423 384 wall 5.27 cpu 5.25 wall 2454.86 cpu 3489.11
+
+2026-12-16 19:23:32 UTC. 44 min elapsed, 735 min left. triple_sieve.py 2026-12-16T20:20:00Z 28470 --provisional. Mask 3, peak sampled CPU 6.39 percent, available RAM and commit GiB / readiness 24.09/54.68/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-allmod-191316.txt
+
+    2026-12-16T19:23:32+00:00 990100000 4652786 27460 wall 615.51 cpu 459.56
+
+### 2026-12-16 19:28:01 UTC - Interrupted interval closed, first global bound complete (48 min elapsed, 731 min left)
+
+The full provisional segmented calculation finished at 19:24:36, 679.57 s wall, 508.62 CPU, 5029 blocks covering 502840962 moduli. Rechecked 5431786 cases exactly for cofactor intersections, peak 27536, none reaching 28470. Digest 769d0a6d6ebf9ce71f9e40ba336ece0f622e5898d0003f9018fdec8cc381dbab. The second calculation (triple_support.py 2026-12-16T21:15:00Z 28470 --provisional) is running on mask 3, through 766.9M. Compared both ledgers through block 7643, matched 252991 refined indices via per-block counts and hashes. [Derivation](three-moduli.md). The full bound still depends on the provisional bit lengths and the independent checks.
+
+At 19:27:15 the 4154..4510 replay exited 0 (2783.96 s wall, 2774.53 CPU). The new ledger closes the torn-file gap. stream_records.py --pilot matched all contiguous data through 489800000 with 1952 settled prime bases. The last replay auditstream.py auditstream 5120 5370 2026-12-16T22:45:00Z 1 has started on mask 4 and confirmed its input prefix after 18.95s. Remaining active jobs are direct, upper replay, final replay and triple_support. All share the same four logical processors. Next after the direct job finishes, run lab Verify oeis-a211384 on those cores, audit the new statements and check the 2^29 residue. Archive when the replay reaches 537M.
+
+2026-12-16 19:28:20 UTC. 49 min elapsed, 730 min left. auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1. Mask 8, peak sampled CPU 6.27 percent, available RAM and commit GiB / readiness 24.02/54.71/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-upper-184652.txt
+
+    2026-12-16T19:28:20+00:00 auditstream 490500000 19615 4982 1 replay 9.6 wall 9.81 cpu 9.80 wall 2487.53 cpu 2479.69
+
+2026-12-16 19:31:50 UTC. 52 min elapsed, 727 min left. stream.py stream 5370 2026-12-16T22:45:00Z --prefetch. Mask 3, peak sampled CPU 10.02 percent, available RAM and commit GiB / readiness 23.11/53.8/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-direct-184038.txt
+
+    2026-12-16T19:31:50+00:00 stream 525000000 20141 524968573 285 [] [] 506 457 wall 9.02 cpu 13.05 wall 3072.06 cpu 4241.16
+
+2026-12-16 19:34:35 UTC. 55 min elapsed, 724 min left. triple_support.py 2026-12-16T21:15:00Z 28470 --provisional. Mask 3, peak sampled CPU 6.28 percent, available RAM and commit GiB / readiness 23.18/53.89/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-support-192451.txt
+
+    2026-12-16T19:34:35+00:00 914900000 125660 2158657 28469 wall 583.39 cpu 448.20
+
+2026-12-16 19:37:13 UTC. 58 min elapsed, 721 min left. auditstream.py auditstream 5120 5370 2026-12-16T22:45:00Z 1. Mask 4, peak sampled CPU 6.38 percent, available RAM and commit GiB / readiness 23.5/54.22/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-final537-192725.txt
+
+    2026-12-16T19:37:13+00:00 auditstream 518200000 20077 4970 0 replay 8.56 wall 8.84 cpu 8.84 wall 587.59 cpu 586.55
+
+2026-12-16 19:38:44 UTC. 59 min elapsed, 720 min left. auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1. Mask 8, peak sampled CPU 6.27 percent, available RAM and commit GiB / readiness 22.63/53.34/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-upper-184652.txt
+
+    2026-12-16T19:38:44+00:00 auditstream 497500000 19800 4983 1 replay 12.32 wall 12.55 cpu 12.52 wall 3111.69 cpu 3101.92
+
+2026-12-16 19:42:09 UTC. 63 min elapsed, 716 min left. stream.py stream 5370 2026-12-16T22:45:00Z --prefetch. Mask 3, peak sampled CPU 10.02 percent, available RAM and commit GiB / readiness 23.28/54/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-direct-184038.txt
+
+    2026-12-16T19:42:09+00:00 stream 533800000 20185 533748923 282 [] [] 593 531 wall 8.57 cpu 9.22 wall 3690.93 cpu 4997.36
+
+2026-12-16 19:44:26 UTC. 65 min elapsed, 714 min left. triple_support.py 2026-12-16T21:15:00Z 28470 --provisional. Mask 3, peak sampled CPU 6.28 percent, available RAM and commit GiB / readiness 23.3/54.04/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-support-192451.txt
+
+    Done 5029 blocks, refined 5431786 peak 28469 blocks exceeding target 0
+
+2026-12-16 19:46:52 UTC. 67 min elapsed, 712 min left. auditstream.py auditstream 5120 5370 2026-12-16T22:45:00Z 1. Mask 4, peak sampled CPU 6.38 percent, available RAM and commit GiB / readiness 24.05/51.69/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-final537-192725.txt
+
+    2026-12-16T19:46:52+00:00 auditstream 524500000 20141 5117 1 replay 13.15 wall 13.38 cpu 13.34 wall 1166.84 cpu 1163.89
+
+### 2026-12-16 19:48:35 UTC - Independent interval agreement and three-modulus theorem (69 min elapsed, 710 min left)
+
+The second global calculation finished with 5029 blocks, peak 28469 after early stops, 5431786 refinements, zero failures at target 28470 and the same 769d0a6d... digest. Explicitly matched i, bits, goal, count and sha256 through block 10057. The direct pass reached 537000000 after 3904 wall seconds and 5253.56 CPU. stream_records.py --pilot matched both passes through 502900000 including Q, smallest increment in this extension at 274664329. The primary gives A(2^29) mod A(223) = 420837, coprime to 2510821. Replay for that index pending.
+
+Native .\lab.cmd Verify oeis-a211384 exited 0 in 118.89s with Lean 4.36.0, affinity 3. Compared verify10.txt to verify09.txt, same 94 earlier theorem types and axiom reports, 96 total, no errors, warnings or placeholders. Inspected exact types and axiom reports of Lowell.three_moduli_gap and Lowell.certified_triple (only propext, Classical.choice and Quot.sound) and updated [lean-audit.md](lean-audit.md). Lean-verified implications. Numerical data outside Lean. Current replays at 503.9M and 525.4M, masks 8 and 4. Next check the smooth pilots, then archive via stream_records.py --write, --match and no arguments when both replays finish. Verify triple.py against those data. Added three predecessor readouts at the new smooth example to twin.py and twin_records.py before running the extended paired calculation.
+
+2026-12-16 19:49:10 UTC. 70 min elapsed, 709 min left. auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1. Mask 8, peak sampled CPU 6.27 percent, available RAM and commit GiB / readiness 24.49/55.65/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-upper-184652.txt
+
+    2026-12-16T19:49:10+00:00 auditstream 504500000 19800 4951 0 replay 9.8 wall 10.04 cpu 10.03 wall 3737.50 cpu 3726.05
+
+### 2026-12-16 19:53:35 UTC - Smooth pilot and an exponent obstruction at 5q (74 min elapsed, 705 min left)
+
+smooth_stream.py 2026-12-16T20:10:00Z --pilot exited 0. Both methods cover the three extra terms. A(11*73^4) mod 72 = 8, coprime with A(2). A(17*73^4) mod 72 = 65, coprime with A(16). Gcd at Q with both divisors, also with the combined test using 3A(Q), is 1. The six tails besides 83*59^4 thus still have initial obstructions at 537M. The scratch transcript filter for *twin*.txt found no separate file since the earlier pilot printed to the shell. No mathematical failure.
+
+New exponent argument. At a jump q with A(q)=r^j and a cofactor m with A(m)=r^i, A(m(q-1)) is divisible by r^i(r^j-1). This forces A(mq)>=r^(i+j), with equality forcing the exact earlier multiple. Tested A(kq) over prime q in the first 150000 terms. For k=2 equality A(2q)=3A(q) only at 3,5,7. For k=3,5,7,11,13,17,19,23 with k<q no A(kq)<=A(k)A(q) there. A general lower bound beyond the product remains uncertain. For k=5, q prime >=5 and s=A(q), the value 7s is impossible. Under equality A(5q-5)>=7(s-1) using coprimality of 7 with s-1 when 7 divides s. At even indices 5q-5,5q-3,5q-1 the half-index is at least 2q, so its term is at least 3s. Each even term under 7s must equal twice the half-index term and hence is divisible by 6. Three such terms cannot fit. Need the 7-divisibility hypothesis in this argument. Next formalize that precise claim and general product bound. For k=7 a ratio of three is possible and this reasoning alone stalls. No conclusion on higher exponents. Continue replay then check and archive as above.
+
+2026-12-16 19:56:30 UTC. 77 min elapsed, 702 min left. auditstream.py auditstream 5120 5370 2026-12-16T22:45:00Z 1. Mask 4, peak sampled CPU 6.38 percent, available RAM and commit GiB / readiness 22.27/50.2/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-final537-192725.txt
+
+    2026-12-16T19:56:30+00:00 auditstream 530800000 20185 4954 1 replay 8.61 wall 8.84 cpu 8.83 wall 1744.57 cpu 1740.05
+
+### 2026-12-16 19:58:46 UTC - Five exponent and a larger family of scales (79 min elapsed, 700 min left)
+
+Scratch five01 used a pair pattern on a remainder equation, giving a Lean error, corrected by removing that step. five02 and five03 passed. Native .\lab.cmd Verify oeis-a211384 exited 0 after 83.80 seconds with Lean 4.36.0 on mask 3. In verify11.txt the 96 earlier types and axiom prints match verify10.txt, no warnings or placeholders. Inspected Lowell.product_at_jump, power_product, five_growth, five_exponent, five_cofactor. These five are Lean-verified, only propext, Classical.choice and Quot.sound. See [101 declarations](lean-audit.md). The argument actually needs just the last two interior even terms, after pinning the lower endpoint. In particular if A(q)=7^j and A(5q)=7^t for prime q>=5 then t>=j+2 without a jump premise. This excludes one exponent, not the full 5q branch.
+
+Proposed next bound A(5n)>=18A(n) for every sufficiently large n. Reuse small_mesh and scaled_ratio from [acceleration.md](acceleration.md). Compare a factor of 4 directly, forcing a multiple of 6, and by two doublings, forcing a multiple of 9. For numerical n>=200000000 apply [Dusart, Proposition 6.8](https://arxiv.org/pdf/1002.0442#page=8), checked 19:57 UTC, to u>=n, prime between u and u+u/8220. (Only x>3.8 million needed from the proof.) This will also handle exponent increase 1 at 7q. Current replays 510.8M and 532.1M. Next archive and check on completion. No interruption or model work in this interval.
+
+2026-12-16 19:59:39 UTC. 80 min elapsed, 699 min left. auditstream.py auditstream 4617 5120 2026-12-16T22:45:00Z 1. Mask 8, peak sampled CPU 6.27 percent, available RAM and commit GiB / readiness 25.21/53.66/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-upper-184652.txt
+
+    2026-12-16T19:59:39+00:00 auditstream 511500000 19883 4970 0 replay 9.34 wall 9.56 cpu 9.56 wall 4366.99 cpu 4353.42
+
+### 2026-12-16 20:03:22 UTC - Eighteen-fold growth from the two routes to a quadruple index (84 min elapsed, 695 min left)
+
+Scale01 scratch mistakenly rewrote the outer coefficient 18 via succ_mul. Scale02 had an insufficiently specific product rewrite in the eventual version. Scale03 passed. Native .\lab.cmd Verify oeis-a211384 exited 0 after 83.40 seconds, mask 3, Lean 4.36.0. verify12.txt matched the earlier 101 types and axiom prints, 104 total, no warnings or placeholders. Confirmed the exact types of Lowell.four_scale, growth_eighteen and finite_eighteen with only propext, Classical.choice and Quot.sound. See [product.md](product.md), [audit](lean-audit.md). The unconditional eventual inequality A(5n)>=18A(n) is Lean-verified. The explicit n>=200000000 form needs a prime gap hypothesis, discharged informally via Dusart. The 7q exponent application also uses the earlier finite prime screen. This does not settle either tail of higher exponents.
+
+The replay up to block 5120 finished after 4411.67 s wall and 4397.39 CPU. stream_records.py --pilot confirmed the combined prefix through 533.4M. Final replay at 535.7M at 20:03. Next archive per the preceding entry, run the three-modulus checks and fresh, serialized high-effort gpt-oss:20b criticisms after other heavy jobs finish. ollama list confirms the model. The local runner is separate from the launcher's affinity mask, so monitor consumption with no other research workers.
+
+### 2026-12-16 20:05:51 UTC - Two exact passes through 537 million (86 min elapsed, 693 min left)
+
+The final replay exited 0 at 20:04:23 after 2215.50 s wall and 2209.36 CPU. Project Python stream_records.py --write, --match and no arguments all exited 0. [stream.csv](stream.csv) has 2685 new paired blocks and [stream-gcd.csv](stream-gcd.csv) has 720 prime powers. In 268500001..537000000 checked 13564937 primes, 686 prime squares, 222 modulus resets, 593741600766 bytes of recurrence data hashed per pass. No new composite unit jump or perfect power at a screened position. The extension's least composite increment 405638556981473402808101658161322106 first occurred at 274664329. A(537000000) has 20185 bits. The settled bases now total 2027, with first gcd witnesses at exponents 2,3,4 for 1996,25,6 respective bases. This is finite evidence combined with the earlier all-exponent implication, not a Lean evaluation to this bound.
+
+The full triple_sieve.py 2026-12-16T21:00:00Z 28470 --check and triple_support.py 2026-12-16T21:00:00Z 28470 agreed including archived bit lengths and digest. First triple.py export stopped on a missing sha256 import after calculating coefficients. Fixed the import and repeated export successfully. check_triple.py and smooth_stream.py are now running sequentially with the same cutoff, followed by serialized local critiques. After that use python twin.py extend 5370 10740 2026-12-17T07:23:00Z with mask 15, cutoff and checkpoint controls.
+
+### 2026-12-16 20:09:33 UTC - Certificate checked and paired extension ready (90 min elapsed, 689 min left)
+
+The archival run finished cleanly. check_triple.py 2026-12-16T21:00:00Z independently reconstructed the moduli, rechecked both signatures, and obtained exponent 19803. The separate no-argument run checked [triple.json](triple.json). Numerical certificate for gap greater than 2^1581 at 1005740963 using only terms through 502900000. smooth_stream.py with that cutoff confirmed all three earlier results. No new common factor at 11*73^4, 17*73^4 or Q against their respective tests.
+
+Reviewer limitation. Fresh local .\lab.cmd Ask -Effort high -Prompt requests with gpt-oss:20b on the triple argument, weighted reciprocal bound, interval comparison and the 5q counting step each returned No completed response, no reason or usable text. No inference from this. The queries were serialized with no other research jobs, memory above 54/60 GiB between requests, RTX 5080 utilization up to 94 percent. The external Ollama processes were outside the mask, sampled process-name CPU deltas up to 0.26 percent of the machine over 3s windows do not establish a hard quota. Model unloaded. No more calls on those claims. Use an independent adversarial self-review in addition to the formal proofs and arithmetic checks.
+
+Next experiment tests additional prime-power witnesses, especially 59^5, plus the 2^37 obstruction and consecutive terms around the three-modulus example. No other math workers. From the root use powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& '.local/a211384-dec16/dec17.ps1' 15 twin.py twin @('extend','5370','10740','2026-12-17T07:23:00Z')". This calls project Python on twin.py with the four-logical-processor mask 15 (25 percent) shared by all subsequent commands. Results resume from complete matched lines. Use twin_records.py --pilot, then --write N, --match N for an archived endpoint N in 100000-term blocks. If interrupted, check for a partial last record before resuming and leave original data untouched. See [resume.md](resume.md).
+
+### 2026-12-16 20:11:45 UTC - Independent review and first paired blocks (92 min elapsed, 687 min left)
+
+The twin command in the previous entry started at 20:09:38. Prefix ready in 21.08s. The first nine paired blocks passed twin_records.py --pilot, 537900000 terms in total and one additional settled prime base. Both Python processes inherit mask 15. No other research workers. Edited [reproduce.md](reproduce.md) with library builds and checkpoint methods.
+
+Adversarial self-review after failed local reviewer. For the triple calculation the global sum includes n-1-b increments, the earlier term costs one more upper bound, and the short interval has exactly two increments. Every product on the signed right is divisible by CDF without pairwise coprimality. At the left the positive k term handles possible zeros in other coefficients. The complete C enumeration is sufficient even if the alternate support pruning is loose. Checked the 5q boundary q=5, strictness of both endpoints, the necessity of the gcd hypothesis, and that the extra prime assumption for finite_eighteen is right-inclusive and follows for log m>19. In the harmonic argument the period can be fixed for every ordering before averaging, and the left side is multiplied by the reciprocal weight before passing to expectations, so averaging a reciprocal is not needed. For [interval-sieve.md](interval-sieve.md) the impossible blank at 2 is handled separately, the odd local factors have positive blank mass, errors in the centered square are bounded by the number of pairs times a full period, and conditioning removes each inserted factor without altering F. The grouped stops are disjoint prefix events, the later-blanks subevent supplies a lower bound for model mass, and z reaches every crossing in its group. For (3) the mass of prime-power repeats is <=1, large colors cost at most a fixed polynomial in their number times 2^(-number), and for small colors only one distinguished repeat needs to be paid. No gap found in that review. Keep the asymptotic claims and extensions informal. Next milestone 29^6 at 594823321 for the persistent 67*29^k family. Evaluate new residues via twin_records.py --pilot then check the cofactor in 2^37-1 as it becomes available.
+
+2026-12-16 20:20:13 UTC. 101 min elapsed, 678 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 14.72 percent, available RAM and commit GiB / readiness 24.84/56.23/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-200938.txt
+
+    2026-12-16T20:20:13+00:00 extend 548900000 20364 284 [] [] wall 635.19 cpu 1433.83
+
+2026-12-16 20:30:30 UTC. 111 min elapsed, 668 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.02 percent, available RAM and commit GiB / readiness 24.79/56.16/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-200938.txt
+
+    2026-12-16T20:30:30+00:00 extend 560700000 20837 150 [[23677, 2, 8]] [] wall 1251.49 cpu 2861.03
+
+2026-12-16 20:40:41 UTC. 121 min elapsed, 658 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.02 percent, available RAM and commit GiB / readiness 24.71/56.11/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-200938.txt
+
+    2026-12-16T20:40:41+00:00 extend 572300000 20922 284 [] [] wall 1862.38 cpu 4283.81
+
+2026-12-16 20:50:40 UTC. 131 min elapsed, 648 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.02 percent, available RAM and commit GiB / readiness 24.91/56.3/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-200938.txt
+
+    2026-12-16T20:50:40+00:00 extend 583500000 21278 286 [] [] wall 2461.49 cpu 5673.73
+
+2026-12-16 21:00:39 UTC. 141 min elapsed, 638 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.02 percent, available RAM and commit GiB / readiness 24.95/56.35/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-200938.txt
+
+    2026-12-16T21:00:39+00:00 extend 594500000 21395 292 [] [] wall 3061.18 cpu 7064.91
+
+### 2026-12-16 21:04:25 UTC - One infinite odd smooth family eliminated (145 min elapsed, 634 min left)
+
+twin_records.py --pilot passed to 595900000, 2120 settled prime bases. The new pair at 29^6=594823321 is decisive. Block ending 594900000 has digest 7ff6bd4dc8bba7b9eec5438ee2344fde86a289fdc0ab440e0a9e0216a6a37b9d. The 21395-bit term has little-endian integer digest 76e9a2e2c51f925a534144c5dedc6130aaa3bcf1b2f89dca059bd2a14bfe80fc, residue 48 modulo A(28)=312, gcd 24. It is zero modulo 72 and 3756. Thus 3 divides the term, so no odd multiple of 29^6 can jump by crossed_divisors. In particular the entire 67*29^k row for k>=11 in smooth97.md is gone. Preliminary rational upper coefficient from check_mixed_orders.bound excluding this row is 0.314029. For the 83*59^k row the records at k=5,6,7 use d=17046457 with e=3,215678,3, so after the three-modulus bound the first exponent needing attention is 8. Factorization pilot at 8 gives 2*3359*1814070604519 for the predecessor, pending proof if used. Exploring higher prime cutoffs with the 50M and 200M masks still leaves the pair (59,101) with unrestricted exponents. Revisit after 59^5. No extension in the smoothness limit asserted. Next prepare a checker for the later special terms, particularly gcd at 2^37 once the replay passes 616318177. Logs continue in new-twin-200938.txt.
+
+2026-12-16 21:10:52 UTC. 151 min elapsed, 628 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.02 percent, available RAM and commit GiB / readiness 25.2/56.6/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-200938.txt
+
+    2026-12-16T21:10:52+00:00 extend 605500000 21521 289 [] [] wall 3673.84 cpu 8489.11
+
+### 2026-12-16 21:12:40 UTC - Higher powers of primes up to 997 and sparse reuse (153 min elapsed, 626 min left)
+
+special_records.py --pilot combined six remaining 97-smooth families and rational coefficient 0.314029 at 599400000. Exploratory 200M mask DFS found just one possible two-variable tail with primes through 151 after the obvious fixed predecessor divisor test, 59^a*101^b. A simultaneous period 5040 on both exponents and all predecessor divisors <=200000 with both orders dividing 5040 leaves 3725568 residue pairs, including (1,2). It cannot settle that tail. No assertion about infinite survival. In a different approach [high_powers.py](high_powers.py) and [check_high_powers.py](check_high_powers.py) --pilot provisionally agree on 1873 forbidden products using only 3, a largest threshold 6, and at most nine primes at or above threshold for any odd 997-smooth jump, at most two for 229-smooth. The table check and stronger counts are pending.
+
+A direct way to improve these bounds is to collect residues as terms are in memory. [sparse_three.py](sparse_three.py) selects 11883 positions across 4800 blocks, from products of potential unrestricted primes, before removing any high prime powers. Each must be hash-linked to the checked block before use. A pilot showed about 4000 useful products just among compatible pairs and triples, so avoid individually regenerating them. The existing replay already regenerates almost the full lower range using operands at n/2 and n/3. Pause via the requested pause-twin mechanism after reaching 157^4, then resume the same command with the new collector, same cutoff. Check the first completed lines of both ledgers and monitor for 616318177. Full command remains in resume.md.
+
+### 2026-12-16 21:14:21 UTC - Paired restart at 607600000 (155 min elapsed, 624 min left)
+
+At 21:12:47 the calculation reached 157^4 (gcd 8, so no factor 3) and committed block 6076. Requested the planned cooperative pause. The marker produced TimeoutError inside guard and wrapper exit 1 as expected. No partially written paired block. twin_records.py --pilot verified 706 rows and 2135 settled bases, then removed only the empty pause marker and resumed at 21:13:06 with the original command and deadline on mask 15. New transcript new-twin-211306.txt. Confirmed the restart at 6076 and fresh paired data through 608000000. sparse-three.jsonl now records residues with matching byte-sum and integer reductions for the relevant positions. check_high_powers.py --pilot agreed with high_powers.py after adding the first two sparse exclusions. The count at size 6 fell from 2547 to 2508. For final results use only sparse blocks also regenerated in a fresh run that goes from 5370 to the same end. After exporting twin records, run high_powers.py --write and check_high_powers.py --table and no arguments. Also special_records.py --write, --match, and no arguments. Need to review any surviving families. Next test gcd at 2^37 after 616.4M. git diff --check produced line-ending notices, no whitespace errors.
+
+2026-12-16 21:23:35 UTC. 164 min elapsed, 615 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.17 percent, available RAM and commit GiB / readiness 23.98/55.33/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T21:23:35+00:00 extend 618500000 21634 296 [] [] wall 629.53 cpu 1444.62
+
+### 2026-12-16 21:23:50 UTC - Settled the binary exponent 37 (164 min elapsed, 615 min left)
+
+At 21:22:36 the paired window reached 617400000. twin_records.py --pilot and special_records.py --pilot passed, with 2149 settled prime bases. R=616318177, 2^37-1=223R. Both passes give gcd(A(2^29),A(R))=79. Also checked 79 divides A(2^23) via the first retained table and does not divide any earlier A(2^j), 1<=j<23. Thus the formal power_family with d=R,j=29,t=37 excludes every 2^k for positive k divisible by 37, in particular the main outstanding binary example. This is a finite-input implication. The old cutoff obstruction in smooth.md stands at its original bound. No jump exception in the extended interval.
+
+Next binary exponents missed by orders.csv and families.csv besides Mersenne primes start 41,53,67,73,101,103. SymPy factorization pilot. Checked small predecessor divisors through the first 50M table for these first four, all gcds 1 against A(2^29). Unavailable entries at 164511353,441650591,193707721 and 1008839999, respectively. Reconstructing the first three from the matched block hashes via a separate affinity 3 helper within the joint mask 15. Timeout 21:45 UTC. The last one needs a larger prefix. After this check preserve direct witness and factorization logic, then inspect 23*73^4.
+
+### 2026-12-16 21:25:29 UTC - Exponent 53 excluded by a product of two small primes (166 min elapsed, 613 min left)
+
+The side calculation exited 0, checking selected terms against complete replay block digests using the GMP LCM and remainder method. A(164511353) has 11686 bits and is coprime to A(2^29). A(193707721) has 12566 bits and is also coprime. But 441650591=6361*69431 divides 2^53-1 and its 18482-bit term has gcd 150 with A(2^29), in particular 3 divides the term. Thus d=441650591,j=1,t=53 in power_family works for every positive multiple of 53. The prime factors 6361 and 69431 considered alone both miss the obstruction. Pilot of [binary_witness.py](binary_witness.py) checked the full factorizations by deterministic division and every available divisor gcd at 37,41,53,67 and 73. The first unresolved exponent is now 41. Every tested pair through 620M misses it. Check again if 2^30 becomes available. For 73 the additional predecessor divisor 1008839999 lies above the current prefix. After exporting special.json, run binary_witness.py <UTC cutoff> --write to recheck these values from the linked ledgers and then run without arguments. Next 23*73^4 at 653159543.
+
+2026-12-16 21:33:48 UTC. 174 min elapsed, 605 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.27 percent, available RAM and commit GiB / readiness 24.94/56.34/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T21:33:48+00:00 extend 629400000 21932 152 [[25087, 2, 13]] [] wall 1241.94 cpu 2878.80
+
+2026-12-16 21:44:11 UTC. 185 min elapsed, 594 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.27 percent, available RAM and commit GiB / readiness 24.85/56.26/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T21:44:11+00:00 extend 640300000 22161 152 [[25303, 2, 1]] [] wall 1865.35 cpu 4335.77
+
+2026-12-16 21:54:31 UTC. 195 min elapsed, 584 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.27 percent, available RAM and commit GiB / readiness 24.49/55.88/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T21:54:31+00:00 extend 651100000 22204 294 [] [] wall 2484.89 cpu 5791.45
+
+### 2026-12-16 22:01:41 UTC - The 23 times 73 powers remain, with a new exclusion class (202 min elapsed, 577 min left)
+
+Paired prefix 655600000, with 2203 settled bases and no new exceptions. special_records.py --pilot gave A(23*73^4)=56 mod 72, coprime to A(2), so the tail at k=5 persists under that test. But 13 divides this term and A(7)=13. Since 23*73^4=1 modulo 7 and 73^6=1 modulo 7, all k=4 modulo 6 in the tail are excluded. Checking this one new progression by check_mixed_orders.bound reduced the fraction left from 0.23528934 to 0.21140782. Verified additional prime factors through 10000 versus both maximal cofactors. For 23 there are 13 and 577, for 17 there are 43 and 71, none for 11 at that factor cutoff. Recovered the two previous matched terms via smooth_stream.py 2026-12-16T22:21:00Z --write in [smooth-upper.json](smooth-upper.json), exit 0. The earlier read at Q again gave both gcds 1. No inference about other primality or coprimality.
+
+Sparse replay through 655.8M gave 1991 product exclusions, including 156 additional mixed terms, and reduced the maximum count of high exponents in an odd 997-smooth jump from nine to seven in the provisional enumeration. Next try additional exponent progressions for the new maximal terms and check 59^5 at 714924299. No change of deadline. Active transcript new-twin-211306.txt.
+
+### 2026-12-16 22:03:26 UTC - Additional verification of the mixed exponent sieve (204 min elapsed, 575 min left)
+
+The 22:02 pilot with additional_orders.py 2026-12-16T22:30:00Z --pilot searched e through 1000000, periods up to 20000 with the outside prime at most 251. It reduced 22 new candidates to 20 sufficient progression witnesses. check_additional.py --pilot independently reconstructed all 20 small terms from digest-checked data and verified the new tests. The surviving fraction bound now gives J(X)<=0.307448 log X+O(1) for odd 97-smooth composites in the provisional list, including the elimination of the 67*29^k family. This constant will be updated after the 59^5 test. No new numerical failure. The original bounds still apply. See updated resume.md for exports and pending checks. At 22:03 the paired replay reached 659900000, active process in new-twin-211306.txt, next high-value test A(714924299).
+
+2026-12-16 22:04:34 UTC. 205 min elapsed, 574 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.47 percent, available RAM and commit GiB / readiness 24.48/55.87/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T22:04:34+00:00 extend 661400000 22464 153 [[25717, 2, 1]] [] wall 3088.46 cpu 7215.25
+
+2026-12-16 22:14:40 UTC. 215 min elapsed, 564 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.47 percent, available RAM and commit GiB / readiness 24.38/55.78/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T22:14:40+00:00 extend 671800000 22464 152 [[25919, 2, 3]] [] wall 3694.32 cpu 8640.73
+
+2026-12-16 22:24:37 UTC. 225 min elapsed, 554 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.69 percent, available RAM and commit GiB / readiness 25.68/56.21/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T22:24:37+00:00 extend 681900000 22464 153 [[26113, 2, 1]] [] wall 4290.70 cpu 10084.97
+
+2026-12-16 22:34:38 UTC. 235 min elapsed, 544 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.69 percent, available RAM and commit GiB / readiness 25.02/55.4/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T22:34:38+00:00 extend 691900000 22897 296 [] [] wall 4892.07 cpu 11529.42
+
+2026-12-16 22:44:52 UTC. 245 min elapsed, 534 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.69 percent, available RAM and commit GiB / readiness 24.69/55.15/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T22:44:52+00:00 extend 701900000 23123 301 [] [] wall 5507.46 cpu 13003.61
+
+2026-12-16 22:55:12 UTC. 256 min elapsed, 523 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.69 percent, available RAM and commit GiB / readiness 25.18/55.69/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T22:55:12+00:00 extend 711900000 23152 153 [[26681, 2, 3]] [] wall 6127.35 cpu 14488.67
+
+### 2026-12-16 23:01:01 UTC - Surviving 59 powers and new cutoffs (261 min elapsed, 518 min left)
+
+Two passes at 715200000, 2292 settled bases. A(59^5) is 23152 bits with residue 113 modulo A(58)=3756, hence gcd 1. The 59^13 obstruction therefore extends through 42180533640, one below 59^6. Search for new prime factors of A(59^5) up to 500000 beyond those of A(59^4) found none. No exclusion of that family. The current 997-smooth count has fallen to six high exponents with nine permitted six-element supports in the provisional list.
+
+Found two further exclusions in the 83*59^k tail. At k=8 use A(83),A(6718) even. At k=18 use 13 dividing A(59) and A(227399). Checked term blocks and separately recomputed all terms through 227399 by literal divisor multiples in special_records.py. The earlier progressions cover every other k=5..21. The first remaining exponent in this row is 22. Small-factor exploratory SymPy limit 500000 on n-1 returned a composite residual, unrestricted factorization gave 2*24724838780069*1526366706096306623937885169. The checker proves primality via complete orders and trial division. check_additional.py --pilot confirmed new upper coefficient 0.307448 and failure of all small crossed-divisor tests on the six remaining leading indices up to cutoffs 42180533640 (pure 59), 2073071592 (11,17,23 times 73 powers), 1675496218 (59 times 73 powers) and currently 1005740962 (83 times 59 powers). The last row could be removed entirely if 3 divides A(1005740963). The coefficient is conditional on the paired tables and earlier checks. Next explore stronger consequences of the product lemma while extending this prefix.
+
+2026-12-16 23:05:38 UTC. 266 min elapsed, 513 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.69 percent, available RAM and commit GiB / readiness 25.2/55.61/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T23:05:38+00:00 extend 721900000 23293 303 [] [] wall 6753.64 cpu 15994.59
+
+### 2026-12-16 23:06:33 UTC - Progression for a larger growth estimate (267 min elapsed, 512 min left)
+
+Small rational monotonicity grids with integral multiples still admit the attempted caps (K=5, M=49 through denominator 72 and K=7, M=169 through 120). No contradiction. A scan of coprime even d and odd e with de/2 at most 100000 found d=64,e=99. Direct recurrence gives A(64)=5040,A(99)=27720. For primes t=545 mod 3168, successive multiples of 2520 at indices 2t-2 and 2t-1 force an increase of at least 2521 to index 2t. If A(2t)/A(t)<2521, the quotient must then strictly exceed the preceding quotient at t-1, giving a gain of at least A(t). Plan to count 2521 such primes in (x,1.117x] using a finite sieve and [Bennett et al., Theorem 1.2](https://arxiv.org/pdf/1802.00085#page=5), with equations (1.10) and (1.11) checked. Candidate application is to H3 product gaps. Twin reached 722300000 with no new hits at the last check.
+
+### 2026-12-16 23:12:45 UTC - Finite progression supply and Lean integration (273 min elapsed, 506 min left)
+
+ap_growth.py passed. The event sweep of 398502 primes found a minimum of 3008 at x=501168641. Independent lower bound by trial division of the small primes, primorial gcd verification of each candidate and 556 closed intervals found at least 2880 common primes on each interval. Rational checks gave the analytic lower bound above 3288. Scratch ap01.lean and ap02.lean compiled with types and standard axiom reports, one unused name in ap01. The first integrated verify13-failed.txt exposed a name collision with progression_step and missing Finset scope. A second run started with the Finset correction just before noticing the name conflict. New private lemma now named double_progression_step. Full compilation and axiom review still pending. No effect on twin replay.
+
+2026-12-16 23:15:53 UTC. 276 min elapsed, 503 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.69 percent, available RAM and commit GiB / readiness 25.22/55.67/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T23:15:53+00:00 extend 730900000 23567 300 [] [] wall 7368.24 cpu 17463.09
+
+### 2026-12-16 23:16:14 UTC - Effective factor of 6355441 for fivefold indices (277 min elapsed, 502 min left)
+
+The intermediate Finset-only retry failed on the existing name as expected (verify13-rename.txt). After renaming, .\lab.cmd Verify oeis-a211384 returned 0 in 111.66s without warnings. Checked all 104 prior declarations and axiom reports unchanged, and inspected the new exact types. progression_growth bounds A(2y) by min(2521, actual count) times A(n) from below when 2<=n<=y. progression_five and progression_exponent use progressionSupply n. Each has only propext, Classical.choice and Quot.sound. No placeholders. [Audit](lean-audit.md) now 107 declarations, LF SHA-256 5b5ab6bf69e9506367445a8495fe20ad5979d74a2dff637ebbdc60b3e487903a. [Proof](ap-growth.md) records external finite and analytic inputs and H3 applications. With the prime screen, minimum exponent increases for p=5,7,13,17,19 are 9,7,15,6,10. Checked rounding, strict endpoint conventions, prime small cases, cube and powers. The p=3 semiprime congruence already appears in power-transfer.md. Local critic unavailable earlier, fresh review queued after paired worker. Last observed 730900000, no new hit. Next investigate removing the fixed common divisor bottleneck and archive methods.
+
+### 2026-12-16 23:20:47 UTC - Prime powers in the period count (281 min elapsed, 498 min left)
+
+The proposed generalization of the AP bound to arbitrary factors would follow from unbounded gcd(A(d),A(e)) on coprime even and odd pairs. No proof of this input. Consecutive prime steps under a bounded ratio only give congruences for the unknown quotient. Left it open. Larger direct density calculations on all indices would need new mask tables, so returned to the unresolved odd 97-smooth rows. For each period t let g=gcd(t,332640). Allow t/g to be a prime power of the same prime as one already in g. On a compatible core class this fixes the next digits above v_p(332640). Count the union of forbidden digits in each prime before multiplying available fractions. Through e=1000000 lift_orders.py with t<=50000 and t/g<=251 produced 498 new sufficient classes. check_lift.py --pilot checked all new gcds, the period congruences and four exhaustive controls. Combined pilot coefficient 0.285170 assuming the earlier inputs. Next extend e through 50M in a serial Python process (affinity mask 3 subset of the existing mask 15, at most four logical processors total, 1 GiB margin within reserve). The arithmetic uses exact modular powers, gcds and conditional table reads, unsuitable for the available GPU. Run 3 lift_orders.py lift @('50000000','2026-12-17T00:05:00Z','--pilot'). No claim of exhaustive exclusions. Paired recurrence through 735M.
+
+2026-12-16 23:26:10 UTC. 287 min elapsed, 492 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.69 percent, available RAM and commit GiB / readiness 25.12/55.54/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T23:26:10+00:00 extend 740000000 23641 302 [] [] wall 7985.80 cpu 18936.06
+
+2026-12-16 23:30:43 UTC. 291 min elapsed, 488 min left. lift_orders.py 50000000 2026-12-17T00:05:00Z --pilot. Mask 3, peak sampled CPU 6.03 percent, available RAM and commit GiB / readiness 24.76/55.17/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-lift-232051.txt
+
+    Through 35100000 found 713 seconds 591.79
+
+### 2026-12-16 23:36:41 UTC - 558 further periodic exclusions (297 min elapsed, 482 min left)
+
+lift_orders.py 50000000 completed through e=50 million in 853.24s. Mask 3 within the combined mask 15. Observed individual peaks 6.03 and 15.69 percent. check_lift.py --pilot checked 558 witnesses and reproduced their gcds from verified blocks and paired terms. Copied the checked table to [lift-orders.csv](lift-orders.csv), SHA-256 d8a83c837014a48d43de7d1f4d18a8da9dd53f5659bf344dc33b607eb35f8fa6. Upper fractions per million 276381,200710,191821,201435,156730 on the five mixed rows. Combined with pure 59, current coefficient 0.284629. Repeat check_lift.py --table and no arguments after special.json and additional-orders.csv are written. Cases involving m=83 use k>=22. Pilot through 748300000 passed both recurrence and family checks with 2334 settled prime bases. Two six-prime supports and 98 five-prime supports survived in the current high-exponent bound. Both six-element supports have many further testable divisors coming up in the regeneration of lower blocks. No extra passes needed yet.
+
+2026-12-16 23:36:44 UTC. 297 min elapsed, 482 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.74 percent, available RAM and commit GiB / readiness 25.34/55.83/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T23:36:44+00:00 extend 749100000 23728 302 [] [] wall 8619.46 cpu 20468.11
+
+2026-12-16 23:47:11 UTC. 308 min elapsed, 471 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.74 percent, available RAM and commit GiB / readiness 25.05/55.23/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T23:47:11+00:00 extend 758900000 24029 309 [] [] wall 9246.44 cpu 21992.17
+
+2026-12-16 23:57:06 UTC. 318 min elapsed, 461 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.74 percent, available RAM and commit GiB / readiness 25.61/55.87/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-16T23:57:06+00:00 extend 768000000 24055 308 [] [] wall 9841.33 cpu 23408.66
+
+2026-12-17 00:07:14 UTC. 328 min elapsed, 451 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.74 percent, available RAM and commit GiB / readiness 25.43/55.74/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T00:07:14+00:00 extend 777300000 24109 310 [] [] wall 10449.39 cpu 24871.86
+
+2026-12-17 00:17:18 UTC. 338 min elapsed, 441 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.99 percent, available RAM and commit GiB / readiness 25.54/55.87/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T00:17:18+00:00 extend 786500000 24239 309 [] [] wall 11053.48 cpu 26335.84
+
+2026-12-17 00:27:30 UTC. 348 min elapsed, 431 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.99 percent, available RAM and commit GiB / readiness 25/55.36/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T00:27:30+00:00 extend 795800000 24394 311 [] [] wall 11664.97 cpu 27823.78
+
+2026-12-17 00:37:37 UTC. 358 min elapsed, 421 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 15.99 percent, available RAM and commit GiB / readiness 24.91/55.29/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T00:37:37+00:00 extend 804800000 24617 312 [] [] wall 12272.33 cpu 29281.69
+
+2026-12-17 00:47:44 UTC. 368 min elapsed, 411 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.32 percent, available RAM and commit GiB / readiness 25.25/55.69/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T00:47:44+00:00 extend 813800000 24617 306 [] [] wall 12879.42 cpu 30778.19
+
+2026-12-17 00:58:04 UTC. 379 min elapsed, 400 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.32 percent, available RAM and commit GiB / readiness 24.84/55.42/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T00:58:04+00:00 extend 822800000 24751 312 [] [] wall 13498.95 cpu 32288.64
+
+2026-12-17 01:08:18 UTC. 389 min elapsed, 390 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.32 percent, available RAM and commit GiB / readiness 24.71/55.34/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T01:08:18+00:00 extend 831800000 24818 314 [] [] wall 14113.33 cpu 33809.75
+
+2026-12-17 01:18:44 UTC. 399 min elapsed, 380 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.32 percent, available RAM and commit GiB / readiness 24.81/55.46/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T01:18:44+00:00 extend 840800000 25139 311 [] [] wall 14739.22 cpu 35351.03
+
+2026-12-17 01:29:12 UTC. 410 min elapsed, 369 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.32 percent, available RAM and commit GiB / readiness 24.98/55.66/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T01:29:12+00:00 extend 849800000 25180 313 [] [] wall 15367.31 cpu 36902.45
+
+2026-12-17 01:39:48 UTC. 420 min elapsed, 359 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.32 percent, available RAM and commit GiB / readiness 24.54/55.24/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T01:39:48+00:00 extend 858800000 25224 314 [] [] wall 16003.48 cpu 38467.61
+
+### 2026-12-17 01:41:57 UTC - Dimension five and the two-exponent case at 101 (422 min elapsed, 357 min left)
+
+At 856400000 both recurrence checks agree and 2476 prime bases are settled. Current high_powers.py and independent reverse enumeration give six allowed supports of size five and none larger. Four size-four supports among surviving candidates have no further untested divisors through 1074000000, so this method alone cannot force degree three at 997 without additional data. Found a simpler 101-smooth reduction. A trial with caps floor(log_p(200000000)) left 255 representatives divisible by 101, only one with two attained caps (59,101). Elementary parity-period and divisor tests still left 14 single tails or slices and two isolated indices above the scan, 4989502919 and 5832799187. Instead 49 witnesses d<=47458321 with 3|A(d) give O(log X) outside pure 59^i*101^j for i,j>=4. Tests against ten divisors e of the predecessor leave 931392 of 2520^2 exponent pairs in that family. A display attempt used too few mask blocks and raised IndexError, corrected by loading 210. Next use CRT with lines through the origin for auxiliary primes, and verify the numerical premises and exact constants.
+
+### 2026-12-17 01:45:43 UTC - A two-variable sieve for odd 101-smooth jumps (426 min elapsed, 353 min left)
+
+The 49 support rows through 50 million suffice for the pair reduction. The 10 core tests leave 931392 pairs modulo 2520, in 22320 groups modulo 360. Added 2233 tests at 654 auxiliary prime moduli. Their forbidden lines at each prime intersect only at zero. [smooth101.md](smooth101.md) gives J_101(X)<=0.002357659*(log X)^2+O(log X). Generated pairs101.csv, matched regeneration, check_pairs101.py --table checked 2299 residues across 44 blocks, default mode agreed, and audit_pairs101.py --pilot independently reconstructed lines and the full rational mass, denominator 6694 bits. The pair (1,6) gives a cutoff obstruction by 59*101^6-1=2*31314844442729 (prime factor verified by trial division). Verified the 16 divisor terms and CRT extension for d<=1223853460 and e below that prime. Tests for small i,j>=4 with i+j<=24 found no such prime half predecessor. The positive fraction of missed pairs does not imply jumps. Repeat audit_pairs101.py --table after special.json is archived. Twin through 863500000. Next monitor the remaining high exponent supports.
+
+2026-12-17 01:50:24 UTC. 431 min elapsed, 348 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.32 percent, available RAM and commit GiB / readiness 24.31/55.02/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T01:50:24+00:00 extend 867800000 25224 317 [] [] wall 16639.45 cpu 40038.28
+
+2026-12-17 02:00:04 UTC. 441 min elapsed, 338 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.98/54.74/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T02:00:04+00:00 extend 875900000 25703 316 [] [] wall 17218.90 cpu 41478.05
+
+2026-12-17 02:09:39 UTC. 450 min elapsed, 329 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.97/54.74/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T02:09:39+00:00 extend 883900000 26001 317 [] [] wall 17794.51 cpu 42907.20
+
+2026-12-17 02:19:27 UTC. 460 min elapsed, 319 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.32/55.1/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T02:19:27+00:00 extend 891900000 26001 317 [] [] wall 18382.23 cpu 44345.81
+
+2026-12-17 02:29:47 UTC. 470 min elapsed, 309 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.43/55.31/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T02:29:47+00:00 extend 900500000 26001 312 [] [] wall 19002.26 cpu 45895.33
+
+2026-12-17 02:40:03 UTC. 481 min elapsed, 298 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.95/54.8/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T02:40:03+00:00 extend 908900000 26001 317 [] [] wall 19618.24 cpu 47411.00
+
+2026-12-17 02:50:13 UTC. 491 min elapsed, 288 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.78/55.61/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T02:50:13+00:00 extend 917200000 26429 313 [] [] wall 20228.16 cpu 48916.66
+
+2026-12-17 03:00:19 UTC. 501 min elapsed, 278 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.12/54.97/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T03:00:19+00:00 extend 925300000 26429 318 [] [] wall 20834.44 cpu 50412.53
+
+2026-12-17 03:10:24 UTC. 511 min elapsed, 268 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.28/55.17/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T03:10:24+00:00 extend 933400000 26429 319 [] [] wall 21439.39 cpu 51903.72
+
+2026-12-17 03:20:28 UTC. 521 min elapsed, 258 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.06/54.93/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T03:20:28+00:00 extend 941400000 26429 318 [] [] wall 22043.51 cpu 53397.81
+
+2026-12-17 03:30:32 UTC. 531 min elapsed, 248 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.1/55/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T03:30:32+00:00 extend 949400000 26429 325 [] [] wall 22647.48 cpu 54912.72
+
+2026-12-17 03:40:40 UTC. 541 min elapsed, 238 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.26/54.17/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T03:40:40+00:00 extend 957400000 26429 163 [[30941, 2, 80]] [] wall 23254.89 cpu 56424.19
+
+2026-12-17 03:50:48 UTC. 551 min elapsed, 228 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.26/55.19/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T03:50:48+00:00 extend 965400000 26528 326 [] [] wall 23863.15 cpu 57958.84
+
+2026-12-17 04:01:03 UTC. 562 min elapsed, 217 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.7/54.64/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T04:01:03+00:00 extend 973400000 26781 321 [] [] wall 24478.13 cpu 59501.53
+
+2026-12-17 04:11:20 UTC. 572 min elapsed, 207 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.95/54.92/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T04:11:20+00:00 extend 981400000 26843 164 [[31327, 2, 1]] [] wall 25095.54 cpu 61049.69
+
+2026-12-17 04:21:47 UTC. 582 min elapsed, 197 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24/54.98/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T04:21:47+00:00 extend 989400000 27202 325 [] [] wall 25722.30 cpu 62620.58
+
+### 2026-12-17 04:29:38 UTC - Fourth-power logarithmic bound and a structural alternative (590 min elapsed, 189 min left)
+
+Pilot at 992600000 agreed with 2654 settled prime bases. High-power witnesses now leave at most four large exponents for odd indices with primes below 1000. Earliest possible prime bounds for one through four large exponents are 37,101,331,401 at this stage. Updated reproduction commands. Next investigate a dichotomy for mixed prime-power values. If H bounds gcd(A(d),A(e)) at all coprime d,e, each mixed index with prime-power value beyond H! has form m*p^k with m<=H<p^k. For a given m the prime p is unique across all such indices. Otherwise large coprime gcds and the prime progression method force arbitrarily large ratios A(floor(lambda*x))/A(x) eventually for every lambda>2. Lean API trial bounded00 found ordProj and some aliases unavailable, but ordProj_mul_ordCompl_eq_self, coprime_ordCompl and factorization_le_iff_dvd are available. No claim yet for the new proofs.
+
+2026-12-17 04:32:20 UTC. 593 min elapsed, 186 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.62/54.64/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T04:32:20+00:00 extend 997400000 27253 322 [] [] wall 26355.80 cpu 64216.12
+
+### 2026-12-17 04:34:53 UTC - Finite counting theorem for the common-factor alternative (595 min elapsed, 184 min left)
+
+Scratch bounded01 failed on the zero case of m=n/p^k. Splitting on Nat.eq_zero_or_pos fixed the proof in bounded02. bounded03 generalized the previous progression argument and bounded04 completed the counting injection into (m,k). Full .\lab.cmd Verify oeis-a211384 exit 0, verify14.txt in 115.49s. Verified all 107 prior statements and axiom reports unchanged. Inspected coprime_pair_growth with the actual pairPrimes count, bounded_mixed_family with B!<n and commonBound B, bounded_base_unique with a fixed m and both large prime powers, and bounded_mixed_count with strict bounds B!<n<2^J and upper count (B-1)(J-1). Only propext, Classical.choice and Quot.sound on all four. No warnings or placeholders. 111 audited results, LF SHA-256 44d01c23e62e6196021c43ac4e53ba3f371e16779f2c15677c2c9d789f116126. Available RAM sampled 9.74 GiB during compilation and 24.27 afterwards. [common-bound.md](common-bound.md) includes the informal CRT and prime interval argument for every lambda>2, and an additional conditional factor-loss bound. No unconditional O(log X) claim. Last replay 998700000.
+
+2026-12-17 04:42:50 UTC. 603 min elapsed, 176 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.82/54.8/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T04:42:51+00:00 extend 1005200000 27256 326 [] [] wall 26985.87 cpu 65791.28
+
+### 2026-12-17 04:46:08 UTC - Direct check at 1,005,740,963 (607 min elapsed, 172 min left)
+
+Matched prefix beyond one billion. twin_records.py --pilot at 1006800000 reports 2673 settled prime bases. special_records.py --pilot at 1006900000 compared all four nearby terms. The gap has 6557 bits and gcd(A(N),A(N-1))=1. The preceding two increments together have 19800 bits. N=83*59^4, A(N)=16 mod 72, so 3 does not settle the tail. The obstruction at k=22 now uses both divisor bounds 42180533640. Prime scan through 500000 for factors of A(N)/gcd(A(N),lcm(A(59^5),A(83*59^3))) found only 2 (already in old lcm) and 467 (new). check_lift.py --pilot reconfirmed 0.284629. Next check whether the new prime supplies additional periodic exclusions. No claim for later exponents.
+
+### 2026-12-17 04:52:47 UTC - 467 witness and four-exponent count (613 min elapsed, 166 min left)
+
+The scan of e through 2000000 found one extra period at 14002. orders467.py searched to 50000000, finding 1138813 eligible terms divisible by 467 before order restrictions and one retained progression. The mask-3 child ran concurrently with the mask-15 replay for about 95s. check_lift.py --pilot checked all 559 additional gcds, including 467 dividing A(14002) and A(83*59^4), excluding k=5114 mod 7000. Copied the checked CSV. Combined 97-smooth coefficient now 0.284619. Updated smooth-count.md and smooth97.md.
+
+A trial with 59 four-prime supports used extra witnesses reducing all other exponents to 248 (support, multiplier) pairs. Quartic.py --pilot and check_quartic.py --pilot gave a preliminary 0.000850524*(log X)^4 leading term for odd 997-smooth jumps by a subgroup count modulo 360360, retaining 246 pairs with positive weight. Recheck on final archive. Reproduction and resume instructions updated. Last paired result 1012300000. Still need the exact binary check at 2^30 and final archiving.
+
+2026-12-17 04:53:24 UTC. 614 min elapsed, 165 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.6/54.74/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T04:53:24+00:00 extend 1013000000 27314 322 [] [] wall 27619.62 cpu 67387.89
+
+2026-12-17 05:03:58 UTC. 624 min elapsed, 155 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.76/54.48/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T05:03:58+00:00 extend 1021000000 27448 327 [] [] wall 28252.87 cpu 68976.58
+
+2026-12-17 05:14:36 UTC. 635 min elapsed, 144 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.64/55.15/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T05:14:36+00:00 extend 1029000000 27448 168 [[32077, 2, 21]] [] wall 28891.17 cpu 70584.02
+
+2026-12-17 05:24:15 UTC. 645 min elapsed, 134 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.39/54.91/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T05:24:15+00:00 extend 1036200000 27651 166 [[32189, 2, 3]] [] wall 29470.20 cpu 72042.05
+
+2026-12-17 05:33:55 UTC. 654 min elapsed, 125 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.13/54.67/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T05:33:55+00:00 extend 1043300000 27750 167 [[32299, 2, 3]] [] wall 30050.39 cpu 73493.92
+
+2026-12-17 05:44:32 UTC. 665 min elapsed, 114 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 23.58/54.14/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T05:44:32+00:00 extend 1051100000 27750 332 [] [] wall 30686.94 cpu 75090.22
+
+2026-12-17 05:54:51 UTC. 675 min elapsed, 104 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.65 percent, available RAM and commit GiB / readiness 24.32/54.92/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T05:54:51+00:00 extend 1058600000 27969 330 [] [] wall 31306.39 cpu 76627.06
+
+2026-12-17 06:05:20 UTC. 686 min elapsed, 93 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.82 percent, available RAM and commit GiB / readiness 24.08/54.75/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T06:05:20+00:00 extend 1066200000 28254 332 [] [] wall 31935.06 cpu 78204.83
+
+2026-12-17 06:15:45 UTC. 696 min elapsed, 83 min left. twin.py extend 5370 10740 2026-12-17T07:23:00Z. Mask 15, peak sampled CPU 16.82 percent, available RAM and commit GiB / readiness 24.03/54.73/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-twin-211306.txt
+
+    2026-12-17T06:15:45+00:00 extend 1073700000 28255 334 [] [] wall 32560.33 cpu 79773.05
+
+### 2026-12-17 06:20:25 UTC - Completed 1,074,000,000-index archive (701 min elapsed, 78 min left)
+
+twin.py finished with exit 0 at 06:16:07 UTC. The resumed stage took 32582.18 wall and 79806.53 CPU seconds, peak sampled 16.82 percent on a four-processor affinity mask. twin_records.py --pilot, --write 10740, --match 10740, and default all passed. Archived 5370 paired blocks and 971 prime-power residues. From 268500001 to 1074000000 there were 39778152 prime indices and 1613 prime squares tested. No new composite unit jump or new prime or prime-square power hit. The last term has 28255 bits. All-exponent witnesses now cover 2750 prime bases by threshold 2,3,4 in counts 2711,33,6. The separate shifted predecessor test remains at 268500000.
+
+special_records.py --write, --match and default passed. binary_witness.py 2026-12-17T06:30:00Z --write rebuilt nine operand blocks, then default rechecked the archive. A(2^30) shares 5 with A(1008839999) giving a third new binary progression at 73, checked with an additional assertion. At k=41 the gcds are 1 with both A(13367) and A(164511353), excluding this method through 2147483647. high_powers.py --write and check_high_powers.py --table and plain agreed on 1806 witnesses and 48 largest (four-prime) supports. quartic.py --write and check_quartic.py --table and plain checked 2194 further divisors, 174 families reduced to 172 with a positive weight, leading coefficient 0.000609738. Next finish 97-smooth exports and independently review the leading coefficient.
+
+Tool limitation. Fresh ollama list before each high-effort review showed gpt-oss:20b. The separate progression and line-count critiques via .\lab.cmd Ask both ended in No completed response with no completion reason exposed, despite GPU activity. No conclusion from these failures. Serialized model requests sampled under 0.2 percent CPU on the separate daemon, outside the client affinity. Self-review follows, without substituting a model.
+
+### 2026-12-17 06:22:11 UTC - Final smoother-row checks and plan for additional prime periods (703 min elapsed, 76 min left)
+
+additional_orders.py with a UTC cutoff and --write regenerated 20 tests. check_additional.py --table --write and default, check_lift.py --table and default, audit_pairs101.py --table and default all passed. 97-smooth coefficient 0.284619, 101-smooth coefficient 0.002357659 on the squared log scale. Post-run self-review of the common-bound alternative checked the necessity of m>1, exact powers dividing B!, repeated prime bases, CRT for odd e, and finite progression summation for lambda strictly above 2. The vector sieve uses h|360, q>7 prime and ell=hq+1 prime. Hence h and q are coprime, each nontrivial exponent map has order q and the union of c>0 distinct lines has 1+c(q-1) points. Repeated lines are deduplicated. The exact audit confirms the mass. Quartic reduction uses only support primes to exponents >=20 for the leading term, valid since 3^20 exceeds every listed d. Remaining exponents are bounded outside S by construction. Checked conditional weights, subgroup closure, lower-order terms and the two types of masks. No issue found. This is self-review after the critic failures.
+
+A pilot of check_orders.bound including periods 37,53,73 lowered the surviving binary exponent fraction to 0.152250. Many of the first remaining periods for 2 and 59 are prime. Search for divisors e dividing p^t-1 for prime t and test gcd(A(e),A(p^j)) with the new j=30 or 5. If no new hits, keep the current bounds. Exact residue arithmetic and the variable-length authenticated GMP reads are CPU work. Leave time for a second independent check and documentation.
+
+### 2026-12-17 06:25:31 UTC - Prime-period candidates and recovery at block 500 (706 min elapsed, 73 min left)
+
+prime_periods.py list 10000 through divisor 1074000000 produced 2603 candidates in 1002 blocks. First test 10000 worker verified all candidate blocks below 500 but then failed at the first unmapped block. This was a seed lookup in z.old[499] which is None, not a disagreement. Corrected 500..1342 to use z.produce on hashed difference data, preserving the successful records. No change to the earlier recurrence archive. Restarted with mask 3 via 3 prime_periods.py periods @('test','10000','2026-12-17T07:10:00Z'), new-periods-062419.txt, and verified progress past 1362. check_prime_periods.py --pilot checked 76 new binary and 8 new base-59 periods at block 1261. Full --write and --table replay still pending. This optional search is for sufficient certificates only. Transcript reads before the first block was finished twice returned file-not-found. No run was restarted on that basis.
+
+### 2026-12-17 06:29:16 UTC - Independent check of the leading coefficient (710 min elapsed, 69 min left)
+
+audit_quartic.py returned 48 supports, 174 pairs, 172 positive weights and 609738 per billion. It processes supports in the opposite order, builds groups by breadth-first search, uses the first ten raw blocks and a longer rational log expansion. extended_bounds.py passed all integer comparisons. In particular B=1074000000, B^2=1153476000000000000. Under the checked screens all mixed prime-power terms through B^2 occur only at semiprimes with larger factor above B. For p=5, j>=10065 and t>=10074. Updated power-transfer.md, smooth.md, problem.md, queue.md, reproduction and handoff. Git whitespace check reported only line-ending notices. Prime-period process has passed block 2199 with 103 provisional hits. Next monitor the heavy replays and check the extracted witnesses via separate segmented arithmetic.
+
+2026-12-17 06:34:12 UTC. 715 min elapsed, 64 min left. prime_periods.py test 10000 2026-12-17T07:10:00Z. Mask 3, peak sampled CPU 6.53 percent, available RAM and commit GiB / readiness 26.37/57.61/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-periods-062419.txt
+
+    block 3579 limit 10000 total hits 117 time 572.56
+
+2026-12-17 06:44:13 UTC. 725 min elapsed, 54 min left. prime_periods.py test 10000 2026-12-17T07:10:00Z. Mask 3, peak sampled CPU 8.67 percent, available RAM and commit GiB / readiness 25.83/56.89/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-periods-062419.txt
+
+    block 5617 limit 10000 total hits 133 time 1173.5
+
+2026-12-17 06:53:49 UTC. 734 min elapsed, 45 min left. prime_periods.py test 10000 2026-12-17T07:10:00Z. Mask 3, peak sampled CPU 8.67 percent, available RAM and commit GiB / readiness 25.5/56.86/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-periods-062419.txt
+
+    block 7344 limit 10000 total hits 140 time 1749.82
+
+### 2026-12-17 07:01:56 UTC - Exact CRT for the pure-power periods (742 min elapsed, 37 min left)
+
+The prime-period worker passed block 8594, with 143 hits as of 07:01 UTC. It may reach its UTC cutoff with a few targets still pending. Candidate arithmetic check has 96 binary plus 47 pure-59 periods. Examining discarded order conditions revealed only two outside primes, both to the first power, after removing multiples of earlier tests. period_crt.py handles these by a weighted independent-set count on a graph, retaining the prime-power valuation restrictions at each vertex. Full-period enumeration on three small instances passed. Pilot exact masses upper-rounded per billion 145170025 and 172331189. These still require final witness replay. Plan if time permits to restart the remaining few targets with the existing ledger. Reserve time for segmented verification, document the count and review the final files.
+
+2026-12-17 07:03:44 UTC. 744 min elapsed, 35 min left. prime_periods.py test 10000 2026-12-17T07:10:00Z. Mask 3, peak sampled CPU 8.98 percent, available RAM and commit GiB / readiness 26.18/56.73/True/True. Active for oeis-a211384-divisibility-sequences. .local\a211384-dec16\new-periods-062419.txt
+
+    block 8976 limit 10000 total hits 143 time 2344.59
+
+### 2026-12-17 07:10:30 UTC - Tracker refresh and prime-period final batch (751 min elapsed, 28 min left)
+
+At 07:03 UTC the [public statement](https://lefttosolve.com/p/oeis-a211384) still agreed with the target and read-only GETs to the [root API](https://lefttosolve.com/api/problems/oeis-a211384) and [frontier](https://wiki.lefttosolve.com/api/frontier/oeis-a211384) reported null solution and openNeeded=5. The OEIS page was unavailable via direct web open but indexed results still listed the conjecture. No claim of novelty. No submission.
+
+The first timed prime-period stage stopped through its intended TimeoutError at 07:10 with block 10342 and 145 hits committed. Only five candidate divisors were outstanding, one of them 1045692514 for base 59 period 401. Resumed under mask 3 using 3 prime_periods.py periods @('test','10000','2026-12-17T07:16:00Z') with fresh time and memory checks. The full recurrence scan has already completed. Next check the witnesses with check_prime_periods.py --table, then period_crt.py --combined.
+
+### 2026-12-17 07:16:20 UTC - Completed period search and exact density checks (757 min elapsed, 22 min left)
+
+The resumed prime_periods.py worker finished the last five candidates at 07:11:53 UTC with no new hits. This completes the 2603 candidates grouped in 1002 possible blocks with redundant periods skipped. check_prime_periods.py --write, --match and plain passed for prime-periods.json, with 97 witnesses for base 2 and 48 for base 59. Its separate --table replay of the actual operands is in progress. The three earlier binary exclusions 37, 53 and 73 are counted separately. See prime-periods.md. The first undecided exponents remain 41 and 13 respectively.
+
+period_crt.py --combined combined the new witnesses with the earlier periods (2607 and 4760 total). The new independent audit_periods.py valuation recursion returned exactly the same rational masses at 07:14 UTC, including denominators of 24286 and 48527 bits. Survivor ceilings are 0.144332886 and 0.172105834 respectively. The updated 97-smooth odd bound has coefficient 0.283492. The standalone older lift computation is still valid with its original parameters. Updated the result and reproduction notes. No claim about survivors being actual jumps.
+
+### 2026-12-17 07:21:18 UTC - Witness replay and archive counts (762 min elapsed, 17 min left)
+
+check_prime_periods.py --table returned 0 and matched 145 saved values in 106 blocks with the independent segmented recurrence or retained lower blocks and their digests. The new archive_summary.py passed across all 10740 rows, including the stream/twin seed join. Counting primes via distinct floor quotients independently gives 54412335 primes and 3513 prime squares. This leaves 1019587664 composites. Cross-file prime-power coverage and saved gcd residues pass, with first stored exclusions at exponents 2, 3, 4 on 2711, 33, 6 bases. Ordered digest and reproduction command in reproduce.md. These checks do not reconstruct the full table. audit_special.py 2026-12-17T07:29:00Z now checks all distinct values in three other sparse files. It can be restarted with a later UTC cutoff if needed.
+
+With the main H3 obstruction unchanged, consider which families of periodic tests can force density zero. Proposed exact criterion for tests on at most h distinct odd primes in total uses reciprocal covers of squarefree violating pairs. Need check orientation, square powers, overlap and limiting arguments. A naive sum over all violating pairs would overcount stars about one prime. Request a separate critic and test the finite claims.
+
+### 2026-12-17 07:30:50 UTC - Sparse replay and new criterion for fixed numbers of odd primes (771 min elapsed, 8 min left)
+
+audit_special.py exited 0 and matched all 25 distinct values in 18 blocks from binary.json, special.json and smooth-upper.json, including A(2^30), A(59^5) and all four adjacent terms at 83*59^4. Commands in reproduce.md. The 2-adic flat-multiplier investigation did not force unbounded common factors. A bounded common factor still permits the intermediate value to lie in the available short interval.
+
+New argument in covers.md. At fixed h distinct odd primes total on two sides, positive limiting CRT survival iff a family of odd squarefree divisors of finite reciprocal cost covers all squarefree forbidden pairs. Greedy capacities, averaging orientations and independent thinning control overlaps. For h=1 there are no squarefree violations and a short calculation suggests more than 47 percent survive. For h=2 there is an explicit prime graph. A naive lift of the cover to actual lower density fails when d divides s(s+1) but d exceeds the count range. Fixed by requiring both integers smooth, using [Teräväinen Theorem 1.4 and (4.2)](https://doi.org/10.1017/fms.2018.10), checked in the Cambridge paper 2026-12-17 UTC. His theorem needs one uniform function. Placing real quadratic nonresidue restrictions exclusively on s+1 achieves this and eliminates small factors on both sides. The older and more recent general Dickman distribution results found in the search were not used. No dependence on a conjectural extension to progressions.
+
+Tool limitation. After separate ollama list checks, two fresh high-effort critiques via .\lab.cmd Ask on the cover proof and the smooth-pair lift returned No completed response. External Ollama sampled at most 0.23 percent of machine CPU, serialized, affinity limited for client only. Eight failed critic calls this session. No replacement model. Next self-review the two arguments, exact small-case arithmetic and first-level count with check_covers.py. The proof does not yet show divergence at h=2 for this sequence.
+
+### 2026-12-17 07:35:48 UTC - Final proof challenge and numerical controls (776 min elapsed, 3 min left)
+
+check_covers.py passed. 28 first powers through 100000 give a one-prime survivor density above 0.474607147 already with v2(E)=1. All 100000 literal terms matched the first archived block. Independent SymPy primerange and outward decimal arithmetic gave lower bound 0.4746071479336. The exact finite tests on seven odd primes gave 0, 12, 45 violating supports at h=1,2,3. The chosen orientations passed direct product enumeration of conditional probabilities, including a complete graph control. cover_blocks.py 2026-12-17T07:36:45Z finished and checked the six bands through 7071, using digests before accessing values and checking saved divisibility bits. A separate reverse-order sum with the product of primes in each band as exact denominator matched all table entries. The last band has 84574 edges among 203841 pairs, including 67714 products with term divisible by 3. These finite bands do not prove divergence.
+
+Adversarial self-review after the unavailable critic. Empty supports cannot violate because A(1)=1. Repeated prime powers can be removed for the positive-density direction by requiring the consecutive pair squarefree, with an exact factor 1/2 at 2 in CRT. Different prescriptions of the same support are harmless when keeping just one for the upper bound. After preferred-side selection, the retained events are increasing functions of independent bits, even conditional on parity. Conditioning on absence of disjoint earlier events can only reduce joint intersections with overlapping events. Greedy capacity on the entire support ensures retention probabilities below one, including at h=1. Each test has finitely many covering divisors, justifying the diagonal limit.
+
+For the lift to actual integers, a nonresidue avoids both 0 and 1 and the modulus-4 restriction forces v2(s)=1. A linear combination of real characters is used only on the second factor and expanded before applying the correlation theorem. The uniformity assumption on the first follows from formula (4.2). For each fixed K the modulus is constant, tail moduli are coprime to it and at most x^(2/3), so all errors are small relative to the main factor even for slowly growing w. The small periodic density b cancels before choosing K. The piecewise w obeys the theorem's quantifiers. No conversion from a single logarithmic average to lower density is assumed. Proof in covers.md is informal. It gives no actual jump lower bound.
+
+Rechecked prior input tables with check_orders.py (2507 and 4712) and check_mixed_orders.py --table (46456 tests, 21609 terms). Both exited 0. Reconciliation of verify14.txt with lean-audit.md initially flagged 18 differently abbreviated names because the comparison shortened the namespace on just one side. Normalizing exactly the declared a abbreviation on both sides gave all 111 types equal. Source LF digest and all axiom groups matched with no placeholders, 19 more entries than the original 92. No new Lean edit required. File link and Python source checks passed. Only campaign files changed in visible Git status.
+
+### 2026-12-17 07:38:11 UTC - Handoff and final evidence boundaries (779 min elapsed, 0 min left)
+
+Updated resume.md, queue.md, the result index, the pure-59 row in smooth-count.md, and reproduction instructions. audit_early.py 2026-12-17T07:38:22Z exited 0. Direct digest-checked terms confirmed 717 gcds of the first group of 962, and 245 matched the family entries of the extension ledger with the same block digests. The last 245 checks rely on that ledger. Separate enumeration using all period files shows 31 and 41 as the first uncovered exponents from 31 at base 2, with trial division independently confirming primality of the predecessor at 31. For base 59 the first open exponent beyond the scan is 13. Recomputed the three binary congruences and gcds 79, 150, 5 and the gap length of 6557 bits at 1005740963 from the archived terms.
+
+All substantive searches have finished. A future session can use the short checks at the top of resume.md, then try the open semiprime identities at 5q or the two-prime divergence test from covers.md. Full numerical reproduction is a separate multi-hour calculation. Review the large ledger with prior interrupted runs left intact. The formal and finite evidence remain separate. There is no proof of H3 or the full conjecture and no counterexample.
+
+### 2026-12-17 07:39:03 UTC - Thirteen-hour session closed (780 min elapsed, 0 min left)
+
+The requested 13-hour session ran from 2026-12-16T18:39:02Z to the deadline 2026-12-17T07:39:02Z. Final archive checks, cross-references and handoff are complete. All 410 local links and anchors, 83 Python syntax checks and git diff --check passed. Native StopAwake oeis-a211384 and AwakeStatus oeis-a211384 both exited 0 and reported inactive. No campaign worker remained. No commit, paid request, tracker claim or submission. See [current results](problem.md), [formal audit](lean-audit.md), [next questions](queue.md) and [handoff](resume.md). The reported numerical range ends at 1074000000. The full conjecture is open in this campaign.

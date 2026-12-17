@@ -1,5 +1,12 @@
 # Seven families of odd 97-smooth indices
 
+**Update.** The [latest checks](smooth-count.md#updated-bound)
+remove the entire 67 row, raise the 83 row to exponent 22 and give
+an upper count of \(0.283492\log X+O(1)\). The original reduction
+below is retained as an input to those checks. For an odd composite
+index with largest prime factor at most 71 this now leaves only
+25 and the powers \(59^k\) with \(k\ge13\).
+
 **Finite reduction with computational premises.** Let \(n\) be odd and
 composite, with no prime divisor exceeding 97. If \(A(n)=A(n-1)+1\)
 for [A211384](problem.md), then either \(n=25\) or \(n=mp^k\)

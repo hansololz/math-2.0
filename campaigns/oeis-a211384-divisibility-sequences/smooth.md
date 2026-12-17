@@ -197,6 +197,9 @@ cutoff larger than \(\sqrt{k}\log k\) by an unbounded factor.
 
 ## Two surviving powers
 
+The following calculation records the earlier limit. The [updated
+tests](#updated-power-tests) below settle the old binary case.
+
 The finite scan and orders settle \(59^k\) for \(2\le k\le12\).
 At base 2 they settle \(2\le k\le36\) apart from \(k=31\), which
 follows from **after_odd_prime** since \(2^{31}-1=2147483647\) is prime.
@@ -235,3 +238,50 @@ index divisors is \(2^{26}\) becoming \(2^{28}\).
 The same obstruction persists for any cutoff at least 268500000
 and strictly below \(2^{29}\), since both large predecessor primes
 and \(59^5\) exceed \(2^{29}\).
+
+## Updated power tests
+
+The [new period calculation](prime-periods.md) includes 97 more
+prime periods for 2 and 48 for 59. With the three binary witnesses
+below the resulting upper fractions of surviving exponents are
+0.144332886 for 2 and 0.172105834 for 59.
+
+The [later stream](stream-gcd.csv) and [paired blocks](twin-gcd.csv)
+bring the count of prime bases with complete exponent checks to
+**2750**. The first available \(p-1\) witness is at exponent 2 for
+2711 bases, at 3 for 33 bases and at 4 for 6 bases. The finite
+scan covers every smaller exponent at least 2, including the known
+exception \(5^2\). See [twin_records.py](twin_records.py) for the
+combination with the earlier tables.
+
+For binary exponents the first open case is now **41**. The scan
+covers \(2\le k\le30\). For \(31\le k\le40\), earlier order
+exclusions leave only 31 and 37. The former follows from the
+odd-prime predecessor rule since \(2^{31}-1\) is prime. The
+[reconstructed witnesses](binary.json) and the [paired terms](special.json)
+give three further progressions.
+
+| \(t\) | \(d\mid2^t-1\) | \(\gcd(A(2^{30}),A(d))\) |
+| ---: | ---: | ---: |
+| 37 | 616318177 | 79 |
+| 53 | 441650591 | 150 |
+| 73 | 1008839999 | 5 |
+
+Every positive multiple \(k\) of each \(t\) is at least 30, so the
+corresponding common divisor forbids a jump at \(2^k\). In the first
+case 79 already divides \(A(2^{23})\). In the second,
+\(441650591=6361\cdot69431\), and in the third
+\(1008839999=439\cdot2298041\). These last two examples require
+testing composite predecessor divisors in addition to the individual
+prime factors.
+
+The obstruction at **41** is different. We have
+\(2^{41}-1=13367\cdot164511353\) with both factors prime.
+The terms at both factors are coprime to \(A(2^{30})\).
+Consequently no common-factor pair with both divisors at most
+\(2147483647\) can work. All eligible index divisors divide \(2^{30}\),
+and all eligible predecessor divisors divide one of those two primes.
+[binary_witness.py](binary_witness.py) checked the factorizations,
+the original order coverage and the term gcds, reconstructing nine
+blocks when run with a deadline. For the parallel obstruction at
+\(59^{13}\) see [the 97-smooth checks](smooth-count.md#updated-bound).

@@ -27,9 +27,9 @@ UTC=timezone.utc
 
 
 class Operands:
-    def __init__(self,blocks,guard):
+    def __init__(self,blocks,guard,*,extra_rows=(),library='wide.dll'):
         self.guard=guard
-        self.lib=wide_lib()
+        self.lib=wide_lib(library)
         check_memory(2 * (B * blocks + 1))
         self.s=array('H',[0])*(B*blocks+1)
         self.lib.sieve(self.s.buffer_info()[0],B*blocks)
@@ -43,7 +43,9 @@ class Operands:
             n,digest=json.loads(s)
             assert n==self.old[i]['end']
             self.old[i]['delta']=digest
-        self.views=(P*START)(),(U*START)()
+        self.old.extend(extra_rows)
+        count=len(self.old)
+        self.views=(P*count)(),(U*count)()
         self.raw={}
         self.cache={}
         self.expanded=self.restored=0

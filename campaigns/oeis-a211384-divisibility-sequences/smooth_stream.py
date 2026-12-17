@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from math import gcd, lcm
 from sys import argv
+import json
 
 from memory_guard import check_memory
 from check_records import records
@@ -18,7 +19,7 @@ Q = 502_870_481
 POINTS = [11*73**4, 17*73**4, Q]
 
 
-def main(until, pilot):
+def main(until, pilot, write=False):
     def guard():
         check_memory()
         if datetime.now(timezone.utc) >= until or (WORK/'pause-stream').exists():
@@ -45,6 +46,7 @@ def main(until, pilot):
     assert todo and (pilot or todo == POINTS)
     guard()
     z = Operands(MAX,guard)
+    upper = {}
     for n in todo:
         guard()
         i = (n-1)//B
@@ -70,11 +72,20 @@ def main(until, pilot):
             print('Q',x.bit_length(),'gcds',gcd(x,u),gcd(x,v),gcd(lcm(u,v),3*x))
         else:
             assert value(z.raw[0],16) == 72
+            upper[str(n)] = hex(x)
             print(n,x.bit_length(),'mod 72',x%72,'gcds with 3 and 72',gcd(x,3),gcd(x,72))
         del raw
+    if not pilot:
+        from pathlib import Path
+        path=Path(__file__).with_name('smooth-upper.json')
+        if write and not path.exists():
+            with path.open('x',encoding='ascii',newline='') as f:
+                f.write(json.dumps(upper,indent=2)+'\n')
+        if path.exists():
+            assert json.loads(path.read_text())==upper
 
 
 if __name__ == '__main__':
-    if not __debug__ or len(argv)<2 or argv[2:] not in ([],['--pilot']):
-        raise ValueError('Use UTC cutoff and optionally --pilot with assertions enabled')
-    main(datetime.fromisoformat(argv[1]),bool(argv[2:]))
+    if not __debug__ or len(argv)<2 or argv[2:] not in ([],['--pilot'],['--write']):
+        raise ValueError('Use UTC cutoff, optionally --pilot or --write, with assertions enabled')
+    main(datetime.fromisoformat(argv[1]),argv[2:]==['--pilot'],argv[2:]==['--write'])

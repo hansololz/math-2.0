@@ -1,8 +1,8 @@
 # Local Lean statement audit
 
-Generated from the successful 2026-12-16 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
+Generated from the successful 2026-12-17 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `e877ee93475fddd4bcac7641ec7114e4d23320a1c7385bc1ba21ecfd541369f4`.
+LF source SHA-256 `44d01c23e62e6196021c43ac4e53ba3f371e16779f2c15677c2c9d789f116126`.
 
 These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
@@ -10,9 +10,22 @@ These are the types reported by Lean, with proof bodies omitted. Each heading us
 
 * `value625` uses no axioms.
 * `small_three_blocks` and `covered_progression` use only `propext`.
-* The other 89 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* The other 108 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
+
+`commonBound B` means
+`∀ d e : ℕ, d.Coprime e → Nat.gcd (a d) (a e) ≤ B`.
+`pairPrimes d e n y` filters `Finset.Ioc n y` by
+`fun t => t.Prime ∧ d ∣ 2*(t-1) ∧ e ∣ 2*(t-1)+1`.
+See [common factors](common-bound.md) for the conditional count and
+the consequence when there is no such bound.
+
+`goodPrimes n y` filters the integers in `Finset.Ioc n y` by
+`fun t => t.Prime ∧ t % 3168 = 545`. The proposition
+`progressionSupply n` means
+`∀ x : ℕ, n ≤ x → 2521 ≤ (goodPrimes x (1117*x/1000)).card`.
+The [evidence for this hypothesis](ap-growth.md) is external to Lean.
 
 ```lean
 def Lowell.bad : ℕ → ℕ → ℕ → Finset ℕ :=
@@ -907,4 +920,185 @@ H3 ↔
         Nat.Prime q →
           2 * p < q →
             10 * q ≤ 21 * p → ProgressionGrid p p m → ProgressionGrid p q m → p / 10 * (a p * a m) ≤ a (50 * p * m)
+```
+
+### harmonic_transfer
+
+```lean
+∀ (V : Finset ℕ),
+  (∀ n ∈ V, 0 < n ∧ 2 ≤ #n.primeFactors ∧ IsPrimePow (a n)) →
+    ∃ M,
+      0 < M ∧
+        ∀ (X : ℕ),
+          ∀ T ⊆ range X,
+            (∀ n ∈ T, (a n).Coprime (a (n - 1))) →
+              ↑(#T) * (2 + ∑ n ∈ V, 1 / ↑n) ≤ 2 * (↑X + ↑M)
+```
+
+### jumps_zero_of_divergent_mixed
+
+```lean
+(∀ (B : ℝ),
+    ∃ V, (∀ n ∈ V, 0 < n ∧ 2 ≤ #n.primeFactors ∧ IsPrimePow (a n)) ∧ B < ∑ n ∈ V, 1 / ↑n) →
+  Tendsto (fun X => ↑(#({n ∈ Ico 1 (1 + X) | a n = a (n - 1) + 1})) / ↑X) atTop (𝓝 0)
+```
+
+### three_moduli_gap
+
+```lean
+∀ {C D F u v w k h s l H U G : ℕ},
+  C ∣ u →
+    D ∣ v →
+      F ∣ w →
+        w ≤ v →
+          v < u →
+            0 < k →
+              k * D * F = h * C * D + s + l * C * F →
+                v - w ≤ H → v ≤ U → k * D * F * G + h * C * D * H + s * U < C * D * F → G < u - v
+```
+
+### certified_triple
+
+```lean
+∀ {C D F b t n M L k h s l G : ℕ},
+  2 ≤ b →
+    b < n →
+      2 ≤ t →
+        t < n →
+          C ∣ a n →
+            D ∣ a (n - 1) →
+              F ∣ a t →
+                (∀ (i : ℕ), b < i → i < n → i.properDivisors.lcm a ≤ M) →
+                  (∀ (i : ℕ), t < i → i < n → i.properDivisors.lcm a ≤ L) →
+                    0 < k →
+                      k * D * F = h * C * D + s + l * C * F →
+                        k * D * F * G + h * C * D * ((n - 1 - t) * L) + s * (a b + (n - 1 - b) * M) < C * D * F →
+                          G < a n - a (n - 1)
+```
+
+### product_at_jump
+
+```lean
+∀ {m q : ℕ},
+  0 < m →
+    2 ≤ q →
+      a q = a (q - 1) + 1 →
+        (a m).Coprime (a (q - 1)) →
+          a m * a q ≤ a (m * q) ∧
+            (a (m * q) = a m * a q →
+              a (m * (q - 1)) = a m * a (q - 1))
+```
+
+### five_growth
+
+```lean
+∀ {q : ℕ}, Nat.Prime q → 5 ≤ q → 7 ∣ a q → 8 * a q ≤ a (5 * q)
+```
+
+### five_exponent
+
+```lean
+∀ {q j t : ℕ}, Nat.Prime q → 5 ≤ q → a q = 7 ^ j → a (5 * q) = 7 ^ t → j + 2 ≤ t
+```
+
+### power_product
+
+```lean
+∀ {m q : ℕ},
+  0 < m → Nat.Prime q → 3 ≤ q → IsPrimePow (a (m * q)) → a m * a q ≤ a (m * q)
+```
+
+### five_cofactor
+
+```lean
+∀ {q j t : ℕ},
+  Nat.Prime q →
+    5 ≤ q →
+      a q = 7 ^ j →
+        a (5 * q - 1) + 1 = 7 ^ t → t ≤ j + 1 → ∃ p, Nat.Prime p ∧ p ∣ 5 * q ∧ ¬a (5 * q / p) ∣ a (5 * q - 1) + 1
+```
+
+### four_scale
+
+```lean
+∀ {n x : ℕ},
+  2 ≤ n →
+    n ≤ 6600 * x →
+      32884 * x ≤ 5 * n →
+        (∀ (j : ℕ),
+            6600 ≤ j →
+              j ≤ 8220 → ∀ (d : ℕ), 1 ≤ d → d ≤ 2 → ∃ r, Nat.Prime r ∧ d * (j * x) < r ∧ r ≤ d * ((j + 1) * x)) →
+          18 * a n ≤ a (5 * n)
+```
+
+### growth_eighteen
+
+```lean
+∀ᶠ (n : ℕ) in Filter.atTop, 18 * a n ≤ a (5 * n)
+```
+
+### finite_eighteen
+
+```lean
+∀ {n : ℕ},
+  200000000 ≤ n → (∀ (m : ℕ), n ≤ m → ∃ r, Nat.Prime r ∧ m < r ∧ r ≤ m + m / 8220) → 18 * a n ≤ a (5 * n)
+```
+
+### progression_growth
+
+```lean
+∀ {n y : ℕ}, 2 ≤ n → n ≤ y → min 2521 (goodPrimes n y).card * a n ≤ a (2 * y)
+```
+
+### progression_five
+
+```lean
+∀ {n : ℕ}, 2 ≤ n → progressionSupply n → 6355441 * a n ≤ a (5 * n)
+```
+
+### progression_exponent
+
+```lean
+∀ {n k r j t h : ℕ},
+  2 ≤ n → progressionSupply n → 5 ≤ k → 0 < r → r ^ h < 6355441 → a n = r ^ j → a (k * n) = r ^ t → j + h < t
+```
+
+### coprime_pair_growth
+
+```lean
+∀ {d e n y : ℕ},
+  2 ≤ n → n ≤ y → min ((a d).gcd (a e) + 1) (pairPrimes d e n y).card * a n ≤ a (2 * y)
+```
+
+### bounded_mixed_family
+
+```lean
+∀ {n B : ℕ},
+  commonBound B →
+    1 ≤ B →
+      B.factorial < n →
+        ¬IsPrimePow n →
+          IsPrimePow (a n) → ∃ m p k, 1 < m ∧ m ≤ B ∧ Nat.Prime p ∧ 0 < k ∧ B < p ^ k ∧ m.Coprime p ∧ n = m * p ^ k
+```
+
+### bounded_base_unique
+
+```lean
+∀ {m p q j k B : ℕ},
+  commonBound B →
+    1 < m →
+      m ≤ B →
+        Nat.Prime p →
+          Nat.Prime q → B < p ^ j → B < q ^ k → IsPrimePow (a (m * p ^ j)) → IsPrimePow (a (m * q ^ k)) → p = q
+```
+
+### bounded_mixed_count
+
+```lean
+∀ {B J : ℕ},
+  commonBound B →
+    1 ≤ B →
+      ∀ (T : Finset ℕ),
+        (∀ n ∈ T, B.factorial < n ∧ n < 2 ^ J ∧ ¬IsPrimePow n ∧ IsPrimePow (a n)) →
+          T.card ≤ (B - 1) * (J - 1)
 ```

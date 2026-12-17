@@ -75,7 +75,7 @@ def inputs(pilot):
     return rows,bits
 
 
-def candidates(bits,guard):
+def candidates(bits,guard,N=N,S=S,T=T):
     """Cover large upper estimates via interval bounds on ordered supports."""
     def upper(n):
         return bits[(n+B-1)//B]

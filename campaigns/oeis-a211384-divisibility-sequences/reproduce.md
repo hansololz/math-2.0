@@ -43,8 +43,11 @@ $env:LEAN_NUM_THREADS = '2'
 Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 .\lab.cmd Run oeis-a211384
 & $py "$dir/check_records.py"
+& $py "$dir/archive_summary.py"
+& $py "$dir/check_covers.py"
 & $py "$dir/check_obstruction.py"
 & $py "$dir/exponents.py"
+& $py "$dir/extended_bounds.py"
 & $py "$dir/check_smooth.py" --logic-only
 & $py "$dir/aggregate.py"
 & $py "$dir/aggregate.py" --valuations
@@ -55,13 +58,37 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/check_gap.py"
 & $py "$dir/coprime_gap.py"
 & $py "$dir/stream_records.py"
+& $py "$dir/twin_records.py"
+& $py "$dir/special_records.py"
+& $py "$dir/binary_witness.py"
+& $py "$dir/check_prime_periods.py"
+& $py "$dir/period_crt.py" --combined
+& $py "$dir/check_high_powers.py"
+& $py "$dir/check_quartic.py"
+& $py "$dir/check_additional.py"
+& $py "$dir/check_lift.py"
+& $py "$dir/check_pairs101.py"
+& $py "$dir/audit_pairs101.py"
+& $py "$dir/ap_growth.py"
+& $py "$dir/check_harmonic.py"
+& $py "$dir/check_triple.py"
 & $py "$dir/aggregate.py" --overlap
 $env:A211384_UNTIL = [datetime]::UtcNow.AddMinutes(2).ToString('yyyy-MM-ddTHH:mm:ssZ')
 & $py "$dir/check_tail.py"
 Remove-Item Env:A211384_UNTIL
 ```
 
-Check the exit status of each command. The baseline computes every
+Check the exit status of each command. [archive_summary.py](archive_summary.py)
+checks all 10740 blocks together. The SHA-256 of the concatenated raw
+32-byte block digests, in order from index 1, is
+`b3537b33eec7cf6d9db605cb6237b363962de91a05bed892404ea86cb8a581ae`.
+An independent count by sieving floor quotients gives 54412335 primes,
+1019587664 composite indices and 3513 prime squares through 1074000000.
+The checker also matches the list of prime powers above 100000000 to
+the four residue files, recomputing each gcd with a short literal prefix.
+It treats the saved residues and block summaries as inputs.
+
+The baseline computes every
 term through 10000 using all proper divisors. To compare against an
 existing local copy of the [OEIS b-file](https://oeis.org/A211384/b211384.txt),
 pass its path as the single argument to `check.py`. This run used
@@ -92,13 +119,15 @@ a total alone does not certify a recurrence, a gcd or a class probability.
 
 Expect exit 0. The output is large because [Proof.lean](Proof.lean)
 prints the actual theorems as well as their axioms. Inspect the matching
-statements and all 92 axiom reports. The [local statement audit](lean-audit.md)
+statements and all 111 axiom reports. The [local statement audit](lean-audit.md)
 records the types and axiom groups for comparison. The run used only subsets of
 `propext`, `Classical.choice` and `Quot.sound`. Small table evaluations,
 including `Lowell.value625`, use kernel computation. Allow substantial
 memory for this step. The root conjecture and H3 remain unproved.
 `Lowell.h3_iff` verifies an equivalence. The names `PrimeScreen`,
 `SquareScreen` and `LeastScreen` denote explicit finite assumptions.
+`progressionSupply` is a prime-count hypothesis.
+`commonBound` is an unproved bound on common factors at coprime indices.
 The tracker [upstream toolchain](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain)
 is 4.33.1. This is a local 4.36.0 check.
 
@@ -279,3 +308,164 @@ end, in zero-based blocks. Each block uses the previous recorded
 terminal value as a proposed seed. The archive checker links each seed
 to the actual preceding result and verifies coverage before allowing
 an export. Each group resumes from its own last completed block.
+
+### Three moduli and the paired extension
+
+Use the same shell settings, scratch directory and toolchain as above.
+Build the new libraries in that scratch directory. The optional direct
+path assumes 64-bit little-endian GMP limbs without nails. The second
+pass still uses ordinary GMP import and export in bytes.
+
+```powershell
+foreach ($src in 'wide','auditstream') {
+    $flags = if ($src -eq 'wide') {'-DDIRECT_LIMBS'} else {'-DSEGMENTED'}
+    clang $flags -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/$src.c" -o "$w/${src}1074.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+    if ($LASTEXITCODE -ne 0) { throw "Build failed for $src" }
+}
+clang -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/check_gap.c" -o "$w/check_gap1006.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+if ($LASTEXITCODE -ne 0) { throw 'Build failed for check_gap' }
+& $py "$dir/triple_sieve.py" $until 28470 --check
+& $py "$dir/triple_support.py" $until 28470
+& $py "$dir/triple.py" $until
+& $py "$dir/check_triple.py" $until
+```
+
+Use a fresh scratch directory with the prepared input tables and ledgers
+for a new calculation. With existing interval ledgers, the first two
+commands check already completed records and resume if needed. The
+generation step compares the result to [triple.json](triple.json).
+The checker reconstructs every required cofactor term in a separate
+calculation. See [three-moduli.md](three-moduli.md) for the finite
+reduction. Without a deadline the checker tests the integer certificate
+alone, assuming the input moduli and their bounds.
+
+The next two-pass calculation uses the lower table and regenerates
+additional blocks in memory. For index block \(i\) and prime divisor
+\(p\) the cofactor block is \(\lfloor i/p\rfloor\). For \(i<10740\)
+all \(p\ge23\) use the first 500 retained blocks. For the other primes
+the program recursively requests each needed block, checks its digest,
+and keeps the corresponding buffer alive until both readers finish.
+The two passes use different factorizations, LCM calculations and rounding
+operations. They share the lower operands, GMP and the proposed seed.
+The checker links each seed to the preceding block and checks the prime
+and prime-power counts separately. The extension checks every composite
+increment and screens prime and prime-square terms. The complete test of
+the additional H3 hypotheses on predecessor candidates still ends at
+268.5 million.
+
+```powershell
+& $py "$dir/twin.py" pilot 4155 4161 $until
+& $py "$dir/twin.py" extend 5370 10740 $until
+& $py "$dir/twin_records.py" --pilot
+```
+
+The second command gives an upper limit of 10740 blocks. It checks
+the deadline at block boundaries and may stop earlier. It resumes on
+relaunch. The marker `.local/a211384-dec16/pause-twin` requests a stop.
+Use `--match` with the archived endpoint in blocks to compare local
+results with the tracked files. The archive ends at the last fully
+checked block. A successful pilot alone gives no additional coverage.
+
+### Arithmetic archives after the paired extension
+
+Use the endpoint in units of 100000 from the last line of `twin.csv`.
+The paired collection starts from the first unprocessed block and only
+appends complete matches. During the original work sparse collection
+started on resumption at block 6076. Fresh replays also collect earlier
+residues. The upper-bound script filters to the subranges covered on
+both runs. Keep the mask tables through 200 million from the earlier
+density checks. Supply an in-budget UTC cutoff to each command taking
+`$until`. The following commands compare existing archives.
+
+```powershell
+$blocks = [int]((Import-Csv "$dir/twin.csv" | Select-Object -Last 1).end / 100000)
+& $py "$dir/twin_records.py" --match $blocks
+& $py "$dir/special_records.py" --match
+& $py "$dir/binary_witness.py" $until
+& $py "$dir/high_powers.py"
+& $py "$dir/check_high_powers.py" --table
+& $py "$dir/quartic.py"
+& $py "$dir/check_quartic.py" --table
+& $py "$dir/audit_quartic.py"
+& $py "$dir/additional_orders.py" $until
+& $py "$dir/check_additional.py" --table
+& $py "$dir/lift_orders.py" 50000000 $until
+& $py "$dir/orders467.py" $until
+& $py "$dir/check_lift.py" --table
+& $py "$dir/pairs101.py"
+& $py "$dir/check_pairs101.py" --table
+& $py "$dir/audit_pairs101.py" --table
+```
+
+For a new archive, first supply the desired complete block count to
+`twin_records.py --write`. Replace `--match` with `--write` on
+the special record exporter and append `--write` to the binary,
+high powers, quartic, additional orders, lift orders, orders467 and pairs101 generation
+commands and to `check_additional.py --table`. These switches create
+missing files and check existing ones. The search limit on lift orders
+is 50 million. During development the same output was generated by
+`--pilot` using the live ledgers and checked with `check_lift.py --pilot`
+before copying the CSV. The certificate checker uses only sufficient
+exclusions. It does not require completeness of the search.
+
+The default checks without cache files treat the archived term values,
+flags and residues as numerical inputs. To audit the [growth estimate](ap-growth.md),
+`ap_growth.py` independently checks the prime counts in the finite
+range by a progression sieve and by a covering with verified witnesses.
+The explicit theorem used above that range is a separate analytic input.
+
+### Additional prime periods
+
+Use the same scratch directory, paired record files and compiled
+libraries as for the binary checks. The search writes a candidate
+list and a ledger of completed blocks. The test and final check
+accept separate UTC cutoffs.
+
+```powershell
+& $py "$dir/prime_periods.py" list 10000 $until
+& $py "$dir/prime_periods.py" test 10000 $until
+& $py "$dir/check_prime_periods.py" --match
+& $py "$dir/check_prime_periods.py" --table $until
+& $py "$dir/audit_special.py" $until
+& $py "$dir/period_crt.py" --combined
+& $py "$dir/audit_periods.py" $until
+```
+
+After a cutoff the test command resumes from
+`.local/a211384-dec16/period-blocks.jsonl`. Use a fresh ledger
+for a full replay. To make a first archive use `--write` in place of
+`--match`. The CRT count includes the earlier checks by
+`check_orders.py`, the three binary witnesses and, in combined
+mode, the mixed-family tests. [audit_special.py](audit_special.py) uses
+the same replay to compare 25 distinct values in 18 blocks against
+`special.json`, `binary.json` and `smooth-upper.json`, including both
+pure-power terms used for the gcds. See [prime periods](prime-periods.md).
+
+### Earlier prime-power witnesses
+
+After the original and extended runs, [audit_early.py](audit_early.py)
+links the 962 earlier gcd witnesses to the cached computations. It
+recomputes 717 gcds directly from terms in the first 500 blocks and
+checks the other 245 against the corresponding entries in the
+extension ledger after matching its block hashes to the original scan.
+The latter comparison still relies on the stored gcds.
+
+```powershell
+& $py "$dir/audit_early.py" $until
+```
+
+### Tests with few distinct odd primes
+
+The short check `check_covers.py` computes the one-prime lower
+bound, the squarefree test graph on seven odd primes and exact
+conditional probabilities for several small examples. For the
+[larger bands](covers.md#finite-measurements), use the first 500
+original binary blocks and their flags with a fresh UTC deadline.
+
+```powershell
+& $py "$dir/cover_blocks.py" $until
+```
+
+Each row gives the lower and upper endpoints, prime count, pair count,
+number with 3 dividing the term at the product, edge count and three
+integer sums scaled by one million and rounded down.

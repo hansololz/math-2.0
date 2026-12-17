@@ -20,23 +20,35 @@ equalities with \(t>j\) suffice by the cofactor test. Seek an obstruction
 to these simultaneous identities. A composite perfect power at a prime
 index alone is insufficient, as \(A(97)=161^2\) illustrates.
 
-A concrete test is \(p=5\), giving \(r=7\). For each
+A concrete test is \(p=5\), giving \(r=7\). The [prime screen and
+growth estimates](power-transfer.md#updated-numerical-bounds)
+require \(q>1074000000,\ j\ge10065,\ t\ge j+9\). For each
 \(d\mid q-1\) and \(e\mid 5q-1\), require \(A(d)\mid 7^j-1\)
 and \(A(e)\mid 7^t-1\), respectively. A factor of 7 in either
-divisor term is fatal. Test the resulting simultaneous restrictions on
-the exponents using exact multiplicative orders. Keep track of any
-surviving classes. See [transfer and exponent bounds](power-transfer.md).
+divisor term is fatal. A fixed cutoff on these divisor tests misses
+arbitrarily large primes, as shown in [the obstruction](power-transfer.md#what-fixed-divisor-tests-can-miss).
+Seek a relation between the multipliers at \(q-1\) and \(5q-1\)
+that survives when only small divisors are available.
 
 ## 2. Two concrete limits of the divisor argument
 
 The first remaining powers for the 59 and 2 families are
-\(59^{13}\) and \(2^{37}\) after the finite scan, order exclusions and
-the odd-prime predecessor rule. [The calculation](smooth.md#two-surviving-powers)
-shows why checking more pairs of divisors below 100 million cannot
-decide either one. Look for a new obstruction using the large prime
-in the predecessor or a constraint beyond a shared divisor.
+\(59^{13}\) and \(2^{41}\). The [updated calculations](smooth.md)
+settle multiples of binary exponents 37, 53 and 73. Both-divisor
+cutoffs through 42180533640 and 2147483647 respectively miss the
+two remaining test cases. The next larger index divisors are
+\(59^6\) and \(2^{31}\). A way to test the latter without storing a
+full recurrence table could also help with the [six 97-smooth
+families](smooth-count.md).
 
 ## 3. From sparsity to exclusion
+
+The [cover criterion](covers.md) gives a specific two-prime target.
+For disjoint blocks of odd primes of reciprocal mass between 1 and 2,
+test whether the within-block sum of 1/(pq) over the edges defined
+there diverges. Proving divergence would give zero density of all
+jumps uniformly over intervals. The one-odd-prime tests alone leave
+over 47.46 percent of all indices even with unlimited prime powers.
 
 [Factor growth](factor-density.md) gives density zero for prime-power
 jumps. The [all-jump bound](density.md) remains positive. A sufficient

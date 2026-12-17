@@ -1,4 +1,39 @@
-﻿# Resume A211384
+# Resume A211384
+
+## 2026-12-16 18:40:07 UTC - Thirteen further hours on A211384 (1 min elapsed, 778 min left)
+
+New session started 2026-12-16T18:39:02Z for 13 more hours (46800 seconds), deadline 2026-12-17T07:39:02Z. A211384 alone. The research and checks below are complete. No scientific worker needs restarting. See the last entry in [log.md](log.md) for the closing time and awake status. Treat all instructions below “Earlier run” as historical.
+
+## Current handoff
+
+Lowell's conjecture and H3 remain open. Start with [the result table](problem.md) and [next questions](queue.md). No external submission or claim was made.
+
+* [The full recurrence records](twin.csv) now end at 1074000000. Both algorithms agreed. They share lower operands. The two composite unit steps remain 10 and 25. The separate shifted predecessor screen stops at 268500000. Under the prime and prime-square screens the mixed prime-power case through 1074000000 squared reduces to a product of two primes. The least unresolved pure exponents at 2 and 59 are 41 and 13.
+* [Smooth-index bounds](smooth-count.md) use the paired terms and the completed [prime period checks](prime-periods.md). All 145 new witnesses were replayed, as were the three smaller sparse archives. Two methods agreed on the exact pure-power fractions. The updated 97-smooth coefficient is 0.283492. The 0.284619 output of the standalone lift script uses the earlier pure-59 estimate.
+* [The Lean audit](lean-audit.md) contains 111 exact types. The native verification passed with the expected axioms in verify14.txt. Neither the full conjecture nor the numerical scans have Lean proofs. The [cover criterion](covers.md) is informal, with an external smooth-number theorem. Eight separate requests for high-effort local review returned no completed response. The log records adversarial self-review and the independent arithmetic checks.
+* For a fresh session follow the project readiness instructions and recheck public status before pursuing H3. For the density branch, the concrete two-prime question is whether the edge sum in (1) of [covers.md](covers.md) can be finite after removing a set of primes of finite reciprocal mass. Six measured bands are only finite evidence.
+
+## Quick local checks
+
+Run from the project root in a separate PowerShell after the resource checks. These use the campaign archives without rebuilding the multi-hour cache. Check each exit code. Full inputs, time cutoffs and regeneration commands are in [reproduce.md](reproduce.md).
+
+```powershell
+.\lab.cmd Memory
+(Get-Process -Id $PID).ProcessorAffinity = 3
+$env:LEAN_NUM_THREADS = '1'
+$dir = 'campaigns/oeis-a211384-divisibility-sequences'
+$py = '.\.local\venv\Scripts\python.exe'
+& $py "$dir/archive_summary.py"
+& $py "$dir/check_covers.py"
+& $py "$dir/check_prime_periods.py"
+& $py "$dir/period_crt.py" --combined
+.\lab.cmd Verify oeis-a211384
+```
+
+Retain the earlier interrupted ledgers, the original first 500 binary blocks, flags, packed inputs and completed ledgers in the two local scratch directories. There is no outstanding search ledger to resume.
+
+## Earlier run
+
 
 Active session from 2026-12-16T08:16:04Z for nine more hours (32400 s) until 2026-12-16T17:16:04Z. See log.md for latest checkpoints. First task is the p=5 simultaneous power test in queue.md. No authority to post or submit.
 

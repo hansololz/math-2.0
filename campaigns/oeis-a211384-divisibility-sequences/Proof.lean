@@ -2679,13 +2679,13 @@ private lemma split_blocks (f : ℕ → ℝ) (D N : ℕ) :
     rw [Nat.mul_succ,sum_range_add,ih,sum_range_succ]
     simp only [add_comm (D*n)]
 
-/-- Each short progression of length p runs through the whole residue field. -/
-private lemma full_period {p D : ℕ} (hp : p.Prime) (hD : p.Coprime D)
+/-- A progression with step coprime to the modulus covers all residues. -/
+private lemma full_period {p D : ℕ} (hp : 0 < p) (hD : p.Coprime D)
     (f : ℕ → ℝ) (r : ℕ) :
     ∑ j ∈ range p, f ((r+D*j)%p) = ∑ j ∈ range p, f j := by
   let g := fun j : ℕ => (r+D*j)%p
   have hmap : Set.MapsTo g ↑(range p) ↑(range p) :=
-    fun j _ => mem_range.mpr (Nat.mod_lt _ hp.pos)
+    fun j _ => mem_range.mpr (Nat.mod_lt _ hp)
   have hinj : Set.InjOn g ↑(range p) := by
     intro i hi j hj he
     have ht : r+D*i ≡ r+D*j [MOD p] := he
@@ -2716,7 +2716,7 @@ private lemma sum_local_products (s : Finset ℕ) (hs : ∀ p ∈ s, Nat.Prime p
     have hmod (j : ℕ) (q : ℕ) (hq : q ∈ s) : (i+D*j)%q = i%q := by
       have hd : q ∣ D*j := dvd_mul_of_dvd_left (dvd_prod_of_mem (fun x : ℕ => x) hq) _
       rw [Nat.add_mod,Nat.mod_eq_zero_of_dvd hd,add_zero,Nat.mod_mod]
-    rw [← full_period hp hD (f p) i,sum_mul]
+    rw [← full_period hp.pos hD (f p) i,sum_mul]
     apply sum_congr rfl
     intro j _
     rw [prod_insert hnot]
@@ -4609,4 +4609,1017 @@ end Progressions
 #print axioms progression_step
 #print growth_grid
 #print axioms growth_grid
+
+section Transfer
+open Finset
+noncomputable section
+
+section HarmonicTransfer
+
+private def hitFree (s : Finset ℕ) (b n : ℕ) : ℝ :=
+  ∏ p ∈ s, if n%p = b then (0:ℝ) else 1
+
+private def passWeight (s : Finset ℕ) (n : ℕ) : ℝ :=
+  hitFree s 0 n + hitFree s 1 n - hitFree s 0 n * hitFree s 1 n
+
+private def periodLen (s : Finset ℕ) := ∏ p ∈ s, p
+
+private def passCount (s : Finset ℕ) : ℝ :=
+  2 * (∏ p ∈ s, ((p:ℝ)-1)) - ∏ p ∈ s, ((p:ℝ)-2)
+
+private lemma hitFree_cases (s : Finset ℕ) (b n : ℕ) :
+    hitFree s b n = 1 ∨ (hitFree s b n = 0 ∧ ∃ p ∈ s, n%p=b) := by
+  by_cases h : ∃ p ∈ s, n%p=b
+  · refine Or.inr ⟨?_,h⟩
+    obtain ⟨p,hp,hpb⟩ := h
+    exact prod_eq_zero hp (ite_eq_left hpb)
+  · push Not at h
+    exact Or.inl (prod_eq_one fun p hp => ite_eq_right (h p hp))
+
+private lemma passWeight_nonneg (s : Finset ℕ) (n : ℕ) : 0 ≤ passWeight s n := by
+  unfold passWeight
+  rcases hitFree_cases s 0 n with h|⟨h,_⟩ <;>
+    rcases hitFree_cases s 1 n with k|⟨k,_⟩ <;> rw [h,k] <;> norm_num
+
+private lemma passWeight_mod (s : Finset ℕ) {n m : ℕ}
+    (h : ∀ p ∈ s, n%p=m%p) : passWeight s n = passWeight s m := by
+  have hh (b : ℕ) : hitFree s b n = hitFree s b m := by
+    apply prod_congr rfl
+    intro p hp
+    rw [h p hp]
+  rw [passWeight,passWeight,hh,hh]
+
+private lemma passWeight_one (s : Finset ℕ) {r n : ℕ}
+    (hs : ∀ p ∈ s, p.Prime ∧ (a p).minFac = r)
+    (hc : Nat.Coprime (a n) (a (n-1))) : passWeight s n = 1 := by
+  unfold passWeight
+  rcases hitFree_cases s 0 n with h|⟨_,p,hp,hpn⟩
+  · rw [h]; ring
+  rcases hitFree_cases s 1 n with h|⟨_,q,hq,hqn⟩
+  · rw [h]; ring
+  have hd : r ∣ a n := by
+    rw [← (hs p hp).2]
+    exact (Nat.minFac_dvd _).trans (term_dvd (Nat.dvd_of_mod_eq_zero hpn))
+  have he : r ∣ a (n-1) := by
+    have hq1 := (hs q hq).1.one_lt
+    have hm : 1 ≡ n [MOD q] := by rw [Nat.ModEq,Nat.mod_eq_of_lt hq1,hqn]
+    rw [← (hs q hq).2]
+    exact (Nat.minFac_dvd _).trans (term_dvd hm.dvd')
+  have hi : 1 < a p := term_strictMono (hs p hp).1.one_lt
+  have hr : r.Prime := (hs p hp).2 ▸ Nat.minFac_prime hi.ne'
+  exact False.elim (Nat.Prime.not_coprime_iff_dvd.mpr ⟨r,hr,hd,he⟩ hc)
+
+private lemma passWeight_sum (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
+    ∑ n ∈ range (periodLen s), passWeight s n = passCount s := by
+  let f := fun (b p n : ℕ) => if n=b then (0:ℝ) else 1
+  have hf (b : ℕ) (hb : b ≤ 1) :
+      ∑ n ∈ range (periodLen s), hitFree s b n = ∏ p ∈ s, ((p:ℝ)-1) := by
+    refine (sum_local_products s hs (f b)).trans (prod_congr rfl ?_)
+    intro p hp
+    have hbp := hb.trans_lt (hs p hp).one_lt
+    have eq (n : ℕ) : f b p n = 1 - if n=b then (1:ℝ) else 0 := by
+      unfold f
+      split <;> norm_num
+    simp [eq,sum_sub_distrib,hbp]
+  have hg : ∑ n ∈ range (periodLen s), hitFree s 0 n * hitFree s 1 n =
+      ∏ p ∈ s, ((p:ℝ)-2) := by
+    simp only [hitFree,← prod_mul_distrib]
+    refine (sum_local_products s hs (fun p n => f 0 p n * f 1 p n)).trans
+      (prod_congr rfl ?_)
+    intro p hp
+    have he (n : ℕ) : f 0 p n * f 1 p n =
+        1 - (if n=0 then (1:ℝ) else 0) - (if n=1 then (1:ℝ) else 0) := by
+      unfold f
+      by_cases h : n=0
+      · simp [h]
+      by_cases h' : n = 1 <;> simp [h,h']
+    simp only [he,sum_sub_distrib]
+    simp [(hs p hp).one_lt,(hs p hp).pos]
+    ring
+  simp only [passWeight,sum_sub_distrib,sum_add_distrib,hg,hf 0 (by decide),
+    hf 1 le_rfl,passCount]
+  ring
+
+
+private def joinLen (C : Finset ℕ) (g : ℕ → Finset ℕ) :=
+  ∏ r ∈ C, periodLen (g r)
+
+private def score (C : Finset ℕ) (g : ℕ → Finset ℕ) (n : ℕ) : ℝ :=
+  ∏ r ∈ C, passWeight (g r) n
+
+private lemma period_pos {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) : 0 < periodLen s :=
+  prod_pos fun p hp => (hs p hp).pos
+
+private lemma score_mod (C : Finset ℕ) (g : ℕ → Finset ℕ) (i j : ℕ) :
+    score C g (i + joinLen C g*j) = score C g i := by
+  apply prod_congr rfl
+  intro r hr
+  apply passWeight_mod
+  intro p hp
+  have hd : p ∣ joinLen C g*j := dvd_mul_of_dvd_left
+    ((dvd_prod_of_mem (fun x : ℕ => x) hp).trans
+      (dvd_prod_of_mem (fun t => periodLen (g t)) hr)) _
+  rw [Nat.add_mod,Nat.mod_eq_zero_of_dvd hd,add_zero,Nat.mod_mod]
+
+private lemma score_sum (C : Finset ℕ) (g : ℕ → Finset ℕ)
+    (hs : ∀ r ∈ C, ∀ p ∈ g r, p.Prime ∧ (a p).minFac = r) :
+    ∑ n ∈ range (joinLen C g), score C g n = ∏ r ∈ C, passCount (g r) := by
+  induction C using Finset.induction_on with
+  | empty => simp [joinLen,score]
+  | @insert r C hr ih =>
+    have hC := fun t (ht : t ∈ C) => hs t (mem_insert_of_mem ht)
+    have hg := hs r (mem_insert_self ..)
+    have hp := fun p (h : p ∈ g r) => (hg p h).1
+    have hd : (periodLen (g r)).Coprime (joinLen C g) := by
+      refine Nat.coprime_prod_left_iff.mpr fun p h =>
+        Nat.coprime_prod_right_iff.mpr fun t ht =>
+        Nat.coprime_prod_right_iff.mpr fun q hq => ?_
+      apply (Nat.coprime_primes (hp _ h) (hC t ht q hq).1).mpr
+      rintro rfl
+      exact hr (((hC t ht p hq).2.symm.trans (hg p h).2) ▸ ht)
+    rw [show joinLen (insert r C) g = joinLen C g * periodLen (g r) by
+          simp [joinLen,prod_insert hr,mul_comm], split_blocks,sum_comm,prod_insert hr,
+          ← ih hC, mul_sum]
+    apply sum_congr rfl
+    intro i _
+    rw [← passWeight_sum (g r) hp,← full_period (period_pos hp) hd (passWeight (g r)) i,sum_mul]
+    apply sum_congr rfl
+    intro j _
+    rw [show score (insert r C) g (i+joinLen C g*j) =
+          passWeight (g r) (i+joinLen C g*j)*score C g (i+joinLen C g*j)
+          from prod_insert hr,score_mod]
+    congr 1
+    apply passWeight_mod
+    intro p h
+    exact (Nat.mod_mod_of_dvd _ (dvd_prod_of_mem (fun x : ℕ => x) h)).symm
+
+private lemma score_bound {C : Finset ℕ} {g : ℕ → Finset ℕ}
+    (hs : ∀ r ∈ C, ∀ p ∈ g r, p.Prime ∧ (a p).minFac = r)
+    {X : ℕ} {T : Finset ℕ} (ht : T ⊆ range X)
+    (hc : ∀ n ∈ T, Nat.Coprime (a n) (a (n-1))) :
+    (T.card:ℝ) ≤ (↑(X / joinLen C g + 1) : ℝ) * ∏ r ∈ C, passCount (g r) := by
+  let D := joinLen C g
+  have hd : 0 < D := prod_pos fun r hr => period_pos fun p hp => (hs r hr p hp).1
+  have hsub : T ⊆ range (D*(X/D+1)) := by
+    apply ht.trans
+    apply range_mono
+    rw [Nat.mul_succ]
+    have hx := Nat.div_add_mod X D
+    have hh := Nat.mod_lt X hd
+    omega
+  calc
+    _ = ∑ n ∈ T, score C g n := by
+      have he (n : ℕ) (hn : n ∈ T) : score C g n = 1 :=
+        prod_eq_one fun r hr => passWeight_one (g r) (hs r hr) (hc n hn)
+      rw [sum_congr rfl he]
+      simp
+    _ ≤ ∑ n ∈ range (D*(X/D+1)), score C g n :=
+      sum_le_sum_of_subset_of_nonneg hsub fun n _ _ => prod_nonneg fun r _ =>
+        passWeight_nonneg (g r) n
+    _ = _ := by
+      rw [split_blocks]
+      simp only [D,score_mod,score_sum C g hs,sum_const,card_range,nsmul_eq_mul]
+
+private def eulerMass (s : Finset ℕ) : ℝ := ∏ p ∈ s, (1+1/((p:ℝ)-1))
+private def singleMass (s : Finset ℕ) : ℝ := ∑ p ∈ s, 1/((p:ℝ)-1)
+private def mixedMass (s : Finset ℕ) : ℝ := eulerMass s - 1 - singleMass s
+
+private lemma mixed_insert {p : ℕ} {s : Finset ℕ} (h : p ∉ s) :
+    mixedMass (insert p s) = mixedMass s + (eulerMass s-1)/((p:ℝ)-1) := by
+  simp only [mixedMass,eulerMass,singleMass,sum_insert h,prod_insert h]
+  ring
+
+private lemma single_nonneg {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) : 0 ≤ singleMass s := by
+  apply sum_nonneg
+  intro p h
+  have hp : (1:ℝ) < p := by exact_mod_cast (hs p h).one_lt
+  exact div_nonneg zero_le_one (sub_nonneg.mpr hp.le)
+
+private lemma mixed_nonneg {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) : 0 ≤ mixedMass s := by
+  induction s using Finset.induction_on with
+  | empty => simp [mixedMass,eulerMass,singleMass]
+  | @insert p s h ih =>
+    have ht := fun q (hq : q ∈ s) => hs q (mem_insert_of_mem hq)
+    have hp : (1:ℝ) < p := by exact_mod_cast (hs p (mem_insert_self ..)).one_lt
+    rw [mixed_insert h]
+    exact add_nonneg (ih ht) (div_nonneg (le_trans (single_nonneg ht)
+      (sub_nonneg.mp (ih ht))) (sub_nonneg.mpr hp.le))
+
+private def phiProd (s : Finset ℕ) : ℝ := ∏ p ∈ s, ((p:ℝ)-1)
+
+private lemma phi_nonneg {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) : 0 ≤ phiProd s := by
+  apply prod_nonneg
+  intro p hp
+  exact sub_nonneg.mpr (by exact_mod_cast (hs p hp).one_lt.le)
+
+private lemma lower_product {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) :
+    phiProd s * (1 - singleMass s) ≤ ∏ p ∈ s, ((p:ℝ)-2) := by
+  induction s using Finset.induction_on with
+  | empty => simp [phiProd,singleMass]
+  | @insert p s h ih =>
+    have ht := fun q (hq : q ∈ s) => hs q (mem_insert_of_mem hq)
+    have hp : (2:ℝ) ≤ p := by exact_mod_cast (hs p (mem_insert_self ..)).two_le
+    have hn : (p:ℝ)-1 ≠ 0 := by linarith
+    rw [prod_insert h,show phiProd (insert p s) = ((p:ℝ)-1)*phiProd s from prod_insert h,
+        show singleMass (insert p s) = 1/((p:ℝ)-1)+singleMass s from sum_insert h]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (ih ht) (sub_nonneg.mpr hp))
+    have he : ((p:ℝ)-1) * phiProd s * (1-(1/((p:ℝ)-1)+singleMass s)) =
+        ((p:ℝ)-2)*(phiProd s*(1-singleMass s))-phiProd s*singleMass s := by
+      field_simp
+      ring
+    rw [he]
+    exact sub_le_self _ (mul_nonneg (phi_nonneg ht) (single_nonneg ht))
+
+private lemma passCount_nonneg {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) :
+    0 ≤ passCount s := by
+  rw [← passWeight_sum s hs]
+  exact sum_nonneg fun n _ => passWeight_nonneg s n
+
+private lemma one_group {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) :
+    passCount s * (2+mixedMass s) ≤ 2*periodLen s := by
+  have ht : phiProd s * eulerMass s = periodLen s := by
+    rw [phiProd,eulerMass,← prod_mul_distrib,periodLen,Nat.cast_prod]
+    refine prod_congr rfl ?_
+    intro p hp
+    have h : (1:ℝ) < p := by exact_mod_cast (hs p hp).one_lt
+    have hn := (sub_pos.mpr h).ne'
+    field_simp
+    ring
+  have hu : passCount s ≤ 2*phiProd s := by
+    refine sub_le_self _ (prod_nonneg fun p hp => sub_nonneg.mpr ?_)
+    exact_mod_cast (hs p hp).two_le
+  have hv : phiProd s * mixedMass s ≤ periodLen s - passCount s := by
+    rw [← ht,mixedMass,show passCount s =
+      2 * phiProd s - ∏ p ∈ s, ((p:ℝ)-2) from rfl]
+    linarith only [lower_product hs]
+  linarith only [mul_le_mul_of_nonneg_right hu (mixed_nonneg hs),hv]
+
+private lemma groups_bound (C : Finset ℕ) (g : ℕ → Finset ℕ)
+    (hs : ∀ r ∈ C, ∀ p ∈ g r, p.Prime ∧ (a p).minFac = r) :
+    (∏ r ∈ C, passCount (g r)) * (2 + ∑ r ∈ C, mixedMass (g r)) ≤
+      2 * joinLen C g := by
+  induction C using Finset.induction_on with
+  | empty => simp [joinLen]
+  | @insert r C hr ih =>
+    have hC := fun t (ht : t ∈ C) => hs t (mem_insert_of_mem ht)
+    have hp := fun p (h : p ∈ g r) => (hs r (mem_insert_self ..) p h).1
+    have hm : 0 ≤ ∑ t ∈ C, mixedMass (g t) :=
+      sum_nonneg fun t ht => mixed_nonneg fun p h => (hC t ht p h).1
+    have hh : 0 ≤ ∏ t ∈ C, passCount (g t) :=
+      prod_nonneg fun t ht => passCount_nonneg fun p h => (hC t ht p h).1
+    rw [prod_insert hr,sum_insert hr,show joinLen (insert r C) g =
+      periodLen (g r) * joinLen C g from prod_insert hr,Nat.cast_mul]
+    have hn := passCount_nonneg hp
+    have h := mul_le_mul (one_group hp) (ih hC)
+      (mul_nonneg hh (by linarith)) (by positivity)
+    linarith only [h,mul_nonneg (mul_nonneg hn hh) (mul_nonneg (mixed_nonneg hp) hm)]
+
+private def supportedBy (s : Finset ℕ) (X k : ℕ) : Finset ℕ :=
+  (Icc 1 X).filter fun n => n.primeFactors ⊆ s ∧ k ≤ n.primeFactors.card
+
+private def hmass (t : Finset ℕ) : ℝ := ∑ n ∈ t, 1/(n:ℝ)
+
+private lemma hmass_mono {s t : Finset ℕ} (h : s ⊆ t) : hmass s ≤ hmass t :=
+  sum_le_sum_of_subset_of_nonneg h (fun n _ _ => by positivity)
+
+private lemma hmass_union (s t : Finset ℕ) : hmass (s ∪ t) ≤ hmass s + hmass t := by
+  have h : 0 ≤ hmass (s ∩ t) := sum_nonneg fun _ _ => by positivity
+  have he : hmass (s ∪ t) + hmass (s ∩ t) = hmass s + hmass t :=
+    sum_union_inter
+  linarith
+
+private lemma harmonic_step {p : ℕ} (hp : p.Prime) (s : Finset ℕ) (X k : ℕ) :
+    hmass (supportedBy (insert p s) X k) ≤ hmass (supportedBy s X k) +
+      hmass (supportedBy s X (k-1))/((p:ℝ)-1) := by
+  let A := supportedBy (insert p s) X k
+  let U := A.filter fun n => p ∣ n
+  let V := supportedBy s X (k-1)
+  have sub : A ⊆ supportedBy s X k ∪ U := by
+    intro n hn
+    by_cases h : p ∣ n
+    · exact mem_union_right _ (mem_filter.mpr ⟨hn,h⟩)
+    obtain ⟨ht,hs,hk⟩ := mem_filter.mp hn
+    refine mem_union_left _ (mem_filter.mpr ⟨ht,?_,hk⟩)
+    intro q hq
+    exact (mem_insert.mp (hs hq)).resolve_left
+      (fun he => h (he ▸ (Nat.mem_primeFactors.mp hq).2.1))
+  have aux (n : ℕ) (hn : n ∈ U) : n/p ∈ V ∪ U := by
+    obtain ⟨hn',hd⟩ := mem_filter.mp hn
+    obtain ⟨ht,hs,hk⟩ := mem_filter.mp hn'
+    obtain ⟨hn0,hnX⟩ := mem_Icc.mp ht
+    have hm : 0 < n/p := Nat.div_pos (Nat.le_of_dvd hn0 hd) hp.pos
+    have ht' : n/p ∈ Icc 1 X := mem_Icc.mpr ⟨hm,(Nat.div_le_self n p).trans hnX⟩
+    have hs' : (n/p).primeFactors ⊆ insert p s :=
+      (Nat.primeFactors_mono (Nat.div_dvd_of_dvd hd) (by omega)).trans hs
+    have he : n.primeFactors = insert p (n/p).primeFactors := by
+      calc
+        _ = (p*(n/p)).primeFactors := by rw [Nat.mul_div_cancel' hd]
+        _ = _ := by rw [Nat.primeFactors_mul hp.ne_zero hm.ne',hp.primeFactors]
+                    simp
+    rw [he] at hk
+    by_cases h : p ∣ n/p
+    · rw [insert_eq_of_mem (Nat.mem_primeFactors.mpr ⟨hp,h,hm.ne'⟩)] at hk
+      exact mem_union_right _ (mem_filter.mpr ⟨mem_filter.mpr ⟨ht',hs',hk⟩,h⟩)
+    refine mem_union_left _ (mem_filter.mpr ⟨ht',?_,?_⟩)
+    · intro q hq
+      exact (mem_insert.mp (hs' hq)).resolve_left
+        (fun eq => h (eq ▸ (Nat.mem_primeFactors.mp hq).2.1))
+    · have := card_insert_le p (n/p).primeFactors
+      omega
+  have hsum : (p:ℝ) * hmass U ≤ hmass (V ∪ U) := by
+    rw [hmass,mul_sum]
+    apply sum_le_sum_of_injOn (fun n : ℕ => n/p)
+    · intro i hi j hj he
+      exact (Nat.mul_div_cancel' (mem_filter.mp hi).2).symm.trans
+        ((congrArg (p * ·) he).trans (Nat.mul_div_cancel' (mem_filter.mp hj).2))
+    · exact image_subset_iff.mpr aux
+    · intro n hn
+      have he : (p:ℝ)*(↑(n/p):ℝ) = n := by
+        exact_mod_cast Nat.mul_div_cancel' (mem_filter.mp hn).2
+      have h : 0 < (p:ℝ) := by exact_mod_cast hp.pos
+      change p*(1/(n:ℝ)) ≤ 1/(↑(n/p):ℝ)
+      rw [← he,← mul_div_assoc,mul_div_mul_left _ _ h.ne']
+    · intros
+      positivity
+  have hh : hmass U ≤ hmass V/((p:ℝ)-1) := by
+    have ht : (1:ℝ) < p := by exact_mod_cast hp.one_lt
+    rw [le_div_iff₀ (sub_pos.mpr ht)]
+    linarith only [hsum,hmass_union V U]
+  exact (hmass_mono sub).trans ((hmass_union _ U).trans
+    (add_le_add (le_refl _) hh))
+
+private lemma harmonic_bounds (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (X : ℕ) :
+    hmass (supportedBy s X 0) ≤ eulerMass s ∧
+    hmass (supportedBy s X 1) ≤ eulerMass s - 1 ∧
+    hmass (supportedBy s X 2) ≤ mixedMass s := by
+  induction s using Finset.induction_on with
+  | empty =>
+    have h1 (k n : ℕ) (h : n ∈ supportedBy ∅ X k) : n = 1 ∧ k = 0 := by
+      obtain ⟨ht,hs,hk⟩ := mem_filter.mp h
+      have hn := (mem_Icc.mp ht).1
+      have he : n = 1 := by
+        by_contra hu
+        exact notMem_empty _ (hs (Nat.mem_primeFactors.mpr
+          ⟨Nat.minFac_prime hu,Nat.minFac_dvd _,by omega⟩))
+      simp [he] at hk
+      exact ⟨he,hk⟩
+    have h0 : supportedBy ∅ X 0 ⊆ {1} :=
+      fun n hn => mem_singleton.mpr (h1 _ n hn).1
+    have he (k : ℕ) (hk : 0 < k) : supportedBy ∅ X k = ∅ :=
+      eq_empty_iff_forall_notMem.mpr fun n hn => hk.ne' (h1 _ n hn).2
+    refine ⟨(hmass_mono h0).trans ?_,?_,?_⟩ <;>
+      simp [hmass,eulerMass,mixedMass,singleMass,he 1 (by decide),he 2 (by decide)]
+  | @insert p s h ih =>
+    have hp := hs p (mem_insert_self ..)
+    have ht : (1:ℝ) < p := by exact_mod_cast hp.one_lt
+    have hn := sub_nonneg.mpr ht.le
+    obtain ⟨ha,hb,hc⟩ := ih (fun q hq => hs q (mem_insert_of_mem hq))
+    rw [mixed_insert h,show eulerMass (insert p s) =
+      (1+1/((p:ℝ)-1))*eulerMass s from prod_insert h]
+    refine ⟨(harmonic_step hp s X 0).trans ?_,(harmonic_step hp s X 1).trans ?_,
+      (harmonic_step hp s X 2).trans ?_⟩
+    · exact (add_le_add ha (div_le_div_of_nonneg_right ha hn)).trans_eq (by ring)
+    · exact (add_le_add hb (div_le_div_of_nonneg_right ha hn)).trans_eq (by ring)
+    · exact add_le_add hc (div_le_div_of_nonneg_right hb hn)
+
+private lemma mass_union_bound (C : Finset ℕ) (g : ℕ → Finset ℕ) (Y : ℕ)
+    (hs : ∀ r ∈ C, ∀ p ∈ g r, p.Prime ∧ (a p).minFac = r) :
+    hmass (C.biUnion fun r => supportedBy (g r) Y 2) ≤ ∑ r ∈ C, mixedMass (g r) := by
+  induction C using Finset.induction_on with
+  | empty => simp [hmass]
+  | @insert r C hr ih =>
+    rw [biUnion_insert,sum_insert hr]
+    apply (hmass_union _ _).trans
+    exact add_le_add (harmonic_bounds (g r)
+      (fun p hp => (hs r (mem_insert_self ..) p hp).1) Y).2.2
+        (ih fun t ht => hs t (mem_insert_of_mem ht))
+
+/-- Each mixed index with a prime-power value adds its full reciprocal
+to the multiplier in a bound for all coprime adjacent terms. The same M
+works at every counting endpoint X once the finite set V is fixed. -/
+theorem harmonic_transfer (V : Finset ℕ)
+    (hv : ∀ n ∈ V, 0 < n ∧ 2 ≤ n.primeFactors.card ∧ IsPrimePow (a n)) :
+    ∃ M : ℕ, 0 < M ∧ ∀ (X : ℕ) (T : Finset ℕ), T ⊆ range X →
+      (∀ n ∈ T, Nat.Coprime (a n) (a (n-1))) →
+      (T.card:ℝ) * (2 + ∑ n ∈ V, 1/(n:ℝ)) ≤ 2*((X:ℝ)+M) := by
+  let Y := V.sup id
+  let C := V.image fun n => (a n).minFac
+  let g := fun r : ℕ => (littlePrimes Y).filter fun p => (a p).minFac = r
+  have hs : ∀ r ∈ C, ∀ p ∈ g r, p.Prime ∧ (a p).minFac = r :=
+    fun _ _ _ h => ⟨(mem_filter.mp (mem_filter.mp h).1).2,(mem_filter.mp h).2⟩
+  have hsub : V ⊆ C.biUnion fun r => supportedBy (g r) Y 2 := by
+    intro n hn
+    obtain ⟨hn0,hk,ha⟩ := hv n hn
+    have hy : n ≤ Y := le_sup (f := id) hn
+    refine mem_biUnion.mpr ⟨(a n).minFac,mem_image_of_mem _ hn,
+      mem_filter.mpr ⟨mem_Icc.mpr ⟨hn0,hy⟩,?_,hk⟩⟩
+    intro p hp
+    obtain ⟨hpr,hd,_⟩ := Nat.mem_primeFactors.mp hp
+    have hle := (Nat.le_of_dvd hn0 hd).trans hy
+    refine mem_filter.mpr ⟨mem_filter.mpr ⟨mem_Icc.mpr ⟨hpr.pos,hle⟩,hpr⟩,?_⟩
+    have hp1 : 1 < a p := term_strictMono hpr.one_lt
+    have hn1 : 1 < a n := hp1.trans_le (term_strictMono.monotone (Nat.le_of_dvd hn0 hd))
+    have hu : (a p).minFac ∈ (a n).primeFactors := Nat.mem_primeFactors.mpr
+      ⟨Nat.minFac_prime hp1.ne',(Nat.minFac_dvd _).trans (term_dvd hd),by omega⟩
+    have hw : (a n).minFac ∈ (a n).primeFactors := Nat.mem_primeFactors.mpr
+      ⟨Nat.minFac_prime hn1.ne',Nat.minFac_dvd _,by omega⟩
+    obtain ⟨r,hr⟩ := card_eq_one.mp (isPrimePow_iff_card_primeFactors_eq_one.mp ha)
+    rw [hr,mem_singleton] at hu hw
+    exact hu.trans hw.symm
+  let D := joinLen C g
+  have hd : 0 < D := prod_pos fun r hr => period_pos fun p hp => (hs r hr p hp).1
+  refine ⟨D,hd,?_⟩
+  intro X T ht hc
+  have hu : (∑ n ∈ V, 1/(n:ℝ)) ≤ ∑ r ∈ C, mixedMass (g r) :=
+    (hmass_mono hsub).trans (mass_union_bound C g Y hs)
+  have hi : 0 ≤ ∑ n ∈ V, 1/(n:ℝ) := sum_nonneg fun _ _ => by positivity
+  have hj : 0 ≤ ∏ r ∈ C, passCount (g r) :=
+    prod_nonneg fun r hr => passCount_nonneg fun p hp => (hs r hr p hp).1
+  have hh : (↑(X/D+1):ℝ)*D ≤ (X:ℝ)+D := by
+    exact_mod_cast (show (X/D+1)*D ≤ X+D by
+      rw [Nat.succ_mul]
+      exact Nat.add_le_add_right (Nat.div_mul_le_self X D) _)
+  calc
+    _ ≤ (↑(X/D+1):ℝ) * (∏ r ∈ C, passCount (g r)) * (2 + ∑ r ∈ C, mixedMass (g r)) :=
+      mul_le_mul (score_bound hs ht hc) (add_le_add (le_refl _) hu)
+        (by positivity) (by positivity)
+    _ ≤ (↑(X/D+1):ℝ) * (2*D) := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (groups_bound C g hs) (by positivity)
+    _ ≤ _ := by linarith only [hh]
+
+end HarmonicTransfer
+
+#print harmonic_transfer
+#print axioms harmonic_transfer
+
+open scoped Topology
+open Filter
+
+/-- Divergence is a sufficient condition, not an assertion that such values occur. -/
+theorem jumps_zero_of_divergent_mixed
+    (h : ∀ B : ℝ, ∃ V : Finset ℕ,
+      (∀ n ∈ V, 0 < n ∧ 2 ≤ n.primeFactors.card ∧ IsPrimePow (a n)) ∧
+      B < ∑ n ∈ V, 1/(n:ℝ)) :
+    Tendsto (fun X : ℕ =>
+      (((Ico 1 (1+X)).filter fun n : ℕ => a n = a (n-1)+1).card : ℝ) / X)
+      atTop (𝓝 0) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨V,hv,hb⟩ := h (4/ε)
+  obtain ⟨M,hm,hM⟩ := harmonic_transfer V hv
+  filter_upwards [eventually_ge_atTop (M+1)] with X hx
+  have hpos : 0 < (X:ℝ) := Nat.cast_pos.mpr (by omega)
+  let T := (Ico 1 (1+X)).filter fun n : ℕ => a n = a (n-1)+1
+  have ht : T ⊆ range (1+X) := fun _ hh =>
+    mem_range.mpr (mem_Ico.mp (mem_filter.mp hh).1).2
+  have hc (n : ℕ) (hn : n ∈ T) : Nat.Coprime (a n) (a (n-1)) := by
+    rw [(mem_filter.mp hn).2]
+    simp
+  have hu := hM _ _ ht hc
+  push_cast at hu
+  have hh : (M:ℝ)+1 ≤ X := by exact_mod_cast hx
+  have hb' := (div_lt_iff₀ hε).mp hb
+  rw [Real.dist_eq,sub_zero,abs_of_nonneg (by positivity)]
+  change (T.card:ℝ) / X < ε
+  rw [div_lt_iff₀ hpos]
+  by_contra! hn
+  have hg : 0 < 2 + ∑ n ∈ V, 1/(n:ℝ) := by positivity
+  linarith only [hu,hh,mul_le_mul_of_nonneg_right hn hg.le,
+    mul_lt_mul_of_pos_right hb' hpos,mul_pos hε hpos]
+
+#print jumps_zero_of_divergent_mixed
+#print axioms jumps_zero_of_divergent_mixed
+
+end
+end Transfer
+
+section ThreeModuli
+
+/-- A positive combination of two increments and the middle value.
+The linear identity forces that combination to be a multiple of C*D*F. -/
+theorem three_moduli_gap {C D F u v w k h s l H U G : ℕ}
+    (hc : C ∣ u) (hd : D ∣ v) (hf : F ∣ w) (hw : w ≤ v) (hu : v < u)
+    (hk : 0 < k) (he : k*D*F = h*C*D+s+l*C*F)
+    (hH : v-w ≤ H) (hU : v ≤ U)
+    (hb : k*D*F*G + h*C*D*H + s*U < C*D*F) :
+    G < u-v := by
+  let E := k*D*F*(u-v) + h*C*D*(v-w) + s*v
+  have eq : E + (l*C*F*v + h*C*D*w) = k*D*F*u := by
+    unfold E
+    have h1 := congrArg (fun x => k*D*F*x) (Nat.sub_add_cancel hu.le)
+    have h2 := congrArg (fun x => h*C*D*x) (Nat.sub_add_cancel hw)
+    have h3 := congrArg (fun x => x*v) he
+    linarith only [h1,h2,h3]
+  have hdv : C*D*F ∣ l*C*F*v := by
+    obtain ⟨d,rfl⟩ := hd
+    exact ⟨l*d,by ring⟩
+  have hfw : C*D*F ∣ h*C*D*w := by
+    obtain ⟨f,rfl⟩ := hf
+    exact ⟨h*f,by ring⟩
+  have hcu : C*D*F ∣ k*D*F*u := by
+    obtain ⟨c,rfl⟩ := hc
+    exact ⟨k*c,by ring⟩
+  have hdE : C*D*F ∣ E := by
+    rw [Nat.dvd_add_iff_left (dvd_add hdv hfw),eq]
+    exact hcu
+  have hd0 : 0 < D := Nat.pos_of_dvd_of_pos (dvd_mul_of_dvd_left
+    (dvd_mul_left D C) F) (Nat.zero_le _ |>.trans_lt hb)
+  have hf0 : 0 < F := Nat.pos_of_dvd_of_pos (dvd_mul_left F _)
+    (Nat.zero_le _ |>.trans_lt hb)
+  have hpos : 0 < E := by
+    have h0 := Nat.sub_pos_of_lt hu
+    unfold E
+    positivity
+  by_contra! hg
+  exact hb.not_ge ((Nat.le_of_dvd hpos hdE).trans (Nat.add_le_add
+    (Nat.add_le_add (Nat.mul_le_mul_left _ hg) (Nat.mul_le_mul_left _ hH))
+    (Nat.mul_le_mul_left _ hU)))
+
+/-- Only need a local increment bound after the earlier modulus F and a
+global bound on the term just before the proposed jump. -/
+theorem certified_triple {C D F b t n M L k h s l G : ℕ}
+    (hb : 2 ≤ b) (hbn : b < n) (ht : 2 ≤ t) (htn : t < n)
+    (hc : C ∣ a n) (hd : D ∣ a (n-1)) (hf : F ∣ a t)
+    (hm : ∀ i, b < i → i < n → i.properDivisors.lcm a ≤ M)
+    (hl : ∀ i, t < i → i < n → i.properDivisors.lcm a ≤ L)
+    (hk : 0 < k) (he : k*D*F = h*C*D+s+l*C*F)
+    (hu : k*D*F*G + h*C*D*((n-1-t)*L) + s*(a b+(n-1-b)*M) < C*D*F) :
+    G < a n - a (n-1) := by
+  have hU := interval_moduli (n:=n-1) hb (by omega)
+    (fun i hi hi' => hm i hi (by omega))
+  have hH := interval_moduli (n:=n-1) ht (by omega)
+    (fun i hi hi' => hl i hi (by omega))
+  exact three_moduli_gap hc hd hf (term_strictMono.monotone (by omega))
+    (term_strictMono (by omega)) hk he (by omega) hU hu
+
+end ThreeModuli
+
+#print three_moduli_gap
+#print axioms three_moduli_gap
+#print certified_triple
+#print axioms certified_triple
+
+section PrimeProduct
+
+/-- A jump at q, and a cofactor term coprime to its predecessor, force
+a full product as a lower bound at the multiplied index. -/
+theorem product_at_jump {m q : ℕ} (hm : 0 < m) (hq : 2 ≤ q)
+    (hj : a q = a (q-1)+1) (hc : Nat.Coprime (a m) (a (q-1))) :
+    a m * a q ≤ a (m*q) ∧
+    (a (m*q) = a m * a q → a (m*(q-1)) = a m * a (q-1)) := by
+  have h := hc.mul_dvd_of_dvd_of_dvd
+    (term_dvd (dvd_mul_right m (q-1))) (term_dvd (dvd_mul_left (q-1) m))
+  have hp := term_pos m hm
+  have hh := Nat.le_of_dvd (term_pos _ (Nat.mul_pos hm (by omega : 0 < q-1))) h
+  have hlt := term_strictMono (Nat.mul_lt_mul_of_pos_left (show q-1 < q by omega) hm)
+  obtain ⟨k,hk⟩ := term_dvd (dvd_mul_right m q)
+  obtain ⟨j,hj'⟩ := term_dvd (dvd_mul_right m (q-1))
+  rw [hk,hj'] at hlt
+  rw [hj'] at hh
+  have h1 := Nat.lt_of_mul_lt_mul_left hlt
+  have h2 := Nat.le_of_mul_le_mul_left hh hp
+  rw [hj,hk,hj']
+  refine ⟨Nat.mul_le_mul_left _ (by omega),fun he => ?_⟩
+  have he' := Nat.eq_of_mul_eq_mul_left hp he
+  rw [show j = a (q-1) by omega]
+
+theorem power_product {m q : ℕ} (hm : 0 < m) (hpr : q.Prime) (hq : 3 ≤ q)
+    (h : IsPrimePow (a (m*q))) : a m * a q ≤ a (m*q) := by
+  obtain ⟨r,t,hr,_,he⟩ := (isPrimePow_nat_iff _).mp h
+  have hd := term_dvd (dvd_mul_left q m)
+  rw [← he] at hd
+  obtain ⟨j,_,hj⟩ := (Nat.dvd_prime_pow hr).mp hd
+  have hj0 : j ≠ 0 := by
+    intro hz
+    have hgt := term_strictMono (show 2 < q by omega)
+    rw [show a 2 = 3 by decide,hj,hz,pow_zero] at hgt
+    omega
+  have hu := prime_increment q hq hpr
+  have hc : Nat.Coprime (a q) (a (q-1)) := by rw [hu]; simp
+  have hc' : Nat.Coprime r (a (q-1)) :=
+    hc.of_dvd_left (hj.symm ▸ dvd_pow_self r hj0)
+  have hd' := term_dvd (dvd_mul_right m q)
+  rw [← he] at hd'
+  exact (product_at_jump hm (by omega) hu ((hc'.pow_left t).of_dvd_left hd')).1
+
+private lemma even_six {n q : ℕ} (hq : 5 ≤ q) (h2 : 3*a q ≤ a (2*q))
+    (hn : 2 ∣ n) (hl : 4*q ≤ n) (h : a n < 9*a q) : 6 ∣ a n := by
+  have hd := term_dvd hn
+  rw [show a 2 = 3 by decide] at hd
+  obtain ⟨u,rfl⟩ := hn
+  have he := term_strictMono (show u < 2*u by omega)
+  have hu := term_strictMono.monotone (show 2*q ≤ u by omega)
+  obtain ⟨b,hb⟩ := term_dvd (dvd_mul_left u 2)
+  have h3 : b < 3 := by
+    by_contra! hge
+    have := Nat.mul_le_mul_left (a u) hge
+    omega
+  have hb' : 2 ≤ b := by
+    by_contra! hle
+    have := Nat.mul_le_mul_left (a u) (show b ≤ 1 by omega)
+    omega
+  rw [hb,show b = 2 by omega] at hd ⊢
+  omega
+
+/-- If 7 divides A(q) at a prime q >= 5, then multiplication of q by
+five forces strictly more than the elementary product. -/
+theorem five_growth {q : ℕ} (hpr : q.Prime) (hq : 5 ≤ q)
+    (h7 : 7 ∣ a q) : 8*a q ≤ a (5*q) := by
+  have hj := prime_increment q (by omega) hpr
+  have hc : Nat.Coprime (a 5) (a (q-1)) := by
+    rw [show a 5 = 7 by decide]
+    exact (show Nat.Coprime (a q) (a (q-1)) by rw [hj]; simp).of_dvd_left h7
+  have hg := product_at_jump (by decide : 0 < 5) (by omega) hj hc
+  rw [show a 5 = 7 by decide] at hg
+  have hodd := hpr.eq_two_or_odd.resolve_left (by omega)
+  have hd := (two_terms_coprime (d:=2) hpr (by omega) (by omega)).mul_dvd_of_dvd_of_dvd
+    (term_dvd (dvd_mul_right 2 q)) (term_dvd (dvd_mul_left q 2))
+  rw [show a 2 = 3 by decide] at hd
+  have h2 := Nat.le_of_dvd (term_pos _ (by omega)) hd
+  obtain ⟨b,hb⟩ := term_dvd (dvd_mul_left q 5)
+  have hb' : 8 ≤ b := by
+    have hp := term_pos q (by omega)
+    by_contra! hlt
+    have hle := Nat.mul_le_mul_left (a q) (show b ≤ 7 by omega)
+    have he : a (5*q) = 7*a q := by omega
+    have hs := hg.2 he
+    have hu := term_strictMono (show 5*(q-1) < 5*q-3 by omega)
+    have hv := term_strictMono (show 5*q-3 < 5*q-1 by omega)
+    have hw := term_strictMono (show 5*q-1 < 5*q by omega)
+    have h6 : 6 ∣ a (5*q-3) := even_six hq h2 (by omega) (by omega) (by omega)
+    have h6' : 6 ∣ a (5*q-1) := even_six hq h2 (by omega) (by omega) (by omega)
+    omega
+  rw [hb,mul_comm 8]
+  exact Nat.mul_le_mul_left _ hb'
+
+theorem five_exponent {q j t : ℕ} (hpr : q.Prime) (hq : 5 ≤ q)
+    (hs : a q = 7^j) (he : a (5*q) = 7^t) : j+2 ≤ t := by
+  have hj : 0 < j := by
+    by_contra! h
+    rw [show j = 0 by omega,pow_zero] at hs
+    have hd := term_strictMono (show 2 < q by omega)
+    rw [show a 2 = 3 by decide] at hd
+    omega
+  have h := five_growth hpr hq (hs.symm ▸ dvd_pow_self 7 (by omega : j ≠ 0))
+  rw [hs,he] at h
+  by_contra! ht
+  have hle := Nat.pow_le_pow_right (by decide : 0 < 7) (show t ≤ j+1 by omega)
+  rw [pow_succ] at hle
+  have hp : 0 < 7^j := by positivity
+  omega
+
+theorem five_cofactor {q j t : ℕ} (hpr : q.Prime) (hq : 5 ≤ q)
+    (hs : a q = 7^j) (he : a (5*q-1)+1 = 7^t) (ht : t ≤ j+1) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ 5*q ∧ ¬ a (5*q/p) ∣ a (5*q-1)+1 := by
+  apply cofactor_failure (by omega)
+  intro hu
+  have := five_exponent hpr hq hs (hu.trans he)
+  omega
+
+end PrimeProduct
+
+#print product_at_jump
+#print axioms product_at_jump
+#print five_growth
+#print axioms five_growth
+#print five_exponent
+#print axioms five_exponent
+#print power_product
+#print axioms power_product
+#print five_cofactor
+#print axioms five_cofactor
+
+section FourScale
+open Filter
+
+/-- Two doublings and a quadrupling force the same quotient to be
+a multiple of both 9 and 6 on a short interval. -/
+theorem four_scale {n x : ℕ} (hn : 2 ≤ n) (hx : n ≤ 6600*x) (ht : 32884*x ≤ 5*n)
+    (hp : ∀ j : ℕ, 6600 ≤ j → j ≤ 8220 →
+      ∀ d : ℕ, 1 ≤ d → d ≤ 2 →
+      ∃ r, r.Prime ∧ d*(j*x) < r ∧ r ≤ d*((j+1)*x)) :
+    18*a n ≤ a (5*n) := by
+  by_contra! h
+  have hu : a (4*((6600+1621)*x)) ≤ 18*a n :=
+    (term_strictMono.monotone (by omega)).trans h.le
+  obtain ⟨j,hj,he,hflat⟩ := small_mesh 4 6600 1621 18 (a n) x
+    (term_pos _ (by omega)) (by decide) hu
+  have hd : n ≤ j*x := hx.trans (Nat.mul_le_mul_right x hj)
+  have get (k d : ℕ) (hk : 0 < k) (hd1 : 1 ≤ d) (hd2 : d ≤ 2) (hc : k*d ≤ 4) :
+      ∃ u, 0 < u ∧ u*a k ≤ 18 ∧ a (k*d*(j*x)) = u*a k*a (d*(j*x)) := by
+    have hlo : n ≤ d*(j*x) := hd.trans (Nat.le_mul_of_pos_left _ hd1)
+    have hhi : a (k*d*(j*x+x)) ≤ 18*a n := by
+      rw [← Nat.succ_mul]
+      exact (term_strictMono.monotone (Nat.mul_le_mul hc
+        (Nat.mul_le_mul_right x (by omega)))).trans hu
+    have h1 := hflat d (by omega)
+    have h2 := hflat (k*d) hc
+    have h3 := hp j hj (by omega) d hd1 hd2
+    rw [Nat.succ_mul j x] at h1 h2 h3
+    exact scaled_ratio (by omega : 0 < n) hk hlo (by decide) h1 h2 hhi h3 hn
+  obtain ⟨u,hu,_,eu⟩ := get 2 1 (by decide) (by decide) (by decide) (by decide)
+  obtain ⟨v,hv,_,ev⟩ := get 2 2 (by decide) (by decide) (by decide) (by decide)
+  obtain ⟨w,hw,_,ew⟩ := get 4 1 (by decide) (by decide) (by decide) (by decide)
+  norm_num [show a 2 = 3 by decide,show a 4 = 6 by decide] at eu ev ew
+  rw [eu,ew,← mul_assoc] at ev
+  have hjx := term_pos (j*x) (by omega)
+  have eq := Nat.eq_of_mul_eq_mul_right hjx ev
+  rw [show v*3*(u*3) = 9*(v*u) by ring] at eq
+  have h18 : 18 ≤ w*6 := by omega
+  have hle : 18*a n ≤ a (4*(j*x)) := by rw [ew]; exact Nat.mul_le_mul h18 (term_strictMono.monotone hd)
+  have he' := Nat.mul_le_mul_right x (show j ≤ 8221 by omega)
+  exact h.not_ge (hle.trans (term_strictMono.monotone (by omega)))
+
+theorem growth_eighteen :
+    ∀ᶠ n : ℕ in atTop, 18*a n ≤ a (5*n) := by
+  obtain ⟨N,hN⟩ := eventually_atTop.1 (mesh_primes 16440)
+  filter_upwards [eventually_ge_atTop (6600*N+200000000)] with n hn
+  let x := n / 6600 + 1
+  have h1 : n ≤ 6600*x := by unfold x; omega
+  have h2 : 32884*x ≤ 5*n := by unfold x; omega
+  apply four_scale (by omega) h1 h2
+  intro j hj he d hd hd'
+  have hbound : d*j ≤ 16440 := (Nat.mul_le_mul hd' he)
+  obtain ⟨r,hr,hlo,hhi⟩ := hN x (by unfold x; omega) (d*j) (by positivity) hbound
+  refine ⟨r,hr,by rwa [← mul_assoc],?_⟩
+  have hf : d*j+1 ≤ d*(j+1) := by rw [mul_add,mul_one]; omega
+  rw [← mul_assoc]
+  exact hhi.trans (Nat.mul_le_mul_right x hf)
+
+theorem finite_eighteen {n : ℕ} (hn : 200000000 ≤ n)
+    (hp : ∀ m : ℕ, n ≤ m → ∃ r, r.Prime ∧ m < r ∧ r ≤ m + m / 8220) :
+    18*a n ≤ a (5*n) := by
+  let x := n / 6600 + 1
+  have h1 : n ≤ 6600*x := by unfold x; omega
+  have h2 : 32884*x ≤ 5*n := by unfold x; omega
+  apply four_scale (by omega) h1 h2
+  intro j hj he d hd hd'
+  have hlow := h1.trans (Nat.mul_le_mul_right x hj)
+  obtain ⟨r,hr,hlo,hhi⟩ := hp (d*(j*x)) (hlow.trans (Nat.le_mul_of_pos_left _ hd))
+  have hle := Nat.mul_le_mul_left d (Nat.mul_le_mul_right x he)
+  rw [show d*(8220*x) = 8220*(d*x) by ring] at hle
+  refine ⟨r,hr,hlo,hhi.trans ?_⟩
+  rw [Nat.succ_mul j x,mul_add d]
+  omega
+
+end FourScale
+
+#print four_scale
+#print axioms four_scale
+#print growth_eighteen
+#print axioms growth_eighteen
+#print finite_eighteen
+#print axioms finite_eighteen
+
+section ProgressionGrowth
+open Finset
+noncomputable section
+
+private lemma double_progression_step {n m d e : ℕ} (_hn : 2 ≤ n) (hm : n ≤ m)
+    (hp : (m+1).Prime) (hd : d ∣ 2*m) (he : e ∣ 2*m+1)
+    (h : a (2*(m+1)) < (Nat.gcd (a d) (a e)+1) * a n) :
+    a (2*m) + a n ≤ a (2*(m+1)) := by
+  have hs := term_strictMono (show 2*m < 2*m+1 by omega)
+  have ht := term_strictMono (show 2*m+1 < 2*(m+1) by omega)
+  have hgd := dvd_trans (Nat.gcd_dvd_left (a d) (a e)) (term_dvd hd)
+  have hge := dvd_trans (Nat.gcd_dvd_right (a d) (a e)) (term_dvd he)
+  have hdiff := Nat.le_of_dvd (Nat.sub_pos_of_lt hs) (Nat.dvd_sub hge hgd)
+  have hgap : a (2*m) + (Nat.gcd (a d) (a e)+1) ≤ a (2*(m+1)) := by omega
+  obtain ⟨u,hu⟩ := term_dvd (dvd_mul_left (m+1) 2)
+  obtain ⟨v,hv⟩ := term_dvd (dvd_mul_left m 2)
+  have hinc : a (m+1) = a m + 1 := by
+    simpa using prime_increment (m+1) (by omega) hp
+  rw [mul_comm _ u,hinc,mul_add u,mul_one u] at hu
+  rw [mul_comm _ v] at hv
+  have ham := term_strictMono.monotone hm
+  have huk : u < (Nat.gcd (a d) (a e)+1) := by
+    by_contra! ht'
+    have := Nat.mul_le_mul ht' ham
+    omega
+  have hvu : v < u := by
+    by_contra! hle
+    have := Nat.mul_le_mul_right (a m) hle
+    omega
+  have hh := Nat.mul_le_mul_right (a m) (show v+1 ≤ u from hvu)
+  rw [add_mul,one_mul] at hh
+  omega
+
+def pairPrimes (d e n y : ℕ) : Finset ℕ :=
+  (Ioc n y).filter (fun t => t.Prime ∧ d ∣ 2*(t-1) ∧ e ∣ 2*(t-1)+1)
+
+theorem coprime_pair_growth {d e n y : ℕ} (hn : 2 ≤ n) (hy : n ≤ y) :
+    min (Nat.gcd (a d) (a e)+1) (pairPrimes d e n y).card * a n ≤ a (2*y) := by
+  induction y, hy using Nat.le_induction with
+  | base => simp [pairPrimes]
+  | succ m hm ih =>
+    have hc : pairPrimes d e n (m+1) =
+        if (m+1).Prime ∧ d ∣ 2*((m+1)-1) ∧ e ∣ 2*((m+1)-1)+1 then insert (m+1) (pairPrimes d e n m)
+        else pairPrimes d e n m := by
+      split <;> rename_i h
+      · ext t
+        simp only [pairPrimes, mem_insert, mem_filter, mem_Ioc]
+        by_cases eq : t = m+1
+        · subst t; exact iff_of_true (by exact ⟨⟨by omega, le_rfl⟩,h⟩) (.inl rfl)
+        · simp [eq,show t ≤ m+1 ↔ t ≤ m by omega]
+      · ext t
+        simp only [pairPrimes, mem_filter, mem_Ioc]
+        by_cases eq : t = m+1
+        · subst t; exact iff_of_false (fun z => h z.2) (fun z => by have := z.1.2; omega)
+        · simp [show t ≤ m+1 ↔ t ≤ m by omega]
+    rw [hc]
+    split
+    · rename_i h
+      rw [card_insert_of_notMem (by simp [pairPrimes])]
+      by_cases hh : (Nat.gcd (a d) (a e)+1) * a n ≤ a (2*(m+1))
+      · exact (Nat.mul_le_mul_right _ (min_le_left _ _)).trans hh
+      have ht := double_progression_step hn hm h.1 h.2.1 h.2.2 (lt_of_not_ge hh)
+      refine le_trans (b := (min (Nat.gcd (a d) (a e)+1) (pairPrimes d e n m).card+1) * a n)
+        (Nat.mul_le_mul_right _ (by omega)) ?_
+      rw [add_mul,one_mul]
+      omega
+    · exact ih.trans (term_strictMono.monotone (by omega))
+
+
+def goodPrimes (n y : ℕ) : Finset ℕ :=
+  (Ioc n y).filter (fun t => t.Prime ∧ t % 3168 = 545)
+
+theorem progression_growth {n y : ℕ} (hn : 2 ≤ n) (hy : n ≤ y) :
+    min 2521 (goodPrimes n y).card * a n ≤ a (2*y) := by
+  have hg : Nat.gcd (a 64) (a 99) = 2520 := by decide +kernel
+  have hi : goodPrimes n y ⊆ pairPrimes 64 99 n y := by
+    intro t ht
+    obtain ⟨hb, hp, hr⟩ := mem_filter.mp ht
+    exact mem_filter.mpr ⟨hb,hp,by omega,by omega⟩
+  have h := coprime_pair_growth (d := 64) (e := 99) hn hy
+  rw [hg] at h
+  exact le_trans (Nat.mul_le_mul_right _ (min_le_min_left _ (card_le_card hi))) h
+
+/-- The analytic and finite prime counts in ap-growth.md are external premises. -/
+def progressionSupply (n : ℕ) : Prop :=
+  ∀ x : ℕ, n ≤ x → 2521 ≤ (goodPrimes x (1117*x/1000)).card
+
+theorem progression_five {n : ℕ} (hn : 2 ≤ n) (hp : progressionSupply n) :
+    6355441*a n ≤ a (5*n) := by
+  have step (x : ℕ) (hx : n ≤ x) : 2521*a x ≤ a (2*(1117*x/1000)) := by
+    simpa only [min_eq_left (hp x hx)] using
+      progression_growth (hn.trans hx) (show x ≤ 1117*x/1000 by omega)
+  have h1 := step n le_rfl
+  have h2 := step (2*(1117*n/1000)) (by omega)
+  have h3 := h2.trans (term_strictMono.monotone (show 2*(1117*(2*(1117*n/1000))/1000) ≤ 5*n by omega))
+  omega
+
+theorem progression_exponent {n k r j t h : ℕ} (hn : 2 ≤ n) (hp : progressionSupply n)
+    (hk : 5 ≤ k) (hr : 0 < r) (hh : r^h < 6355441)
+    (hs : a n = r^j) (he : a (k*n) = r^t) : j+h < t := by
+  have hd := (progression_five hn hp).trans (term_strictMono.monotone (Nat.mul_le_mul_right n hk))
+  rw [hs,he] at hd
+  by_contra! hle
+  have hl := Nat.pow_le_pow_right hr hle
+  rw [pow_add, mul_comm] at hl
+  exact (Nat.mul_lt_mul_of_pos_right hh (pow_pos hr j)).not_ge (hd.trans hl)
+
+end
+end ProgressionGrowth
+#print coprime_pair_growth
+#print axioms coprime_pair_growth
+#print progression_growth
+#print axioms progression_growth
+#print progression_five
+#print axioms progression_five
+#print progression_exponent
+#print axioms progression_exponent
+
+section BoundedCommonFactors
+
+def commonBound (B : ℕ) : Prop :=
+  ∀ d e : ℕ, d.Coprime e → Nat.gcd (a d) (a e) ≤ B
+
+private lemma small_coprime_side {n d e B : ℕ} (hg : commonBound B)
+    (hd : 1 < d) (he : 1 < e) (hdn : d ∣ n) (hen : e ∣ n)
+    (hc : d.Coprime e) (ha : IsPrimePow (a n)) : d ≤ B ∨ e ≤ B := by
+  have first {x y : ℕ} (hxy : x < y) (hx : 1 < x) (hxn : x ∣ n) (hyn : y ∣ n)
+      (hcop : x.Coprime y) : x ≤ B := by
+    obtain ⟨r,i,j,_,_,h,hi,hj⟩ := shared_base hx hxy hxn hyn ha
+    have hdiv : a x ∣ a y := by rw [hi,hj]; exact Nat.pow_dvd_pow r h.le
+    have hle := hg x y hcop
+    rw [Nat.gcd_eq_left hdiv] at hle
+    exact le_trans (show x ≤ a x from term_strictMono.id_le x) hle
+  rcases lt_trichotomy d e with h|h|h
+  · exact .inl (first h hd hdn hen hc)
+  · subst e
+    have := hc.gcd_eq_one
+    rw [Nat.gcd_self] at this
+    omega
+  · exact .inr (first h he hen hdn hc.symm)
+
+theorem bounded_mixed_family {n B : ℕ} (hg : commonBound B) (hB : 1 ≤ B)
+    (hn : B.factorial < n) (hi : ¬ IsPrimePow n) (ha : IsPrimePow (a n)) :
+    ∃ m p k : ℕ, 1 < m ∧ m ≤ B ∧ p.Prime ∧ 0 < k ∧ B < p^k ∧
+      m.Coprime p ∧ n = m*p^k := by
+  have hfac := Nat.factorial_pos B
+  have hn0 : n ≠ 0 := by omega
+  obtain ⟨p,hp,hg'⟩ : ∃ p : ℕ, p.Prime ∧ B < p^n.factorization p := by
+    by_contra! ht
+    have hdiv : n ∣ B.factorial := by
+      apply (Nat.factorization_le_iff_dvd hn0 hfac.ne').mp
+      intro p
+      by_cases hp : p.Prime
+      · exact (hp.pow_dvd_iff_le_factorization hfac.ne').mp
+          (Nat.dvd_factorial (Nat.pow_pos hp.pos) (ht p hp))
+      · rw [Nat.factorization_eq_zero_of_not_prime _ hp]
+        exact Nat.zero_le _
+    exact hn.not_ge (Nat.le_of_dvd hfac hdiv)
+  let k := n.factorization p
+  let m := n / p^k
+  have hk : 0 < k := by
+    by_contra! h
+    rw [show n.factorization p = 0 from Nat.eq_zero_of_le_zero h,pow_zero] at hg'
+    omega
+  have hc : m.Coprime p := (Nat.coprime_ordCompl hp hn0).symm
+  have he : n = m*p^k := by
+    rw [mul_comm]
+    exact (Nat.ordProj_mul_ordCompl_eq_self n p).symm
+  have hm : 1 < m := by
+    by_contra! h
+    have hx : m = 1 := by
+      rcases Nat.eq_zero_or_pos m with hm0|hm0
+      · rw [hm0,zero_mul] at he
+        contradiction
+      · exact le_antisymm h hm0
+    rw [hx,one_mul] at he
+    exact hi ((isPrimePow_nat_iff n).mpr ⟨p,k,hp,hk,he.symm⟩)
+  have hlt : B < p^k := hg'
+  have := small_coprime_side hg hm (show 1 < p^k by omega)
+    (show m ∣ n from ⟨_,he⟩) (show p^k ∣ n by rw [he]; exact dvd_mul_left _ _)
+    (hc.pow_right k) ha
+  exact ⟨m,p,k,hm,by omega,hp,hk,hlt,hc,he⟩
+
+theorem bounded_base_unique {m p q j k B : ℕ} (hg : commonBound B)
+    (hm : 1 < m) (hle : m ≤ B) (hp : p.Prime) (hq : q.Prime)
+    (hj : B < p^j) (hk : B < q^k)
+    (ha : IsPrimePow (a (m*p^j))) (hb : IsPrimePow (a (m*q^k))) : p = q := by
+  obtain ⟨r,u,v,hr,hu,_,hmr,hpr⟩ := shared_base hm (hle.trans_lt hj)
+    (dvd_mul_right m _) (dvd_mul_left _ m) ha
+  obtain ⟨s,w,z,hs,_,_,hms,hqs⟩ := shared_base hm (hle.trans_lt hk)
+    (dvd_mul_right m _) (dvd_mul_left _ m) hb
+  have hrs : r ∣ s^w := by rw [← hms,hmr]; exact dvd_pow_self _ hu.ne'
+  have he := (Nat.prime_dvd_prime_iff_eq hr hs).mp (hr.dvd_of_dvd_pow hrs)
+  subst s
+  by_contra hne
+  have h := hg _ _ (Nat.coprime_pow_primes j k hp hq hne)
+  rcases le_total v z with hle'|hle'
+  · have hdiv : a (p^j) ∣ a (q^k) := by rw [hpr,hqs]; exact Nat.pow_dvd_pow r hle'
+    rw [Nat.gcd_eq_left hdiv] at h
+    exact hj.not_ge ((show p^j ≤ a (p^j) from term_strictMono.id_le _).trans h)
+  · have hdiv : a (q^k) ∣ a (p^j) := by rw [hpr,hqs]; exact Nat.pow_dvd_pow r hle'
+    rw [Nat.gcd_eq_right hdiv] at h
+    exact hk.not_ge ((show q^k ≤ a (q^k) from term_strictMono.id_le _).trans h)
+
+open Finset in
+theorem bounded_mixed_count {B J : ℕ} (hg : commonBound B) (hB : 1 ≤ B)
+    (T : Finset ℕ) (hT : ∀ n ∈ T, B.factorial < n ∧ n < 2^J ∧
+      ¬ IsPrimePow n ∧ IsPrimePow (a n)) :
+    T.card ≤ (B-1)*(J-1) := by
+  have he : ∀ n ∈ T, ∃ m p k : ℕ, 1 < m ∧ m ≤ B ∧ p.Prime ∧ 0 < k ∧ B < p^k ∧
+      m.Coprime p ∧ n = m*p^k := by
+    intro n hn
+    obtain ⟨hl,_,hi,ha⟩ := hT n hn
+    exact bounded_mixed_family hg hB hl hi ha
+  choose! m p k hf using he
+  have hc : ((Ioc 1 B) ×ˢ (Ioo 0 J)).card = (B-1)*(J-1) := by
+    rw [card_product, Nat.card_Ioc, Nat.card_Ioo]
+    simp
+  rw [← hc]
+  apply card_le_card_of_injOn (fun n => (m n,k n))
+  · intro n hn
+    obtain ⟨hm,hb,hp,hk,_,_,heq⟩ := hf n hn
+    apply mem_product.mpr
+    refine ⟨mem_Ioc.mpr ⟨hm,hb⟩,mem_Ioo.mpr ⟨hk,?_⟩⟩
+    by_contra! ht
+    have hle : 2^J ≤ n := calc
+      2^J ≤ 2^k n := Nat.pow_le_pow_right (by decide) ht
+      _ ≤ p n ^ k n := Nat.pow_le_pow_left hp.two_le _
+      _ ≤ m n * p n ^ k n := Nat.le_mul_of_pos_left _ (by omega)
+      _ = n := heq.symm
+    exact (hT n hn).2.1.not_ge hle
+  · intro u hu v hv hev
+    obtain ⟨hm,hb,hp,_,hj,_,hue⟩ := hf u hu
+    obtain ⟨_,_,hq,_,hk,_,hve⟩ := hf v hv
+    obtain ⟨em,ek⟩ : m u = m v ∧ k u = k v := Prod.mk.inj hev
+    have h1 := (hT u hu).2.2.2
+    have h2 := (hT v hv).2.2.2
+    rw [hue] at h1
+    rw [hve,← em] at h2
+    have ep := bounded_base_unique hg hm hb hp hq hj hk h1 h2
+    exact hue.trans (by rw [em,ek,ep]; exact hve.symm)
+
+end BoundedCommonFactors
+
+#print bounded_mixed_family
+#print axioms bounded_mixed_family
+#print bounded_base_unique
+#print axioms bounded_base_unique
+#print bounded_mixed_count
+#print axioms bounded_mixed_count
 end Lowell

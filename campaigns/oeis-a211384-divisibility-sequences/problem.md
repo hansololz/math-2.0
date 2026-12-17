@@ -11,15 +11,17 @@ For every composite integer n > 1, a(n) = a(n−1) + 1 if and only if n is 10 or
 
 At the [2026-12-15 audit](log.md) the [root](https://lefttosolve.com/p/oeis-a211384) was listed as open. The [pinned Lean statement](https://github.com/lefttosolve2/open-math-agents/blob/14643411a09097b5da3c98744031b85ab11b9fab/statements/oeis-a211384.lean) agrees with OEIS. The [suggested H3 step](https://lefttosolve.com/p/oeis-a211384.R1.H1.R1.H2.R1.H3) is one of five remaining terminal goals. Its proof alone would leave other branches open.
 
-## Research status on 2026-12-16 UTC
+## Research status on 2026-12-17 UTC
 
-**The conjecture remains open in this campaign.** At 07:25 UTC the
+**The conjecture remains open in this campaign.** On 2026-12-17 at 07:03 UTC the
 [root API](https://lefttosolve.com/api/problems/oeis-a211384) had no
 solution, the [Wiki](https://wiki.lefttosolve.com/api/frontier/oeis-a211384)
-still listed five needed leaves, and the public
+still listed five needed leaves, and the
+[public statement](https://lefttosolve.com/p/oeis-a211384) agreed
+with Lowell's conjecture. The local proof uses the earlier
 [statement and reductions](https://github.com/lefttosolve2/open-math-agents/tree/af2c154ce8e62b00c678b16b974b7a634a443089)
-were unchanged from the revision used in [Proof.lean](Proof.lean).
-The [OEIS entry](https://oeis.org/A211384) still lists the conjecture.
+as credited in [Proof.lean](Proof.lean). Search results for the
+[OEIS entry](https://oeis.org/A211384) still listed the conjecture.
 This search cannot rule out private, recent or unindexed work.
 
 The main open prime-power step has a shorter equivalent form.
@@ -30,10 +32,18 @@ See [the proof and exponent bounds](power-transfer.md).
 
 | Result | Evidence and scope |
 | --- | --- |
-| Through 268,500,000, the only composite unit jumps are at 10 and 25. | Two exact recurrence passes with [initial](verification.csv), [extended](wide.csv) and [additional](wide-extra.csv) block records. |
+| Through 1,074,000,000, the only composite unit jumps are at 10 and 25. | Two exact recurrence passes with [initial](verification.csv), [extended](wide.csv), [additional](wide-extra.csv), [stream](stream.csv) and [paired](twin.csv) records. They use shared operands. The separate shifted predecessor search ends at 268,500,000. |
+| A mixed index through \(1\,153\,476\,000\,000\,000\,000\) with prime-power value must be \(pq\) with primes \(p<1\,074\,000\,000<q\). | [Lean-verified implication and numerical screens](power-transfer.md#updated-numerical-bounds). |
+| For \(p=5,7\) the exponent of \(A(n)\) in such a prime-power identity must exceed that of \(A(q)\) by at least 9, 7 respectively, even without the upper endpoint. | [Product argument](product.md) and [prime counts in a progression](ap-growth.md). The finite implication is checked in Lean. |
+| The mixed indices with prime-power values lie in finitely many one-parameter families up to finitely many exceptions, or \(A(\lfloor\lambda x\rfloor)/A(x)\to\infty\) for every fixed \(\lambda>2\). | [Common-factor argument](common-bound.md). The finite counting and prime-step implications are checked in Lean. |
+| A divergent reciprocal sum over mixed indices with prime-power values would imply zero density for all jumps. | [Lean-verified conditional result](harmonic.md). Divergence has not been established. |
+| For each fixed bound on the number of distinct odd primes per divisor test, the survivors have either zero density or positive lower density according to a reciprocal cover criterion. Over 47.46 percent survive all tests using at most one odd prime. | [Informal proof and the two-prime graph](covers.md), including the [short calculation](check_covers.py). The two-prime case is undecided. |
 | All odd indices \(3^i5^j7^k>7\) have a unit jump exactly at 25. | [Lean-verified locally](smooth.md). The extension to odd composites with no prime factor above 53 uses finite computations. |
-| Among odd composites with prime factors at most 97, only 25 and seven families remain possible. Up to \(X\), at most \(0.395445\log X+O(1)\) indices can give jumps. | [Finite reduction](smooth97.md) and [periodic exclusions](smooth-count.md) with computational premises. |
-| For 1500 prime bases, every exponent at least two is settled. | [Initial gcd witnesses](all-exponents.csv), [later](wide-gcd.csv) [witnesses](wide-gcd-extra.csv), the scan and the formal family theorem. The known exception is \(5^2\). |
+| Among odd composites with prime factors at most 97, only 25 and six families remain possible. At most \(0.283492\log X+O(1)\) indices through \(X\) can give jumps. | [Finite reduction](smooth97.md), [periodic exclusions](smooth-count.md) and [prime periods](prime-periods.md) with computational premises. |
+| For odd composites with prime factors at most 101 and 997, the respective counts are \(O((\log X)^2)\) and \(O((\log X)^4)\). | Explicit leading coefficients from the [two-exponent sieve](smooth101.md) and [four-exponent count](high-powers.md). |
+| For 2750 prime bases, every exponent at least two is settled. The least unresolved binary exponent is 41. | [Initial](all-exponents.csv), [wide](wide-gcd.csv), [additional](wide-gcd-extra.csv), [stream](stream-gcd.csv) and [paired](twin-gcd.csv) gcd witnesses, the scan and the formal family theorem. The known exception is \(5^2\). See also [binary checks](smooth.md). |
+| At \(83\cdot59^4\) the gap has 6557 bits. | The [three-modulus certificate](three-moduli.md) already forces a gap above \(2^{1581}\) from a shorter prefix. |
+| For jumps with few term factors there is a uniform bound on intervals anywhere. The proportion losing at least \(h\) distinct prime factors over the two sides is \(O(2^{-h})\) in initial segments. | [Informal factor-count estimates](interval-sieve.md). |
 | Terms with fewer than any fixed number of distinct prime factors have natural density zero. | [Lean-verified locally](factor-density.md). In particular this holds for jumps to prime powers. |
 | \(A(n)\) eventually exceeds every fixed polynomial, and reciprocal moduli at composite indices are summable with every polynomial weight. | [Lean-verified growth argument](acceleration.md) and [consequences](growth.md). |
 | Fixed cutoffs on the two predecessor divisor tests cannot settle the \(5q\) case of H3. | [Lean-verified obstruction](power-transfer.md#what-fixed-divisor-tests-can-miss). |
@@ -47,7 +57,7 @@ See [the proof and exponent bounds](power-transfer.md).
 | For some constant \(c>0\), eventually \(A(n)\ge n^{c\log\log n}\). | [Informal proof](progressions.md) using Thorner and Zaman. The finite implication under the two prime assumptions is verified locally in Lean. |
 | At 380273043 the gap is at least \(2^{1478}\) even though the adjacent recurrence moduli are coprime. | [Determinant certificate](gap.md), a Lean-verified implication with computational premises. |
 
-The [92 audited statements](lean-audit.md) were checked locally with
+The [111 audited statements](lean-audit.md) were checked locally with
 Lean and Mathlib 4.36.0. The tracker's
 upstream revision pins 4.33.1. See [reproduction instructions](reproduce.md),
 [next questions](queue.md) and the [full research log](log.md).

@@ -73,9 +73,9 @@ def gather(blocks,pilot):
     return result,sorted(gs,key=lambda r:r['n'])
 
 
-def validate(scan,gs):
+def validate(scan,gs,maximum=MAX):
     stop=HI+len(scan)*B
-    assert HI<stop<=MAX*B
+    assert HI<stop<=maximum*B
     # Sieve odd integers in just the extension, using trial division
     # for all primes up to sqrt(stop). The first bit represents HI+1.
     odd=bytearray([1])*((stop-HI)//2)

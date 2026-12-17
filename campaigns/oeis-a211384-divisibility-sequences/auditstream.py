@@ -26,12 +26,14 @@ TARGETS=(502_870_481,536_870_912)
 
 
 class Review:
-    def __init__(self,guard):
+    def __init__(self,guard,*,maximum=MAX,library='auditstream537.dll',
+                 targets=TARGETS,operands=None):
         self.guard=guard
-        self.lib=c.CDLL(str(WORK/'auditstream537.dll'))
+        self.targets=targets
+        self.lib=c.CDLL(str(WORK/library))
         self.lib.review.argtypes=[U,P,P,U,P,U,P,P,c.c_size_t,P,c.c_size_t,P]
         primes=[]
-        for i in range(2,23301):
+        for i in range(2,max(23300,isqrt(maximum*B)+200)+1):
             if all(i%d for d in range(2,isqrt(i)+1)):
                 primes.append(i)
         self.primes=(U*len(primes))(*primes)
@@ -79,12 +81,12 @@ class Review:
         self.special={}
         for p in primes:
             q,j=p*p,2
-            while q<=MAX*B:
+            while q<=maximum*B:
                 if q>(START-3)*B:
                     self.special.setdefault((q-1)//B,[]).append((p,j))
                 q*=p
                 j+=1
-        self.z=Operands((MAX+1)//2,guard)
+        self.z=operands if operands is not None else Operands((maximum+1)//2,guard)
 
     def block(self,i,seed,expected):
         t,cpu=monotonic(),process_time()
@@ -112,7 +114,7 @@ class Review:
         assert i*B<n<=end
         gap=term(data,n)-(int.from_bytes(seed,'little') if n==i*B+1 else term(data,n-1))
         last=term(data,end)
-        values={k:hex(term(data,k)) for k in TARGETS if i*B<k<=end}
+        values={k:hex(term(data,k)) for k in self.targets if i*B<k<=end}
         families=[]
         residues=[]
         for p,j in self.special.get(i,[]):

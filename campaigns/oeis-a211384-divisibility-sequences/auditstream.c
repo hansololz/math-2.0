@@ -69,9 +69,9 @@ API int review(uint32_t index,const void *const *view,const uint32_t *sz,
                uint32_t count,const uint32_t *ps,uint32_t np,factors *work,
                const void *seed,size_t seed_len,uint32_t *raw,size_t capacity,
                uint32_t *events) {
-    if (index<1 || index>=5370 || capacity<=400004 || !seed_len) return 1;
+    if (index<1 || index>=10740 || capacity<=400004 || !seed_len) return 1;
     uint32_t start=index*100000,hi=start+100000;
-    if (!np || ps[0]!=2 || ps[np-1]<23174) return 2;
+    if (!np || ps[0]!=2 || ps[np-1]<23174 || ps[np-1]<hi/ps[np-1]) return 2;
     for (uint32_t i=0;i<100000;++i) {
         work[i].rem=start+i+1;
         work[i].nf=0;

@@ -25,6 +25,31 @@ int __gmpz_cmp(const Z*,const Z*);
 int __gmpz_cmp_ui(const Z*,unsigned long);
 size_t __gmpz_sizeinbase(const Z*,int);
 
+#ifdef DIRECT_LIMBS
+/* Optional fast path for the direct calculation only. This build requires
+   little endian, a 64-bit limb and no nails. All our calls use order -1,
+   size 1 and nonempty, unsigned byte strings. The replay uses GMP's
+   ordinary byte import/export and checks the entire block hash. */
+extern const int __gmp_bits_per_limb;
+uint64_t *__gmpz_limbs_write(Z*,ptrdiff_t);
+void __gmpz_limbs_finish(Z*,ptrdiff_t);
+const uint64_t *__gmpz_limbs_read(const Z*);
+static void import_bytes(Z *z,size_t n,const void *buf) {
+    if (__gmp_bits_per_limb!=64 || !n) __builtin_trap();
+    size_t count=(n+7)/8;
+    uint64_t *dst=__gmpz_limbs_write(z,count);
+    dst[count-1]=0;
+    __builtin_memcpy(dst,buf,n);
+    __gmpz_limbs_finish(z,count);
+}
+static void export_bytes(void *dst,size_t *n,const Z *z) {
+    *n=(__gmpz_sizeinbase(z,2)+7)/8;
+    __builtin_memcpy(dst,__gmpz_limbs_read(z),*n);
+}
+#define __gmpz_import(z,n,o,s,e,k,b) import_bytes(z,n,b)
+#define __gmpz_export(b,n,o,s,e,k,z) export_bytes(b,n,z)
+#endif
+
 static int load_term(Z *x, const uint32_t *const *blocks, uint32_t count,
                      const uint32_t *lengths, uint32_t d) {
     if (!d || (d-1)/B>=count) return 1;
