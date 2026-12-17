@@ -1,5 +1,75 @@
 # Resume A211384
 
+## Eight hours on 2026-12-17
+
+The requested session started at 08:44:20 UTC for 28,800 seconds,
+with a deadline of 16:44:20 UTC. See the [closing log](log.md) for
+the final clock. No workers remain, and the temporary sleep request
+is inactive. There were no submissions or paid requests.
+The [conjecture and H3](problem.md) remain open.
+Read the [next questions](queue.md) before choosing a new calculation.
+
+* The continuous paired recurrence now reaches **1,229,600,000**.
+  The only composite unit jumps through there are **10 and 25**.
+  [Additional records](continuation.csv) cover 155,600,000 indices.
+  The [three separate ranges](bridges.md) cover 65,400,000 further
+  indices. There is no assertion that the intervening gaps were checked.
+* The [prime screens](power-transfer.md#updated-numerical-bounds) and
+  [explicit growth proof](ap-union.md) give a concrete target for H3.
+  For a candidate \(n=5q\) it is necessary that \(q>1229600000\),
+  \(A(q)=7^j\), \(A(5q-1)=7^t-1\), \(j\ge10661\), \(t-j\ge11\).
+  The two fixed-ratio growth inequalities use 21,426,472 primality
+  certificates for the large finite intervals and a published estimate
+  above them. [Small multipliers](multipliers.md) and the [restriction
+  on scales](windows.md) do not exclude an isolated example.
+* The [reconstruction at \(59\cdot73^4\)](bridges.md) removes a whole
+  family. The five [97-smooth families](smooth-count.md) give an upper
+  count \(0.227911722\log X+O(1)\) for odd composite jumps with this
+  support. The next two [101-smooth terms](smooth101.md) miss a
+  factor of 3 but give an improved coefficient **0.002201837** for
+  \((\log X)^2\). For additional one-exponent families and the two
+  remaining singletons, see [the enumeration](tail101-results.md).
+* The [prime-power witnesses](smooth.md) now settle every exponent
+  at least two for 2,916 prime bases. The first open powers of 2 and
+  59 are \(2^{41}\) and \(59^{13}\). The new [periods](period-bank.md)
+  exclude more exponents but miss these two.
+* [Lean verification](lean-audit.md) succeeded for 116 exact statements
+  locally with Lean and Mathlib 4.36.0. Five statements were added in
+  this session. The finite counting, divisor and interval implications
+  have computational or analytic premises where stated. Numerical
+  recurrence data and analytic estimates have no Lean verification
+  claim. Review was by the same agent.
+
+## Reproduction and restart
+
+From the project root use the [reproduction commands](reproduce.md).
+Check the metadata, the archived residues and the proofs before launching
+any new search. For a new timed run use a fresh cutoff and sleep request.
+The paired ledger in .local/a211384-dec16/continuation.jsonl ends at
+block count 12296. The first unscanned index is 1,229,600,001.
+No background scan needs resuming. To extend the same ledger later,
+keep the immutable inputs, check host and GPU headroom and run
+
+```powershell
+$dir = 'campaigns/oeis-a211384-divisibility-sequences'
+$py = '.\.local\venv\Scripts\python.exe'
+(Get-Process -Id $PID).ProcessorAffinity = 7
+.\lab.cmd Memory -PlannedGiB 39
+.\lab.cmd GPU
+& $py "$dir/continuation.py" extend 12300 $until
+& $py "$dir/continuation.py" progress 12300
+```
+
+Use the completed count in the progress command. The script's export
+mode protects existing CSVs. Preserve and compare the old prefix in a
+new export before changing the published endpoint. Extending four
+more blocks is optional. The simultaneous identities in the queue are
+the main proof target.
+
+## Earlier sessions
+
+Everything below is historical.
+
 ## 2026-12-16 18:40:07 UTC - Thirteen further hours on A211384 (1 min elapsed, 778 min left)
 
 New session started 2026-12-16T18:39:02Z for 13 more hours (46800 seconds), deadline 2026-12-17T07:39:02Z. A211384 alone. The research and checks below are complete. No scientific worker needs restarting. See the last entry in [log.md](log.md) for the closing time and awake status. Treat all instructions below “Earlier run” as historical.

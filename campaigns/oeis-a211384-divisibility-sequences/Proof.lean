@@ -5623,3 +5623,200 @@ end BoundedCommonFactors
 #print bounded_mixed_count
 #print axioms bounded_mixed_count
 end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+open Finset
+
+section MultiplierCount
+
+/-- Two prime-power terms at different multiples of the same index
+greater than one must at least double. -/
+theorem shared_double {m u v : ℕ} (hm : 1 < m) (hu : m ∣ u) (hv : m ∣ v)
+    (huv : u < v) (ha : IsPrimePow (a u)) (hb : IsPrimePow (a v)) :
+    2 * a u ≤ a v := by
+  obtain ⟨r,i,hr,_,hi⟩ := (isPrimePow_nat_iff _).mp ha
+  obtain ⟨s,j,hs,_,hj⟩ := (isPrimePow_nat_iff _).mp hb
+  obtain ⟨p,hp,hd⟩ := Nat.exists_prime_and_dvd
+    (ne_of_gt (hm.trans_le (term_strictMono.id_le m)))
+  have hrp := dvd_trans hd (term_dvd hu)
+  have hsp := dvd_trans hd (term_dvd hv)
+  rw [← hi] at hrp
+  rw [← hj] at hsp
+  have eq := ((Nat.prime_dvd_prime_iff_eq hp hr).mp (hp.dvd_of_dvd_pow hrp)).symm.trans
+    ((Nat.prime_dvd_prime_iff_eq hp hs).mp (hp.dvd_of_dvd_pow hsp))
+  subst s
+  have hi' := term_strictMono huv
+  rw [← hi,← hj] at hi' ⊢
+  have hij : i < j := by
+    by_contra! h
+    exact hi'.not_ge (Nat.pow_le_pow_right hr.pos h)
+  calc
+    _ ≤ r * r^i := Nat.mul_le_mul_right _ hr.two_le
+    _ = r^(i+1) := (pow_succ' r i).symm
+    _ ≤ _ := Nat.pow_le_pow_right hr.pos hij
+
+private lemma scaled_log_lt {x y z : ℕ} (hz : 0 < z) (hx : z ≤ x) (hy : 2*x ≤ y) :
+    Nat.log 2 (x/z) < Nat.log 2 (y/z) := by
+  have hpos : 0 < x/z := (Nat.le_div_iff_mul_le hz).mpr (by simpa using hx)
+  apply Nat.le_log_of_pow_le (by decide : 1 < 2)
+  rw [pow_succ']
+  apply (Nat.le_div_iff_mul_le hz).mpr
+  rw [mul_assoc]
+  exact (Nat.mul_le_mul_left _ ((Nat.mul_le_mul_right z
+    (Nat.pow_log_le_self 2 hpos.ne')).trans (Nat.div_mul_le_self x z))).trans hy
+
+/-- Count odd-prime factors q with a small multiplier at m*q.
+M bounds the cofactor via its term. No jump is required. -/
+theorem small_multiplier_count {M J h : ℕ} (hM : 2^h < a M)
+    (T : Finset ℕ) (hT : ∀ n ∈ T, IsPrimePow (a n) ∧
+      ∃ m q : ℕ, 1 < m ∧ q.Prime ∧ 3 ≤ q ∧ q < 2^J ∧ n = m*q ∧ a n ≤ 2^h*a q) :
+    T.card ≤ (M-2)*(J*h) := by
+  have hw := fun n hn => (hT n hn).2
+  choose! m q hs using hw
+  let b (n : ℕ) := Nat.log 2 (q n)
+  let y (n : ℕ) := a (2^(b n+1))
+  have facts : ∀ n ∈ T, m n ∈ Ioo 1 M ∧ b n < J ∧ 0 < y n ∧
+      y n ≤ a n ∧ a n / y n < 2^h := by
+    intro n hn
+    obtain ⟨hm,hp,hq,hj,he,ha⟩ := hs n hn
+    have hpos := term_pos (q n) (by omega)
+    have ht := (hT n hn).1
+    rw [he] at ht
+    have hi := power_product (show 0 < m n by omega) hp hq ht
+    rw [← he] at hi
+    have hl := (Nat.le_of_mul_le_mul_right (hi.trans ha) hpos).trans_lt hM
+    have hm' : m n < M := term_strictMono.lt_iff_lt.mp hl
+    have hp2 : q n < 2^(b n+1) := Nat.lt_pow_succ_log_self (by decide) _
+    have hy : a (q n) < y n := term_strictMono hp2
+    have hy' : 0 < y n := hpos.trans hy
+    have hl' : 2^(b n+1) ≤ n := by
+      rw [pow_succ']
+      exact (Nat.mul_le_mul hm (Nat.pow_log_le_self 2 (by omega : q n ≠ 0))).trans he.ge
+    exact ⟨mem_Ioo.mpr ⟨hm,hm'⟩, Nat.log_lt_of_lt_pow (by omega : q n ≠ 0) hj,
+      hy', term_strictMono.monotone hl', (Nat.div_lt_iff_lt_mul hy').mpr
+        (ha.trans_lt (Nat.mul_lt_mul_of_pos_left hy (by positivity)))⟩
+  have card : ((Ioo 1 M) ×ˢ (range J ×ˢ range h)).card = (M-2)*(J*h) := by
+    rw [card_product,card_product,Nat.card_Ioo,card_range,card_range]
+    simp
+    omega
+  rw [← card]
+  apply card_le_card_of_injOn (fun n => (m n,b n,Nat.log 2 (a n / y n)))
+  · intro n hn
+    obtain ⟨hm,hb,hpos,hlo,hhi⟩ := facts n hn
+    have hx : 1 ≤ a n / y n := (Nat.le_div_iff_mul_le hpos).mpr (by simpa using hlo)
+    exact mem_product.mpr ⟨hm,mem_product.mpr ⟨mem_range.mpr hb,
+      mem_range.mpr (Nat.log_lt_of_lt_pow (by omega : a n / y n ≠ 0) hhi)⟩⟩
+  · intro u hu v hv hev
+    obtain ⟨em,e⟩ := Prod.mk.inj hev
+    obtain ⟨eb,el⟩ := Prod.mk.inj e
+    have ey : y u = y v := by unfold y; rw [eb]
+    obtain ⟨hm,_,_,_,eu,_⟩ := hs u hu
+    obtain ⟨_,_,_,_,ev,_⟩ := hs v hv
+    have du : m u ∣ u := ⟨_,eu⟩
+    have dv : m u ∣ v := ⟨q v,by rw [em]; exact ev⟩
+    obtain ⟨_,_,hy,hx,_⟩ := facts u hu
+    have hx' : y u ≤ a v := ey ▸ (facts v hv).2.2.2.1
+    rw [← ey] at el
+    rcases lt_trichotomy u v with h|h|h
+    · exact ((scaled_log_lt hy hx (shared_double hm du dv h (hT u hu).1 (hT v hv).1)).ne el).elim
+    · exact h
+    · exact ((scaled_log_lt hy hx' (shared_double hm dv du h (hT v hv).1 (hT u hu).1)).ne el.symm).elim
+
+end MultiplierCount
+
+#print shared_double
+#print axioms shared_double
+#print small_multiplier_count
+#print axioms small_multiplier_count
+
+end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+/-- A large common term factor and enough primes in the relevant
+progression rule out a small multiplier simultaneously for all m ≥ 3. -/
+theorem earlier_pair_exclusion {d e x m H : ℕ} (hx : 2 ≤ x) (hm : 3 ≤ m)
+    (hd : H < a d) (he : a d ∣ a e)
+    (hc : H < (pairPrimes d e x (3*x/2)).card) :
+    H*a x < a (m*x) := by
+  have h := coprime_pair_growth (d := d) (e := e) hx (show x ≤ 3*x/2 by omega)
+  rw [Nat.gcd_eq_left he] at h
+  have hl : H < min (a d+1) (pairPrimes d e x (3*x/2)).card := by omega
+  have hi := (show 2*(3*x/2) ≤ 3*x by omega).trans (Nat.mul_le_mul_right x hm)
+  exact (Nat.mul_lt_mul_of_pos_right hl (term_pos _ (by omega : 1 ≤ x))).trans_le
+    (h.trans (term_strictMono.monotone hi))
+
+/-- Skip an interval with a uniform modulus bound. A pair of later
+rounding computations with the actual moduli determines the true term
+when their outputs agree. The auxiliary sequences only matter on [s,n]. -/
+theorem interval_collapse {b s n M : ℕ} {L U : ℕ → ℕ}
+    (hb : 2 ≤ b) (hs : b ≤ s) (hn : s ≤ n)
+    (hm : ∀ i, b < i → i ≤ s → i.properDivisors.lcm a ≤ M)
+    (hl : L s ≤ a b) (hu : a b + (s-b)*M ≤ U s)
+    (hL : ∀ i, s < i → i ≤ n →
+      L i = (L (i-1) / i.properDivisors.lcm a + 1) * i.properDivisors.lcm a)
+    (hU : ∀ i, s < i → i ≤ n →
+      U i = (U (i-1) / i.properDivisors.lcm a + 1) * i.properDivisors.lcm a)
+    (he : L n = U n) : a n = L n := by
+  have h : ∀ i, s ≤ i → i ≤ n → L i ≤ a i ∧ a i ≤ U i := by
+    intro i hi
+    induction i, hi using Nat.le_induction with
+    | base =>
+      exact fun _ => ⟨hl.trans (term_strictMono.monotone hs),
+        (interval_moduli hb hs hm).trans hu⟩
+    | succ j hj ih =>
+      intro hle
+      obtain ⟨ha,hb'⟩ := ih (by omega)
+      rw [hL (j+1) (by omega) hle, hU (j+1) (by omega) hle, recurrence (j+1) (by omega), Nat.add_sub_cancel]
+      exact ⟨Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.div_le_div_right ha) 1),
+        Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.div_le_div_right hb') 1)⟩
+  obtain ⟨lo,hi⟩ := h n hn le_rfl
+  exact le_antisymm (hi.trans he.ge) lo
+
+#print earlier_pair_exclusion
+#print axioms earlier_pair_exclusion
+#print interval_collapse
+#print axioms interval_collapse
+
+/-- The pair of divisors witnessing a large step can depend on the prime. -/
+theorem progression_union {n y H : ℕ} (hn : 2 ≤ n) (hy : n ≤ y)
+    (S : Finset ℕ) (hS : ∀ t ∈ S, n < t ∧ t ≤ y ∧ t.Prime ∧
+      ∃ d e : ℕ, d ∣ 2*(t-1) ∧ e ∣ 2*(t-1)+1 ∧ H ≤ Nat.gcd (a d) (a e)+1) :
+    min H S.card * a n ≤ a (2*y) := by
+  induction y, hy using Nat.le_induction generalizing S with
+  | base =>
+    have hs : S = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro t h
+      exact (not_lt_of_ge (hS t h).2.1) (hS t h).1
+    simp [hs]
+  | succ m hm ih =>
+    by_cases hh : H * a n ≤ a (2*(m+1))
+    · exact (Nat.mul_le_mul_right _ (min_le_left _ _)).trans hh
+    by_cases h : m+1 ∈ S
+    · obtain ⟨_,_,hp,d,e,hd,he,hg⟩ := hS _ h
+      have inc := double_progression_step hn hm hp hd he
+        ((lt_of_not_ge hh).trans_le (Nat.mul_le_mul_right _ hg))
+      have prev := ih (S.erase (m+1)) (by
+        intro t ht
+        obtain ⟨hne,mem⟩ := Finset.mem_erase.mp ht
+        obtain ⟨hl,hu,rest⟩ := hS t mem
+        exact ⟨hl,by omega,rest⟩)
+      have card := Finset.card_erase_add_one h
+      refine le_trans (b := (min H (S.erase (m+1)).card + 1) * a n)
+        (Nat.mul_le_mul_right _ (by omega)) ?_
+      rw [Nat.add_mul, Nat.one_mul]
+      exact (Nat.add_le_add_right prev _).trans inc
+    · refine (ih S ?_).trans (term_strictMono.monotone (by omega))
+      intro t ht
+      obtain ⟨hl,hu,rest⟩ := hS t ht
+      have hne : t ≠ m+1 := fun eq => h (eq ▸ ht)
+      exact ⟨hl,by omega,rest⟩
+
+#print progression_union
+#print axioms progression_union
+end Lowell

@@ -101,7 +101,7 @@ class Lower(Operands):
         return Snapshot(self,i)
 
 
-def direct(z,i,view,seed,powers):
+def direct(z,i,view,seed,powers,points=POINTS):
     view.prepare(i)
     capacity=(len(seed)+500)*B+4*(B+1)
     raw,r=reblock(z.lib,i,view.views,z.s,seed,1,capacity)
@@ -110,7 +110,7 @@ def direct(z,i,view,seed,powers):
         raise ArithmeticError(('Check hits before continuing',r['jumps'],r['powers']))
     r['families']=[[p,j,gcd(value(z.raw[0],p-1),value(raw,p**j))]
                    for p,j in powers[i]]
-    r['special']={str(n):hex(value(raw,n)) for n in POINTS if i*B<n<=(i+1)*B}
+    r['special']={str(n):hex(value(raw,n)) for n in points if i*B<n<=(i+1)*B}
     if z.collector is not None:
         z.collector.save(i,raw,r['sha256'])
     return r

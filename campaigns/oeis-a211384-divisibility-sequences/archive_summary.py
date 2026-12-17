@@ -7,6 +7,7 @@ from collections import Counter
 from hashlib import sha256
 from json import loads
 from math import gcd, isqrt
+from sys import argv
 
 from check_records import records
 from wide_records import prefix
@@ -74,7 +75,11 @@ def scans():
             else:
                 assert loads(row['powers']) == []
             total.update({k: int(row[k]) for k in ('primes', 'squares_tested', 'bytes')})
-    assert end == BOUND and bits == 28255 and len(digests) == BOUND//SIZE
+    if BOUND==1074000000:
+        assert bits==28255
+    else:
+        assert 28255<=bits<=32768
+    assert end == BOUND and len(digests) == BOUND//SIZE
     print('Ordered SHA-256 of block digests', ordered.hexdigest())
     count, primes = prime_counts(end)
     assert count == total['primes'] and len(primes) == total['squares_tested']
@@ -100,7 +105,12 @@ def witnesses(primes):
             if n > 100_000_000:
                 remaining.add(n)
             n *= p
-    for name in ('wide-gcd', 'wide-gcd-extra', 'stream-gcd', 'twin-gcd'):
+    files=['wide-gcd','wide-gcd-extra','stream-gcd','twin-gcd']
+    if BOUND>1074000000:
+        files.append('continuation-gcd')
+    for name in files:
+        if name=='continuation-gcd':
+            assert Counter(first.values())=={2:2711,3:33,4:6}
         for r in records(name):
             n, p, j, x, g = (int(r[k]) for k in ('n', 'p', 'j', 'residue', 'gcd'))
             assert p in primes and j >= 2 and n == p**j
@@ -110,7 +120,8 @@ def witnesses(primes):
                 first[p] = min(j, first.get(p, j))
     assert not remaining and first[5] == 3
     counts = Counter(first.values())
-    assert counts == {2: 2711, 3: 33, 4: 6}
+    if BOUND==1074000000:
+        assert counts == {2: 2711, 3: 33, 4: 6}
     print('Prime bases', len(first), 'by first stored exclusion', dict(sorted(counts.items())))
 
 
@@ -118,4 +129,10 @@ if __name__ == '__main__':
     if not __debug__:
         raise ValueError('enable assertions')
     assert prime_counts(100) == (25, [2, 3, 5, 7])
+    assert len(argv)<=2
+    if len(argv)==2:
+        extra=int(argv[1])-BOUND//SIZE
+        assert 0<extra<=1760
+        STAGES.append(('continuation',extra))
+        BOUND+=extra*SIZE
     witnesses(scans())

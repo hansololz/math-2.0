@@ -11,11 +11,11 @@ from stream_records import lines, records, validate, B, MAX, HERE, csv_text
 from twin import OUT, POINTS, LIMIT, LEDGER, N
 
 
-def gather(stop, prior):
+def gather(stop, prior, *, source=OUT, first=MAX, points=POINTS):
     seed=prior[-1]['last']
     scan=[]
     gs=[]
-    for i,(r,a) in enumerate(lines(OUT),MAX):
+    for i,(r,a) in enumerate(lines(source),first):
         if i>=stop:
             break
         end=(i+1)*B
@@ -27,7 +27,7 @@ def gather(stop, prior):
         for k in ('sha256','end','bits','primes','squares_tested','families','special',
                   'resets','min_gap','min_index','gap_bits','jumps','powers'):
             assert r[k]==a[k],(i,k)
-        assert set(a['special'])=={str(q) for q in POINTS if i*B<q<=end}
+        assert set(a['special'])=={str(q) for q in points if i*B<q<=end}
         assert r['powers']==r['jumps']==[]
         out={k:r[k] for k in ('end','bits','primes','squares_tested','jumps','powers',
                               'bytes','sha256','resets','min_index')}

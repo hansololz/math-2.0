@@ -2,6 +2,82 @@
 
 ## Updated bound
 
+Among odd composite indices with no prime factor above 97, the
+known exception 25 and **five families** remain after the checks.
+Their count through \(X\) gives the upper bound
+\[
+                    J(X)\le 0.227911722\log X+O(1).
+\]
+Here and below \(J\) counts unit jumps and logarithms are natural.
+These are computational results with informal counting arguments.
+The implications **Lowell.odd_obstruction**, **Lowell.crossed_divisors**
+and **Lowell.power_family** are [verified in Lean](lean-audit.md).
+
+| \(m\) | \(p\) | First open \(k\) in \(mp^k\) | Periods | Upper fraction | Divisor cutoff missed |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 59 | 13 | 84,266 | 0.161492299 | 42,180,533,640 |
+| 11 | 73 | 7 | 14,461 | 0.269393250 | 22,803,787,522 |
+| 17 | 73 | 12 | 12,729 | 0.191260443 | 16,121,061,316 |
+| 23 | 73 | 5 | 13,539 | 0.186013635 | 23,840,323,318 |
+| 83 | 59 | 22 | 9,068 | 0.153251019 | 42,180,533,640 |
+
+### Elimination of the \(59\cdot73^k\) row
+
+[Reconstruction](bridges.md) gives
+\(A(59\cdot73^4)\equiv24\bmod72\). Therefore 3 divides the term
+at **every odd multiple** of \(59\cdot73^4\). At the preceding
+even index, the term is divisible by \(A(2)=3\) as well.
+Consequently the two terms cannot differ by one. This applies to
+every \(k\ge4\), including the entire tail that started at 8.
+
+### Further progressions
+
+Use the [power period calculation](period-bank.md) for the pure
+59 row. For the mixed rows, [21,595 witnesses](further-orders.csv)
+supplement the earlier files. Each new row supplies \(d\mid mp^{k_0}\),
+\(e>1,\ 0\le r<t\), and \(g>1\) with
+\[
+   p^t\equiv mp^r\equiv1\bmod e,\qquad
+   g\mid A(d),\quad g\mid A(e).
+\]
+Here \(k_0\) is the initial exponent in the table or 8 for the
+removed family. It follows that \(k\equiv r\bmod t\) excludes
+a unit step at \(mp^k\) for all \(k\ge k_0\).
+[Discovery](progression_search.py) used candidate periods up to
+500,000, shared small factors and pruning by earlier witnesses.
+[Verification](check_progressions.py) checks each congruence and
+divisibility separately. The first 50 million terms are used for
+the \(e\) operands. Other terms come from the earlier tables and
+the [fifth power](fifth-records.json). Of the 21,595 new rows,
+3,843 belong to the now-excluded family. The retained initial
+exponents fail every listed exclusion. For the three rows with
+\(p=73\) the larger initial divisor cutoff follows from the same
+argument as below with \(u=73^5,\ v=m\cdot73^4\).
+
+The first CRT calculation uses the shared-prime-power method below.
+For the [second calculation](mixed_crt.py), group tests with
+\(q=t/\gcd(t,M)>1\) a power of the same prime. Write \(h\) for
+the LCM of all their \(g'=\gcd(t,M)\) and \(Q\) for the largest \(q\).
+For fixed \(a\bmod h\) write \(k=a+hx\). Since \(M/h\) is coprime
+to \(Q\), \(x\bmod Q\) stays uniform after fixing \(k\bmod M\).
+When \(g'\mid r-a\), the forbidden residues satisfy
+\[
+        x\equiv ((r-a)/g')(h/g')^{-1}\pmod q.
+\]
+Take their union as an explicit set modulo \(Q\). Different prime
+groups remain independent by CRT. The program rounds products down
+at scale \(10^{26}\), adding one unit of uncertainty per multiplication
+to get an upper bound. Factors in \([0,1]\) cannot amplify an earlier
+absolute error. The lower and upper endpoints round up to the same
+billionth for each row. Both methods give the displayed coefficient
+using the unrounded mixed bounds and a rational lower bound on
+each logarithm. For each row divide its fraction by \(\log p\)
+since the number of exponents through \(X\) is
+\(\log X/\log p+O(1)\). The coefficient before eliminating the
+\(59\cdot73^k\) row was 0.273795497.
+
+## Earlier six-family bound
+
 The [prime-period refinement](prime-periods.md) now gives
 \[
              J(X)\le0.283492\log X+O(1).

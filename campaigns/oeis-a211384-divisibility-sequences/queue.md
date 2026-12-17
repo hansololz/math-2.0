@@ -22,24 +22,44 @@ index alone is insufficient, as \(A(97)=161^2\) illustrates.
 
 A concrete test is \(p=5\), giving \(r=7\). The [prime screen and
 growth estimates](power-transfer.md#updated-numerical-bounds)
-require \(q>1074000000,\ j\ge10065,\ t\ge j+9\). For each
+require \(q>1229600000,\ j\ge10661,\ t\ge j+11\). For each
 \(d\mid q-1\) and \(e\mid 5q-1\), require \(A(d)\mid 7^j-1\)
 and \(A(e)\mid 7^t-1\), respectively. A factor of 7 in either
 divisor term is fatal. A fixed cutoff on these divisor tests misses
 arbitrarily large primes, as shown in [the obstruction](power-transfer.md#what-fixed-divisor-tests-can-miss).
-Seek a relation between the multipliers at \(q-1\) and \(5q-1\)
-that survives when only small divisors are available.
+[Small multipliers](multipliers.md) occur only finitely often for
+each fixed bound, and [the scale argument](windows.md) restricts
+\(t-j\le(2-\epsilon)\log_7 q\). Neither handles even one isolated
+solution. Seek a relation between the multipliers at \(q-1\) and
+\(5q-1\) using a divisor whose size grows with \(q\). Another goal
+is an effective cutoff in the fixed-multiplier finiteness proof.
+Its use of the first two examples has no bound on their sizes.
 
 ## 2. Two concrete limits of the divisor argument
 
 The first remaining powers for the 59 and 2 families are
 \(59^{13}\) and \(2^{41}\). The [updated calculations](smooth.md)
 settle multiples of binary exponents 37, 53 and 73. Both-divisor
-cutoffs through 42180533640 and 2147483647 respectively miss the
+cutoffs through 42180533640 and 4294967295 respectively miss the
 two remaining test cases. The next larger index divisors are
-\(59^6\) and \(2^{31}\). A way to test the latter without storing a
-full recurrence table could also help with the [six 97-smooth
-families](smooth-count.md).
+\(59^6\) and \(2^{32}\). The [recovered term](bridges.md) at
+\(2^{31}\) was coprime to both relevant predecessor terms.
+Any attempt to use the same method at \(2^{32}\) must account
+for the missing cofactor values between the checked intervals.
+A uniform upper bound by itself does not determine those residues.
+Use the [five 97-smooth families](smooth-count.md) to prioritize
+other isolated indices with smaller new cofactor requirements.
+
+For [odd multiples of 101](tail101-results.md), the [finite-cutoff obstruction](smooth101.md)
+now goes through \(d=3586477780\).
+The next divisor is \(59^2\cdot101^3=3586477781\). A paired
+reconstruction at this index needs new operand coverage, including
+terms beyond the existing prefix. A factor of 3 there would eliminate
+every \(59^i101^j,\ i,j\ge4\). Both nearer tests at \(59^4\cdot101\)
+and \(59^3\cdot101^2\) failed to supply that factor. The individual
+indices 4989502919 and 5832799187 have predecessors twice primes
+2494751459 and 2916399593. Investigate whether those prime-index
+terms can be reconstructed with fewer new cofactors.
 
 ## 3. From sparsity to exclusion
 

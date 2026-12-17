@@ -101,6 +101,7 @@ def exact():
     assert ceiling(mass.numerator*10**9,mass.denominator)==88734368
     assert ceiling(c.numerator*10**9,c.denominator)==2357659
     print('Exact combined mass checked, denominator bits',mass.denominator.bit_length())
+    return coords,numerators,denominator
 
 
 if __name__=='__main__':

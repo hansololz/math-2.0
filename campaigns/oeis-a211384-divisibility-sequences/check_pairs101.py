@@ -90,7 +90,7 @@ def line_counts(q, tests, active):
     return {a:len(lines) for a,lines in directions.items()}
 
 
-def verify(detail):
+def verify(detail,extra=None):
     check_memory(GIB)
     tests = [tuple(int(row[k]) for k in ('d','e','z','h','q','x','y'))
              for row in records('pairs101')]
@@ -118,11 +118,17 @@ def verify(detail):
         for a,c in line_counts(q,group,active).items():
             assert 1 <= c <= q+1
             weights[a] = ceiling(weights[a]*(q*q-1-c*(q-1)),q*q)
+    if extra is not None:
+        more,scale=extra
+        assert CORE%60==BASE%60==0
+        for a,b in active:
+            weights[a,b]=ceiling(weights[a,b]*more[a%60,b%60],scale)
     mass = Fraction(sum(active[a]*weights[a] for a in active),SCALE*CORE**2)
     c = mass/(2*lower_log(59)*lower_log(101))
     print('Line tests',sum(map(len,lines.values())),'at',len(lines),'auxiliary primes')
     print('Surviving fraction upper per billion',ceiling(mass.numerator*10**9,mass.denominator))
     print('Log squared coefficient per billion',ceiling(c.numerator*10**9,c.denominator))
+    return mass,c
 
 
 if __name__ == '__main__':

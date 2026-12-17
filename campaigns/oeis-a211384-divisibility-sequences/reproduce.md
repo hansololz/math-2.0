@@ -62,6 +62,15 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/special_records.py"
 & $py "$dir/binary_witness.py"
 & $py "$dir/check_prime_periods.py"
+& $py "$dir/bridge_records.py" bridge
+& $py "$dir/bridge_records.py" fifth
+& $py "$dir/period_bank.py"
+& $py "$dir/density_bank.py" 4
+& $py "$dir/check_density_bank.py"
+& $py "$dir/check_progressions.py" check
+& $py "$dir/mixed_crt.py"
+& $py "$dir/bridge_records.py" mixed59
+& $py "$dir/reset59.py" check
 & $py "$dir/period_crt.py" --combined
 & $py "$dir/check_high_powers.py"
 & $py "$dir/check_quartic.py"
@@ -69,6 +78,18 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/check_lift.py"
 & $py "$dir/check_pairs101.py"
 & $py "$dir/audit_pairs101.py"
+$n = 12296
+& $py "$dir/continuation.py" check $n
+& $py "$dir/archive_summary.py" $n
+& $py "$dir/extended_bounds.py" $n
+& $py "$dir/bridge_records.py" pair101
+& $py "$dir/check_tails101.py" check
+& $py "$dir/check_tails101_orders.py" check
+& $py "$dir/check_tails101_orders.py" second
+& $py "$dir/check_more101.py" check
+& $py "$dir/audit_more101.py"
+& $py "$dir/safe101.py" check
+& $py "$dir/ap_bounds.py"
 & $py "$dir/ap_growth.py"
 & $py "$dir/check_harmonic.py"
 & $py "$dir/check_triple.py"
@@ -87,6 +108,14 @@ An independent count by sieving floor quotients gives 54412335 primes,
 The checker also matches the list of prime powers above 100000000 to
 the four residue files, recomputing each gcd with a short literal prefix.
 It treats the saved residues and block summaries as inputs.
+
+With the argument 12296, the same aggregate check reaches 1,229,600,000.
+The ordered digest is
+`adec88f6215bef16e19825590a97c11b61bcbc1efa182df6fa0a41da50edcef0`.
+This gives 61,869,267 prime indices, 1,167,730,732
+composite indices and 3,737 prime squares. The
+2916 complete base checks include the exception at 25. The separate
+skipped intervals are outside this digest.
 
 The baseline computes every
 term through 10000 using all proper divisors. To compare against an
@@ -119,7 +148,7 @@ a total alone does not certify a recurrence, a gcd or a class probability.
 
 Expect exit 0. The output is large because [Proof.lean](Proof.lean)
 prints the actual theorems as well as their axioms. Inspect the matching
-statements and all 111 axiom reports. The [local statement audit](lean-audit.md)
+statements and all 116 axiom reports. The [local statement audit](lean-audit.md)
 records the types and axiom groups for comparison. The run used only subsets of
 `propext`, `Classical.choice` and `Quot.sound`. Small table evaluations,
 including `Lowell.value625`, use kernel computation. Allow substantial
@@ -469,3 +498,164 @@ original binary blocks and their flags with a fresh UTC deadline.
 Each row gives the lower and upper endpoints, prime count, pair count,
 number with 3 dividing the term at the product, edge count and three
 integer sums scaled by one million and rounded down.
+
+## Skipped intervals, power periods and further mixed rows
+
+Use the same PowerShell setup, work directory and compiler as the
+paired scan. The long checks require its earlier local ledgers,
+authenticated operand blocks and packed data, including the flags
+for the order search. Supply a fresh UTC cutoff in `$until` for
+each lengthy pass. Use the memory and GPU checks before starting
+each job. Plan for the 25.48 GiB read-only prefix if not already
+resident, plus about 14 GiB for a single trajectory pair. Run
+sequentially when reproducing on a machine with limited headroom.
+
+```powershell
+foreach ($src in 'wide','auditstream','binary_filter','cascade') {
+    $flags = if ($src -eq 'auditstream') {'-DSEGMENTED'} else {'-DDIRECT_LIMBS'}
+    $dll = if ($src -in 'wide','auditstream') {"${src}2148"} else {$src}
+    clang $flags -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/$src.c" -o "$w/$dll.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+    if ($LASTEXITCODE -ne 0) { throw "Build failed for $src" }
+}
+.\lab.cmd GPU -PlannedGiB 5
+& $py "$dir/binary_bounds.py" $until
+& $py "$dir/binary_filter.py" sieve 38830 10740 21475 $until
+& $py "$dir/cascade.py" check 10740 $until
+& $py "$dir/binary_bridge.py" bridge $until
+& $py "$dir/bridge_records.py" bridge --match
+& $py "$dir/binary_filter.py" sieve 37810 10740 20410 $until
+& $py "$dir/binary_bridge.py" fifth $until
+& $py "$dir/bridge_records.py" fifth --match
+& $py "$dir/binary_filter.py" sieve 34590 10740 16755 $until
+& $py "$dir/cascade.py" mixed59 10740 $until
+& $py "$dir/binary_bridge.py" mixed59 $until
+& $py "$dir/bridge_records.py" mixed59 --match
+& $py "$dir/binary_terms.py" reset59 $until
+& $py "$dir/reset59.py" match
+& $py "$dir/reset59.py" replay $until
+```
+
+The CUDA scripts use the repository's local driver wrapper from
+`oeis-a256174-boomerang-fractions` and NVIDIA's runtime compiler.
+The [interval proof](bridges.md) describes both bound algorithms and
+the checks. For discovery only, the pilot in binary_terms.py
+recovers exact LCMs at selected high upper bounds. The paired
+simulations and their upper-bound checks do not use those estimates.
+
+For a CPU-only check of the supplied new witnesses use the following
+after regenerating the earlier inputs. The first command resumes from
+the completed blocks in `check-period-bank.jsonl`. Start in a fresh
+scratch directory with the earlier data to repeat the full replay.
+
+```powershell
+& $py "$dir/check_period_bank.py" $until
+& $py "$dir/check_progressions.py" table
+& $py "$dir/check_density_bank.py"
+```
+
+To regenerate the candidates on an available CUDA device, use the
+following commands. They operate on immutable input tables. The
+`write` step below checks the scratch result before comparing
+against the existing archive. Restart an interrupted mixed search
+from its last completed stage.
+
+```powershell
+.\lab.cmd GPU -PlannedGiB 2
+& $py "$dir/order_scan.py" $until
+& $py "$dir/order_scan.py" $until --extra
+& $py "$dir/bridge_periods.py" $until
+& $py "$dir/period_bank.py" --match
+& $py "$dir/progression_search.py" screen $until
+& $py "$dir/progression_search.py" test $until
+& $py "$dir/check_progressions.py" write
+```
+
+See [periods](period-bank.md) and [smooth counts](smooth-count.md)
+for the arithmetic and the distinct scopes of the checks.
+
+## Continuous extension and further 101-smooth cases
+
+Use the 2148 DLLs from the preceding section and the same immutable
+input ledgers and operand blocks. The new paired scan resumes from
+the last complete direct and reverse record. The pilot checks the
+last three blocks of the previous run. As before, give each long
+operation enough time with a fresh UTC cutoff in `$until`.
+Substitute the final number of 100,000-term blocks for `$n`.
+
+```powershell
+$n = 12296
+.\lab.cmd Memory -PlannedGiB 39
+.\lab.cmd GPU
+& $py "$dir/continuation.py" pilot 10740 $until
+& $py "$dir/continuation.py" extend $n $until
+& $py "$dir/continuation.py" match $n
+& $py "$dir/archive_summary.py" $n
+& $py "$dir/extended_bounds.py" $n
+& $py "$dir/binary_bridge.py" pair101 $until
+& $py "$dir/bridge_records.py" pair101 --match
+& $py "$dir/replay101.py" $until
+& $py "$dir/replay101.py" $until --pair
+& $py "$dir/tails101.py" match
+& $py "$dir/extra101.py" collect $until
+& $py "$dir/extra101.py" match
+& $py "$dir/check_tails101.py" table
+& $py "$dir/tails101_orders.py" $until
+& $py "$dir/check_tails101_orders.py" write
+& $py "$dir/check_tails101_orders.py" second
+& $py "$dir/more101.py"
+& $py "$dir/check_more101.py" write
+& $py "$dir/audit_more101.py"
+& $py "$dir/safe101.py" write $until
+& $py "$dir/safe101.py" table $until
+```
+
+The two [Python integer replays](replay101.py) reproduce the blocks
+containing the selected terms at 1,223,853,461 and 2,095,071,179.
+They use the earlier block seeds and the same authenticated operands.
+The paired interval starting just above 2,073,100,000 uses the
+endpoint from the fifth-power interval. The other two skipped
+intervals do not provide seeds for this interval. The extended
+scan is needed through at least 1,130,000,000 for the extra operands.
+See the [classification](tail101-results.md), [exponent count](smooth101.md)
+and [interval proof](bridges.md) for which checks depend on those terms.
+
+## Improved effective growth
+
+No earlier recurrence cache is needed for the following checks.
+For the [finite prime counts](ap-union.md), use the two table
+modes successively. The `cpu` and `check` commands recompute the
+witnesses behind the four stored ledgers. The first two longer
+Python commands in each loop need only the standard repository
+environment. The separate GMP check requires the same local Lean
+compiler and library as the paired scans.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 1
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/ap_bounds.py"
+clang -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/ap_orders.c" -o "$w/ap_orders.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+if ($LASTEXITCODE) { throw "Build failed for ap_orders.c" }
+foreach ($wide in $false,$true) {
+    $opt = @()
+    if ($wide) { $opt += '--wide' }
+    & $py "$dir/ap_small.py" cpu $until @opt
+    & $py "$dir/ap_large.py" check $until @opt
+    & $py "$dir/check_ap_large.py" check $until @opt
+}
+```
+
+The `gpu` mode of [ap_small.py](ap_small.py) generates a scratch
+ledger with the local CUDA driver wrapper. Its `write` mode compares
+that ledger with CPU sieving. Use `resume` on [ap_large.py](ap_large.py)
+to produce scratch results with checkpoints after each interval, then
+`write` on [check_ap_large.py](check_ap_large.py) to verify and compare
+them. Keep the mode, UTC cutoff, optional `--wide` order in all cases.
+To compare the external constants, pass the local path of the
+[authors' text table](https://nt.math.ubc.ca/BeMaObRe/c-psi-theta-pi/c_all_rounded.txt)
+as the only argument to [ap_bounds.py](ap_bounds.py). This checks the
+specific file hash used for the calculations.
+
+The earlier intermediate estimates can be checked separately by
+running [ap_union.py](ap_union.py) without arguments and
+[ap_middle.py](ap_middle.py) with a fresh UTC cutoff. The two
+stronger estimates use the four ledgers just described.

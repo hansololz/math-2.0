@@ -239,6 +239,14 @@ The same obstruction persists for any cutoff at least 268500000
 and strictly below \(2^{29}\), since both large predecessor primes
 and \(59^5\) exceed \(2^{29}\).
 
+## Latest power tests
+
+The [additional period witnesses](period-bank.md) give surviving
+exponent fractions at most 0.134567286 at 2 and 0.161492299 at 59.
+The [reconstructed term](bridges.md) at \(2^{31}\) extends the
+crossed-divisor obstruction at exponent 41 through 4,294,967,295.
+The two gcds are still one.
+
 ## Updated power tests
 
 The [new period calculation](prime-periods.md) includes 97 more
@@ -253,6 +261,12 @@ bring the count of prime bases with complete exponent checks to
 scan covers every smaller exponent at least 2, including the known
 exception \(5^2\). See [twin_records.py](twin_records.py) for the
 combination with the earlier tables.
+
+With the [additional blocks](continuation-gcd.csv) through 1,229,600,000,
+the total increases to **2916**. The first stored witness is at
+exponent 2 for 2875 bases, at 3 for 35 and at 4 for 6.
+[archive_summary.py](archive_summary.py) checks coverage and the
+gcds of the saved residues with the literal prefix.
 
 For binary exponents the first open case is now **41**. The scan
 covers \(2\le k\le30\). For \(31\le k\le40\), earlier order

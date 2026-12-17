@@ -1,8 +1,9 @@
 # Seven families of odd 97-smooth indices
 
 **Update.** The [latest checks](smooth-count.md#updated-bound)
-remove the entire 67 row, raise the 83 row to exponent 22 and give
-an upper count of \(0.283492\log X+O(1)\). The original reduction
+remove the 67 and \(59\cdot73^k\) rows, raise the 83 row to exponent
+22 and give an upper count of \(0.227911722\log X+O(1)\).
+The original reduction
 below is retained as an input to those checks. For an odd composite
 index with largest prime factor at most 71 this now leaves only
 25 and the powers \(59^k\) with \(k\ge13\).

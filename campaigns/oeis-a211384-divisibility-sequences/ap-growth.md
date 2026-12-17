@@ -1,5 +1,9 @@
 # A growth bound from common divisors at adjacent indices
 
+For \(x\ge1\,200\,000\,000\), the [later calculations](ap-union.md)
+give stronger exponent restrictions using several progressions.
+This page records the earlier estimate starting at 500 million.
+
 For [A211384](problem.md) and every integer \(x\ge500\,000\,000\),
 \[
  A(2\lfloor1.117x\rfloor)\ge2521 A(x),\qquad

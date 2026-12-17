@@ -1,5 +1,5 @@
 /* Exact positive-integer operations using the local Win64 GMP ABI.
-   All indices in this backend are positive and below 2^31.
+   All indices in this backend are positive and at most 2147500000.
    Native words for GMP's bit size and for import/export use size_t. */
 #include <stdint.h>
 #include <stddef.h>
@@ -115,7 +115,7 @@ API int replay(uint32_t idx, const uint32_t *const *blocks, uint32_t count,
                const uint32_t *lengths, const uint16_t *spf, size_t spf_len,
                const uint8_t *seed, size_t seed_len,
                uint32_t *out, uint32_t capacity, uint32_t *events, int mode) {
-    if (idx==0 || idx>=20000 || spf_len<=(idx+1)*B ||
+    if (idx==0 || idx>=21475 || spf_len<=(idx+1)*B ||
         !seed_len || capacity<4*(B+1) || count<=(idx-1)/2) return 1;
     Z prev,lcm,a,b,u;
     __gmpz_init(&prev); __gmpz_init(&lcm);

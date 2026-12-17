@@ -2,7 +2,7 @@
 
 Generated from the successful 2026-12-17 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `44d01c23e62e6196021c43ac4e53ba3f371e16779f2c15677c2c9d789f116126`.
+LF source SHA-256 `3275eb67fcac05d40d470c6df89c6f7b843b8e8c0e15f1a939056e331699e4a9`.
 
 These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
@@ -10,7 +10,7 @@ These are the types reported by Lean, with proof bodies omitted. Each heading us
 
 * `value625` uses no axioms.
 * `small_three_blocks` and `covered_progression` use only `propext`.
-* The other 108 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* The other 113 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
@@ -926,12 +926,12 @@ H3 ↔
 
 ```lean
 ∀ (V : Finset ℕ),
-  (∀ n ∈ V, 0 < n ∧ 2 ≤ #n.primeFactors ∧ IsPrimePow (a n)) →
+  (∀ n ∈ V, 0 < n ∧ 2 ≤ #n.primeFactors ∧ IsPrimePow (OMA.S_oeis_a211384.a n)) →
     ∃ M,
       0 < M ∧
         ∀ (X : ℕ),
           ∀ T ⊆ range X,
-            (∀ n ∈ T, (a n).Coprime (a (n - 1))) →
+            (∀ n ∈ T, (OMA.S_oeis_a211384.a n).Coprime (OMA.S_oeis_a211384.a (n - 1))) →
               ↑(#T) * (2 + ∑ n ∈ V, 1 / ↑n) ≤ 2 * (↑X + ↑M)
 ```
 
@@ -939,7 +939,7 @@ H3 ↔
 
 ```lean
 (∀ (B : ℝ),
-    ∃ V, (∀ n ∈ V, 0 < n ∧ 2 ≤ #n.primeFactors ∧ IsPrimePow (a n)) ∧ B < ∑ n ∈ V, 1 / ↑n) →
+    ∃ V, (∀ n ∈ V, 0 < n ∧ 2 ≤ #n.primeFactors ∧ IsPrimePow (OMA.S_oeis_a211384.a n)) ∧ B < ∑ n ∈ V, 1 / ↑n) →
   Tendsto (fun X => ↑(#({n ∈ Ico 1 (1 + X) | a n = a (n - 1) + 1})) / ↑X) atTop (𝓝 0)
 ```
 
@@ -968,8 +968,8 @@ H3 ↔
           C ∣ a n →
             D ∣ a (n - 1) →
               F ∣ a t →
-                (∀ (i : ℕ), b < i → i < n → i.properDivisors.lcm a ≤ M) →
-                  (∀ (i : ℕ), t < i → i < n → i.properDivisors.lcm a ≤ L) →
+                (∀ (i : ℕ), b < i → i < n → i.properDivisors.lcm OMA.S_oeis_a211384.a ≤ M) →
+                  (∀ (i : ℕ), t < i → i < n → i.properDivisors.lcm OMA.S_oeis_a211384.a ≤ L) →
                     0 < k →
                       k * D * F = h * C * D + s + l * C * F →
                         k * D * F * G + h * C * D * ((n - 1 - t) * L) + s * (a b + (n - 1 - b) * M) < C * D * F →
@@ -986,7 +986,7 @@ H3 ↔
         (a m).Coprime (a (q - 1)) →
           a m * a q ≤ a (m * q) ∧
             (a (m * q) = a m * a q →
-              a (m * (q - 1)) = a m * a (q - 1))
+              OMA.S_oeis_a211384.a (m * (q - 1)) = OMA.S_oeis_a211384.a m * OMA.S_oeis_a211384.a (q - 1))
 ```
 
 ### five_growth
@@ -1099,6 +1099,76 @@ H3 ↔
   commonBound B →
     1 ≤ B →
       ∀ (T : Finset ℕ),
-        (∀ n ∈ T, B.factorial < n ∧ n < 2 ^ J ∧ ¬IsPrimePow n ∧ IsPrimePow (a n)) →
+        (∀ n ∈ T, B.factorial < n ∧ n < 2 ^ J ∧ ¬IsPrimePow n ∧ IsPrimePow (OMA.S_oeis_a211384.a n)) →
           T.card ≤ (B - 1) * (J - 1)
+```
+
+### shared_double
+
+```lean
+∀ {m u v : ℕ},
+  1 < m → m ∣ u → m ∣ v → u < v → IsPrimePow (a u) → IsPrimePow (a v) → 2 * a u ≤ a v
+```
+
+### small_multiplier_count
+
+```lean
+∀ {M J h : ℕ},
+  2 ^ h < a M →
+    ∀ (T : Finset ℕ),
+      (∀ n ∈ T,
+          IsPrimePow (OMA.S_oeis_a211384.a n) ∧
+            ∃ m q,
+              1 < m ∧
+                Nat.Prime q ∧ 3 ≤ q ∧ q < 2 ^ J ∧ n = m * q ∧ OMA.S_oeis_a211384.a n ≤ 2 ^ h * OMA.S_oeis_a211384.a q) →
+        #T ≤ (M - 2) * (J * h)
+```
+
+### earlier_pair_exclusion
+
+```lean
+∀ {d e x m H : ℕ},
+  2 ≤ x → 3 ≤ m → H < a d → a d ∣ a e → H < (pairPrimes d e x (3 * x / 2)).card → H * a x < a (m * x)
+```
+
+### interval_collapse
+
+```lean
+∀ {b s n M : ℕ} {L U : ℕ → ℕ},
+  2 ≤ b →
+    b ≤ s →
+      s ≤ n →
+        (∀ (i : ℕ), b < i → i ≤ s → i.properDivisors.lcm OMA.S_oeis_a211384.a ≤ M) →
+          L s ≤ a b →
+            a b + (s - b) * M ≤ U s →
+              (∀ (i : ℕ),
+                  s < i →
+                    i ≤ n →
+                      L i =
+                        (L (i - 1) / i.properDivisors.lcm OMA.S_oeis_a211384.a + 1) *
+                          i.properDivisors.lcm OMA.S_oeis_a211384.a) →
+                (∀ (i : ℕ),
+                    s < i →
+                      i ≤ n →
+                        U i =
+                          (U (i - 1) / i.properDivisors.lcm OMA.S_oeis_a211384.a + 1) *
+                            i.properDivisors.lcm OMA.S_oeis_a211384.a) →
+                  L n = U n → a n = L n
+```
+
+### progression_union
+
+```lean
+∀ {n y H : ℕ},
+  2 ≤ n →
+    n ≤ y →
+      ∀ (S : Finset ℕ),
+        (∀ t ∈ S,
+            n < t ∧
+              t ≤ y ∧
+                Nat.Prime t ∧
+                  ∃ d e,
+                    d ∣ 2 * (t - 1) ∧
+                      e ∣ 2 * (t - 1) + 1 ∧ H ≤ (OMA.S_oeis_a211384.a d).gcd (OMA.S_oeis_a211384.a e) + 1) →
+          min H S.card * a n ≤ a (2 * y)
 ```
