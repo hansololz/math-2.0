@@ -3228,3 +3228,1412 @@ Direct CSV parse with all fields present: 3842 new continuation blocks relative 
 ### 2026-12-18 06:57:02 UTC - End of requested session
 
 Elapsed 46,800 seconds (13 hours) since 2026-12-17 17:57:02 UTC. Final type check matched 128 statements and 128 axiom reports. Git diff --check passed. No compute workers before expiry or at close. StopAwake and AwakeStatus both reported inactive at 06:57:02 UTC. The conjecture and H3 remain open. No automatic continuation. See resume.md, queue.md and the closing assessment above.
+
+### 2026-12-18 07:58:29 UTC - Nine-hour continuation (1 min elapsed, 538 full min left)
+
+Start 2026-12-18T07:57:21Z, duration 32400 seconds, deadline 2026-12-18T16:57:21Z. A211384 only, active OpenAI session with self-review. No other research workers detected. Initial Awake attempt returned already active for this campaign through 16:56:33Z. StopAwake then Awake with the current deadline and AwakeStatus confirmed active. List and setup Check, Local, Test passed, demo axioms propext, Classical.choice, Quot.sound only. RAM/commit 53.48/53.64 GiB, RTX 5080 free 13.99 GiB, load 0%, NVRTC 13 present, nvcc absent. Read problem, queue, resume and last log. Start with public status, simultaneous prime powers for 5q and the extension at block 14582. Exact negation requires a composite jump away from 10 and 25 or a failure at either checked exception.
+
+
+### 2026-12-18 07:59:30 UTC - Public check and GPU pilot (2 min elapsed, 537 full min left)
+
+At about 07:59 UTC https://wiki.lefttosolve.com/api/frontier/oeis-a211384 still returned the same five leaves. https://lefttosolve.com/api/problems/ for root and all five leaves had no solution, Wiki failures for root and H3 showed no entries. Indexed OEIS https://oeis.org/A211384/internal revision 29 still states the conjecture. First web output used a missing content property, retried as text. Initial log duration display corrected to use DateTimeOffset. No proof identified. Prime screen pilot on RTX 5080 and mask 7 matched all 4928 CPU rows, including 63 positive controls, and 128 Python comparisons. CPU 55.5 ms vs GPU 12.3 ms including transfers, startup 176 ms. Plan continuation.py extend 16500 2026-12-18T16:36:00Z --gpu, from block 14582, with 3 logical processors of 16, shared authenticated operands, block memory checks and every 50th GPU batch checked on CPU. Stop and investigate any composite unit jump or new power. Pilot host 53.5/53.65 GiB available/commit with 43 planned, GPU 13.98 free at 1%, 1 planned.
+
+
+### 2026-12-18 08:02:13 UTC - First extension pilot and tighter skipped-step bounds (4 min elapsed, 535 full min left)
+
+Through 1459100000. GPU and CPU agreed on actual block 14582 (4820 rows, 17.9 vs 252.9 ms). Worker CPU time 289.52 s over wall 139.30 s, 13.0% of 16 threads. Active sleep request. For 5q checked growth.md and earlier log on scaling by 2 and 3. An interval of ratio 5 does not contain the log 6 rotation used there and the global polynomial assumption is missing. The old 40900 threshold has no survivor below 2393389223. Retry 39700 to find a late forced meeting. Added partial mode to singleton_bounds.py to omit blocks above target while preserving the existing GPU table and both CPU refinement orders. Run singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z on mask 8, 20.71/46.03 GiB with 10 additional planned (mapped blocks shared), GPU free 13.67 load 0%. No claim until bounding, trajectory agreement and checks.
+
+
+### 2026-12-18 08:06:43 UTC - Recovery program and first bounds (9 min elapsed, 530 full min left)
+
+shared101.py uses both endpoint bounds and deliberately separate partial ledgers. The earlier singleton scratch lookups lacked the five proper cofactors. Instead front_terms.lookup supplied all five, checked by index in the pilot. The refinement near the target shows a peak of 40599 at 2386123740. More of the interval is required before choosing a start. Read common-bound.md, jump-mass.md and earlier log. Summing cofactor bit lengths still allows a polynomial exponent above one for log A. Sieve methods allowing arbitrary classes of prime divisors do not control concentration in short scales for real A(q)=r^j. No proof from either route. Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.43 41.71 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.67
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 1001.1, 20476 mask 8 CPU 268.4
+extend 2026-12-18T08:06:35+00:00 extend 1461500000 32456 356 [] wall 424.38 cpu 981.16
+first 2026-12-18T08:06:34+00:00 23800 kept 24567 (40688, 2381714790) wall 260.42 cpu 258.86
+
+
+### 2026-12-18 08:16:38 UTC - Paired scan and 39700-bit refinement (19 min elapsed, 520 full min left)
+
+Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.84 42.94 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.67
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 2448.5, 20476 mask 8 CPU 862.5
+extend 2026-12-18T08:16:31+00:00 extend 1466400000 32456 357 [] wall 1021.12 cpu 2427.94
+first 2026-12-18T08:16:35+00:00 23450 kept 124476 (40734, 2358736380) wall 861.98 cpu 859.19
+
+
+### 2026-12-18 08:26:10 UTC - Paired scan and 39700-bit refinement (28 min elapsed, 511 full min left)
+
+Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 19.32 42.71 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.67
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 3831.8, 20476 mask 8 CPU 1432.8
+extend 2026-12-18T08:26:06+00:00 extend 1471100000 32582 354 [] wall 1595.38 cpu 3823.25
+first 2026-12-18T08:26:01+00:00 23100 kept 140932 (40734, 2358736380) wall 1427.42 cpu 1423.42
+
+
+### 2026-12-18 08:35:46 UTC - Paired scan and 39700-bit refinement (38 min elapsed, 501 full min left)
+
+Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 19.31 42.75 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.67
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 5225.7, 20476 mask 8 CPU 2007.7
+extend 2026-12-18T08:35:39+00:00 extend 1475800000 32600 356 [] wall 2168.61 cpu 5204.75
+first 2026-12-18T08:35:22+00:00 22750 kept 150677 (40734, 2358736380) wall 1989.20 cpu 1984.02
+
+
+### 2026-12-18 08:36:39 UTC - First upper records (39 min elapsed, 500 full min left)
+
+A rank check on 1205 completed refinement blocks gave the largest three bounds 40734 at 2358736380, 40727 at 2359655760 and 40717 at 2360087730. The next choice depends on their exact moduli and on how many earlier estimates are close. GPU and CPU matched at 14582, 14632, 14682 and 14732. Last sampled time 22.5 ms on device vs 259.1 ms on CPU. Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 19.33 42.77 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.67
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 5344.1, 20476 mask 8 CPU 2060
+extend 2026-12-18T08:36:34+00:00 extend 1476200000 32600 354 [] wall 2223.50 cpu 5330.12
+first 2026-12-18T08:35:22+00:00 22750 kept 150677 (40734, 2358736380) wall 1989.20 cpu 1984.02
+
+
+### 2026-12-18 08:46:13 UTC - Further comparison of the two refinement orders (48 min elapsed, 491 full min left)
+
+Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 19.52 42.75 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.6
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 6740.4, 20476 mask 8 CPU 2633.6
+extend 2026-12-18T08:46:11+00:00 extend 1480900000 32613 354 [] wall 2800.68 cpu 6733.30
+first 2026-12-18T08:45:23+00:00 22350 kept 150681 (40734, 2358736380) wall 2589.49 cpu 2582.83
+
+
+### 2026-12-18 08:55:50 UTC - Further comparison of the two refinement orders (58 min elapsed, 481 full min left)
+
+Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 20.64 43.95 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.6
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 8142.5, 20476 mask 8 CPU 3208.6
+extend 2026-12-18T08:55:34+00:00 extend 1485500000 32613 357 [] wall 3363.19 cpu 8114.14
+first 2026-12-18T08:55:06+00:00 21950 kept 150681 (40734, 2358736380) wall 3173.02 cpu 3165.23
+
+
+### 2026-12-18 09:05:21 UTC - Further comparison of the two refinement orders (68 min elapsed, 471 full min left)
+
+Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 19.3 42.63 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.6
+LoadPercent : 3
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 9522.2, 20476 mask 8 CPU 3779.1
+extend 2026-12-18T09:05:17+00:00 extend 1490200000 32613 190 [[38603, 2, 1]] wall 3946.34 cpu 9509.45
+first 2026-12-18T09:05:19+00:00 21500 kept 150681 (40734, 2358736380) wall 3785.74 cpu 3776.88
+
+
+### 2026-12-18 09:05:58 UTC - Worker state change (68 min elapsed, 471 full min left)
+
+Resume continuation.py extend 16500 2026-12-18T16:36:00Z --gpu and singleton_bounds.py partial 24948 39700 21475 23934 2026-12-18T11:15:00Z with the same masks and memory checks. Next locate a record before 2393389223.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 21.77 45.16 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.6
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 9605.5
+extend 2026-12-18T09:05:47+00:00 extend 1490400000 32613 358 [] wall 3977.12 cpu 9581.30
+first 2026-12-18T09:05:54+00:00 21475 kept 150681 (40734, 2358736380) wall 3821.12 cpu 3812.22
+
+
+### 2026-12-18 09:06:19 UTC - Completed the upper bounds for 23 times the fourth power of 101 (68 min elapsed, 471 full min left)
+
+Exit 0 in 3821.12 wall seconds. Checked 22259869 coarse survivors among 2459 blocks and retained 150681. Upper sums before blocks 23448, 23487, 23519, 23587 and 23595 have lengths 40437, 40550, 40607, 40657 and 40735. Choose a start using exact moduli. Run singleton_bridge.py collect 1 2026-12-18T09:55:00Z 2358736380 2359655760 2360087730 2378187630 2381714790 2361769410 2351958840 2359131390 2365349910 2348736390 2344850970 with mask 8 and 12 planned (21.98/45.36 RAM/commit, GPU 13.6 free 7% load). The lower operands are shared with the live continuous check.
+
+
+### 2026-12-18 09:09:36 UTC - Candidate obstruction to the mixed reciprocal mass strategy (72 min elapsed, 467 full min left)
+
+New idea after searching for artificial sequences in the campaign. For an arbitrary true prefix, construct a strictly increasing divisibility sequence that still jumps by one at all odd primes and has mixed prime-power jumps of reciprocal mass comparable to log log X. Use disjoint blocks of prime indices in [M,M^(6/5)], one fresh term prime r per block, thinning the selected primes to avoid s | p-1 and s | pq-1. The latter has at most two factors above M. Force powers at selected primes and selected products with predecessor B(n-1)=r^j-1 using Euler and the lack of r factors at divisors of the predecessor. Fill other paired even/odd indices by congruences avoiding accidental r factors. This is a candidate about a relaxed recurrence only. Also try forcing infinitely many 5q jumps with r=7 via q=-1 mod all prefix indices. Need to verify against prefix boundaries and the use of minimal multiples. Public search on AP estimates (arxiv.org/abs/1802.00085, arxiv.org/abs/2612.01218) found no direct shortcut to a higher uniform threshold. The newer result assumes GRH. Continue collect as logged, then partial bounds for 43.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.88 40.23 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.6
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 10140.5, 16352 mask 8 CPU 195.5, 19828 mask 8 CPU 0
+extend 2026-12-18T09:09:24+00:00 extend 1492200000 32613 192 [[38629, 2, 102]] wall 4194.18 cpu 10108.16
+collect Collected 11800 1 wall 183.72 cpu 182.97
+
+
+### 2026-12-18 09:19:13 UTC - Fixed cofactor upper bound and two constructions (81 min elapsed, 458 full min left)
+
+Informal proof in fixed-cofactor.md. For fixed m>1 the sum of 1/q over odd primes with a prime-power unit jump at mq is at most (1/2)log log log X + O_m(1), using missing sets of size 3 rather than 2. The matching lower example at 5q after any prefix has exceptional steps of upper Banach density zero. Reviewed the two directions of conflict inside a stage and the Euler step with the protected predecessors. Rechecked Ford https://ford126.web.illinois.edu/sieve2023.pdf Thm 3.3(ii) and 3.4, and BMOR https://arxiv.org/pdf/1802.00085 Thm 1.2 on AP counts. The lower sieve argument reuses growing-cutoff.md with a subset of the active primes. mixed-example.md gives a separate varying-base construction after any prefix with mixed harmonic sum of order log log X, without sparse exceptions. Neither example follows the full recurrence. Added candidate Lean cofactor_sieve, not yet compiled. lab Verify demo -PlannedGiB 7 passed with expected axioms. Plan full Verify after stopping the prefix at a completed block past 1.5 billion. Continue peak collection as logged.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.53 41 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.6
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+1384 mask 7 CPU 11543.8, 16352 mask 8 CPU 771.1, 19828 mask 8 CPU 0
+extend 2026-12-18T09:19:07+00:00 extend 1496900000 32716 356 [] wall 4776.54 cpu 11529.81
+collect Collected 1398 1 wall 770.86 cpu 768.70
+
+
+### 2026-12-18 09:25:10 UTC - 1.5 billion paired steps and next start (87 min elapsed, 452 full min left)
+
+Cooperative pause-binary at exactly 1500000000, 4260 continuation blocks. Exit 0. Wall/CPU through last line 5115.38/12338.08 s, about 15.1% of capacity for the paired worker. Earlier continuation.py match 14582 passed before appending. Peak collection exit 0 with 88 operand blocks, top exact length 40517 at 2360087730. shared101.py bounds 23 23448 passed, upper seed 40437 bits from 17017510 refined and 25722 retained in 197300000 skipped steps. Next shared101.py recover 23 23448 2026-12-18T13:15:00Z. Before that verify cofactor_sieve via lab Verify oeis-a211384 -PlannedGiB 22. Available/commit 53.83/53.63, RTX 5080 free 13.88 GiB load 1%, Awake active. No other ongoing research.
+
+
+### 2026-12-18 09:26:57 UTC - Archive at 1.5 billion and Lean type audit (89 min elapsed, 450 full min left)
+
+continuation.py append 15000, archive_summary.py 15000 and extended_bounds.py 15000 all passed. Composites 1425273471 and only jumps 10 and 25. Ordered digest e78e0513dbfc59030499a1a169dde85db0266c211f295887487bc2c0c00409d0. All exponents for 3186 prime bases with known 5^2 exception. For 5q now j>=11659 and t>=11672. Lean 4.36 lab Verify oeis-a211384 exit 0, no warnings. Exact printed cofactor_sieve type inspected, it supplies the finite residue-mass inequality with 3 excluded classes on S, 1 elsewhere, for T of q>m,Y and q<X. No infinite or countermodel statement verified. Axioms propext, Classical.choice, Quot.sound. audit_types.py .local/a211384-dec16/dec18-proof1.txt --preview matched 128 previous types and checked 129 reports. Updated lean-audit.md and compared all 129 successfully. PlannedGiB 46 reported false with 53.65 commit. Read-only mappings of 25.48 GiB and less than 19.5 GiB additional private buffers give a 45 GiB plan. Passed at 53.82/53.64 with GPU 13.88 free and 1% load. Launch shared101.py recover 23 23448 2026-12-18T13:15:00Z mask 7.
+
+
+### 2026-12-18 09:29:30 UTC - Secondary bound for the nine cases with cofactor 149683 (92 min elapsed, 447 full min left)
+
+First five 23 blocks complete, lower 40343 bits upper 40437 bits, still separate as expected. The secondary refinement uses the same physical read-only cache, 8 GiB extra including the pointers and small cofactor blocks. Host 15.72/40.96 GiB before allocation. Each worker stops below 9/11 GiB. GPU load 2%, 13.88 GiB free. Awake active. Run singleton_bounds.py partial 26114 41700 24948 26114 2026-12-18T12:45:00Z mask 8 with GPU digest and two CPU cross-checks. If successful the second band needs only blocks 26114 to 26138 inclusive.
+
+
+### 2026-12-18 09:30:45 UTC - Paired trajectory pilot and second set of bounds (93 min elapsed, 446 full min left)
+
+First second-band block had six estimates meeting threshold, subsequent peak at least 42258. Both workers passing. The full 1.5 billion archive and new Lean audit are safe to read. Resume shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and singleton_bounds.py partial 26114 41700 24948 26114 2026-12-18T12:45:00Z on mask 8, provided the shared-cache memory checks still pass. Follow with singleton_bounds.py partial 27400 41700 26114 26139 2026-12-18T12:50:00Z.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 14.18 39.39 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.88
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+3120 mask 8 CPU 74.6, 9572 mask 7 CPU 471.1, 10732 mask 8 CPU 0
+target23 2026-12-18T09:30:31+00:00 23457 40343 40437 meet 0 wall 213.26 cpu 446.17
+second 2026-12-18T09:30:20+00:00 26100 kept 68 (42258, 2611258650) wall 49.87 cpu 49.75
+
+
+### 2026-12-18 09:40:20 UTC - Comparing trajectories and sifting for a second start (102 min elapsed, 437 full min left)
+
+Resume shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and singleton_bounds.py partial 26114 41700 24948 26114 2026-12-18T12:45:00Z on mask 8, provided the shared-cache memory checks still pass. Follow with singleton_bounds.py partial 27400 41700 26114 26139 2026-12-18T12:50:00Z.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 14.39 39.51 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.88
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+3120 mask 8 CPU 648.8, 9572 mask 7 CPU 1837.6, 10732 mask 8 CPU 0
+target23 2026-12-18T09:39:56+00:00 23489 40423 40437 meet 0 wall 778.83 cpu 1795.45
+second 2026-12-18T09:40:19+00:00 25750 kept 2209 (42258, 2611258650) wall 648.70 cpu 647.12
+
+
+### 2026-12-18 09:49:57 UTC - Comparing trajectories and sifting for a second start (112 min elapsed, 427 full min left)
+
+Resume shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and singleton_bounds.py partial 26114 41700 24948 26114 2026-12-18T12:45:00Z on mask 8, provided the shared-cache memory checks still pass. Follow with singleton_bounds.py partial 27400 41700 26114 26139 2026-12-18T12:50:00Z.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 13.82 39.02 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.88
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+3120 mask 8 CPU 1223.8, 9572 mask 7 CPU 3229, 10732 mask 8 CPU 0
+target23 2026-12-18T09:49:44+00:00 23522 40423 40437 meet 0 wall 1366.82 cpu 3192.47
+second 2026-12-18T09:48:46+00:00 25450 kept 2985 (42258, 2611258650) wall 1155.78 cpu 1153.16
+
+
+### 2026-12-18 09:59:28 UTC - Comparing trajectories and sifting for a second start (122 min elapsed, 417 full min left)
+
+Resume shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and singleton_bounds.py partial 26114 41700 24948 26114 2026-12-18T12:45:00Z on mask 8, provided the shared-cache memory checks still pass. Follow with singleton_bounds.py partial 27400 41700 26114 26139 2026-12-18T12:50:00Z.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.59 41 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+3120 mask 8 CPU 1794, 9572 mask 7 CPU 4595.7, 10732 mask 8 CPU 0
+target23 2026-12-18T09:59:21+00:00 23555 40423 40437 meet 0 wall 1943.75 cpu 4582.33
+second 2026-12-18T09:58:26+00:00 25100 kept 4901 (42258, 2611258650) wall 1735.77 cpu 1731.84
+
+
+### 2026-12-18 10:02:37 UTC - Worker state change (125 min elapsed, 414 full min left)
+
+Resume shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and singleton_bounds.py partial 26114 41700 24948 26114 2026-12-18T12:45:00Z on mask 8, provided the shared-cache memory checks still pass. Follow with singleton_bounds.py partial 27400 41700 26114 26139 2026-12-18T12:50:00Z.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.77 42.3 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 3
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 5029.8
+target23 2026-12-18T10:02:35+00:00 23566 40423 40437 meet 0 wall 2137.94 cpu 5025.30
+second 2026-12-18T10:02:35+00:00 24948 kept 4907 (42258, 2611258650) wall 1984.66 cpu 1980.17
+
+
+### 2026-12-18 10:02:48 UTC - Extending the 41700-bit test through 2613900000 (125 min elapsed, 414 full min left)
+
+First part exited 0 in 1984.66 s wall, 1980.17 CPU. 4907 retained through block index 26113. Now run singleton_bounds.py partial 27400 41700 26114 26139 2026-12-18T12:50:00Z mask 8, RAM/commit 16.45/41.98, planned 8 shared. GPU 14.06 free 0%, Awake active.
+
+
+### 2026-12-18 10:04:15 UTC - Choosing a start for 43 times 59 times the cube of 101 (126 min elapsed, 413 full min left)
+
+Last 25 blocks exit 0. Both bands combined 1191 blocks, 10946685 coarse survivors, 5040 retained. Peak exponent 42258 at 2611258650. At block 26112 the upper maximum of earlier steps is 42211, close enough to require additional terms. Probe 15 large estimates including the final short band. singleton_bridge.py probe 2 2026-12-18T11:30:00Z 2611258650 2593547880 2592212700 2585937354 2543360820 2540169450 2541318780 2526544020 2606664060 2531108580 2595432840 2525602170 2581468890 2537715180 2612189580. Available/commit 16.86/42.41 GiB plan 10 shared, GPU free 14.06 0%, Awake active.
+
+
+### 2026-12-18 10:09:56 UTC - First meeting for the shared divisor 2393389223 (132 min elapsed, 407 full min left)
+
+Both extreme paths first matched at 2358736380 in block 23587. This uses the prior skipped-step bounds and monotonicity. Future agreement forced, continue both paths to check full blocks and the requested term. Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the 15-term probe from 10:04:15 UTC on mask 8. Recheck headroom before any restart.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 13.65 39.1 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 6092.6, 15796 mask 8 CPU 340
+target23 2026-12-18T10:09:51+00:00 23591 40467 40467 meet 2359100001 wall 2573.65 cpu 6082.28
+probe43 Collected 12716 1 wall 337.53 cpu 336.73
+
+
+### 2026-12-18 10:19:31 UTC - Exact peak comparison and reconstruction after the meeting (142 min elapsed, 397 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the 15-term probe from 10:04:15 UTC on mask 8. Recheck headroom before any restart.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 11.59 36.98 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 7457.2, 15796 mask 8 CPU 914.3
+target23 2026-12-18T10:19:21+00:00 23623 40517 40517 meet 2362300001 wall 3144.13 cpu 7431.33
+probe43 Collected 5190 1 wall 908.16 cpu 906.53
+
+
+### 2026-12-18 10:24:39 UTC - Worker state change (147 min elapsed, 392 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the 15-term probe from 10:04:15 UTC on mask 8. Recheck headroom before any restart.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.61 42.08 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 8177.4
+target23 2026-12-18T10:24:30+00:00 23640 40517 40517 meet 2364000001 wall 3452.24 cpu 8151.00
+probe43 Modulus 2612189580 41813 bits
+
+
+### 2026-12-18 10:25:05 UTC - A tighter start by exact substitution (147 min elapsed, 392 full min left)
+
+Probe exit 0 in 1221 s on mask 8. The largest upper estimate at 2611258650 has exact length only 41933. At 2593547880 the modulus has 42015 bits, the largest in this pilot. Before block 25935 the sum of estimates below 42010 has bit length 42011. Test all 76 estimates at or above 42010 by recovering the exact moduli. Use singleton_bridge.py probe 2 2026-12-18T12:50:00Z with the sorted 76 n in partial-refine-26114-26114-41700.jsonl with n<=2593500000 and b>=42010, mask 8. 16.61/42.08 GiB available, plan 9 additional with shared mapping, GPU 14.06 at 0%, Awake active. If any earlier exact peak dominates, move the start back and restrict the substitutions accordingly.
+
+
+### 2026-12-18 10:35:47 UTC - Recovering precise bounds above 42009 bits (158 min elapsed, 381 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the sorted 76-term probe as specified at 10:25:05 UTC on mask 8. Guard headroom before any restart. Then shared101.py bounds 43 25935 with the recorded exact substitutions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 9.19 34.6 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 9781.3, 17264 mask 8 CPU 639.8
+target23 2026-12-18T10:35:30+00:00 23678 40517 40517 meet 2367800001 wall 4112.66 cpu 9731.56
+refine43 Collected 12898 1 wall 613.99 cpu 613.06
+
+
+### 2026-12-18 10:45:24 UTC - Recovering precise bounds above 42009 bits (168 min elapsed, 371 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the sorted 76-term probe as specified at 10:25:05 UTC on mask 8. Guard headroom before any restart. Then shared101.py bounds 43 25935 with the recorded exact substitutions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 11.1 36.53 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 11151.2, 17264 mask 8 CPU 1215.4
+target23 2026-12-18T10:45:09+00:00 23711 40517 40517 meet 2371100001 wall 4691.97 cpu 11132.19
+refine43 Collected 12670 1 wall 1204.16 cpu 1202.33
+
+
+### 2026-12-18 10:54:56 UTC - Recovering precise bounds above 42009 bits (177 min elapsed, 362 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the sorted 76-term probe as specified at 10:25:05 UTC on mask 8. Guard headroom before any restart. Then shared101.py bounds 43 25935 with the recorded exact substitutions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 10.99 36.42 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 12510.5, 17264 mask 8 CPU 1786.7
+target23 2026-12-18T10:54:45+00:00 23743 40517 40517 meet 2374300001 wall 5267.62 cpu 12493.19
+refine43 Collected 8626 1 wall 1782.15 cpu 1779.66
+
+
+### 2026-12-18 10:56:43 UTC - Two reachable predecessor terms (179 min elapsed, 360 full min left)
+
+The 106 early cases include 10201*59^55 and 3*101^48, whose next predecessor divisors are respectively 2124701602 and 2510298074. Prepared adjacent101.py using the paired ledgers from 2095100000 and 2494800000. Both seed hashes and the six needed terms from lookup were available. The two continuations need 297 and 155 blocks. Preserved the 10740-block minimum in singleton_bridge.Inputs via a larger internal table for the shorter interval. In shared101.py added exact peak substitutions and per-list digests on the second set of bounds. A superfluous PowerShell Get-Item with a dummy path caused a parameter error while locating the scratch ledgers. The actual path listing succeeded. Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the sorted 76-term probe as specified at 10:25:05 UTC on mask 8. Guard headroom before any restart. Then shared101.py bounds 43 25935 with the recorded exact substitutions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 10.69 36.13 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 12767.1, 17264 mask 8 CPU 1892.9
+target23 2026-12-18T10:56:38+00:00 23749 40517 40517 meet 2374900001 wall 5380.69 cpu 12752.12
+refine43 Collected 8603 1 wall 1894.65 cpu 1890.45
+
+
+### 2026-12-18 11:06:25 UTC - Collecting shared operands and comparing full suffixes (189 min elapsed, 350 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the sorted 76-term probe as specified at 10:25:05 UTC on mask 8. Guard headroom before any restart. Then shared101.py bounds 43 25935 with the recorded exact substitutions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 10.82 36.25 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 14167, 17264 mask 8 CPU 2473.5
+target23 2026-12-18T11:06:17+00:00 23782 40517 40517 meet 2378200001 wall 5959.61 cpu 14144.50
+refine43 Collected 8424 1 wall 2463.40 cpu 2458.31
+
+
+### 2026-12-18 11:15:57 UTC - Collecting shared operands and comparing full suffixes (198 min elapsed, 341 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the sorted 76-term probe as specified at 10:25:05 UTC on mask 8. Guard headroom before any restart. Then shared101.py bounds 43 25935 with the recorded exact substitutions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 12.08 37.53 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 15524.9, 17264 mask 8 CPU 3044.7
+target23 2026-12-18T11:15:49+00:00 23814 40517 40517 meet 2381400001 wall 6531.32 cpu 15501.67
+refine43 Collected 3673 1 wall 3042.55 cpu 3036.77
+
+
+### 2026-12-18 11:22:12 UTC - Worker state change (204 min elapsed, 335 full min left)
+
+Continue shared101.py recover 23 23448 2026-12-18T13:15:00Z on mask 7 and the sorted 76-term probe as specified at 10:25:05 UTC on mask 8. Guard headroom before any restart. Then shared101.py bounds 43 25935 with the recorded exact substitutions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.73 42.22 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 16415.3
+target23 2026-12-18T11:22:02+00:00 23835 40517 40517 meet 2383500001 wall 6904.83 cpu 16394.39
+refine43 Modulus 2593312260 41806 bits
+
+
+### 2026-12-18 11:23:02 UTC - An exact start for the second shared divisor (205 min elapsed, 334 full min left)
+
+All 76 exact moduli completed in the mask 8 probe (384 further blocks). Largest was 41946 bits at 2592212700. shared101.py bounds 43 25935 passed. Skipped 98700000, checked 8999499 coarse survivors, 4014 retained, after substitutions upper seed 42011 bits. Direct sum from there to just before n=2593547880 gives 42030 bits, too high to prove a meeting from its 42015-bit modulus. Four retained pairs precede n in that block, (2593508610,41830), (2593530030,42029), (2593538640,41830), (2593540950,41724). If the modulus at the unique 42029 estimate exceeds the current upper trajectory both paths meet there or have already met. Otherwise it at most doubles that trajectory. Twice the upper seed plus twice the sum of all other bounds before n has only 42012 bits (exact check using retrieved cofactors). Therefore the paths must agree no later than n. Run shared101.py recover 43 25935 2026-12-18T13:55:00Z after finishing the first recovery. The earlier bound used to start 23 is unchanged.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 18.4 43.88 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 16533.5
+target23 2026-12-18T11:23:00+00:00 23839 40517 40517 meet 2383900001 wall 6962.39 cpu 16531.17
+refine43 Modulus 2593312260 41806 bits
+
+
+### 2026-12-18 11:33:21 UTC - Full block agreement up to the shared term (216 min elapsed, 323 full min left)
+
+Finish shared101.py recover 23 23448 2026-12-18T13:15:00Z, then write, match and check. Next shared101.py recover 43 25935 2026-12-18T13:55:00Z. Added four optional modes to replay101.py for independent whole-block checks after reconstruction.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.41 40.89 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 17982.2
+target23 2026-12-18T11:33:21+00:00 23879 40517 40517 meet 2387900001 wall 7583.18 cpu 17981.77
+
+
+### 2026-12-18 11:42:47 UTC - Full block agreement up to the shared term (225 min elapsed, 314 full min left)
+
+Finish shared101.py recover 23 23448 2026-12-18T13:15:00Z, then write, match and check. Next shared101.py recover 43 25935 2026-12-18T13:55:00Z. Added four optional modes to replay101.py for independent whole-block checks after reconstruction.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.28 41.76 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+9572 mask 7 CPU 19292.7
+target23 2026-12-18T11:42:36+00:00 23914 40517 40517 meet 2391400001 wall 8138.55 cpu 19260.55
+
+
+### 2026-12-18 11:47:30 UTC - Worker state change (230 min elapsed, 309 full min left)
+
+Finish shared101.py recover 23 23448 2026-12-18T13:15:00Z, then write, match and check. Next shared101.py recover 43 25935 2026-12-18T13:55:00Z. Added four optional modes to replay101.py for independent whole-block checks after reconstruction.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 54.01 54.02 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+target23 Complete 23934 wall 8428.59 cpu 19943.55
+
+
+### 2026-12-18 11:47:46 UTC - The term at 23 times 101 to the fourth power (230 min elapsed, 309 full min left)
+
+Recovery complete exit 0, 8428.59 seconds wall, 19943.55 CPU on mask 7. shared101.py write, match and check 23 23448 passed. The full blocks 2358800001..2393400000 have 32997358 composites, minimum gap 201 bits, no unit jump. The target term has 40517 bits and is 40 modulo 72. Thus the hoped-for factor of 3 is absent. The term can still supply other gcd witnesses. Host 54.01/54.03 GiB RAM/commit, plan 45, GPU 14.06 free 3%, Awake active. Run shared101.py recover 43 25935 2026-12-18T13:55:00Z using the 76 substitutions from the previous pilot.
+
+
+### 2026-12-18 11:49:55 UTC - Joint exponent calculation and exact second meeting (232 min elapsed, 307 full min left)
+
+The second pair agreed at 2593547880, as proved by the doubling estimate. For the first term, 15 previously open early cases have no new gcd at available divisors. Small factors of the term at 2393389223 through 2000 are 2,5,11,23,41,103,199,379. Check new progression witnesses later. For the separate joint 59,101 count, a search over e<=100000 with both multiplicative orders dividing 2520 found 13 apparent new odd tests. Each was redundant because already excluded at twice a prime divisor. The gcd of 59^2520-1 and 101^2520-1 has 164 bits. All odd prime factors either fail the required parity or are already excluded. Next extend h from divisors of 360 to divisors of 2520 and compress the core pairs by simultaneous unit multiplication. No existing orbit reduction found in the log. Reuse the inputs in smooth101.md and verify all new witnesses separately.
+
+
+### 2026-12-18 11:51:26 UTC - Orbit pilot (234 min elapsed, 305 full min left)
+
+orbit101.py find and count with 12:30 UTC cutoff ran on mask 8. Found 1312 new small-prime witnesses in 142 cached blocks. 23562 scalar orbits at 2520, 1949 after the ten existing tests. Pilot gives a coefficient rounded up to 0.002030876 with prior large-prime factors. Not yet independently checked. Next try all h dividing 2520 for larger q using conditional bitsets on the orbits. Use GPU with CPU controls for modular tests, verify retained factors by block hashes and CPU arithmetic. Shared second recovery continues.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.65 41.15 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+19372 mask 7 CPU 465.7
+target43 2026-12-18T11:51:14+00:00 25943 42015 42015 meet 2594300001 wall 207.16 cpu 436.66
+
+
+### 2026-12-18 11:53:54 UTC - Improved joint exponent bound (236 min elapsed, 303 full min left)
+
+large_orbits.py 2026-12-18T12:35:00Z generated 147340 further candidates. CUDA pilot on RTX 5080 compared all 1026 rows against exact CPU, GPU 3.18 ms incl transfers vs CPU 121 ms. Mask 8. Kept 111299 additional witnesses. check_orbits.py table 2026-12-18T12:28:00Z exit 0 (20.53 seconds) verified 179768 distinct term divisibilities against 500 hashed input blocks, with the four larger index terms as earlier inputs. Independent CPU count using normalized representatives, reversed group order, upper and lower rounding. Small-prime fraction <=0.081830986, full <=0.073360128 from 153597 active large primes. New quadratic coefficient <=0.001949168. Need second whole count and a proof writeup. The interval for 43 meets at 2593547880 and has no composite hit so far.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.31 40.83 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+19372 mask 7 CPU 816.2
+target43 2026-12-18T11:53:45+00:00 25952 42015 42015 meet 2595200001 wall 357.77 cpu 789.88
+
+
+### 2026-12-18 11:58:46 UTC - A 49-digit obstruction for the fixed divisor method (241 min elapsed, 298 full min left)
+
+The first cutoff_prime.py search used trial splitting through 100000 and <=840-bit candidates. It produced no certificate and stopped at the assertion for missing output, an inconclusive search. Switched discovery to sympy factorint(n-1, limit=100000), odd a in [1,249], nonzero signed even b of magnitude <=250 coprime to a, <=320 bits. Search on mask 8 ending before 12:05 UTC found two records in about 5.3 s. cutoff_prime.py check passed again at 11:58:38 UTC with an independent recursive integer primality proof. (59^7*101^18-1)/2 is prime P=1488397095715058603690395984875655446489700614509. Thus for all early d with 3 not dividing A(d), no e<P can obstruct this pair by the predecessor gcd test. Periodicity extends the obstruction to infinitely many pairs. No assertion about actual jumps here.
+
+
+### 2026-12-18 11:59:50 UTC - Second joint count and saturation (242 min elapsed, 297 full min left)
+
+orbit101.py full 2026-12-18T12:08:00Z passed on the RTX 5080 with CPU controls. 664 small outside primes, 467032 active orbit tests, 153597 active large primes, 11374 distinct masks. Exact line arithmetic for small primes and upward rounding at 10^24 in ascending order give 0.073360128 and 0.001949168 again. cutoff_prime.py check now also factors the gcd of the two 2520th powers minus one by multiplying small prime powers. Among odd i, even j only 11,29,31,41,43,181,211,281 can divide the predecessor from that odd prime list, and all eight have existing exclusions. Thus no larger core-only test with both orders dividing 2520 helps for the given d cutoff. Next document the bound, then add progression tests for the new shared divisors.
+
+
+### 2026-12-18 12:02:11 UTC - One-variable search with the first shared term (244 min elapsed, 295 full min left)
+
+Documented the new joint bound, full core saturation and the finite obstruction in smooth101.md. Next longer_orders.py search 23 2026-12-18T12:36:00Z on mask 8. This uses sequential small-modulus order and gcd calculations. Retain additional sufficient tests for the term at 2393389223, for e through two million across all rows and for shorter periods through e=10000000. No exhaustiveness claim. Check table with a separate term reader, hashes, direct gcds, residue substitution and both integer CRT implementations. Memory 15.85/41.38, plan 6 passed, GPU 14.06 free, idle. Main worker continuing normally on mask 7.
+
+
+### 2026-12-18 12:04:22 UTC - Pointwise obstruction for the H3 sieve, first plan (247 min elapsed, 292 full min left)
+
+Try to attain the known X loglog X / log X upper order in a relaxed extension after any true prefix. Assign a fresh prime base to each dyadic interval P of small prime factors in [P,1.5P], p=5 mod 12. Pair with q=7 mod 12 about X/(4P) to X/(3P). The resulting distinct pq can share the same base across the interval. The three forced predecessor types are 4,6,10 mod 12. This separates p-1 from larger forced predecessors and q-1 from pq-1. Sieve away cases with an earlier q0-1 dividing q-1 and with p0,q0 of the same group dividing the new predecessors. Retain only pairs in the resulting graph. Need uniform estimates and full construction audit. 14.66/40.14, GPU 14.06 free, Awake active, masks 7 and 8. shared101.py recover 43 25935 2026-12-18T13:55:00Z at 25988. longer_orders.py search 23 2026-12-18T12:36:00Z past 1500000.
+
+
+### 2026-12-18 12:07:29 UTC - 74,421 progression candidates and a pointwise lower example (250 min elapsed, 289 full min left)
+
+longer_orders.py search 23 exited 0, 504644 candidate hits through 10000000, 74421 retained after deleting contained progressions. Test with longer_orders.py table 23 2026-12-18T12:35:00Z mask 8, Memory planned 6 passed at 14.65/40.15 and 14.06 GPU free, Awake active. The first shared reconstruction stays on 7 through 26139. Wrote pointwise-example.md. After any genuine prefix the relaxed rule can attain limsup >=1/(64 log 2) for mixed prime-power jump count scaled by log X / (X loglog X). Self-review of divisibility by earlier forced predecessors, CRT for ordinary steps, and two simultaneous linear forms using the earlier sieve. The lower construction does not apply to the true recurrence. External check of fixed-modulus PNT via the 2015 course notes on primes in arithmetic progressions, p. 2 at https://www.math.tau.ac.il/~rudnick/courses/sieves2015/fixed%20progressions.pdf . The Ford PDF web fetch showed a browser challenge for this query. No external dependence for the two-linear-form bound. Next test the proof more concretely, and look for ways to exploit the actual minimum rule.
+
+
+### 2026-12-18 12:11:12 UTC - Extended linear bound and a four-exponent extension (253 min elapsed, 286 full min left)
+
+longer_orders.py table 23 exit 0. Checked 74421 additions including 13242 using 2393389223, 77 hashed blocks, 169819 progressions altogether. Both counts give 0.386171450 and combined 0.614083172. All 106 remaining exponents through 100 still pass. Next try improving J_997 via CRT on exponent vectors modulo 60, using 12 and 5 separately, then additional primes q>5 with h dividing 12 and hq+1 prime. Core activation by 5th powers on 12^4 and 12th powers on 5^4 vectors. Outside tests by qth powers on 12^4 only. Use exact GPU masks with CPU verification, no unproved lower bound on the count. 15.26/40.78, GPU 14.06 free, Awake active. shared101.py recover 43 25935 2026-12-18T13:55:00Z through block 26010.
+
+
+### 2026-12-18 12:13:01 UTC - Quartic witnesses and two counting methods (255 min elapsed, 284 full min left)
+
+quartic60.py 2026-12-18T12:36:00Z mask 8 exit 0, 90295 witnesses in 9.6 s. Run check_quartic60.py gpu 2026-12-18T12:35:00Z on RTX 5080 with direct CPU pilot and spot controls, then table for CPU-only exact weights and authenticated gcd checks. Planned host 5 GiB passed at 15.22/40.74, GPU free 14.06 for 1 planned, Awake active. Require power-order conditions on the multiplier m as well as the four bases for every core row.
+
+
+### 2026-12-18 12:14:21 UTC - GPU quartic count awaiting term audit (257 min elapsed, 282 full min left)
+
+check_quartic60.py gpu exit 0 in 70.21 s. CUDA pilot 515 rows 15.78 ms versus CPU 31.88 ms. First pass 172 positive families, ceilings 555366 and 385659 per billion. Weighted case digest 5a62580533bc8842ba50da39e2d877f93af308b80cce461be41b71a814936caf. Run check_quartic60.py table 2026-12-18T12:38:00Z on mask 8, memory planned 5 passed at 15.78/41.31 GPU 14.06 free, Awake active. Check all operands as well as CPU masks and exact fractions, compare with the GPU rounded upper computation.
+
+
+### 2026-12-18 12:15:41 UTC - Improved 997-smooth leading coefficient (258 min elapsed, 281 full min left)
+
+check_quartic60.py table exit 0. Authenticated 947 terms in 165 blocks, all 29032 distinct gcds and 90295 tests checked. CPU exact fractions on 172 active rows yield 0.000555366 from the core alone, 0.000385659 after the outside primes, compared with 0.000609738. The 12-decimal digest of the per-family bounds matches the GPU computation with a different rational lower approximation for the logarithms. Next study a consequence of the least-multiple rule. Attempt a global upper bound for log A via records of the prime counts in multiplicative windows. This could impose a growth restriction absent from the relaxed examples.
+
+
+### 2026-12-18 12:18:27 UTC - Reduction to a dyadic growth inequality (261 min elapsed, 278 full min left)
+
+The naive sum over p|n uses all prime reciprocal powers. The first record majorant counts primes in windows (t/2,t] and seems to give exponent 1.25 but with little slack. Improved idea. Set F(x)=log A(floor x), F(0)=0, G(x)=F(x)-F(x/2). Bound G(n) via the largest earlier modulus L(m). For even m subtract the leading term and use the overlap at m/(2p), leaving only sums of G(m/p) over odd p|m. This suggests critical exponent s with sum over odd primes of p^(-s)=1. For least prime 3 a naive two-window sum exceeds 1, so cover the combined intervals [p,3p) by [u,2u) greedily at integers. Pilot through 512 suggests strict slack. Larger least primes easy. Aim to absorb log(n+1) at the critical exponent by subtracting 2 log(60n) in the induction. Need rational controls and boundary checks. CPU only, plan 4 passed 14.97/40.47, GPU 14.06 free, Awake active, mask 8, main target at 26034.
+
+
+### 2026-12-18 12:20:47 UTC - Global upper growth bound (263 min elapsed, 276 full min left)
+
+upper_growth.py passed. Rational enclosures of the odd-prime reciprocal power sum at s=153/125 and 49/40 are [1.001152,1.001304] and [0.997934,0.998085]. The 160 dyadic windows cover all 95 prime windows for a=3 up to 512. Costs bounded by 0.993340, 0.967508 and 0.888651 for a=3,5,>=7. upper-growth.md gives log A(n) <= 28 n^sigma for sigma the unique exponent >1 with odd-prime sum 1. Checks of endpoints, small n, correction term when 3 and 5 both occur, noninteger dyadic arguments and limitation of this inequality recorded. No archive input. Prepare a Lean theorem for the arithmetic reduction from actual recurrence to the product bound, and verify separately after recovery. Main worker through 26044. Resume shared101.py recover 43 25935 2026-12-18T13:55:00Z.
+
+
+### 2026-12-18 12:22:35 UTC - Product bound prepared for Lean, counting proofs updated (265 min elapsed, 274 full min left)
+
+Candidate anchor_product and growth_product in Proof.lean to verify when the recovery job frees memory. Keep these unverified until .\lab.cmd Verify oeis-a211384 -PlannedGiB 22 with exact printed types and axiom reports. Earlier 129 audit is identified by its own source digest. Added quartic60 results, upper-growth.md and reproduction instructions. Continue shared101.py recover 43 25935 2026-12-18T13:55:00Z, then write, match and check 43 25935. The pilot at 2593547880 and the reconstructed suffix still require these verification steps.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.76 41.29 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+19372 mask 7 CPU 4867.9
+target43 2026-12-18T12:22:26+00:00 26051 42015 42015 meet 2605100001 wall 2078.92 cpu 4850.62
+
+
+### 2026-12-18 12:32:02 UTC - Continuing paired calculation for the 43 divisor (274 min elapsed, 265 full min left)
+
+Progress through the last recorded paired block below. Restart with shared101.py recover 43 25935 2026-12-18T13:55:00Z if needed, then shared101.py write, match, check 43 25935. Await memory release for Verify and start the two adjacent predecessor runs next.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.63 41.16 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+19372 mask 7 CPU 6184.5
+target43 2026-12-18T12:31:59+00:00 26085 42015 42015 meet 2608500001 wall 2651.82 cpu 6176.12
+
+
+### 2026-12-18 12:41:28 UTC - Continuing paired calculation for the 43 divisor (284 min elapsed, 255 full min left)
+
+Progress through the last recorded paired block below. Restart with shared101.py recover 43 25935 2026-12-18T13:55:00Z if needed, then shared101.py write, match, check 43 25935. Await memory release for Verify and start the two adjacent predecessor runs next.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.76 41.27 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+19372 mask 7 CPU 7513.6
+target43 2026-12-18T12:41:22+00:00 26119 42015 42015 meet 2611900001 wall 3214.67 cpu 7506.00
+
+
+### 2026-12-18 12:46:45 UTC - Worker state change (289 min elapsed, 250 full min left)
+
+Progress through the last recorded paired block below. Restart with shared101.py recover 43 25935 2026-12-18T13:55:00Z if needed, then shared101.py write, match, check 43 25935. Await memory release for Verify and start the two adjacent predecessor runs next.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 53.98 54.04 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+target43 Complete 26139 wall 3534.05 cpu 8233.05
+
+
+### 2026-12-18 12:47:05 UTC - Second shared value and Lean check (289 min elapsed, 250 full min left)
+
+Recovery complete in 3534.05 wall seconds, 8233.05 CPU seconds. shared101.py write/match/check 43 25935 all passed. 98700000 steps skipped, 8999499 refined and 4014 retained, upper 42011 bits. Meeting 2593547880. Complete blocks 2593600001..2613900000 with 19363946 composites, minimum gap 205 bits. A(2613873637) has 42015 bits, mod 72 equals 32. Factor 3 fails. 15882-bit modulus and 15881-bit gap. Next .\lab.cmd Verify oeis-a211384 -PlannedGiB 22 mask 8 with output dec18-proof2.txt. Memory 53.96/54.03 GPU 14.06 free Awake active. After Lean run longer_orders.py search 43 and adjacent101.py recover 2510 on masks 8 and 7.
+
+
+### 2026-12-18 12:48:32 UTC - Checking progressions from 2613873637 (291 min elapsed, 248 full min left)
+
+Use mask 4, separate from Lean on mask 8. longer_orders.py search 43 2026-12-18T13:20:00Z examines the 149683 row for positive witnesses through 10000000 with the same short-period filter above 2000000. Table check required after discovery. Memory planned 6 passed at 51.97/48.45 GPU 14.06 free. Lean startup with current mask slow but active.
+
+
+### 2026-12-18 12:50:36 UTC - Finite growth step verified and first adjoining range (293 min elapsed, 246 full min left)
+
+Verify oeis-a211384 exit 0 with no warnings. Inspected #print types for anchor_product and growth_product. For m>=2 one gets the modulus dividing A(m/b) times the product of exact cofactor ratios for every b in primeFactors m. For every n>=2 one m in [2,n] gives the bound on A(n) with (n+1) A(n/2) and those ratios for every such b. Axioms only propext Classical.choice Quot.sound. audit_types.py dec18-proof2.txt --preview matches 129 earlier statements and all 131 reports. LF digest 81adf2b5dd9fbb3b8cda321fd31e7b2916eba1ea4a34ab97437a48d76576fda4. Analytic estimate separate. longer_orders.py search 43 exit 0, seven retained out of 31454 candidates. Next adjacent101.py recover 2510 2026-12-18T14:15:00Z on mask 7. Exact start 2494800000 via singleton-1. RAM/commit 53.90/53.97 planned 45 passed, GPU 14.06 free, Awake active.
+
+
+### 2026-12-18 12:51:06 UTC - Checking all thirteen rows again (293 min elapsed, 246 full min left)
+
+Updated lean-audit.md and audit_types.py matched 131 exact statements and 131 axiom reports. Next longer_orders.py table 43 2026-12-18T13:18:00Z mask 8, reading all new witnesses, planned 6 passed at 28.02/49.01, GPU free 14.06. Paired continuation on mask 7.
+
+
+### 2026-12-18 12:54:16 UTC - Updated density and extending the cutoff test (296 min elapsed, 243 full min left)
+
+longer_orders.py table 43 passed. 169826 progressions, 78 authenticated new blocks, 106 cases still passing, 0.386159488 and combined 0.614071210. recovered_limit.py 0 checked 240 maximal pairs, same two hits and 69 of 106 now ruled out as far as a crossed-divisor test through 2^32-1 is concerned. No unit jump decision from a failed test. Next long_sieve.py gpu 2026-12-18T14:55:00Z mask 8. For all 108 remainders test primes in (2^32-1,101^5-1] and for the p=59 row continue to 59^6-1. GPU pilot compares odd sieve candidates with a separate exact CPU sieve, use GPU if faster on full segment. Batch product gcd by CPU, exact prime counts by independent floor quotients. Planned 4 passed at 15.74/41.25 GPU 14.06 free and 2% utilization, Awake active. Paired worker on mask 7 at 24955.
+
+
+### 2026-12-18 12:55:31 UTC - GPU prime sieve pilot and adjoining blocks (298 min elapsed, 241 full min left)
+
+long_sieve.py gpu 2026-12-18T14:55:00Z on mask 8. RTX 5080 tested 10007 odd candidates at the start and 8388608 at the other endpoint, 928 and 685060 primes. Exact CPU agreement. GPU on the full-sized segment 1.796 ms with transfers versus CPU 247.38 ms. CPU still checks every product gcd for all surviving primes. Added the two shared case descriptions, updated 13 rows and reproduction steps. Recheck the adjacent ranges before using them. Restart adjacent101.py recover 2510 2026-12-18T14:15:00Z on mask 7 first.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.98 41.21 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.78
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5504 mask 8 CPU 74, 8716 mask 7 CPU 0, 12844 mask 7 CPU 635.5
+sieve 40 4966055935 30154887 [] seconds 49.42
+div2510 2026-12-18T12:55:04+00:00 24959 41638 41638 meet 2495900001 wall 267.79 cpu 593.67
+
+
+### 2026-12-18 13:05:12 UTC - Prime divisor coverage and exact adjacent steps (307 min elapsed, 232 full min left)
+
+Continue adjacent101.py recover 2510 2026-12-18T14:15:00Z on mask 7 and long_sieve.py gpu 2026-12-18T14:55:00Z on mask 8. GPU and CPU controls in place. Need final independent prime counts and recovered_limit.py 1 after the two passes. Latest full segments and completed 100000-step blocks follow.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.5 40.72 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.78
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5504 mask 8 CPU 642.5, 8716 mask 7 CPU 0, 12844 mask 7 CPU 2048.5
+div2510 2026-12-18T13:04:53+00:00 24991 41638 41638 meet 2499100001 wall 856.07 cpu 2005.94
+sieve 1040 21734058003 478010917 [20911900673] seconds 649.61
+
+
+### 2026-12-18 13:14:38 UTC - Worker state change (317 min elapsed, 222 full min left)
+
+Continue adjacent101.py recover 2510 2026-12-18T14:15:00Z on mask 7 and long_sieve.py gpu 2026-12-18T14:55:00Z on mask 8. GPU and CPU controls in place. Need final independent prime counts and recovered_limit.py 1 after the two passes. Latest full segments and completed 100000-step blocks follow.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.86 41.4 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+8716 mask 7 CPU 0, 12844 mask 7 CPU 3380.7
+div2510 2026-12-18T13:14:36+00:00 25024 41638 41638 meet 2502400001 wall 1439.80 cpu 3375.81
+sieve Band 10510100501 42180533640 count 1324000375 factors [20911900673]
+
+
+### 2026-12-18 13:15:16 UTC - Two-band prime scan passed, testing remaining location 2322682889 (317 min elapsed, 222 full min left)
+
+long_sieve.py gpu exit 0. First band primes 273898947, factors 5888910889 7489473139 8518547003 9511188847 of 38501-bit product. Second band 1324000375 primes and just 20911900673 dividing the 4321-bit product for all 14 p=59 cases. Both counts matched independent quotient counts. About 1000 s on CPU 8 and RTX 5080. Needed next, arithmetic audit of the resulting first unavailable divisor for each case, and recover a possible term at q=2322682889 dividing 10201*59^75-1. Top pilot from partial-refine-24948-23934-39700. Run singleton_bridge.py collect 1 2026-12-18T13:50:00Z 2292550260 2290704780 2291772210 2308526220 2306243940 2309547240 2295351240 2307775470 on mask 8. Shares immutable 25.48 GiB table, extra planned 9 passed at 16.04/41.56, GPU 14.06 free load 2%, Awake active. Adjacent run through block 25025 on mask 7.
+
+
+### 2026-12-18 13:17:35 UTC - Extended arithmetic and one corrected check (320 min elapsed, 219 full min left)
+
+Added the first missing divisor beyond the former 32-bit ceiling to recovered_limit.py extended. Initial overstrong sanity assertion failed for k=4 in the 407 row since 101^5 need not divide that index. Fixed to compare at the actual available exponent, retaining all cases. recovered_limit.py 0 extended passed with 240 maximal pairs and the previous two hits. Of the 14 cases with base 59, 11 have no witness through 42180533640, a twelfth (k=13) none through 20911900672. Pending terms for k=55,75. In the full 108, 69 have no witness through 4294967295 and 40 through 10510100500 among those 69. Recheck stage 1 after adjacent101.py recover 2510 2026-12-18T14:15:00Z and stage 2 after adjacent101.py recover 2124. New key 2322 in shared101.py uses the existing 39700 refinement and could address k=75. Pilot remains on mask 8.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 9.82 35.27 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+6920 mask 8 CPU 136.6, 8716 mask 7 CPU 0, 12844 mask 7 CPU 3805.5, 20056 mask 8 CPU 0
+div2510 2026-12-18T13:17:33+00:00 25034 41638 41638 meet 2503400001 wall 1616.14 cpu 3799.95
+probe2322 Collected 11538 1 wall 106.67 cpu 105.48
+
+
+### 2026-12-18 13:24:40 UTC - Worker state change (327 min elapsed, 212 full min left)
+
+Continue singleton_bridge.py collect 1 2026-12-18T13:50:00Z 2292550260 2290704780 2291772210 2308526220 2306243940 2309547240 2295351240 2307775470 on mask 8 as needed and adjacent101.py recover 2510 2026-12-18T14:15:00Z on mask 7. These peak values are used for planning only. No assertion about the true sequence in the skipped intervals.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.49 41.02 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+8716 mask 7 CPU 0, 12844 mask 7 CPU 4814.7
+probe2322 Modulus 2494751458 30190 bits
+div2510 2026-12-18T13:24:27+00:00 25056 41638 41638 meet 2505600001 wall 2030.07 cpu 4775.64
+
+
+### 2026-12-18 13:25:14 UTC - A prospective meeting before the missing prime (327 min elapsed, 212 full min left)
+
+Eight-modulus pilot passed after collecting 63 blocks. Largest actual modulus has 40162 bits at 2307775470, but the direct seed is 40433 bits. At 2290704780 there is a 40061-bit modulus. Only 20 earlier estimates at least 40050, and removing them reduces the seed before block 22907 to 40046 bits. Compute the actual 20 with singleton_bridge.py collect 1 2026-12-18T14:04:00Z followed by the sorted n in partial-refine-24948-23934-39700.jsonl with n<=2290700000 and b>=40050. Mask 8, 9 planned additional passed at 15.47/40.99, GPU 14.06 free, Awake active. If the new upper seed permits, start shared101.py recover 2322 22907 after the adjacent intervals.
+
+
+### 2026-12-18 13:35:57 UTC - Worker state change (338 min elapsed, 201 full min left)
+
+Continue adjacent101.py recover 2510 2026-12-18T14:15:00Z as needed and the 20-term collection on mask 8 described at 13:25:14 UTC. Confirm both exit codes, then shared101.py bounds 2322 22907 and adjacent101.py write/match/check 2510. archive_summary.py 15000 rechecked the aggregate digest and 3186 prime bases (3145,35,6), now in the reproduction and exponent tables.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.2 41.74 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+8716 mask 7 CPU 0, 12844 mask 7 CPU 6407.8
+div2510 2026-12-18T13:35:50+00:00 25095 41638 41638 meet 2509500001 wall 2713.44 cpu 6398.56
+refine2322 Modulus 2494751458 30190 bits
+
+
+### 2026-12-18 13:36:10 UTC - Feasible bridge at 2322682889 (338 min elapsed, 201 full min left)
+
+64 further blocks for 20 exact moduli succeeded on mask 8. Largest actual bit length 40017 versus leading estimate 40234. shared101.py bounds 2322 22907 gives 40046 bits after replacing those estimates. 143200000 skipped, 11667913 refined, 934 retained. No retained index from 2290700001 through 2290704779, so before 2290704780 the upper path is below 2^40046 + 4779*2^39699 < 2^40047. The pilot modulus has 40061 bits, forcing equality no later than that step. The later recovery itself will check it. Run shared101.py recover 2322 22907 after the two adjacent ranges. The early exponents with missing divisors should then be covered up to at least 2956198546 unless one of the new terms supplies a common factor.
+
+
+### 2026-12-18 13:38:03 UTC - New exclusion for 3 times 101^48 (340 min elapsed, 199 full min left)
+
+adjacent101.py recover 2510 exited 0 in 2824.38 seconds, CPU 6647.69. write/match/check 2510 and recovered_limit.py 1 extended passed. New 154+1 complete blocks 2494800001..2510300000 count 14784010 composites. A(2510298074) is 41638 bits, 6 mod 72. It has gcd 2 with A(312181203), so the term A(3)=4 already gives the exclusion for n=3*101^48. Verify the exact minimum cutoff and extend to a progression. Next adjacent101.py recover 2124 2026-12-18T15:15:00Z on mask 7 from 2095100000. Memory planned 45 passed at 53.98/54.06, GPU 14.06 free, Awake active.
+
+
+### 2026-12-18 13:38:33 UTC - Minimal cutoff verified for 3 times 101^48 and CPU audit (341 min elapsed, 198 full min left)
+
+The complete lists through 2510298074 have maximal index divisor 312181203 and predecessor divisors 2,1255149037,2510298074. Exact gcds with the first two terms equal 1. Thus the new cutoff is minimal. sympy n_order gives 627574518=2*3^2*4663*7477, pow(101,627574518,2510298074)=1. Additional period skipped in the density calculation since dividing by gcd with 332640 leaves two different primes. Prepare explicit checker and Lean corollary. For independent confirmation of the large sieve run long_sieve.py cpu 2026-12-18T15:05:00Z, mask 8. Compare every CPU-sieved segment with the recovered count and factor list, including tail segments, sequential CPU gcd and ordered prime batches. RAM/commit 29.37/49.80 planned 4 passed GPU free 14.06. Paired calculation on mask 7.
+
+
+### 2026-12-18 13:39:52 UTC - Order and threshold checked for k=48 (342 min elapsed, 197 full min left)
+
+recovered_limit.py 1 now checks the exact period by proper prime quotients, the two smaller failed predecessor gcds and the first positive test. Result documented in tail101-results.md. Added candidate three_progression to Proof.lean for verification after the adjacent run. Prior 131-declaration audit refers to the previous LF digest. Continue adjacent101.py recover 2124 2026-12-18T15:15:00Z and long_sieve.py cpu 2026-12-18T15:05:00Z. Next shared101.py recover 2322 22907 then replay101.py on the final target blocks. The optional check_ranges.py --current --prime assumes meeting within block 22907, check this explicitly before use.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.33 42.83 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+8680 mask 7 CPU 211.2, 11788 mask 8 CPU 77.8
+div2124 2026-12-18T13:39:48+00:00 20953 38269 38269 meet 2095300001 wall 104.68 cpu 199.92
+audit-sieve 40 4966055935 30154887 [] seconds 48.63
+
+
+### 2026-12-18 13:49:33 UTC - Adjoining interval from the paired 101 endpoint and CPU controls (352 min elapsed, 187 full min left)
+
+Continue adjacent101.py recover 2124 2026-12-18T15:15:00Z at the next recorded block. In parallel long_sieve.py cpu 2026-12-18T15:05:00Z checks the prior GPU-selected segments with an independent CPU prime sieve. Use long_sieve.py check for totals after it passes. Next inspect the k=55 term, then Verify for the k=48 progression and any other new exclusions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.7 43.2 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+8680 mask 7 CPU 1611.5, 11788 mask 8 CPU 659.2
+div2124 2026-12-18T13:49:33+00:00 20989 38269 38269 meet 2098900001 wall 689.56 cpu 1609.44
+audit-sieve 720 16365348883 251162205 [] seconds 650.76
+
+
+### 2026-12-18 13:59:05 UTC - Adjoining interval from the paired 101 endpoint and CPU controls (361 min elapsed, 178 full min left)
+
+Continue adjacent101.py recover 2124 2026-12-18T15:15:00Z at the next recorded block. In parallel long_sieve.py cpu 2026-12-18T15:05:00Z checks the prior GPU-selected segments with an independent CPU prime sieve. Use long_sieve.py check for totals after it passes. Next inspect the k=55 term, then Verify for the k=48 progression and any other new exclusions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.6 43.13 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+8680 mask 7 CPU 2988.6, 11788 mask 8 CPU 1230.2
+div2124 2026-12-18T13:59:00+00:00 21024 38269 38269 meet 2102400001 wall 1256.56 cpu 2973.39
+audit-sieve 2000 37840185363 1146205324 [20911900673] seconds 1219.28
+
+
+### 2026-12-18 14:03:46 UTC - Worker state change (366 min elapsed, 173 full min left)
+
+Continue adjacent101.py recover 2124 2026-12-18T15:15:00Z at the next recorded block. In parallel long_sieve.py cpu 2026-12-18T15:05:00Z checks the prior GPU-selected segments with an independent CPU prime sieve. Use long_sieve.py check for totals after it passes. Next inspect the k=55 term, then Verify for the k=48 progression and any other new exclusions.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.82 43.39 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+8680 mask 7 CPU 3643.4
+div2124 2026-12-18T14:03:44+00:00 21043 38269 38269 meet 2104300001 wall 1540.59 cpu 3638.62
+audit-sieve Band 10510100501 42180533640 count 1324000375 factors [20911900673]
+
+
+### 2026-12-18 14:04:32 UTC - CPU sieve verification passed, replaying the new records (367 min elapsed, 172 full min left)
+
+long_sieve.py cpu exited 0, confirming all segment counts and divisors, including the two final prime counts and 5 factors from the GPU run. Next replay101.py 2026-12-18T14:24:00Z 23 on mask 8. Optimized the new replay cases only, using the native smallest factor table through half the endpoint, then the existing pure Python arithmetic at the actual target block. Earlier buffers share the read-only 25.48 GiB mappings, exact cache for block 23933 is 5.816 GiB, factor table 2.23 GiB and allowance 2+ for other private buffers. Drop intermediates after loading all required cofactors. Memory planned 11 passed at 17.94/43.49, GPU free 14.06, Awake active. If practical follow with 43 and 2510 while 2124 recovery continues on mask 7.
+
+
+### 2026-12-18 14:07:37 UTC - First full Python target replay passed (370 min elapsed, 169 full min left)
+
+replay101.py 2026-12-18T14:24:00Z 23 exit 0 in 171.69 s, all 100000 steps through 2393400000, 4636 primes, block and endpoint SHA-256 digests, minimum and 4 terms. Continue replay101.py 2026-12-18T14:32:00Z 43. Additional exact dependency cache 6.447 GiB, factor table 2.44 GiB plus 2 GiB allowance. Read-only lower mappings already shared. Mask 8, 11 planned passed at 18.04/43.60, GPU 14.06 free, Awake active. Paired recovery on mask 7 through 21057.
+
+
+### 2026-12-18 14:10:39 UTC - Second replay passed, adjoining run paused by memory guard (373 min elapsed, 166 full min left)
+
+replay101.py 43 passed 2613900000 with 4659 primes and 4 selected terms in 166.61 s. Infrastructure issue separate from the math. The concurrent recovery of 2124 paused while preparing block 21064 when the memory guard required 9.00 GiB available, observed 8.92 with 34.51 GiB commit. Last completed 21063 at 14:09:00 UTC. No incomplete block credited, no mathematical failure. Resume on its own with the full four-core pool 15, adjacent101.py recover 2124 2026-12-18T15:15:00Z. No simultaneous high-memory replays. Memory planned 45 passed at 53.93/54.03 and GPU 14.06 free with 0% load, Awake active.
+
+
+### 2026-12-18 14:12:17 UTC - Sharper upper constant from the verified prefix (374 min elapsed, 165 full min left)
+
+With the new global upper estimate in hand, test a quantitative version for the actual sequence using the first 15000 bit lengths. Pilot finds G(x)<=x^1.224/2000000+511 and F(x)<=7x^1.224/8000000+2340 using 0.694 as an upper bound on log 2. Test weaker offsets 600 and 2500 at log 2<0.7 using integer powers. For n<=10^12 there are at most 11 distinct primes. For larger n use the window cover with additive errors, and in the even case an omitted prime p<=n^(1/4), from central binomial divisibility. Aim for log A(n) <= n^sigma / 1000000 for n>=1500000000. The archive-free bound remains unchanged. Paired recovery resumed at 21064 on mask 15, new additional host need under 2, plan passed at 18.03/43.58 GPU free 14.06. Use one CPU thread on mask 8 in the same 4-processor pool.
+
+
+### 2026-12-18 14:15:59 UTC - Upper estimate with the computed prefix (378 min elapsed, 161 full min left)
+
+upper_prefix.py passed all 15000 block comparisons, induction thresholds and 700006, 644893, 520074, 420363 millionths upper bounds on the four coefficients. Reviewed the endpoint cases, constant propagation and binomial estimate in upper-growth.md. Informal result (6) log A(n)<=n^sigma/10^6 for n>=1500000000 uses the block lengths and exact rational bounds. It does not bound the least possible base away from 2. Continue adjacent101.py recover 2124 2026-12-18T15:15:00Z then write/match/check and shared101.py recover 2322 22907.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.82 43.38 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+6912 mask 15 CPU 0, 9716 mask 15 CPU 768.3
+div2124b 2026-12-18T14:15:51+00:00 21083 38269 38269 meet 2108300001 wall 311.28 cpu 756.78
+
+
+### 2026-12-18 14:25:28 UTC - Recovery to the next predecessor divisor (388 min elapsed, 151 full min left)
+
+Restart with adjacent101.py recover 2124 2026-12-18T15:15:00Z mask 15. Next write/match/check, test k=55, then shared101.py recover 2322 22907. No claim for unfinished blocks.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.88 43.46 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+6912 mask 15 CPU 0, 9716 mask 15 CPU 2238
+div2124b 2026-12-18T14:25:19+00:00 21125 38269 38269 meet 2112500001 wall 879.57 cpu 2221.22
+
+
+### 2026-12-18 14:34:49 UTC - Recovery to the next predecessor divisor (397 min elapsed, 142 full min left)
+
+Restart with adjacent101.py recover 2124 2026-12-18T15:15:00Z mask 15. Next write/match/check, test k=55, then shared101.py recover 2322 22907. No claim for unfinished blocks.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 19.13 44.7 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+6912 mask 15 CPU 0, 9716 mask 15 CPU 3682.3
+div2124b 2026-12-18T14:34:41+00:00 21167 38269 38269 meet 2116700001 wall 1441.56 cpu 3668.98
+
+
+### 2026-12-18 14:44:15 UTC - Recovery to the next predecessor divisor (406 min elapsed, 133 full min left)
+
+Restart with adjacent101.py recover 2124 2026-12-18T15:15:00Z mask 15. Next write/match/check, test k=55, then shared101.py recover 2322 22907. No claim for unfinished blocks.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 17.94 43.51 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+6912 mask 15 CPU 0, 9716 mask 15 CPU 5149.3
+div2124b 2026-12-18T14:44:08+00:00 21209 38304 38304 meet 2120900001 wall 2008.11 cpu 5135.81
+
+
+### 2026-12-18 14:52:39 UTC - Worker state change (415 min elapsed, 124 full min left)
+
+Restart with adjacent101.py recover 2124 2026-12-18T15:15:00Z mask 15. Next write/match/check, test k=55, then shared101.py recover 2322 22907. No claim for unfinished blocks.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 53.9 54.04 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 6
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+div2124b Complete 21248 wall 2515.33 cpu 6433.28
+
+
+### 2026-12-18 14:52:59 UTC - Second new exclusion at k=55 and final large recovery (415 min elapsed, 124 full min left)
+
+adjacent101.py 2124 recovered 297 full blocks including 28316300 composites, min 195 bits, exit 0. write/match/check passed. A(2124701602) has 38405 bits and residue 60 modulo 72, gcds 17,68,68 with terms at maximal predecessors 714924299,1223853461,2095071179 of the target 10201*59^55. recovered_limit.py 2 extended confirms the three pairs, check_ranges.py --current gives 1653490967 distinct composite indices. Next shared101.py recover 2322 22907 2026-12-18T16:40:00Z, mask 15, CPU exact sequential with native arithmetic, planned 45 passed 53.91/54.04, GPU free 14.06, Awake active. No overlapping replays.
+
+
+### 2026-12-18 14:54:31 UTC - Exact order and minimality at 2124701602 (417 min elapsed, 122 full min left)
+
+recovered_limit.py 2 extended passed including factor 17 at A(59)=3757, exact order 53117540=4*5*7*19^2*1051 and all six earlier maximal gcds 1. Documented in tail101-results.md. Lean isolated check of a 59=3757 initially lacked Mathlib natural notation, replacing by Nat in scratch succeeded by decide +kernel. Full new theorem seventeen_progression pending verification along with three_progression. The exact trajectories for 2322 met at 2290704780, as predicted. Continue shared101.py recover 2322 22907 2026-12-18T16:40:00Z.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.36 41.93 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 182.7
+target2322 2026-12-18T14:54:23+00:00 22908 40061 40061 meet 2290800001 wall 83.75 cpu 152.56
+
+
+### 2026-12-18 14:56:08 UTC - New approach to all bounded-factor indices for a fixed base (418 min elapsed, 121 full min left)
+
+Reuse jump-mass.md (4)-(8) and fixed-cofactor.md. Let H=log(2+log log X) and D(q)=sum 1/s over primes through q with r|A(s). For n=mq and q largest prime, sieve q against k distinct m at once. For m<=H^4, the mass of q admitting at least k cofactors is at most H/(k+1)+O(log H), by including residue 1 with the k inverses. For larger m the moment argument with k near H can absorb a factor H^-6 from a tail of the Euler product. Aim for leading coefficient sum_i 1/((i+1)m_i) over eligible cofactors at any bounded number of prime divisors, and concentration outside the bound. Running worker shared101.py recover 2322 22907 2026-12-18T16:40:00Z on mask 15.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.87 42.46 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 432.8
+target2322 2026-12-18T14:56:05+00:00 22915 40061 40061 meet 2291500001 wall 186.28 cpu 424.97
+
+
+### 2026-12-18 14:59:03 UTC - Ranked cofactors and finite simultaneous sieve (421 min elapsed, 118 full min left)
+
+Drafted ranked-cofactors.md with coefficient sum 1/((i+1)m_i) for the union of four restrictions on mixed jumps to powers of a fixed r. Includes all semiprimes. The screen gives coefficient below 0.100000014. Exact rational check of degree 40 exponential series at 21.2 gave floor 1610663494, and 20.7/(B-2)<14/10^9. Self-review of thresholds used Mertens estimates from jump-mass.md, two-residue bound all-factors.md, and collision argument with sampling normalization H. Finite simultaneous_sieve in Proof.lean pending complete Verify and type inspection. Continue shared101.py recover 2322 22907 2026-12-18T16:40:00Z, then write/match/check.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.87 42.44 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 874.7
+target2322 2026-12-18T14:58:57+00:00 22927 40089 40089 meet 2292700001 wall 358.32 cpu 866.53
+
+
+### 2026-12-18 15:08:33 UTC - The predecessor prime at 2322682889 (431 min elapsed, 108 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.83 41.39 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 2326.3
+target2322 2026-12-18T15:08:28+00:00 22966 40097 40097 meet 2296600001 wall 928.38 cpu 2307.19
+
+
+### 2026-12-18 15:17:54 UTC - The predecessor prime at 2322682889 (440 min elapsed, 99 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.7 42.28 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 3779.8
+target2322 2026-12-18T15:17:41+00:00 23004 40097 40097 meet 2300400001 wall 1482.07 cpu 3747.09
+
+
+### 2026-12-18 15:27:20 UTC - The predecessor prime at 2322682889 (449 min elapsed, 90 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.67 42.24 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 5221
+target2322 2026-12-18T15:27:12+00:00 23043 40097 40097 meet 2304300001 wall 2053.15 cpu 5198.69
+
+
+### 2026-12-18 15:36:41 UTC - The predecessor prime at 2322682889 (459 min elapsed, 80 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.37 41.94 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 6683.2
+target2322 2026-12-18T15:36:29+00:00 23082 40162 40162 meet 2308200001 wall 2610.25 cpu 6648.05
+
+
+### 2026-12-18 15:46:07 UTC - The predecessor prime at 2322682889 (468 min elapsed, 71 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.92 42.5 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 8138.6
+target2322 2026-12-18T15:45:58+00:00 23121 40162 40162 meet 2312100001 wall 3179.32 cpu 8121.22
+
+
+### 2026-12-18 15:55:28 UTC - The predecessor prime at 2322682889 (478 min elapsed, 61 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 16.81 42.39 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 9573.5
+target2322 2026-12-18T15:55:10+00:00 23159 40162 40162 meet 2315900001 wall 3730.84 cpu 9539.58
+
+
+### 2026-12-18 16:04:54 UTC - The predecessor prime at 2322682889 (487 min elapsed, 52 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 15.27 40.83 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+5168 mask 15 CPU 11034.7
+target2322 2026-12-18T16:04:40+00:00 23198 40162 40162 meet 2319800001 wall 4300.49 cpu 10986.23
+
+
+### 2026-12-18 16:11:30 UTC - Worker state change (494 min elapsed, 45 full min left)
+
+Restart shared101.py recover 2322 22907 2026-12-18T16:40:00Z mask 15. Next write/match/check, recovered_limit.py 3 extended, check_ranges.py --current --prime and final independent replays. New Lean statements pending verification.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 53.86 53.98 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+target2322 Complete 23227 wall 4707.24 cpu 12033.62
+
+
+### 2026-12-18 16:12:01 UTC - Fifth successful cutoff, including the third new family (494 min elapsed, 45 full min left)
+
+shared101.py recover 2322 22907 completed exit 0 in 4707 seconds. write/match/check passed, A(2322682889) has 40162 bits, 55 modulo 72. All three maximal gcds 17, exact order 4*290335361 by division, trial primality and modular powering. check_ranges.py --current --prime confirms 319 new blocks here, 30420409 composites, min gap 197 bits, and 1683911376 distinct composite indices in total. Now verify simultaneous_sieve, three_progression, seventeen_progression and seventeen_prime_progression with .\lab.cmd Verify oeis-a211384 -PlannedGiB 22. CPU only, memory 53.85/53.98, GPU 14.06 free, Awake active. New statements pending until compilation, exact types and axiom inspection.
+
+
+### 2026-12-18 16:14:19 UTC - Lean deprecation and extended divisor-list check (496 min elapsed, 43 full min left)
+
+The first full Verify exited 0 with a warning on if_pos. Changed to ite_eq_left and rerun .\lab.cmd Verify oeis-a211384 -PlannedGiB 22, memory 53.79/53.95, GPU free 14.06, Awake active. No new formal certification until clean output and type review. The new assertion for the exponent 75 case expected [2,e] in both modes, but 2e=4645365778 is also present beyond 32 bits. Fixed the extended assertion, with no change to minimality below e. All eight combinations of recovered_limit.py stages 0 to 3 with or without extended passed. long_sieve.py check also passed.
+
+
+### 2026-12-18 16:15:06 UTC - Next candidate for 667 times a power of 101 (497 min elapsed, 42 full min left)
+
+Pilot a bridge for e=2956198547 dividing 667*101^51-1. Prior endpoint 2916400000 has 44355 bits. Added 29562 to singleton_bounds.py STAGES, leaving previous stop conditions unchanged. Run singleton_bounds.py gpu 29562 2026-12-18T16:20:00Z, CUDA with NVRTC and CPU comparisons, mask 7 concurrent with Lean mask 8. Host plan 3 passed 44.88/41.63 and GPU plan 7 passed 14.06 free, load 4 percent. Awake active. Only proceed with exact term recovery on a timely, demonstrable merger.
+
+
+### 2026-12-18 16:16:08 UTC - Lean verification passed, refining the 398-block interval (498 min elapsed, 41 full min left)
+
+Verify exit 0 clean. audit_types.py --preview matched 131 earlier statements and checked all 135 reports. Inspected exact new types. simultaneous_sieve counts one plus the distinct nonzero residues of the multipliers. three_progression assumes 2 divides A(2510298074), seventeen_progression and seventeen_prime_progression assume 17 divides A(2124701602) and A(2322682889) respectively. All four use only propext, Classical.choice and Quot.sound. SHA-256 a59c408a4f5ddda0ffc206fd700411756990b93b83aa45a74ee052aa47fd9525. GPU 29562 passed 6 controls CPU 0.01388 versus GPU+copy 0.00267 but 0.814 startup made a full sweep unprofitable. Added a bounded cpu mode. 398 coarse blocks, peak 67754. Next singleton_bounds.py partial 29562 44300 29164 29562 2026-12-18T16:30:00Z on CPU mask 7 using both exact refinement orders. Host plan 39 passed 53.8/53.97, GPU free 14.06, Awake active.
+
+
+### 2026-12-18 16:18:19 UTC - Serial independent replays and handoff checks (500 min elapsed, 39 full min left)
+
+audit_types.py now matches all 135 archived statements and the updated source hash. Updated tail101-results.md, bridges.md, problem.md and reproduce.md. Running replay101.py 2026-12-18T16:39:00Z for 2510 then 2124 then 2322, one at a time on mask 8. The small partial refinement (mask 7) has already read the shared 25.48 GiB mapped files. Available 25.13/50.75, additional plan 17 passed for private inputs, caches and transient buffers, with GPU 14.06 free. No full trajectory recovery alongside replays. Both computations have their own memory guards. Current refinement through block 29500 in descending order.
+
+
+### 2026-12-18 16:27:23 UTC - All new target replays passed and short bridge probe (510 min elapsed, 29 full min left)
+
+Serial replay101.py passed 2510 (4609 primes 150.34s), 2124 (4651 primes 129.99s), 2322 (4586 primes 140.26s). All four selected terms and whole 100000-step digests match in each case. Partial 29562 completed 398 blocks in 661.16s, retained 2585. Top estimates 44790 at 2951690280, 44774 at 2953928670 and 44773 at 2952584250. Run singleton_bridge.py probe 2 2026-12-18T16:35:00Z on the sorted entries at least 44700 from partial-refine-29562-29562-44300.jsonl. Extended probe 2 to use block 29562 input table for this range. Exact CPU mask 15, memory plan 45 passed 53.74/53.91, GPU 14.06 idle and Awake active. Decide on recovery after comparing record sizes.
+
+
+### 2026-12-18 16:34:32 UTC - Exact moduli for ten large upper bounds (517 min elapsed, 22 full min left)
+
+Check completion of singleton_bridge.py probe 2 with the 10 keys before shared101.py bounds 2956. Recovery only after probe is released and host plan 45 passes. Earlier simultaneous 45 plan deliberately returned False with 23.55 remaining while the probe was active. No overlapping heavy allocations.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 53.77 53.93 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 5
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+values2956 Modulus 2953928670 44537 bits
+
+
+### 2026-12-18 16:35:03 UTC - The proposed short bridge remains inconclusive, extend the operand prefix (517 min elapsed, 22 full min left)
+
+Probe exited 0. The exact moduli at the three largest estimated peaks have only 44466, 44537 and 44495 bits, below the upper seeds of 44687, 44699 and 44687 respectively after ten substitutions. This proves no merger there, in the sense that the sufficient size comparison is inconclusive. No 2956 recovery launched. Move to the other next operand 29*101^4=3017751629. Its final block requires terms through 1508900000. Time available fits a targeted push of 89 blocks at earlier 12.2s/block. Run continuation.py extend 15089 2026-12-18T16:54:00Z --gpu. Only completed ledger entries count, then append/match/check, archive_summary.py, extended_bounds.py, check_ranges.py --current --prime. Host plan 45 passed 53.76/53.92, GPU plan 2 passed 14.06 idle. CUDA prime screens with CPU controls and separate exact GMP passes, mask 15. Awake active.
+
+
+### 2026-12-18 16:37:38 UTC - Closing public check and prefix extension (520 min elapsed, 19 full min left)
+
+At 16:35 UTC the read-only root and all five leaf APIs returned no solution. The frontier had five needed nodes. Web index for https://oeis.org/A211384 still gave Lowell's conjecture and https://lefttosolve.com/p/oeis-a211384 classified the root as open. Direct OEIS internal and Wiki web opens failed. The native read-only Wiki GET succeeded. No novelty inference. Clarification of the earlier probe entry: the size comparison failed to prove a meeting, and does not prove nonmeeting. The 2956 work has no verified recurrence terms. Documented the 10 moduli in reproduce.md. Resume continuation.py extend 15089 2026-12-18T16:54:00Z --gpu mask 15. Block 15000 screen matched 4703 entries and 170 controls. Then archive completed blocks only and run numerical and documentation audits.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 20.04 45.39 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.78
+LoadPercent : 3
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+20132 mask 15 CPU 327.9
+extra 2026-12-18T16:37:36+00:00 extend 1501000000 32730 357 [] wall 153.09 cpu 322.95
+
+
+### 2026-12-18 16:46:18 UTC - Last prefix blocks (528 min elapsed, 11 full min left)
+
+Resume continuation.py extend 15089 2026-12-18T16:54:00Z --gpu. Then continuation.py append/match/check, archive_summary.py and extended_bounds.py with actual finished count. Check ranges with --current --prime. Leave no jobs running at 16:57:21 UTC.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 19.21 44.54 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 13.78
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+20132 mask 15 CPU 1673.9
+extra 2026-12-18T16:46:11+00:00 extend 1505900000 32829 353 [] wall 667.35 cpu 1659.55
+
+
+### 2026-12-18 16:51:25 UTC - Worker state change (534 min elapsed, 5 full min left)
+
+Resume continuation.py extend 15089 2026-12-18T16:54:00Z --gpu. Then continuation.py append/match/check, archive_summary.py and extended_bounds.py with actual finished count. Check ranges with --current --prime. Leave no jobs running at 16:57:21 UTC.
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+ 53.79 53.98 True
+Index : 0
+Device : NVIDIA GeForce RTX 5080
+FreeGiB : 14.06
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+extra Done 1508900000 wall 978.26 cpu 2436.09
+
+
+### 2026-12-18 16:51:30 UTC - Operand prefix complete (534 min elapsed, 5 full min left)
+
+Continuation exited 0 through 1508900000. Last 89 blocks in 978.26 seconds. Audit now with 53.79/53.98 host headroom and GPU 14.06, Awake active. Commands continuation.py append/match/check 15089 then archive_summary.py 15089, extended_bounds.py 15089, check_ranges.py --current --prime, upper_prefix.py and audit_types.py. Single CPU thread.
+
+
+### 2026-12-18 16:52:05 UTC - Final aggregate audit passed, independent last-block replay (534 min elapsed, 5 full min left)
+
+Continuation append, match and check passed for 4349 blocks with 602 prime-power gcd records. archive_summary.py 15089 finds 75147982 primes, 4092 prime squares, 1433752017 composites, 3192 bases and ordered digest 8b86749786863aaade50954455e9c406d40a899f482bf1236b5cc82c248508e2. extended_bounds.py gives B^2=2276779210000000000 and t>=11707 for 5q. check_ranges.py --current --prime has 1692389922 distinct composite indices, 174180065 new. All 135 Lean statements and the 15000-block growth estimate rechecked. Replay the 15089th block with Python integers, replay101.py 2026-12-18T16:55:50Z --last on mask 7. Host 53.76/53.95 plan 42, GPU free 14.06, Awake active.
+
+
+### 2026-12-18 16:52:15 UTC - Replay setup correction (534 min elapsed, 5 full min left)
+
+The new --last mode tried to load a terms field although this mode checks the whole block without a separate four-term file. KeyError before the recurrence, no arithmetic discrepancy. Read the field only for modes requiring it. Repeat replay101.py 2026-12-18T16:55:50Z --last with same limits. Plan 42 passed at 53.76/53.96, GPU free 14.06.
+
+
+### 2026-12-18 16:53:59 UTC - Independent endpoint replay and coefficient controls (536 min elapsed, 3 full min left)
+
+replay101.py --last exit 0 through 1508900000, 4746 prime steps, entire last 100000 steps, seed, SHA-256 digests, bit length and minimum composite gap all match. 90.60 wall seconds. Previous 14582 and 15000 ordered hashes retained. No broken local file links, new Python sources parse and interval table count verified. Recheck shared101.py 23,43,2322, adjacent101.py 2124 and 2510, upper_growth.py, cutoff_prime.py check, check_orbits.py check, check_quartic60.py check, longer_orders.py check 43 with deadline 16:56:45 UTC for the counts. Host 53.78/53.97 plan 6 passed, GPU free 14.06, CPU control only mask 8, Awake active.
+
+
+### 2026-12-18 16:56:16 UTC - Review of all five summaries and sieve controls (538 min elapsed, 1 full min left)
+
+Shared and adjacent archive checks all passed after the prefix extension. upper_growth.py confirmed 160 intervals and all three costs. A PowerShell invocation splatted a single argument into characters at cutoff_prime.py check. This was a wrapper error before arithmetic. Retried using an explicit argument array, verifying the 49-digit prime. check_orbits.py check matched 0.073360128 mass and 0.001949168 coefficient. check_quartic60.py check matched 0.000385659 with digest 5a62580533bc8842ba50da39e2d877f93af308b80cce461be41b71a814936caf. The earlier longer_orders.py table 43 already verified 169826 progression inputs, now repeating check mode up to 16:56:45 UTC. The new and updated local links and Python syntax passed. Final documentation and worker shutdown remain.
+
+
+### 2026-12-18 16:56:55 UTC - Closing research handoff (539 min elapsed, 0 full min left)
+
+The final redundant longer_orders.py check 43 stopped at its planned 16:56:45 UTC cutoff. No contradiction, earlier full table 43 verification passed with 169826 progressions. Use longer_orders.py check 43 with a fresh deadline for another recount. All research workers exited. The five new separated targets and the prefix endpoint passed Python replays with common lower data. 15089 blocks through 1508900000 and 2712 separated blocks. 182700000 new indices including 174180065 composites and no new unit jump. Three new infinite progressions excluded. 135 local Lean statements checked, including the three numerical implications. The analytic arguments are informal. H3 and Lowell remain open here. See resume.md, queue.md and reproduce.md for the two next divisors and the five checked thresholds. No paid requests or external submissions. Self-review only.
+
+Closed 2026-12-18 16:57:21 UTC after the requested 32400 seconds. Final axiom and type comparison, both sieve bands, all 242 maximal pairs and the separate range recount passed. StopAwake completed. Inactive for oeis-a211384-divisibility-sequences. Python and Lean worker count 0.

@@ -5,16 +5,29 @@ not the recurrence, for which a full replay is required.
 import json
 from math import isqrt
 from pathlib import Path
+from sys import argv
 
 HERE=Path(__file__).resolve().parent
 B=100000
 
 
-def main():
+def main(current,extra_prime=False):
     ranges=[]
     blocks={}
-    for stem in ('bridge-records','mixed59-records','fifth-records',
-                 'pair101-records','singleton-1','singleton-2','outer-records'):
+    files=['bridge-records','mixed59-records','fifth-records',
+           'pair101-records','singleton-1','singleton-2','outer-records']
+    end_prefix=14582
+    overlap=0
+    if current:
+        from archive_summary import prime_counts,records
+        continuation=records('continuation')
+        end_prefix=int(continuation[-1]['end'])//B
+        assert 15000<=end_prefix<=16500 and len(continuation)==end_prefix-10740
+        extra=['shared-23','shared-43','adjacent-2510','adjacent-2124']
+        if extra_prime:
+            extra.append('shared-2322')
+        files.extend(extra)
+    for stem in files:
         doc=json.loads((HERE/(stem+'.json')).read_text())
         rows=doc['blocks']
         start=(doc['meeting']+B-2)//B
@@ -28,14 +41,27 @@ def main():
             assert i not in blocks and i>=14582
             assert r[3:5]==r[5:7] and int(r[9],16)>1
             assert i*B<r[8]<=(i+1)*B
+            if i<end_prefix:
+                earlier=continuation[i-10740]
+                assert stem=='outer-records' and int(earlier['end'])==(i+1)*B
+                assert r[3:5]==[earlier['sha256'],earlier['last']]
+                assert int(earlier['primes'])==r[1] and int(earlier['bits'])==r[7]
+                assert int(earlier['min_gap'])==int(r[9],16)
+                overlap+=1
+                continue
             blocks[i]=r
-        ranges.append((start,end))
+        if end>end_prefix:
+            ranges.append((max(start,end_prefix),end))
     merged=[]
     for l,h in sorted(ranges):
         if merged and merged[-1][1]==l:
             l=merged.pop()[0]
         merged.append((l,h))
-    assert len(merged)==6 and len(blocks)==1392
+    if current:
+        assert overlap==max(0,min(end_prefix,15270)-15251)
+        assert len(blocks)+overlap==1392+346+203+155+297+(319 if extra_prime else 0)
+    else:
+        assert len(merged)==6 and len(blocks)==1392
     root=isqrt(merged[-1][1]*B)
     primes=[p for p in range(2,root+1) if all(p%d for d in range(2,isqrt(p)+1))]
     total=0
@@ -55,11 +81,19 @@ def main():
             assert marked[blocks[i][8]-low]
         composites=marked.count(1)
         total+=composites
-        print(low,high,composites)
+        print(low,high,composites,'min gap bits',min(int(blocks[i][9],16).bit_length()
+              for i in range(start,end)))
     print('Steps',len(blocks)*B,'composites',total)
-    assert total==132755882
+    if current:
+        n=end_prefix*B
+        comp=n-1-prime_counts(n)[0]
+        print('Continuous',n,comp,'overlap',overlap*B)
+        print('Union',n+len(blocks)*B,comp+total,'new composites',comp+total-1518209857)
+    else:
+        assert total==132755882
 
 
 if __name__=='__main__':
     assert __debug__
-    main()
+    assert argv[1:] in ([],['--current'],['--current','--prime'])
+    main(bool(argv[1:]),'--prime' in argv)

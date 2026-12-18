@@ -1,5 +1,75 @@
 # Resume A211384
 
+## Nine hours from 2026-12-18 07:57:21 UTC
+
+Duration 32,400 seconds through 2026-12-18 16:57:21 UTC.
+See the [latest checkpoint](log.md) for progress and restart details.
+
+**Lowell's conjecture and the equivalent form of H3 remain unresolved.**
+At 16:35 UTC the public root and five terminal steps still had no
+solution listed. This session used self-review, local computation
+and read-only research. There was no submission or paid request.
+
+### What changed
+
+* The [continuous scan](continuation.csv) advanced from
+  1,458,200,000 through **1,508,900,000**. Among 1,433,752,017
+  composite indices the only unit jumps were at **10 and 25**.
+  The [prime-power checks](smooth.md) now settle all exponents
+  from two onward for 3,192 prime bases, including the exception
+  at \(5^2\). The [transfer](power-transfer.md#updated-numerical-bounds)
+  reaches \(2\,276\,779\,210\,000\,000\,000\). For \(5q\)
+  the minimum exponents of 7 are now 11,694 and 11,707.
+* The [nine separate ranges](bridges.md#combined-count-of-complete-blocks)
+  have 271.2 million steps and 258,637,905 composite indices with
+  no unit jump. Together with the prefix this adds **182,700,000
+  indices** and **174,180,065 composite indices** this session.
+  The gaps between ranges remain open. Both recurrence passes
+  share earlier terms. Five new target blocks also passed full
+  100,000-step Python replays with the same input data. The
+  final block of the continuous scan passed a sixth replay.
+* [Three new exclusions](tail101-results.md#a-third-exact-threshold)
+  apply to \(3\cdot101^{48+627574518j}\),
+  \(101^2\cdot59^{55+53117540j}\) and
+  \(101^2\cdot59^{75+1161341444j}\) for \(j\ge0\).
+  The proof uses a common factor of 2 in the first family and
+  17 in the others. Of the earlier 108 finite tests, five now
+  have exact first successful cutoffs. For the remaining 103
+  no pair through 2,956,198,546 suffices.
+* The upper coefficients for odd smooth composite jumps are
+  [0.001949168](smooth101.md) for \((\log X)^2\) at 101,
+  [0.614071210](tail101-results.md) for \(\log X\) at 101 outside
+  \(59^i101^j,\ i,j\ge4\), and [0.000385659](high-powers.md)
+  for \((\log X)^4\) at 997. These use numerical witnesses.
+* [Dyadic increments](upper-growth.md) give \(\log A(n)\le28 n^\sigma\)
+  with \(1.224<\sigma<1.225\). For \(n\ge1\,500\,000\,000\)
+  the first 15,000 blocks allow the constant \(10^{-6}\).
+  The [fixed-cofactor](fixed-cofactor.md) and [ranked cofactor](ranked-cofactors.md)
+  arguments give iterated logarithm estimates for mixed prime-power
+  jumps. The [two](mixed-example.md) [constructions](pointwise-example.md)
+  with varying bases show limits of the relaxed recurrence.
+  These are informal arguments. The constructions do not give
+  counterexamples to the original problem.
+* The local [Lean audit](lean-audit.md) now covers 135 exact
+  statements and their axiom reports under Mathlib 4.36.0.
+  The progression implications take the computed large-term
+  divisibilities as hypotheses. The finite sieve and growth
+  inequalities do not formalize the analytic estimates. The
+  upstream toolchain was not tested.
+
+### Where to resume
+
+See [the queue](queue.md) and [reproduction notes](reproduce.md).
+The next predecessor prime for \(667\cdot101^{51}\) is
+2,956,198,547. Ten large modulus computations failed to certify
+a shortcut from 2,916,400,000. The [probe](reproduce.md#next-predecessor-probe)
+is saved. An alternative is to determine \(A(29\cdot101^4)\).
+The required lower operands are now covered. The factor table
+and native recovery routines still need review above three billion.
+For H3, isolate the typical number of factors left by the ranked
+cofactor estimate or seek a relation between the two predecessor
+multipliers at \(q\) and \(5q\).
+
 ## Thirteen hours from 2026-12-17 17:57:02 UTC
 
 Budget 46,800 seconds through 2026-12-18 06:57:02 UTC. See the

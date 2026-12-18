@@ -2,7 +2,7 @@
 
 Generated from the successful 2026-12-18 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `b6bae00ecd6d1a72469d435d52403b712bec39c9d68cafe44d7f24f892a45144`.
+LF source SHA-256 `a59c408a4f5ddda0ffc206fd700411756990b93b83aa45a74ee052aa47fd9525`.
 
 These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
@@ -10,7 +10,7 @@ These are the types reported by Lean, with proof bodies omitted. Each heading us
 
 * `value625` uses no axioms.
 * `small_three_blocks` and `covered_progression` use only `propext`.
-* The other 125 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* The other 132 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
@@ -1304,4 +1304,90 @@ H3 ↔
                         d ∣ 2 * (s - 1) ∧
                           e ∣ 2 * (s - 1) + 1 ∧ 123137 ≤ (OMA.S_oeis_a211384.a d).gcd (OMA.S_oeis_a211384.a e) + 1) →
       a q = 7 ^ j → a (5 * q) = 7 ^ t → j + 13 ≤ t
+```
+
+### cofactor_sieve
+
+```lean
+∀ {m r X Y : ℕ},
+  1 < m →
+    Nat.Prime r →
+      r ∣ a m →
+        1 ≤ Y →
+          ∀ (S T : Finset ℕ),
+            (∀ s ∈ S, r ∣ OMA.S_oeis_a211384.a s ∧ ¬s ∣ m ∧ ¬s ∣ m - 1) →
+              (∀ q ∈ T,
+                  q < X ∧
+                    Y < q ∧
+                      m < q ∧
+                        Nat.Prime q ∧
+                          OMA.S_oeis_a211384.a (m * q) = OMA.S_oeis_a211384.a (m * q - 1) + 1 ∧
+                            IsPrimePow (OMA.S_oeis_a211384.a (m * q))) →
+                ∃ b,
+                  (∀ (s : ℕ), Nat.Prime s → b s ⊆ range s ∧ #(b s) = if s ∈ S then 3 else 1) ∧
+                    ↑(#T) * residueMass b Y ≤ ↑X + ↑Y ^ 4
+```
+
+### anchor_product
+
+```lean
+∀ {m b : ℕ},
+  b ∈ m.primeFactors → m.properDivisors.lcm a ∣ a (m / b) * ∏ p ∈ m.primeFactors.erase b, a (m / p) / a (m / (b * p))
+```
+
+### growth_product
+
+```lean
+∀ {n : ℕ},
+  2 ≤ n →
+    ∃ m,
+      2 ≤ m ∧
+        m ≤ n ∧
+          ∀ b ∈ m.primeFactors,
+            OMA.S_oeis_a211384.a n ≤
+              (n + 1) *
+                (OMA.S_oeis_a211384.a (n / 2) *
+                  ∏ p ∈ m.primeFactors.erase b, OMA.S_oeis_a211384.a (m / p) / OMA.S_oeis_a211384.a (m / (b * p)))
+```
+
+### simultaneous_sieve
+
+```lean
+∀ {r X Y : ℕ},
+  Nat.Prime r →
+    1 ≤ Y →
+      ∀ (S T M : Finset ℕ),
+        (∀ s ∈ S, r ∣ OMA.S_oeis_a211384.a s) →
+          (∀ q ∈ T,
+              q < X ∧
+                Y < q ∧
+                  Nat.Prime q ∧
+                    r ∣ OMA.S_oeis_a211384.a q ∧
+                      ∀ m ∈ M, OMA.S_oeis_a211384.a (m * q) = OMA.S_oeis_a211384.a (m * q - 1) + 1) →
+            ∃ b,
+              (∀ (s : ℕ),
+                  Nat.Prime s →
+                    b s ⊆ range s ∧ #(b s) = if s ∈ S then #((image (fun m => m % s) M).erase 0) + 1 else 1) ∧
+                ↑(#T) * residueMass b Y ≤ ↑X + ↑Y ^ 4
+```
+
+### three_progression
+
+```lean
+2 ∣ a 2510298074 →
+  ∀ (j : ℕ), a (3 * 101 ^ (48 + 627574518 * j)) ≠ a (3 * 101 ^ (48 + 627574518 * j) - 1) + 1
+```
+
+### seventeen_progression
+
+```lean
+17 ∣ a 2124701602 →
+  ∀ (j : ℕ), a (10201 * 59 ^ (55 + 53117540 * j)) ≠ a (10201 * 59 ^ (55 + 53117540 * j) - 1) + 1
+```
+
+### seventeen_prime_progression
+
+```lean
+17 ∣ a 2322682889 →
+  ∀ (j : ℕ), a (10201 * 59 ^ (75 + 1161341444 * j)) ≠ a (10201 * 59 ^ (75 + 1161341444 * j) - 1) + 1
 ```

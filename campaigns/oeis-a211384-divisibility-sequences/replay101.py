@@ -16,26 +16,38 @@ from memory_guard import check_memory,GIB
 from reset59 import get,splits
 
 
-def replay(until,paired,outer=False,shared=False):
+def replay(until,paired,outer=False,shared=False,new=None,last=False):
     start,cpu=monotonic(),process_time()
     def guard():
-        check_memory(3*GIB)
+        check_memory((2 if new else 3)*GIB)
         if datetime.now(UTC)>=until or (WORK/'pause-binary').exists():
             raise TimeoutError
     guard()
     target=59**3*101**2 if paired else M
+    if last:
+        target=int(records('continuation')[-1]['end'])
     if outer:
         target=2138539682
     if shared:
         from outer_bridge import TARGET,PATH,plan as shared_plan
         target=TARGET
+    if new:
+        if new in (23,43,2322,2956):
+            from shared101 import make_plan
+            doc=json.loads((HERE/f'shared-{new}.json').read_text())
+            plan=make_plan(new,doc['blocks'][0][0])
+        else:
+            from adjacent101 import setup
+            plan,_,_=setup(new)
+            doc=json.loads((HERE/f'adjacent-{new}.json').read_text())
+        target=plan.points[2]
     i=(target-1)//B
-    if paired or outer or shared:
+    if paired or outer or shared or new:
         from binary_bridge import PAIR,BINARY
         if shared:
             doc=json.loads(PATH.read_text())
             plan=shared_plan(15213,doc['bounds'])
-        else:
+        elif not new:
             plan=BINARY if outer else PAIR
             doc=json.loads((HERE/('bridge-records.json' if outer else 'pair101-records.json')).read_text())
         assert doc['meeting']<i*B
@@ -51,21 +63,35 @@ def replay(until,paired,outer=False,shared=False):
         assert int(record['end'])==(i+1)*B
         previous=next(r for r,_ in lines(LOG) if r['end']==i*B)
         seed=bytes.fromhex(previous['last'])
-        doc=json.loads((HERE/'continuation-101.json').read_text())
+        doc={} if last else json.loads((HERE/'continuation-101.json').read_text())
     assert sha256(seed).hexdigest()==record['seed']
     x=int.from_bytes(seed,'little')
-    terms={int(k):int(v,16) for k,v in doc['terms'].items()}
-    if outer:
+    if outer or last:
         terms={}
     else:
+        terms={int(k):int(v,16) for k,v in doc['terms'].items()}
         assert sorted(terms)==list(range(target-2,target+2))
     rows,_=archive()
     high=(i+1)*B
     primes=[p for p in range(2,isqrt(high)+1) if all(p%j for j in range(2,isqrt(p)+1))]
-    z=Prefix(rows,guard,i+1)
+    if new:
+        from singleton_bridge import Inputs
+        # The final block uses Python factorization. Only reconstructed
+        # operands through half the endpoint need the native factor table.
+        z=Inputs(max(i+1,21500),guard,False)
+    else:
+        z=Prefix(rows,guard,i+1)
     print('Prefix ready',i,elapsed(start,cpu),flush=True)
     with ThreadPoolExecutor(1) as pool:
         view=z.ready(i,pool)
+        if new:
+            # The final block reads only direct cofactors. No further
+            # native reblocking calls occur after this point.
+            del view
+            del z.s
+            for j in z.cache.keys()-z.deps(i):
+                del z.cache[j]
+            view=None
         data=bytearray(4*(B+1))
         best=None
         seen=set()
@@ -94,8 +120,12 @@ def replay(until,paired,outer=False,shared=False):
         pack_into('<I',data,4*B,len(data))
         assert sha256(data).hexdigest()==record['sha256']
         assert sha256(raw).hexdigest()==record['last']
-        assert seen==terms.keys() and sorted(terms)==list(range(target-2,target+2))
-        if not outer:
+        assert seen==terms.keys()
+        if last:
+            assert not terms and high==target and x.bit_length()==int(record['bits'])
+        else:
+            assert sorted(terms)==list(range(target-2,target+2))
+        if not outer and not new and not last:
             assert terms[target]%72==(8 if shared else 44 if paired else 16)
         assert count==int(record['primes'])
         assert best==(int(record['min_gap']),int(record['min_index']))
@@ -112,5 +142,8 @@ def replay(until,paired,outer=False,shared=False):
 
 
 if __name__=='__main__':
-    assert __debug__ and argv[2:] in ([],['--pair'],['--outer'],['--shared'])
-    replay(datetime.fromisoformat(argv[1]),'--pair' in argv,'--outer' in argv,'--shared' in argv)
+    assert __debug__ and argv[2:] in ([],['--pair'],['--outer'],['--shared'],['--last'],
+                                     ['23'],['43'],['2124'],['2510'],['2322'],['2956'])
+    new=int(argv[2]) if len(argv)==3 and argv[2].isdigit() else None
+    replay(datetime.fromisoformat(argv[1]),'--pair' in argv,'--outer' in argv,'--shared' in argv,
+           new,'--last' in argv)

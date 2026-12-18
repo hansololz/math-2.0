@@ -12,12 +12,18 @@ is \(O(L)\). This includes possible counterexamples to [H3](power-transfer.md).
 Summing the [pointwise estimate](interval-sieve.md) instead gives
 \(O_h(L^{h+1})\). The improvement is for a sum across scales. It
 does not give a pointwise bound of \(O(X/\log X)\) for H3.
+Two constructions show the limits of the structural assumptions.
+When larger multiples are allowed at earlier composite steps, mixed
+prime-power jumps can attain the [reciprocal order](mixed-example.md)
+or, in a different extension, the [pointwise order](pointwise-example.md).
 
 There is a stronger estimate for **one specified base** \(r\), uniformly
 in the prime \(r\). For every \(\epsilon>0\) the sum over jumps
 to powers of \(r\) is \(O_\epsilon(L^\epsilon)\). We give a bound
-in terms of iterated logarithms below. Neither assertion rules out
-one example or even infinitely many.
+in terms of iterated logarithms below. The [ranked cofactor argument](ranked-cofactors.md)
+improves this further for bounded numbers of distinct index factors,
+including all mixed semiprimes. None of these estimates rules out
+individual examples or even infinitely many.
 
 ## The prime classes
 

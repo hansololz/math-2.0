@@ -9,7 +9,8 @@ Outside this family the following list is necessary.
 * One of the 13 rows below, \(n=mp^k\), with the additional periodic
   restrictions in [tails101-orders.csv](tails101-orders.csv),
   [front101.csv](front101.csv), plus the [shared-divisor witnesses](outer-orders.csv)
-  and [extended table](million-orders.csv).
+  and the [first](million-orders.csv), [second](longer-orders.csv)
+  and [third](shared-orders.csv) extensions.
 
 None of the surviving cases has been shown to give a jump. The
 [isolated calculation](singleton.md) excludes 4,989,502,919 by a
@@ -17,19 +18,19 @@ factor of 61. See below for the first exponents still passing.
 
 | \(m\) | \(p\) | Initial \(k_0\) | Progressions | First passing \(k\) | Upper fraction |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3 | 101 | 7 | 10934 | 7 | 0.296205058 |
-| 11 | 101 | 11 | 6503 | 24 | 0.116333388 |
-| 23 | 101 | 11 | 6667 | 16 | 0.149717409 |
-| 43 | 101 | 11 | 5615 | 17 | 0.122782429 |
-| 59 | 101 | 6 | 7276 | 6 | 0.137505754 |
-| 407 | 101 | 4 | 7186 | 4 | 0.092216509 |
-| 667 | 101 | 5 | 6736 | 5 | 0.093642672 |
-| 1067 | 101 | 8 | 6972 | 8 | 0.106451612 |
-| 10201 | 59 | 11 | 6158 | 13 | 0.151208832 |
-| 24679 | 101 | 11 | 8140 | 15 | 0.151500244 |
-| 103499 | 101 | 6 | 7536 | 6 | 0.149758742 |
-| 149683 | 101 | 5 | 7412 | 5 | 0.143471311 |
-| 205379 | 101 | 11 | 8263 | 18 | 0.087521309 |
+| 3 | 101 | 7 | 19458 | 7 | 0.290526416 |
+| 11 | 101 | 11 | 11526 | 24 | 0.113309451 |
+| 23 | 101 | 11 | 11947 | 16 | 0.146916941 |
+| 43 | 101 | 11 | 10074 | 17 | 0.120726474 |
+| 59 | 101 | 6 | 12944 | 6 | 0.135002156 |
+| 407 | 101 | 4 | 12745 | 4 | 0.090377589 |
+| 667 | 101 | 5 | 11854 | 5 | 0.091715291 |
+| 1067 | 101 | 8 | 12266 | 8 | 0.104584395 |
+| 10201 | 59 | 11 | 11017 | 13 | 0.148339186 |
+| 24679 | 101 | 11 | 14419 | 15 | 0.148569757 |
+| 103499 | 101 | 6 | 13430 | 6 | 0.146466957 |
+| 149683 | 101 | 5 | 13337 | 5 | 0.140694033 |
+| 205379 | 101 | 11 | 14809 | 18 | 0.085386877 |
 
 ## Finite reduction
 
@@ -118,6 +119,22 @@ runs the two counts below. Larger divisor terms are numerical
 inputs. None of these extra progressions removes another one
 of the 108 cases through exponent 100.
 
+The [two new shared terms](bridges.md#two-more-index-divisors)
+allow a further extension. [longer_orders.py](longer_orders.py)
+retains [74,421 progressions](longer-orders.csv), including 13,242
+using \(23\cdot101^4\). It adds [seven more](shared-orders.csv)
+using \(43\cdot59\cdot101^3\). For example the latter index
+divides \(149683\cdot101^5\), and its term shares a nontrivial
+factor with \(A(82457)\). Since \(101^{7496}\equiv1\bmod82457\)
+and \(149683\cdot101^{5361}\equiv1\bmod82457\), this excludes
+all exponents \(5361\bmod7496\) in that row. The table above uses
+**169,826** progressions. The additional checks reach predecessor
+divisors of ten million, restricting the search above two million
+to periods at most 50,000. Only positive exclusions are used.
+The checker verifies both congruences and all new gcds, reading
+78 authenticated blocks. None removes another of the 106 cases
+left after the two larger exclusions below.
+
 Use the [conditional count](smooth-count.md) with modulus 332640.
 For each period \(t\), put \(g=\gcd(t,332640)\). The quotient
 \(t/g\) is 1 or a prime power. After fixing the core residue,
@@ -132,8 +149,8 @@ A surviving fraction \(D\) contributes at most
 \(D\log X/\log p+O(1)\) indices through \(X\). Using rational
 lower estimates for the natural logarithms and the bounds before
 display rounding, the sum of the 13 coefficients is at most
-**0.393976853**. Including [all the 97-smooth cases](smooth-count.md)
-gives **0.621888575** as a linear coefficient for odd 101-smooth
+**0.386159488**. Including [all the 97-smooth cases](smooth-count.md)
+gives **0.614071210** as a linear coefficient for odd 101-smooth
 composites outside the joint family. The fixed indices affect only
 the constant. These are numerical checks and an informal counting
 proof. The general divisor implications are [verified in Lean](lean-audit.md).
@@ -221,7 +238,7 @@ term at a particular divisor has been computed. For this \(n\),
 every divisor on either side below \(e\) is already at most
 1,458,200,000. The smaller test ruled them out.
 
-Among the remaining 106 cases, 62 have **no** crossed-divisor
+In this first calculation, 62 of the remaining 106 had **no** crossed-divisor
 witness through \(2^{32}-1\). For each side, it suffices to compare
 the maximal available terms under index divisibility when every
 divisor in the claimed range divides some tested index on that
@@ -261,11 +278,12 @@ at 1,525,032,600. The complete blocks **1,525,100,001 through
 gap has 355 bits. The [checker](outer_bridge.py) verifies the step
 at \(d\) using the three proper cofactors and stored predecessor.
 
-Including \(d\), there are 258 maximal pairs of available terms in
-the extended divisor test. All 106 surviving cases fail the test
-through **2,124,701,601**. The next missing term for each of the
-nine cases in this row is at 2,613,873,637. These are limitations of
-the divisor argument. They do not decide the jumps.
+Including \(d\), the first extension had 258 maximal pairs of
+available terms. All 106 surviving cases failed the test
+through **2,124,701,601**. The first missing term for each of the
+nine cases in this row was at 2,613,873,637. This term is now
+[available](shared-43.json) and congruent to 32 modulo 72.
+It does not supply a factor of 3.
 
 ## Testing beyond the 32-bit cutoff
 
@@ -299,3 +317,124 @@ In particular, all 62 tests fail through **4,474,597,242** and
 34 fail through **10,510,100,500**. These are lower bounds on
 a sufficient cutoff. No new term values are assumed for the extra
 interval.
+
+## A third exact threshold
+
+At \(n=3\cdot101^{48}\), take \(e=2\,510\,298\,074\).
+The [reconstruction](adjacent-2510.json) gives a 41,638-bit term
+\(A(e)\equiv6\bmod72\). Since \(e\mid n-1\) and \(A(3)=4\),
+both adjacent terms are even. The [arithmetic checks](recovered_limit.py)
+also give
+\[
+ 101^{627574518}\equiv1\bmod e,\qquad
+ 3\cdot101^{48}\equiv1\bmod e.
+\]
+Consequently **no exponent** \(48+627574518j\), for \(j\ge0\),
+gives a unit jump in the \(m=3,\ p=101\) row.
+The period is the exact order, by testing division by each prime
+factor of \(627574518=2\cdot3^2\cdot4663\cdot7477\).
+Removing this extra progression is unnecessary for the upper
+fraction in the table.
+
+The threshold **2,510,298,074** is minimal for the two-divisor
+test. The complete divisor lists below it have a single maximal
+divisor \(312181203=3\cdot101^4\) on the index side. On the
+predecessor side the nontrivial possibilities are 2 and
+1,255,149,037. Their terms are each coprime to the one at
+312,181,203. At \(e\) itself the gcd becomes 2. This checks
+minimality using the earlier complete prime sieve, with no
+assumption that the candidate index is within the continuous scan.
+
+## A fourth exact threshold
+
+For \(n=101^2\cdot59^{55}\) the first successful cutoff is
+\(e=2\,124\,701\,602\). The [term](adjacent-2124.json) there
+has 38,405 bits and is a multiple of 17. Already \(A(59)=3757\)
+is a multiple of 17. As
+\[
+      101^2\cdot59^{55}\equiv59^{53117540}\equiv1\bmod e,
+\]
+the terms at \(101^2\cdot59^{55+53117540j}\) and its predecessor
+are both divisible by 17 for every \(j\ge0\).
+The [checker](recovered_limit.py) divides the period
+\(2^2\cdot5\cdot7\cdot19^2\cdot1051\) by each of its distinct
+prime factors in turn and verifies that none of the quotients
+is a period.
+
+Below \(e\) the maximal divisors of \(n\) within range are
+714,924,299, 1,223,853,461 and 2,095,071,179. For \(n-1\)
+they are 862 and 1,062,350,801. All six crossed gcds equal 1.
+At \(e\) the three gcds are respectively 17, 68 and 68.
+This establishes minimality for the same test as above.
+
+## A fifth exact threshold
+
+For \(n=101^2\cdot59^{75}\) take \(e=2\,322\,682\,889\).
+The [reconstructed term](shared-2322.json) is divisible by 17.
+This gives
+\[
+  101^2\cdot59^{75}\equiv59^{1161341444}\equiv1\bmod e,\qquad
+  17\mid A(59),\quad17\mid A(e).
+\]
+Thus all exponents \(75+1161341444j,\ j\ge0\) are excluded.
+The [checker](recovered_limit.py) verifies the exact order by
+testing both prime factors of \(1161341444=4\cdot290335361\).
+The same three maximal index divisors as for exponent 55 have
+terms coprime to \(A(2)\), which is the only nontrivial predecessor
+divisor term below \(e\). Each gcd with \(A(e)\) is 17.
+The smallest sufficient cutoff is therefore **2,322,682,889**.
+
+For the last three thresholds the [Lean audit](lean-audit.md)
+checks the implications **three_progression**, **seventeen_progression**
+and **seventeen_prime_progression**. Each assumes the indicated
+divisibility of the large term. The small values and modular powers
+are evaluated within Lean. The lower cutoffs are computational
+statements about the two-divisor test.
+
+## All 108 cases after reconstruction
+
+The [longer sieve](long_sieve.py) starts with the list checked
+through \(2^{32}-1\) by [outer_limit.py](outer_limit.py). It uses
+the entire residual product of 38,501 bits for the first band.
+The 273,898,947 primes from \(2^{32}\) through \(101^5-1\) yield
+only 5,888,910,889, 7,489,473,139, 8,518,547,003 and 9,511,188,847
+as divisors. For the 14 cases with base 59 the residual product
+has 4,321 bits. Of the 1,324,000,375 primes from \(101^5\) through
+\(59^6-1\), only 20,911,900,673 divides this product. The segmented
+GPU and CPU calculations agree, including the checks by product gcd.
+The counts also agree with an independent prime-counting algorithm.
+
+Using these factors, enumerate the two divisor lists in each case.
+Within each side replace available divisors by the maximal available
+ones under divisibility. A smaller divisor of one of these has a
+term dividing its term. Hence when all tested gcds equal 1, this
+rules out success below the first uncovered divisor on either side.
+The [updated calculation](recovered_limit.py) makes 242 maximal
+comparisons across the 108 cases. Five cases give the thresholds
+above. For the other **103** the table gives the first uncovered
+divisor, or the end of the sieve plus one when none is missing.
+
+| First uncovered index or lower bound | Cases |
+| ---: | ---: |
+| 2,956,198,547 | 1 |
+| 3,017,751,629 | 7 |
+| 3,574,057,633 | 1 |
+| 3,586,477,781 | 15 |
+| 3,850,234,837 | 9 |
+| 4,107,063,943 | 1 |
+| 4,474,597,243 | 5 |
+| 6,139,563,659 | 8 |
+| 7,489,473,139 | 1 |
+| 8,518,547,003 | 1 |
+| 9,511,188,847 | 1 |
+| 9,694,102,109 | 7 |
+| 10,093,858,897 | 6 |
+| At least 10,510,100,501, base 101 | 28 |
+| 20,911,900,673 | 1 |
+| At least 42,180,533,641, base 59 | 11 |
+
+In particular the test fails through 2,956,198,546 in every
+remaining case, through 4,474,597,242 in 69 cases and through
+10,510,100,500 in 40 cases. The first unknown is a predecessor
+prime for \(667\cdot101^{51}\). The table gives no positive evidence
+for a unit jump.

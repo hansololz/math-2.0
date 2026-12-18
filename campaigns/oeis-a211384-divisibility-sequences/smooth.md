@@ -262,9 +262,9 @@ scan covers every smaller exponent at least 2, including the known
 exception \(5^2\). See [twin_records.py](twin_records.py) for the
 combination with the earlier tables.
 
-With the [additional blocks](continuation-gcd.csv) through 1,458,200,000,
-the total increases to **3148**. The first stored witness is at
-exponent 2 for 3107 bases, at 3 for 35 and at 4 for 6.
+With the [additional blocks](continuation-gcd.csv) through 1,508,900,000,
+the total increases to **3192**. The first stored witness is at
+exponent 2 for 3151 bases, at 3 for 35 and at 4 for 6.
 [archive_summary.py](archive_summary.py) checks coverage and the
 gcds of the saved residues with the literal prefix.
 

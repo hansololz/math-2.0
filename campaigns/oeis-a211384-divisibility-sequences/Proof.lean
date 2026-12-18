@@ -6172,3 +6172,292 @@ theorem seven_records {q j t : ℕ} (hq : 2 ≤ q)
 #print seven_records
 #print axioms seven_records
 end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1
+open Finset
+
+private lemma forbid_pred_one {n s r : ℕ} (hn : 1 ≤ n) (hs : s.Prime)
+    (hr : r.Prime) (hrn : r ∣ a n) (hrs : r ∣ a s) (hj : a n = a (n-1)+1) :
+    n % s ≠ 1 := by
+  intro h
+  have he : 1 ≡ n [MOD s] := by
+    rw [Nat.ModEq, Nat.mod_eq_of_lt hs.one_lt, h]
+  have hd := (Nat.modEq_iff_dvd' hn).mp he
+  have hc : Nat.Coprime (a n) (a (n-1)) := by rw [hj]; simp
+  exact Nat.Prime.not_coprime_iff_dvd.mpr ⟨r, hr, hrn, hrs.trans (term_dvd hd)⟩ hc
+
+/-- Fixed cofactor: the prime and the mixed jump exclude two different
+nonzero classes at every selected prime, in addition to zero. -/
+theorem cofactor_sieve {m r X Y : ℕ} (hm : 1 < m) (hr : r.Prime)
+    (hd : r ∣ a m) (hY : 1 ≤ Y) (S T : Finset ℕ)
+    (hs : ∀ s ∈ S, r ∣ a s ∧ ¬ s ∣ m ∧ ¬ s ∣ m-1)
+    (ht : ∀ q ∈ T, q < X ∧ Y < q ∧ m < q ∧ q.Prime ∧
+      a (m*q) = a (m*q-1)+1 ∧ IsPrimePow (a (m*q))) :
+    ∃ b : ℕ → Finset ℕ, (∀ s : ℕ, s.Prime → b s ⊆ range s ∧
+        (b s).card = if s ∈ S then 3 else 1) ∧
+      (T.card:ℝ) * residueMass b Y ≤ X + (Y:ℝ)^4 := by
+  classical
+  have local_set (s : ℕ) : ∃ B : Finset ℕ, s.Prime →
+      (B ⊆ range s ∧ B.card = if s ∈ S then 3 else 1) ∧
+      (s ≤ Y → ∀ q ∈ T, q%s ∉ B) := by
+    by_cases hp : s.Prime
+    · have nz (hle : s ≤ Y) (q : ℕ) (hq : q ∈ T) : q%s ≠ 0 := by
+        intro he
+        obtain ⟨_,hy,_,hpr,_⟩ := ht q hq
+        exact (hle.trans_lt hy).ne ((Nat.prime_dvd_prime_iff_eq hp hpr).mp
+          (Nat.dvd_of_mod_eq_zero he))
+      by_cases h : s ∈ S
+      · obtain ⟨hrs,hm0,hm1⟩ := hs s h
+        obtain ⟨v,hv,hv1⟩ := Nat.exists_mul_mod_eq_one_of_coprime
+          (hp.coprime_iff_not_dvd.mpr hm0).symm hp.one_lt
+        have hv0 : v ≠ 0 := by rintro rfl; simp at hv1
+        have hvne : v ≠ 1 := by
+          rintro rfl
+          apply hm1
+          apply (Nat.modEq_iff_dvd' hm.le).mp
+          rw [Nat.ModEq,Nat.mod_eq_of_lt hp.one_lt,← mul_one m]
+          exact hv1.symm
+        refine ⟨{0,1,v}, fun _ => ⟨⟨?_,?_⟩,?_⟩⟩
+        · intro i hi
+          simp only [mem_insert,mem_singleton] at hi
+          rcases hi with rfl | rfl | rfl
+          · exact mem_range.mpr hp.pos
+          · exact mem_range.mpr hp.one_lt
+          · exact mem_range.mpr hv
+        · simp [h, Ne.symm hv0, Ne.symm hvne]
+        · intro hle q hq
+          obtain ⟨_,_,hmq,hpr,hj,ha⟩ := ht q hq
+          obtain ⟨p,i,j,_,_,hij,he,hf⟩ :=
+            shared_base hm hmq (dvd_mul_right m q) (dvd_mul_left q m) ha
+          have hq' : r ∣ a q := by
+            rw [he] at hd
+            rw [hf]
+            exact hd.trans (pow_dvd_pow p hij.le)
+          simp only [mem_insert,mem_singleton]
+          rintro (h0 | h1 | h2)
+          · exact nz hle q hq h0
+          · exact forbid_pred_one (by omega) hp hr hq' hrs
+              (prime_increment q (by omega) hpr) h1
+          · apply forbid_pred_one (by exact Nat.mul_pos (by omega) (by omega)) hp hr
+              (hq'.trans (term_dvd (dvd_mul_left q m))) hrs hj
+            have hmod : m*q ≡ m*v [MOD s] :=
+              Nat.ModEq.mul_left m (show q ≡ v [MOD s] by
+                rw [Nat.ModEq,Nat.mod_eq_of_lt hv,h2])
+            exact (show m*q%s = m*v%s from hmod).trans hv1
+      · refine ⟨{0},fun _ => ⟨⟨singleton_subset_iff.mpr (mem_range.mpr hp.pos),by simp [h]⟩,?_⟩⟩
+        intro hle q hq
+        exact fun he => nz hle q hq (mem_singleton.mp he)
+    · exact ⟨∅,fun h => (hp h).elim⟩
+  choose b hb using local_set
+  refine ⟨b,fun s hp => (hb s hp).1,?_⟩
+  exact missing_sets hY T (fun q hq => mem_range.mpr (ht q hq).1) b
+    (fun s hp => (hb s hp).1.1) (fun q hq s hp hle => (hb s hp).2 hle q hq)
+
+#print cofactor_sieve
+#print axioms cofactor_sieve
+
+/-- Simultaneous cofactor restrictions. Coincident nonzero residues
+contribute only once, and a zero multiplier adds no new restriction. -/
+theorem simultaneous_sieve {r X Y : ℕ} (hr : r.Prime) (hY : 1 ≤ Y)
+    (S T M : Finset ℕ) (hs : ∀ s ∈ S, r ∣ a s)
+    (ht : ∀ q ∈ T, q < X ∧ Y < q ∧ q.Prime ∧ r ∣ a q ∧
+        ∀ m ∈ M, a (m*q) = a (m*q-1)+1) :
+    ∃ b : ℕ → Finset ℕ, (∀ s : ℕ, s.Prime → b s ⊆ range s ∧
+        (b s).card = if s ∈ S then ((M.image (fun m => m%s)).erase 0).card + 1 else 1) ∧
+      (T.card:ℝ) * residueMass b Y ≤ X + (Y:ℝ)^4 := by
+  classical
+  have local_set (s : ℕ) : ∃ B : Finset ℕ, s.Prime →
+      (B ⊆ range s ∧
+        B.card = if s ∈ S then ((M.image (fun m => m%s)).erase 0).card + 1 else 1) ∧
+      (s ≤ Y → ∀ q ∈ T, q%s ∉ B) := by
+    by_cases hp : s.Prime
+    · have nz (hle : s ≤ Y) (q : ℕ) (hq : q ∈ T) : q%s ≠ 0 := by
+        intro he
+        obtain ⟨_,hy,hpr,_⟩ := ht q hq
+        exact (hle.trans_lt hy).ne ((Nat.prime_dvd_prime_iff_eq hp hpr).mp
+          (Nat.dvd_of_mod_eq_zero he))
+      by_cases h : s ∈ S
+      · let N := (M.image fun m => m%s).erase 0
+        have small (u : ℕ) (hu : u ∈ N) : u < s := by
+          obtain ⟨m,_,rfl⟩ := mem_image.mp (mem_erase.mp hu).2
+          exact Nat.mod_lt m hp.pos
+        have invs (u : ℕ) : ∃ v : ℕ, u ∈ N → v < s ∧ u*v%s = 1 := by
+          by_cases hu : u ∈ N
+          · have hn : ¬ s ∣ u := fun hd =>
+              (small u hu).not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero (mem_erase.mp hu).1) hd)
+            obtain ⟨v,hv,hv1⟩ := Nat.exists_mul_mod_eq_one_of_coprime
+              (hp.coprime_iff_not_dvd.mpr hn).symm hp.one_lt
+            exact ⟨v,fun _ => ⟨hv,hv1⟩⟩
+          · exact ⟨0,fun hu' => (hu hu').elim⟩
+        choose v hv using invs
+        have vn (u : ℕ) (hu : u ∈ N) : v u ≠ 0 := by
+          have he := (hv u hu).2
+          intro hz
+          simp [hz] at he
+        have hi : Set.InjOn v ↑N := by
+          intro i hi j hj he
+          have hc := hp.coprime_iff_not_dvd.mpr (show ¬ s ∣ v i from
+            fun hd => (hv i hi).1.not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero (vn i hi)) hd))
+          have heq : v i * i ≡ v i * j [MOD s] := by
+            rw [Nat.ModEq, Nat.mul_comm (v i) i, Nat.mul_comm (v i) j,
+              (hv i hi).2, he, (hv j hj).2]
+          exact (Nat.ModEq.cancel_left_of_coprime hc.gcd_eq_one heq).eq_of_lt_of_lt
+            (small i hi) (small j hj)
+        have h0 : 0 ∉ N.image v := by
+          intro he
+          obtain ⟨u,hu,he⟩ := mem_image.mp he
+          exact vn u hu he
+        refine ⟨insert 0 (N.image v),fun _ => ⟨⟨?_,?_⟩,?_⟩⟩
+        · intro i hi
+          rcases mem_insert.mp hi with rfl | hi
+          · exact mem_range.mpr hp.pos
+          obtain ⟨u,hu,rfl⟩ := mem_image.mp hi
+          exact mem_range.mpr (hv u hu).1
+        · rw [ite_eq_left h, card_insert_of_notMem h0, card_image_of_injOn hi]
+        · intro hle q hq he
+          obtain ⟨u,hu,he⟩ := mem_image.mp ((mem_insert.mp he).resolve_left (nz hle q hq))
+          obtain ⟨m,hm,rfl⟩ := mem_image.mp (mem_erase.mp hu).2
+          have hm0 : m ≠ 0 := by
+            intro hz
+            exact (mem_erase.mp hu).1 (by simp [hz])
+          obtain ⟨_,_,hq',hd,hj⟩ := ht q hq
+          apply forbid_pred_one (Nat.mul_pos (Nat.pos_of_ne_zero hm0) hq'.pos) hp hr
+            (hd.trans (term_dvd (dvd_mul_left q m))) (hs s h) (hj m hm)
+          rw [Nat.mul_mod, ← he]
+          exact (hv _ hu).2
+      · refine ⟨{0},fun _ => ⟨⟨singleton_subset_iff.mpr (mem_range.mpr hp.pos),by simp [h]⟩,?_⟩⟩
+        intro hle q hq
+        exact fun he => nz hle q hq (mem_singleton.mp he)
+    · exact ⟨∅,fun h => (hp h).elim⟩
+  choose b hb using local_set
+  refine ⟨b,fun s hp => (hb s hp).1,?_⟩
+  exact missing_sets hY T (fun q hq => mem_range.mpr (ht q hq).1) b
+    (fun s hp => (hb s hp).1.1) (fun q hq s hp hle => (hb s hp).2 hle q hq)
+
+#print simultaneous_sieve
+#print axioms simultaneous_sieve
+
+open OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+/-- Removing the cofactor shared with one fixed prime divisor gives
+a product of exact integer ratios divisible by the modulus, after
+including the initial cofactor. -/
+theorem anchor_product {m b : ℕ} (hb : b ∈ m.primeFactors) :
+    m.properDivisors.lcm a ∣ a (m / b) *
+      ∏ p ∈ m.primeFactors.erase b, a (m / p) / a (m / (b*p)) := by
+  obtain ⟨hb',hbm,hm⟩ := Nat.mem_primeFactors.mp hb
+  rw [cofactor_modulus (Nat.pos_of_ne_zero hm)]
+  apply Finset.lcm_dvd
+  intro d hd
+  obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hd
+  by_cases h : p = b
+  · subst p
+    exact dvd_mul_right _ _
+  obtain ⟨hp',hpm,_⟩ := Nat.mem_primeFactors.mp hp
+  have hbp := ((Nat.coprime_primes hb' hp').mpr (Ne.symm h)).mul_dvd_of_dvd_of_dvd hbm hpm
+  have both (x y : ℕ) (hx : 0 < x) (hy : 0 < y) (hxy : x*y ∣ m) :
+      m / (x*y) ∣ m / y := by
+    obtain ⟨t,ht⟩ := hxy
+    rw [ht,Nat.mul_comm (x*y) t,Nat.mul_div_cancel _ (Nat.mul_pos hx hy),
+        ← Nat.mul_assoc,Nat.mul_div_cancel _ hy]
+    exact dvd_mul_right _ _
+  have hsmall := term_dvd (both b p hb'.pos hp'.pos hbp)
+  have hbig : a (m / (b*p)) ∣ a (m / b) := by
+    rw [Nat.mul_comm b p]
+    exact term_dvd (both p b hp'.pos hb'.pos (by rwa [Nat.mul_comm]))
+  have hx := Finset.dvd_prod_of_mem (fun r => a (m / r) / a (m / (b*r)))
+    (Finset.mem_erase.mpr ⟨h,hp⟩)
+  have hy := mul_dvd_mul hbig hx
+  rw [Nat.mul_div_cancel' hsmall] at hy
+  exact hy
+
+/-- The total increase up to n is controlled by a single earlier modulus.
+Any prime factor of that index can serve as the anchor. -/
+theorem growth_product {n : ℕ} (hn : 2 ≤ n) :
+    ∃ m : ℕ, 2 ≤ m ∧ m ≤ n ∧ ∀ b ∈ m.primeFactors,
+      a n ≤ (n+1) * (a (n/2) *
+        ∏ p ∈ m.primeFactors.erase b, a (m / p) / a (m / (b*p))) := by
+  let L := fun j : ℕ => j.properDivisors.lcm a
+  obtain ⟨m,hm,hmax⟩ := Finset.exists_max_image (Icc 2 n) L ⟨2,mem_Icc.mpr ⟨le_rfl,hn⟩⟩
+  obtain ⟨hm2,hmn⟩ := mem_Icc.mp hm
+  refine ⟨m,hm2,hmn,?_⟩
+  intro b hb
+  have hl : 0 < L m := Nat.pos_of_ne_zero (Finset.lcm_ne_zero_iff.mpr fun d hd =>
+    (term_pos d (Nat.pos_of_mem_properDivisors hd)).ne')
+  have hle := interval_moduli (b:=2) le_rfl hn
+    (M:=L m) (fun i hi hi' => hmax i (mem_Icc.mpr ⟨hi.le,hi'⟩))
+  let f := fun p : ℕ => a (m / p) / a (m / (b*p))
+  have hquot : 0 < ∏ p ∈ m.primeFactors.erase b, f p := by
+    apply Finset.prod_pos
+    intro p hp
+    obtain ⟨hp',hpm,_⟩ := Nat.mem_primeFactors.mp (mem_erase.mp hp).2
+    have hm0 : 0 < m := by omega
+    obtain ⟨hb',hbm,_⟩ := Nat.mem_primeFactors.mp hb
+    have hbp := ((Nat.coprime_primes hp' hb').mpr (mem_erase.mp hp).1).mul_dvd_of_dvd_of_dvd hpm hbm
+    have hbp' : b*p ∣ m := by rwa [Nat.mul_comm]
+    have hpos := Nat.div_pos (Nat.le_of_dvd hm0 hbp') (Nat.mul_pos hb'.pos hp'.pos)
+    have hdiv : m / (b*p) ≤ m / p :=
+      Nat.div_le_div_left (Nat.le_mul_of_pos_left p hb'.pos) hp'.pos
+    exact Nat.div_pos (term_strictMono.monotone hdiv) (term_pos _ hpos)
+  obtain ⟨hb',hbm,_⟩ := Nat.mem_primeFactors.mp hb
+  have hb0 := Nat.div_pos (Nat.le_of_dvd (by omega : 0 < m) hbm) hb'.pos
+  have hmod : L m ≤ a (m / b) * ∏ p ∈ m.primeFactors.erase b, f p :=
+    Nat.le_of_dvd (Nat.mul_pos (term_pos _ hb0) hquot) (anchor_product hb)
+  have hhalf : m / b ≤ n / 2 :=
+    (Nat.div_le_div_left hb'.two_le (by decide : 0 < 2)).trans (Nat.div_le_div_right hmn)
+  have h2 : a 2 = 3 := by decide
+  calc
+    a n ≤ a 2 + (n - 2)*L m := hle
+    _ ≤ (n+1)*L m := by
+      rw [h2,show n+1 = n-2+3 by omega, Nat.add_mul]
+      omega
+    _ ≤ _ := Nat.mul_le_mul_left _ (hmod.trans (Nat.mul_le_mul_right _
+      (term_strictMono.monotone hhalf)))
+
+#print anchor_product
+#print axioms anchor_product
+#print growth_product
+#print axioms growth_product
+
+/-- A single even predecessor term settles a progression in the 3 row. -/
+theorem three_progression (he : 2 ∣ a 2510298074) (j : ℕ) :
+    a (3 * 101^(48 + 627574518*j)) ≠ a (3 * 101^(48 + 627574518*j) - 1) + 1 := by
+  have hp : 101^627574518 ≡ 1 [MOD 2510298074] := by
+    rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
+    reduce_mod_char
+  exact periodic_exclusion (p := 101) (m := 3) (k := 48) (t := 627574518)
+    (by decide) (by decide : 2 ∣ a 3) he (by decide) (by decide) hp j
+
+#print three_progression
+#print axioms three_progression
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+/-- The factor 17 at index 59 suffices throughout this progression. -/
+theorem seventeen_progression (he : 17 ∣ a 2124701602) (j : ℕ) :
+    a (10201 * 59^(55 + 53117540*j)) ≠ a (10201 * 59^(55 + 53117540*j) - 1) + 1 := by
+  have hp : 59^53117540 ≡ 1 [MOD 2124701602] := by
+    rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
+    reduce_mod_char
+  exact periodic_exclusion (p := 59) (m := 10201) (k := 55) (t := 53117540)
+    (by decide) (by decide +kernel : 17 ∣ a 59) he (by decide) (by decide) hp j
+
+#print seventeen_progression
+#print axioms seventeen_progression
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+/-- A second occurrence of 17 gives a different progression. -/
+theorem seventeen_prime_progression (he : 17 ∣ a 2322682889) (j : ℕ) :
+    a (10201 * 59^(75 + 1161341444*j)) ≠ a (10201 * 59^(75 + 1161341444*j) - 1) + 1 := by
+  have hp : 59^1161341444 ≡ 1 [MOD 2322682889] := by
+    rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
+    reduce_mod_char
+  exact periodic_exclusion (p := 59) (m := 10201) (k := 75) (t := 1161341444)
+    (by decide) (by decide +kernel : 17 ∣ a 59) he (by decide) (by decide) hp j
+
+#print seventeen_prime_progression
+#print axioms seventeen_prime_progression
+end Lowell

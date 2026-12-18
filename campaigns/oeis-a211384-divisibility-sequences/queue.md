@@ -22,7 +22,7 @@ index alone is insufficient, as \(A(97)=161^2\) illustrates.
 
 A concrete test is \(p=5\), giving \(r=7\). The [prime screen and
 growth estimates](power-transfer.md#updated-numerical-bounds)
-require \(q>1458200000,\ j\ge11482,\ t\ge j+13\). For each
+require \(q>1508900000,\ j\ge11694,\ t\ge j+13\). For each
 \(d\mid q-1\) and \(e\mid 5q-1\), require \(A(d)\mid 7^j-1\)
 and \(A(e)\mid 7^t-1\), respectively. A factor of 7 in either
 divisor term is fatal. A fixed cutoff on these divisor tests misses
@@ -34,6 +34,13 @@ solution. Seek a relation between the multipliers at \(q-1\) and
 \(5q-1\) using a divisor whose size grows with \(q\). Another goal
 is an effective cutoff in the fixed-multiplier finiteness proof.
 Its use of the first two examples has no bound on their sizes.
+
+The [new upper bound](upper-growth.md) gives
+\(j\log 7\le10^{-6}q^\sigma,\ t\log 7\le10^{-6}(5q)^\sigma\) with
+\(\sigma<1.225\). Thus it would suffice to force the LCM of
+the orders of 7 at a selection of predecessor divisor terms
+above the corresponding ceiling. The main difficulty is that
+these orders can themselves have large common factors.
 
 ## 2. Two concrete limits of the divisor argument
 
@@ -63,18 +70,24 @@ Try to bound or compute the residue of \(1+\lfloor A(2q-1)/D\rfloor\)
 modulo the 13,985-bit \(L\) in that note. Even one discrepant
 residue modulo a factor of \(L\) suffices.
 
-For all 106 remaining early exponents, every crossed pair through
-2,124,701,601 is coprime. The [next limits](tail101-results.md)
-identify the first unavailable terms. In particular, for
-\(m=23\), \(23\cdot101^4=2393389223\) could rule out that
-entire family if its term is divisible by 3. The index also
-divides some other rows. For the nine cases with \(m=149683\),
-the new term at \(149683\cdot101^2\) is 8 modulo 72, so the same
-test there has already failed. Try the next index divisor
-\(2613873637=43\cdot59\cdot101^3\). Both targets are within twice
-the current continuous endpoint. Neither is in a reconstructed
-interval. Their leading moduli would require fresh bounds because
-the existing high thresholds leave no usable meeting near them.
+The [two further index divisors](bridges.md#two-more-index-divisors)
+at 2,393,389,223 and 2,613,873,637 both fail the factor-of-three
+test. The predecessor at 2,510,298,074 gives a
+[new progression](tail101-results.md#a-third-exact-threshold).
+For \(667\cdot101^{51}\) test the predecessor prime 2,956,198,547.
+The known endpoint at 2,916,400,000 and the continuous prefix
+supply all proper cofactor inputs up to that prime. The
+[first ten exact moduli](reproduce.md#next-predecessor-probe)
+did not certify a closer starting block. The three highest
+estimates each decreased by more than 200 bits. Either use the
+known endpoint directly or refine more of the retained bounds
+before looking for a merger. No term at 2,956,198,547 is claimed.
+For the whole \(667\) and \(24679\) rows,
+\(29\cdot101^4=3\,017\,751\,629\) would suffice if its term
+is divisible by 3. The prefix now supplies the required earlier terms through
+1,508,900,000 for a continuation through its 100,000-step block. Check
+all 3-billion limits in the native libraries and factor tables
+before attempting this.
 
 ## 3. From sparsity to exclusion
 
@@ -88,9 +101,25 @@ over 47.46 percent of all indices even with unlimited prime powers.
 [Factor growth](factor-density.md) gives density zero for prime-power
 jumps. Their [reciprocal sum](jump-mass.md) is \(O(\log\log X)\).
 Test whether the reciprocal sum for **mixed** indices alone can be
-made \(o(\log\log X)\). A sieve retaining only one prime color
-also counts all primes, so an improvement must use the extra factor
-or the identity \(A(q)=r^j\) at a prime factor of the mixed index. The [all-jump bound](density.md) remains positive. A sufficient
+made \(o(\log\log X)\). The [mixed example](mixed-example.md)
+and the [counting example](pointwise-example.md) show why one
+must use more than index divisibility, strict increase, prime
+steps and a finite prefix. At fixed cofactor the
+[matching example](fixed-cofactor.md) allows the least-multiple
+rule even on a set of uniform density one. Seek a consequence of
+minimality specifically at the predecessors of prime powers.
+
+For a fixed base \(r\) the [cofactor ranking argument](ranked-cofactors.md)
+controls all semiprimes, and more generally every fixed bound on
+the number of distinct factors of the index. To remove this
+restriction it suffices to bound the reciprocal contribution from
+large cofactors in the remaining central range of \(\omega(n)\).
+The proof currently saves a power of \(H\) on the tails by an
+exponential weight. That argument loses the saving in the middle.
+Try to use the additional requirement that every divisor term is
+itself a power of \(r\), even when the divisor is composite.
+
+The [all-jump bound](density.md) remains positive. A sufficient
 statement for density zero of all jumps would be that for almost every
 odd \(m\) some divisor \(d\mid m\) has \(3\mid A(d)\). Then in either
 orientation the adjacent even index supplies a common factor of 3.

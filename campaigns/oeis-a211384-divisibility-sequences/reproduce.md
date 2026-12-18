@@ -78,7 +78,7 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/check_lift.py"
 & $py "$dir/check_pairs101.py"
 & $py "$dir/audit_pairs101.py"
-$n = 14582
+$n = 15089
 & $py "$dir/continuation.py" check $n
 & $py "$dir/archive_summary.py" $n
 & $py "$dir/extended_bounds.py" $n
@@ -110,12 +110,12 @@ The checker also matches the list of prime powers above 100000000 to
 the four residue files, recomputing each gcd with a short literal prefix.
 It treats the saved residues and block summaries as inputs.
 
-With the argument 14582, the same aggregate check reaches 1,458,200,000.
+With the argument 15089, the same aggregate check reaches 1,508,900,000.
 The ordered digest is
-`8c6912d4f3ef4b0afbe81637a7daf3b42a33c03b6e34564d22891f5821a8d6ed`.
-This gives 72,746,024 prime indices, 1,385,453,975
-composite indices and 4,030 prime squares. The
-3148 complete base checks include the exception at 25. The separate
+`8b86749786863aaade50954455e9c406d40a899f482bf1236b5cc82c248508e2`.
+This gives 75,147,982 prime indices, 1,433,752,017
+composite indices and 4,092 prime squares. The
+3192 complete base checks include the exception at 25. The separate
 skipped intervals are outside this digest.
 
 The baseline computes every
@@ -153,7 +153,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Proof verification failed' }
 
 Expect exit 0. The output is large because [Proof.lean](Proof.lean)
 prints the actual theorems as well as their axioms. Inspect the matching
-statements and all 128 axiom reports. The [local statement audit](lean-audit.md)
+statements and all 135 axiom reports. The [local statement audit](lean-audit.md)
 records the types and axiom groups for comparison. The run used only subsets of
 `propext`, `Classical.choice` and `Quot.sound`. Small table evaluations,
 including `Lowell.value625`, use kernel computation. Allow substantial
@@ -589,10 +589,10 @@ The extension can run in several sessions. Repeat `extend` with a
 fresh cutoff until the endpoint is reached. The `--long` option
 uses the same long residue filter on CPU. The unscreened pilot and
 the early part of the original run used the previous library.
-For `match`, use the complete set of 14,582 blocks.
+For `match`, use the complete set of 15,089 blocks.
 
 ```powershell
-$n = 14582
+$n = 15089
 .\lab.cmd Memory -PlannedGiB 43
 .\lab.cmd GPU -PlannedGiB 1
 clang -DSEGMENTED -DLONG_SCREEN -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/auditstream.c" -o "$w/auditstream40960.dll" -L "$t/lib" -lgmp -fuse-ld=lld
@@ -601,6 +601,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed for the long screen' }
 & $py "$dir/continuation.py" pilot 10740 $until
 & $py "$dir/continuation.py" extend $n $until --gpu
 & $py "$dir/continuation.py" match $n
+& $py "$dir/replay101.py" $until --last
 & $py "$dir/archive_summary.py" $n
 & $py "$dir/extended_bounds.py" $n
 & $py "$dir/binary_bridge.py" pair101 $until
@@ -931,3 +932,236 @@ factorization and exact Python arithmetic.
 .\lab.cmd GPU
 & $py "$dir/replay_operands.py" $until
 ```
+
+## Exponent pairs modulo 2520
+
+Keep the 500 authenticated blocks, the four larger divisor terms
+and the earlier witness tables in place. Use a fresh absolute UTC
+cutoff for each timed command. The GPU search checks a CPU sample
+before and during the run. The table check is CPU only and does
+the full calculation from the positive witnesses.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 5
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/orbit101.py" find $until
+& $py "$dir/large_orbits.py" $until
+& $py "$dir/check_orbits.py" table $until
+& $py "$dir/orbit101.py" full $until
+& $py "$dir/cutoff_prime.py" check
+~~~
+
+Both counts give 73,360,128 and 1,949,168 per billion.
+The last command verifies the core factorization and the
+49-digit prime certificate with standard Python integers.
+Use the search mode with a UTC cutoff to repeat discovery.
+The independent checker for the earlier ten core tests remains
+a prerequisite.
+
+## The two shared index divisors
+
+Start with the earlier singleton and bridge ledgers, including
+coarse bounds at blocks 24948, 26114 and 27400. The partial pass
+reads the coarse SHA-256 commitments and refines each block in
+both orders. Use the previously built 3000 DLLs. Run from the
+project root with the same working directory and Python environment.
+Allow time for each recovery and renew the UTC cutoff as needed.
+The ledgers resume after the last complete block.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/singleton_bounds.py" partial 24948 39700 21475 23934 $until
+& $py "$dir/shared101.py" bounds 23 23448
+& $py "$dir/shared101.py" recover 23 23448 $until
+& $py "$dir/shared101.py" write 23 23448
+& $py "$dir/shared101.py" match 23 23448
+& $py "$dir/shared101.py" check 23 23448
+& $py "$dir/singleton_bounds.py" partial 26114 41700 24948 26114 $until
+& $py "$dir/singleton_bounds.py" partial 27400 41700 26114 26139 $until
+$ns = & $py -c "import json;print(*sorted(n for s in open('.local/a211384-dec16/partial-refine-26114-26114-41700.jsonl') for n,b in json.loads(s)['pairs'] if n<=2593500000 and b>=42010))"
+$keys = $ns.Split(' ')
+if ($keys.Count -ne 76) { throw 'changed peak list' }
+& $py "$dir/singleton_bridge.py" probe 2 $until @keys
+& $py "$dir/shared101.py" bounds 43 25935
+& $py "$dir/shared101.py" recover 43 25935 $until
+& $py "$dir/shared101.py" write 43 25935
+& $py "$dir/shared101.py" match 43 25935
+& $py "$dir/shared101.py" check 43 25935
+~~~
+
+The 76 exact moduli replace upper bounds only in the second sum.
+Pilot probes used to choose the starting blocks are unnecessary
+once those blocks are specified. The checks on the saved summaries
+take the histograms and selected terms as numerical inputs.
+
+## Growth and the four-exponent count
+
+The growth checker uses only Python integers and fractions.
+For the 997-smooth calculation first check the two earlier divisor
+lists and provide the authenticated first 500 blocks. Use the CPU
+table mode for the exact count. The GPU mode checks the arithmetic
+with a separate congruence evaluation and upward rounding.
+
+~~~powershell
+& $py "$dir/upper_growth.py"
+& $py "$dir/upper_prefix.py"
+.\lab.cmd Memory -PlannedGiB 5
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/quartic60.py" $until
+& $py "$dir/check_quartic60.py" table $until
+& $py "$dir/check_quartic60.py" gpu $until
+~~~
+
+The last two runs give 555366 and 385659 per billion. The per-case
+SHA-256 is 5a62580533bc8842ba50da39e2d877f93af308b80cce461be41b71a814936caf.
+
+## The one-variable extensions and adjacent blocks
+
+After the earlier million-term table and the two shared terms,
+run the following commands. Table mode verifies every new witness
+against cached operands. It does both counts. Check mode accepts
+the gcd inputs as premises. The final count is 169,826 progressions
+and the two resulting linear coefficients are 0.386159488 and
+0.614071210.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 6
+.\lab.cmd GPU
+& $py "$dir/longer_orders.py" search 23 $until
+& $py "$dir/longer_orders.py" search 43 $until
+& $py "$dir/longer_orders.py" table 43 $until
+& $py "$dir/recovered_limit.py" 0
+~~~
+
+The adjacent intervals continue from the exact final terms of the
+first singleton and the pair at \(59^3\cdot101^2\). Keep the local
+ledgers for those two calculations. Supply a fresh deadline to each
+recovery. The first argument after the mode selects the interval.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU
+& $py "$dir/adjacent101.py" seed 2510
+& $py "$dir/adjacent101.py" recover 2510 $until
+& $py "$dir/adjacent101.py" write 2510
+& $py "$dir/adjacent101.py" match 2510
+& $py "$dir/adjacent101.py" check 2510
+& $py "$dir/adjacent101.py" seed 2124
+& $py "$dir/adjacent101.py" recover 2124 $until
+& $py "$dir/adjacent101.py" write 2124
+& $py "$dir/adjacent101.py" match 2124
+& $py "$dir/adjacent101.py" check 2124
+& $py "$dir/recovered_limit.py"
+& $py "$dir/check_ranges.py" --current
+~~~
+
+For a separate replay of the final 100,000 steps at each target,
+use the following commands one at a time. They require the matching
+preceding block, the seed ledger and the earlier cofactor data.
+The arithmetic and factorization for these four blocks use Python
+integers.
+
+~~~powershell
+& $py "$dir/replay101.py" $until 23
+& $py "$dir/replay101.py" $until 43
+& $py "$dir/replay101.py" $until 2510
+& $py "$dir/replay101.py" $until 2124
+~~~
+
+## Predecessor prime at 2,322,682,889
+
+Reuse the partial refinement for the term with key 23. For this
+earlier target all 20 large bounds can use the first singleton
+operand table. Key 43 above required the larger probe table.
+Run each high-memory job alone, with fresh checks and a UTC deadline.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU
+$ns = & $py -c "import json;print(*sorted(n for s in open('.local/a211384-dec16/partial-refine-24948-23934-39700.jsonl') for n,b in json.loads(s)['pairs'] if n<=2290700000 and b>=40050))"
+$keys = $ns.Split(' ')
+if ($keys.Count -ne 20) { throw 'changed peak list' }
+& $py "$dir/singleton_bridge.py" collect 1 $until @keys
+& $py "$dir/shared101.py" bounds 2322 22907
+& $py "$dir/shared101.py" recover 2322 22907 $until
+& $py "$dir/shared101.py" write 2322 22907
+& $py "$dir/shared101.py" match 2322 22907
+& $py "$dir/shared101.py" check 2322 22907
+& $py "$dir/replay101.py" $until 2322
+& $py "$dir/check_ranges.py" --current --prime
+~~~
+
+The final command independently recounts primes in the nine
+separated ranges. It checks the paired digests and gap summaries.
+The prefix through 1,508,900,000 and those ranges together cover
+1,692,389,922 distinct composite indices.
+
+## Extended divisor sieve
+
+Run after the complete earlier 32-bit prime sieve and the shared
+and adjacent reconstructions. The GPU run resumes a local ledger.
+CPU mode recomputes every segment even if the ledger is present.
+The two modes use the same product-gcd arithmetic. Check mode
+validates the ledger and compares the prime counts. The last two
+commands use the stored factors and terms directly. Their
+completeness relies on the corresponding sieve runs.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 5
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/long_sieve.py" gpu $until
+& $py "$dir/long_sieve.py" cpu $until
+& $py "$dir/long_sieve.py" check
+& $py "$dir/recovered_limit.py" 3
+& $py "$dir/recovered_limit.py" 3 extended
+~~~
+
+Expect 242 maximal pairs and five successful cases.
+See [the two sieve bands and the remaining cutoffs](tail101-results.md#all-108-cases-after-reconstruction).
+
+## Next predecessor probe
+
+The prime 2,956,198,547 divides \(667\cdot101^{51}-1\).
+The initial GPU pilot matched all six control blocks but projected
+a loss on 398 blocks including startup. The CPU sweep reads
+the same bit lengths. Use the saved continuation, earlier singleton
+ledger and the 3000 libraries. The 398-block pass ends at 2,956,200,000.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU -PlannedGiB 7
+& $py "$dir/singleton_bounds.py" gpu 29562 $until
+& $py "$dir/singleton_bounds.py" cpu 29562 $until
+& $py "$dir/singleton_bounds.py" partial 29562 44300 29164 29562 $until
+$ns = & $py -c "import json;print(*sorted(n for s in open('.local/a211384-dec16/partial-refine-29562-29562-44300.jsonl') for n,b in json.loads(s)['pairs'] if b>=44700))"
+$keys = $ns.Split(' ')
+if ($keys.Count -ne 10) { throw 'changed peak list' }
+& $py "$dir/singleton_bridge.py" probe 2 $until @keys
+foreach ($i in 29516,29525,29539) {
+    & $py "$dir/shared101.py" bounds 2956 $i
+}
+~~~
+
+The two refinement orders retained 2,585 candidates. The ten
+largest estimates at or above 44,700 gave the following exact
+modulus lengths from the authenticated cofactor blocks.
+
+| Index | Bits |
+| ---: | ---: |
+| 2,945,039,370 | 44,336 |
+| 2,949,569,700 | 44,437 |
+| 2,949,795,030 | 44,447 |
+| 2,950,130,190 | 44,357 |
+| 2,950,373,580 | 44,506 |
+| 2,951,690,280 | 44,466 |
+| 2,952,584,250 | 44,495 |
+| 2,953,840,890 | 44,286 |
+| 2,953,900,950 | 44,341 |
+| 2,953,928,670 | 44,537 |
+
+The upper seeds for the three starts have 44,687, 44,687 and
+44,699 bits respectively. The exact moduli at the proposed
+mergers fail the sufficient comparison. There is no conclusion
+about whether the two trajectories would later meet.
+No blocks from this probe are included in the verified ranges.

@@ -4,7 +4,7 @@ For [A211384](problem.md), let \(J_Y(X)\) count odd composite unit
 jumps up to \(X\) whose prime factors are at most \(Y\). Finite
 divisibility witnesses give
 \[
-        J_{997}(X)\le 0.000609738\,(\log X)^4+O((\log X)^3).
+        J_{997}(X)\le 0.000385659\,(\log X)^4+O((\log X)^3).
 \]
 This bound uses natural logarithms. Smaller prime bounds give smaller
 exponents, as shown below. It is an upper bound on candidates. There is
@@ -87,6 +87,55 @@ The resulting upper coefficient is
 \]
 The checker evaluates it with rational lower bounds for the logs
 as in [the 97-smooth count](smooth-count.md), then rounds upward.
+This first calculation gives 0.000609738.
+
+## Conditioning on four exponents
+
+Keep the 174 pairs \((S,m)\) and \(k_p\ge20\). Use
+[90,295 positive witnesses](quartic60.csv) from a
+[search](quartic60.py) allowing \(d\mid m\prod_{p\in S}p^{20}\)
+and \(d,e\le50\,000\,000\). Each row certifies a common term
+factor at \(d,e\). The case numbers start at zero, in lexicographic
+order of the increasing four primes and then \(m\). Write
+\(w=m\prod p^{k_p}\).
+
+* At \(q=1\) all four bases and \(m\) have 60th power 1 modulo
+  \(e\). Thus \(e\mid w-1\) exactly when \(w^5=w^{12}=1\bmod e\).
+  The two tests depend respectively on the exponent vector modulo
+  12 and modulo 5. For each vector modulo 12, delete from the 625
+  vectors modulo 5 the union of the forbidden subsets for all
+  applicable rows. Let \(c\) be the number left.
+* In the other rows \(q>5\) and \(\ell=hq+1\) are primes,
+  \(h\mid12,\ e=2\ell\), and \(w\) is coprime to \(\ell\).
+  As \(w\) is odd it suffices to force \(w\equiv1\bmod\ell\).
+  Again this is equivalent to \(w^q=w^h=1\bmod\ell\).
+  The first test depends only on the vector modulo 12. When it
+  holds call the row active. At least one \(p^h\) is nontrivial
+  modulo \(\ell\), so its powers run through all \(q\) roots of
+  unity of order dividing \(q\). Once the three other exponents
+  are fixed modulo \(q\), exactly one value of \(k_p\bmod q\)
+  solves \(w^h=1\bmod\ell\). This includes the factor \(m^h\).
+  Thus a single active row excludes \(1/q\) of the vectors modulo
+  \(q\). Use that saving just once per active prime.
+
+By the Chinese remainder theorem an upper fraction replacing
+\(f(S,m)\) in the volume calculation is
+\[
+ \frac{1}{60^4}\sum_{v\in(\mathbb Z/12\mathbb Z)^4}
+                   c(v)\prod_{q\ {\rm active\ at}\ v}\frac{q-1}{q}.
+\]
+There are 172 positive fractions. Without the product the upper
+coefficient is 0.000555366. Including it gives **0.000385659**.
+
+[check_quartic60.py](check_quartic60.py) checks the 29,032 distinct
+gcds using 947 operands from 165 authenticated blocks. Its CPU count
+splits each congruence into a comparison of products from two pairs
+of coordinates. It uses a common integer denominator for each case.
+The [CUDA calculation](quartic60.cu) evaluates the four coordinates
+directly with CPU controls. It rounds the product upward at scale
+\(10^{24}\) and uses a different logarithm series truncation.
+The two runs agree on the two displayed coefficients and the digest
+of all case counts and fractions rounded up to twelve places.
 
 ## Evidence
 

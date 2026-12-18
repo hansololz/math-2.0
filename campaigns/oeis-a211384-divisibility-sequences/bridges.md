@@ -167,6 +167,56 @@ the same method also gives the two ranges ending at 2,494,800,000
 and 2,916,400,000. See [the isolated cases](singleton.md) for the
 sum over the retained upper bounds and the exact conclusions.
 
+## Two more index divisors
+
+The [shared computation](shared101.py) uses the
+[sum of individual upper bounds](singleton.md#recovering-the-term-at-q)
+for the skipped segment, with the preceding known block endpoint
+as the first summand. The lower starting value is 1. The two
+terms below concern the [one-variable families](tail101-results.md).
+
+* For \(23\cdot101^4=2\,393\,389\,223\) use the previous binary
+  endpoint at 2,147,500,000. Skip 197,300,000 steps, refining
+  17,017,510 candidates in both orders and keeping 25,722 bounds
+  at least 39,700. The upper seed has 40,437 bits. The trajectories
+  agree from 2,358,736,380. The [target term](shared-23.json)
+  has 40,517 bits and is 40 modulo 72.
+* For \(43\cdot59\cdot101^3=2\,613\,873\,637\) begin at the
+  known endpoint 2,494,800,000. In 98,700,000 skipped steps,
+  refine 8,999,499 candidates and keep 4,014 bounds at least
+  41,700. For every retained bound at least 42,010, replace its
+  exponent by the bit length of the exact cofactor LCM. There
+  are 76 such replacements, with the cofactor term bytes checked
+  against the earlier block commitments. The upper seed has
+  42,011 bits. The trajectories agree from 2,593,547,880.
+  The [target term](shared-43.json) has 42,015 bits and is
+  32 modulo 72. The step there has 15,881 bits.
+
+Neither term is divisible by 3. Both give additional periodic
+exclusions. The minimum composite gaps in the complete blocks
+after the two meetings have 201 and 205 bits, respectively.
+
+## Three predecessor terms
+
+Two [continuations](adjacent101.py) start at known exact endpoints.
+They use both recurrence implementations on the very first block,
+so that block also counts. Starting at 2,095,100,000 gives the
+[term at 2,124,701,602](adjacent-2124.json), with 38,405 bits
+and residue 60 modulo 72. Starting at 2,494,800,000 gives the
+[term at 2,510,298,074](adjacent-2510.json), with 41,638 bits
+and residue 6 modulo 72. The first extension covers 297 blocks,
+the second 155.
+
+For [the prime 2,322,682,889](shared-2322.json), begin again
+at 2,147,500,000. Skip 143,200,000 steps, refining 11,667,913
+candidates and retaining 934 bounds at least 39,700. Replace
+the 20 bounds at least 40,050 by exact modulus lengths.
+The upper seed has 40,046 bits. The two recurrences meet at
+2,290,704,780 and the next 319 full blocks have minimum composite
+gap of 197 bits. The prime-index term has 40,162 bits and is
+55 modulo 72. These three computations give
+[three additional progressions](tail101-results.md#a-third-exact-threshold).
+
 ## Scope of verification
 
 These are exact numerical calculations with shared data. The Lean
@@ -183,22 +233,25 @@ trajectories. See the [replay instructions](reproduce.md).
 
 ## Combined count of complete blocks
 
-The [independent sieve](check_ranges.py) checks both stored digests
-on each complete block, the recorded locations of the minimum
-composite gaps and the prime counts by block. It combines the two
-adjacent ranges at the fifth power of 73. This includes the
-[shared divisor](tail101-results.md) and [isolated terms](singleton.md).
+The [independent sieve](check_ranges.py) compares the stored digests
+on each complete block, checks that the recorded minimum lies in
+the block, and recounts primes by block. It combines adjacent
+ranges, including the new continuations above. This includes the
+[shared divisors](tail101-results.md) and [isolated terms](singleton.md).
 All endpoints are inclusive.
 
 | First index | Last index | Composites |
 | ---: | ---: | ---: |
 | 1,525,100,001 | 1,527,000,000 | 1,810,176 |
 | 1,674,600,001 | 1,675,500,000 | 857,649 |
-| 2,043,100,001 | 2,095,100,000 | 49,575,862 |
+| 2,043,100,001 | 2,124,800,000 | 77,892,162 |
 | 2,135,000,001 | 2,147,500,000 | 11,917,964 |
-| 2,477,000,001 | 2,494,800,000 | 16,977,350 |
+| 2,290,800,001 | 2,322,700,000 | 30,420,409 |
+| 2,358,800,001 | 2,393,400,000 | 32,997,358 |
+| 2,477,000,001 | 2,510,300,000 | 31,761,360 |
+| 2,593,600,001 | 2,613,900,000 | 19,363,946 |
 | 2,862,300,001 | 2,916,400,000 | 51,616,881 |
 
-These 1,392 blocks contain 132,755,882 composites. Counting them
+These 2,712 blocks contain 258,637,905 composites. Counting them
 does not independently establish the term values or any intervening
-gap. They are disjoint from the continuous scan through 1,458,200,000.
+gap. They are disjoint from the continuous scan through 1,508,900,000.

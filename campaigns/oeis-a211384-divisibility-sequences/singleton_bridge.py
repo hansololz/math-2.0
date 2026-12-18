@@ -82,8 +82,8 @@ def read_terms(rows):
 def collect(which,ns,until,probe=False):
     n,q,stop=parameters(which)
     if probe:
-        assert which==2 and ns and max(ns)<=28800*B
-        stop=28800
+        assert which==2 and ns and max(ns)<=29562*B
+        stop=28800 if max(ns)<=28800*B else 29562
     indices=ns if probe else ns+[q-1]
     rows,_=table(stop)
     file,terms=read_terms(rows)
@@ -195,14 +195,15 @@ def make_plan(which,goal,first):
     return Plan(first,stop,goal,file,tuple(q+j for j in (-2,-1,0,1)))
 
 
-def recover(plan,until):
+def recover(plan,until,initial=None):
     def guard():
         check_memory(3*GIB)
         if datetime.now(UTC)>=until or (WORK/'pause-singleton').exists():
             raise TimeoutError('recover')
     guard()
     t,cpu=monotonic(),process_time()
-    x,y,_=seeds(plan)
+    x,y,_=seeds(plan) if initial is None else initial
+    assert 0<int.from_bytes(x,'little')<=int.from_bytes(y,'little')
     first=plan.first
     if plan.file.exists():
         assert plan.file.read_bytes().endswith(b'\n')
@@ -214,7 +215,8 @@ def recover(plan,until):
     if first==plan.stop:
         print('Already recovered',plan.stop)
         return
-    z=Inputs(plan.stop,guard,True)
+    # The Inputs ledger includes at least the original 10740 blocks.
+    z=Inputs(max(plan.stop,21500),guard,True)
     rev=Reverse('auditstream3000.dll',PS,CAP)
     print('Ready',first,'through',plan.stop,'upper seed bits',int.from_bytes(y,'little').bit_length(),
           elapsed(t,cpu),flush=True)
