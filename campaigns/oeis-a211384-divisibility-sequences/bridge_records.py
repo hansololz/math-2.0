@@ -68,6 +68,17 @@ def generate(plan):
     else:
         bounds=coarse_check(plan,bits)
         assert int.from_bytes(x,'little')+(plan.first-BASE)*B*2**(plan.goal-1)<=int.from_bytes(y,'little')
+    doc=trajectory(plan,x,y,bounds)
+    if plan in (FIFTH,MIXED):
+        doc['fourth']=cached(rows,73**4)
+    if plan==MIXED:
+        doc['other']=cached(rows,59*73**3)
+    if plan==PAIR:
+        doc['operands']={str(p):cached(rows,plan.points[2]//p) for p in (59,101)}
+    return doc
+
+
+def trajectory(plan,x,y,bounds):
     actual={}
     blocks=[]
     meeting=None
@@ -97,14 +108,7 @@ def generate(plan):
                        a['sha256'],digest(ny),r['bits'],r['min_index'],r['min_gap'],a['resets']])
         x,y=nx,ny
     assert len(blocks)==plan.stop-plan.first and meeting and plan.file.read_bytes().endswith(b'\n')
-    doc=dict(bounds=bounds,meeting=meeting,blocks=blocks,terms=actual)
-    if plan in (FIFTH,MIXED):
-        doc['fourth']=cached(rows,73**4)
-    if plan==MIXED:
-        doc['other']=cached(rows,59*73**3)
-    if plan==PAIR:
-        doc['operands']={str(p):cached(rows,plan.points[2]//p) for p in (59,101)}
-    return doc
+    return dict(bounds=bounds,meeting=meeting,blocks=blocks,terms=actual)
 
 
 def compare_sieves():
@@ -175,6 +179,12 @@ def audit(plan,doc):
         assert bits[-1]<plan.bound and plan.first*B-BASE*B<2**30
         assert 2**bits[-1]+(plan.first-BASE)*B*2**(plan.goal-1)<=2**plan.bound
         assert doc['bounds']['peak_kept']<plan.goal
+    terms=audit_suffix(plan,doc)
+    n=plan.points[2]
+    audit_examples(plan,doc,terms,n)
+
+
+def audit_suffix(plan,doc):
     n0=doc['meeting']
     data=doc['blocks']
     assert len(data)==plan.stop-plan.first and plan.first*B<n0<=plan.points[0]
@@ -201,6 +211,10 @@ def audit(plan,doc):
     assert sorted(terms)==list(plan.points)
     n=plan.points[2]
     assert terms[n-2]<terms[n-1]<terms[n]<terms[n+1]
+    return terms
+
+
+def audit_examples(plan,doc,terms,n):
     spec=json.loads((HERE/'special.json').read_text())
     if plan==BINARY:
         d=int(spec['values'][str(2**30)],16)

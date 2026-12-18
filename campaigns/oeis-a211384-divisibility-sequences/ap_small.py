@@ -17,17 +17,31 @@ START=1200000000
 LAST=10**13
 CAP=500000
 WIDE='--wide' in argv
+RECORD='--record' in argv
+HIGHER='--higher' in argv
 NEED=36001 if WIDE else 27721
 SCALE=1300 if WIDE else 1118
 W=WORK/('ap-small-wide.csv' if WIDE else 'ap-small.csv')
+MIN_G=NEED-1
+if RECORD:
+    assert not WIDE
+    MIN_G=90720
+    NEED=46631
+    W=WORK/'ap-small-record.csv'
+if HIGHER:
+    assert not WIDE and not RECORD
+    MIN_G=123136
+    NEED=63293
+    W=WORK/'ap-small-higher.csv'
 
 
 def classes():
     a=prefix(2000)
     out=[]
     for d in range(2,2001,2):
-        for e in range(3,min(2000,200000//d)+1,2):
-            if gcd(d,e)>1 or gcd(a[d],a[e])<NEED-1:
+        cap=1000000 if HIGHER else 600000 if RECORD else 200000
+        for e in range(3,min(2000,cap//d)+1,2):
+            if gcd(d,e)>1 or gcd(a[d],a[e])<MIN_G:
                 continue
             if any(d%m==e%n==0 for q,b,m,n in out):
                 continue
@@ -87,6 +101,8 @@ def run(mode,until):
         while low<=LAST:
             guard()
             scale=1150 if WIDE else (1020 if low<4*10**9 else 1055 if low<3*10**10 else 1090)
+            if (RECORD or HIGHER) and low<2000000000:
+                scale=1010
             high=min(LAST,scale*low//1000)
             end=SCALE*low//1000
             found=set()

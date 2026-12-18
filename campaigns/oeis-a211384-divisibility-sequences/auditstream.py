@@ -31,6 +31,12 @@ class Review:
         self.guard=guard
         self.targets=targets
         self.lib=c.CDLL(str(WORK/library))
+        self.batch_filter=None
+        long_screen=library=='auditstream40960.dll'
+        digits=1280 if long_screen else 1024
+        if long_screen or hasattr(self.lib,'filter_digits'):
+            assert self.lib.filter_digits()==digits
+        self.digits=digits
         self.lib.review.argtypes=[U,P,P,U,P,U,P,P,c.c_size_t,P,c.c_size_t,P]
         primes=[]
         for i in range(2,max(23300,isqrt(maximum*B)+200)+1):
@@ -41,7 +47,7 @@ class Review:
         self.small=(U*len(low))(*low)
         rules=[]
         for e in primes:
-            if e>3000:
+            if e>(4100 if long_screen else 3000):
                 break
             row=[e]
             # Higher test primes avoid frequent x = 1 mod ell among
@@ -62,11 +68,11 @@ class Review:
             assert 0<=m<2**20
             if m:
                 w=1
-                for _ in range(1024):
+                for _ in range(digits):
                     weights.append(w)
                     w=(w<<32)%m
             else:
-                weights.extend(array('I',[0])*1024)
+                weights.extend(array('I',[0])*digits)
         assert byteorder=='little' and weights.itemsize==4
         self.weights=weights
         self.lib.filter_index.argtypes=[P,c.c_size_t,P,U,P,U,P]
@@ -134,13 +140,19 @@ class Review:
         assert test_indices==sorted(set(test_indices))
         address0=address(data)
         checked=0
+        flags=None
+        if self.batch_filter is not None:
+            self.guard()
+            flags=self.batch_filter(data,test_indices,i)
+            assert len(flags)==len(test_indices)
         for j,q in enumerate(test_indices):
             if j%1024==0:
                 self.guard()
             assert i*B<q<=end
             l,r=unpack_from('<II',data,4*((q-1)%B))
             assert 4*(B+1)<=l<r<=len(data)
-            if not self.lib.filter_index(address0+l,r-l,*self.args):
+            if not (flags[j] if flags is not None else
+                    self.lib.filter_index(address0+l,r-l,*self.args)):
                 continue
             checked+=1
             if power_candidate(term(data,q)) is not None:

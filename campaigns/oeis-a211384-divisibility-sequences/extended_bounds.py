@@ -10,7 +10,7 @@ def main():
     B = 1074000000
     if len(argv)==2:
         B=int(argv[1])*100000
-        assert 1074000000<B<=1250000000
+        assert 1074000000<B<=1650000000
         pages.append(records('continuation'))
     rows = sum(pages,[])
     assert [int(r['end']) for r in rows]==list(range(100000,B+1,100000))
@@ -24,8 +24,8 @@ def main():
         print('C, bits, h, C^2, t, CB, t',c,bits[c],h,c*c,h+1,c*B,h+2)
     a = prefix(19)
     if B>=1200000000:
-        from ap_bounds import ITER,ROWS
-        cases=[(p,r,i,2*ROWS[j][-2],ROWS[j][-1],b) for p,r,i,j,b,k in ITER]
+        from ap_bounds import ITER
+        cases=[(p,r,i,2236,123137,b) for p,r,i,j,b,k in ITER]
     else:
         cases=[(p,r,i,2234,2521,b) for p,r,i,b in
                ((5,7,1,2),(7,13,1,2),(13,5,2,3),(17,73,1,3),(19,11,2,3))]

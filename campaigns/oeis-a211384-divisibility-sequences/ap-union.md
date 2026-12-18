@@ -1,5 +1,8 @@
 # Effective growth from several progressions
 
+The [running maximum argument](ap-record.md) strengthens the
+first estimate below and gives updated exponent differences.
+
 For [A211384](problem.md), the two inequalities below hold for integer
 \(x\ge1\,200\,000\,000\).
 \[

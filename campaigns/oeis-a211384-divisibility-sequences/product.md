@@ -1,9 +1,9 @@
 # Exponent increases at a multiple of a prime
 
 See also the [first explicit estimates](ap-growth.md) and the
-[several-progression bound](ap-union.md). With prime counts and
+[running maximum bound](ap-record.md). With prime counts and
 the extended prime-index screen the minimum increases for
-5 and 7 become 11 and 9 respectively. The proof for 5 below uses
+5 and 7 become 13 and 10 respectively. The proof for 5 below uses
 neither of those external inputs.
 
 Write \(A\) for [A211384](problem.md). In the [equivalent H3 problem](power-transfer.md)

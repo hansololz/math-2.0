@@ -22,7 +22,7 @@ index alone is insufficient, as \(A(97)=161^2\) illustrates.
 
 A concrete test is \(p=5\), giving \(r=7\). The [prime screen and
 growth estimates](power-transfer.md#updated-numerical-bounds)
-require \(q>1229600000,\ j\ge10661,\ t\ge j+11\). For each
+require \(q>1458200000,\ j\ge11482,\ t\ge j+13\). For each
 \(d\mid q-1\) and \(e\mid 5q-1\), require \(A(d)\mid 7^j-1\)
 and \(A(e)\mid 7^t-1\), respectively. A factor of 7 in either
 divisor term is fatal. A fixed cutoff on these divisor tests misses
@@ -56,10 +56,25 @@ The next divisor is \(59^2\cdot101^3=3586477781\). A paired
 reconstruction at this index needs new operand coverage, including
 terms beyond the existing prefix. A factor of 3 there would eliminate
 every \(59^i101^j,\ i,j\ge4\). Both nearer tests at \(59^4\cdot101\)
-and \(59^3\cdot101^2\) failed to supply that factor. The individual
-indices 4989502919 and 5832799187 have predecessors twice primes
-2494751459 and 2916399593. Investigate whether those prime-index
-terms can be reconstructed with fewer new cofactors.
+and \(59^3\cdot101^2\) failed to supply that factor. The [two prime-index terms](singleton.md)
+are now known. The factor 61 settles 4989502919. Every pair of proper
+divisors fails for 5832799187. Here \(q=2916399593,\ D=3A(q)\).
+Try to bound or compute the residue of \(1+\lfloor A(2q-1)/D\rfloor\)
+modulo the 13,985-bit \(L\) in that note. Even one discrepant
+residue modulo a factor of \(L\) suffices.
+
+For all 106 remaining early exponents, every crossed pair through
+2,124,701,601 is coprime. The [next limits](tail101-results.md)
+identify the first unavailable terms. In particular, for
+\(m=23\), \(23\cdot101^4=2393389223\) could rule out that
+entire family if its term is divisible by 3. The index also
+divides some other rows. For the nine cases with \(m=149683\),
+the new term at \(149683\cdot101^2\) is 8 modulo 72, so the same
+test there has already failed. Try the next index divisor
+\(2613873637=43\cdot59\cdot101^3\). Both targets are within twice
+the current continuous endpoint. Neither is in a reconstructed
+interval. Their leading moduli would require fresh bounds because
+the existing high thresholds leave no usable meeting near them.
 
 ## 3. From sparsity to exclusion
 
@@ -71,7 +86,11 @@ jumps uniformly over intervals. The one-odd-prime tests alone leave
 over 47.46 percent of all indices even with unlimited prime powers.
 
 [Factor growth](factor-density.md) gives density zero for prime-power
-jumps. The [all-jump bound](density.md) remains positive. A sufficient
+jumps. Their [reciprocal sum](jump-mass.md) is \(O(\log\log X)\).
+Test whether the reciprocal sum for **mixed** indices alone can be
+made \(o(\log\log X)\). A sieve retaining only one prime color
+also counts all primes, so an improvement must use the extra factor
+or the identity \(A(q)=r^j\) at a prime factor of the mixed index. The [all-jump bound](density.md) remains positive. A sufficient
 statement for density zero of all jumps would be that for almost every
 odd \(m\) some divisor \(d\mid m\) has \(3\mid A(d)\). Then in either
 orientation the adjacent even index supplies a common factor of 3.

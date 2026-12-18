@@ -1,5 +1,59 @@
 # Resume A211384
 
+## Thirteen hours from 2026-12-17 17:57:02 UTC
+
+Budget 46,800 seconds through 2026-12-18 06:57:02 UTC. See the
+[closing log](log.md) for the final clock and worker status. The
+[conjecture and H3](problem.md) remain unresolved. At 06:20 UTC
+the public frontier still had five needed leaves. This was a
+self-review in the active OpenAI session. No external submission
+or paid request was made.
+
+This session added **302,400,000 indices**, including **288,127,650
+composites**, across the continuous extension and three new ranges.
+The previous 12,296-block digest still matches the extended prefix.
+
+* Both exact recurrences reach **1,458,200,000**. There are
+  1,385,453,975 composite indices through this point. The only
+  composite unit jumps are at **10 and 25**. All exponents from
+  two onward are settled for 3,148 prime bases, including the
+  known exception. The [ledger](continuation.csv) and
+  [reproduction notes](reproduce.md) give scope and checks.
+* The six separated ranges above that endpoint cover another
+  139,200,000 steps, with no unit jump in 132,755,882 composite
+  steps. The last ends at 2,916,400,000. The intervening gaps
+  remain open. The two trajectories share earlier operands.
+* Of the two [isolated cases](singleton.md), 4,989,502,919 is
+  excluded by 61. At 5,832,799,187, no pair of proper divisors
+  works. The unsettled question is a single congruence on
+  \(A(5832799186)/(3A(2916399593))\).
+* [Larger divisor tests](tail101-results.md) exclude two more
+  progressions of exponents. For 34 other cases no pair of divisors through
+  10,510,100,500 suffices. The 13 one-parameter families together
+  with the earlier 97-smooth cases give at most
+  \(0.621888575\log X+O(1)\) candidates outside the joint family
+  \(59^i101^j,\ i,j\ge4\). The [joint family](smooth101.md)
+  can still contribute a quadratic term in \(\log X\).
+* [Reciprocal sums](jump-mass.md) of jumps to prime powers are
+  \(O(\log\log X)\). This informal proof gives a stronger estimate
+  for any fixed prime base. It cannot exclude an isolated jump.
+* For a putative H3 jump at \(5q\) with \(q>5\) prime the
+  current necessary conditions include \(q>1458200000\),
+  \(A(q)=7^j,\ A(5q-1)=7^t-1,\ j\ge11482,\ t\ge j+13\).
+  The [growth proof](ap-record.md) uses a prime supply verified
+  by computations and an analytic bound. Its finite implication,
+  including the gap 13, is among the [128 local Lean checks](lean-audit.md).
+  The numerical premises and analytic arguments are outside Lean.
+  Local Lean is 4.36.0 and the public revision pins 4.33.1.
+
+Next follow [queue.md](queue.md). A future extension starts with
+14,582 complete blocks. Keep the current archive and scratch inputs
+immutable while checking. Use the new GPU residue filter only after
+its controls and respect the memory guard. Use the exact old endpoints
+in the reconstruction commands even after extending the prefix.
+
+## Earlier sessions
+
 ## Eight hours on 2026-12-17
 
 The requested session started at 08:44:20 UTC for 28,800 seconds,

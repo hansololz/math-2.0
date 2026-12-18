@@ -78,7 +78,7 @@ def scans():
     if BOUND==1074000000:
         assert bits==28255
     else:
-        assert 28255<=bits<=32768
+        assert 28255<=bits<=40960
     assert end == BOUND and len(digests) == BOUND//SIZE
     print('Ordered SHA-256 of block digests', ordered.hexdigest())
     count, primes = prime_counts(end)
@@ -132,7 +132,7 @@ if __name__ == '__main__':
     assert len(argv)<=2
     if len(argv)==2:
         extra=int(argv[1])-BOUND//SIZE
-        assert 0<extra<=1760
+        assert 0<extra<=5760
         STAGES.append(('continuation',extra))
         BOUND+=extra*SIZE
     witnesses(scans())

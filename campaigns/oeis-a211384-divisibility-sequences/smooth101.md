@@ -33,7 +33,7 @@ All possibilities outside this family contribute \(O(\log X)\),
 since the bounded exponents have only finitely many choices.
 The [explicit list for multiples of 101](tail101-results.md)
 and the [97-smooth count](smooth-count.md) bound that contribution
-by \(0.656712369\log X+O(1)\).
+by \(0.621888575\log X+O(1)\).
 
 ## A sieve in two exponents
 

@@ -1,8 +1,8 @@
 # Local Lean statement audit
 
-Generated from the successful 2026-12-17 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
+Generated from the successful 2026-12-18 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `3275eb67fcac05d40d470c6df89c6f7b843b8e8c0e15f1a939056e331699e4a9`.
+LF source SHA-256 `b6bae00ecd6d1a72469d435d52403b712bec39c9d68cafe44d7f24f892a45144`.
 
 These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
@@ -10,9 +10,14 @@ These are the types reported by Lean, with proof bodies omitted. Each heading us
 
 * `value625` uses no axioms.
 * `small_three_blocks` and `covered_progression` use only `propext`.
-* The other 113 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* The other 125 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
+
+```lean
+def Lowell.residueMass : (ℕ → Finset ℕ) → ℕ → ℝ :=
+fun b Y => ∑ d ∈ sqset Y, ∏ p ∈ d.primeFactors, ↑(#(b p)) / ↑p
+```
 
 `commonBound B` means
 `∀ d e : ℕ, d.Coprime e → Nat.gcd (a d) (a e) ≤ B`.
@@ -1171,4 +1176,132 @@ H3 ↔
                     d ∣ 2 * (t - 1) ∧
                       e ∣ 2 * (t - 1) + 1 ∧ H ≤ (OMA.S_oeis_a211384.a d).gcd (OMA.S_oeis_a211384.a e) + 1) →
           min H S.card * a n ≤ a (2 * y)
+```
+
+### missing_sets
+
+```lean
+∀ {X Y : ℕ},
+  1 ≤ Y →
+    ∀ T ⊆ range X,
+      ∀ (b : ℕ → Finset ℕ),
+        (∀ (p : ℕ), Nat.Prime p → b p ⊆ range p) →
+          (∀ n ∈ T, ∀ (p : ℕ), Nat.Prime p → p ≤ Y → n % p ∉ b p) → ↑(#T) * residueMass b Y ≤ ↑X + ↑Y ^ 4
+```
+
+### singleton_progression
+
+```lean
+61 ∣ a 2494751459 →
+  ∀ {n : ℕ}, 83 ∣ n → 2494751459 ∣ n - 1 → a n ≠ a (n - 1) + 1
+```
+
+### singleton_exclusion
+
+```lean
+61 ∣ a 2494751459 → a 4989502919 ≠ a (4989502919 - 1) + 1
+```
+
+### progression_records
+
+```lean
+∀ {n y H : ℕ},
+  2 ≤ n →
+    n ≤ y →
+      ∀ (S : Finset ℕ),
+        (∀ t ∈ S,
+            n < t ∧
+              t ≤ y ∧
+                Nat.Prime t ∧
+                  ∃ d e,
+                    d ∣ 2 * (t - 1) ∧
+                      e ∣ 2 * (t - 1) + 1 ∧ H ≤ (OMA.S_oeis_a211384.a d).gcd (OMA.S_oeis_a211384.a e) + 1) →
+          min (↑H) (↑S.card * Real.exp (2 / 3)) * ↑(a n) ≤ ↑(a (2 * y))
+```
+
+### tail_progression
+
+```lean
+5 ∣ a 1144664411 →
+  5 ∣ a 1410894614 → ∀ (j : ℕ), a (1067 * 101 ^ (70 + 352723653 * j)) ≠ a (1067 * 101 ^ (70 + 352723653 * j) - 1) + 1
+```
+
+### multiplier_residue
+
+```lean
+∀ {D L v r : ℕ},
+  D ∣ v → L.Coprime D → L ∣ D * r + 1 → (L ∣ v + 1 ↔ v / D ≡ r [MOD L])
+```
+
+### singleton_residue
+
+```lean
+∀ {L D r : ℕ},
+  L = (a (5832799187 / 83)).lcm (a (5832799187 / 101)) →
+    D = 3 * a 2916399593 →
+      Nat.Coprime 3 (a 2916399593) →
+        L.Coprime D → L ∣ D * r + 1 → (a 5832799187 = a (5832799187 - 1) + 1 ↔ a (5832799187 - 1) / D ≡ r [MOD L])
+```
+
+### periodic_exclusion
+
+```lean
+∀ {p m k t d e g : ℕ},
+  1 < g →
+    g ∣ a d →
+      g ∣ a e →
+        d ∣ m * p ^ k →
+          m * p ^ k ≡ 1 [MOD e] →
+            p ^ t ≡ 1 [MOD e] → ∀ (j : ℕ), a (m * p ^ (k + t * j)) ≠ a (m * p ^ (k + t * j) - 1) + 1
+```
+
+### eleven_progression
+
+```lean
+11 ∣ a 1410894614 →
+  ∀ (j : ℕ), a (1067 * 101 ^ (70 + 352723653 * j)) ≠ a (1067 * 101 ^ (70 + 352723653 * j) - 1) + 1
+```
+
+### square_progression
+
+```lean
+41 ∣ a 10201 →
+  41 ∣ a 2138539682 → ∀ (j : ℕ), a (23 * 101 ^ (54 + 1069269840 * j)) ≠ a (23 * 101 ^ (54 + 1069269840 * j) - 1) + 1
+```
+
+### records_123137
+
+```lean
+∀ {n y : ℕ},
+  2 ≤ n →
+    n ≤ y →
+      ∀ (S : Finset ℕ),
+        63293 ≤ S.card →
+          (∀ t ∈ S,
+              n < t ∧
+                t ≤ y ∧
+                  Nat.Prime t ∧
+                    ∃ d e,
+                      d ∣ 2 * (t - 1) ∧
+                        e ∣ 2 * (t - 1) + 1 ∧ 123137 ≤ (OMA.S_oeis_a211384.a d).gcd (OMA.S_oeis_a211384.a e) + 1) →
+            123137 * a n ≤ a (2 * y)
+```
+
+### seven_records
+
+```lean
+∀ {q j t : ℕ},
+  2 ≤ q →
+    (∀ (x : ℕ),
+        x = q ∨ x = 2 * (1118 * q / 1000) →
+          ∃ S,
+            63293 ≤ S.card ∧
+              ∀ s ∈ S,
+                x < s ∧
+                  s ≤ 1118 * x / 1000 ∧
+                    Nat.Prime s ∧
+                      ∃ d e,
+                        d ∣ 2 * (s - 1) ∧
+                          e ∣ 2 * (s - 1) + 1 ∧ 123137 ≤ (OMA.S_oeis_a211384.a d).gcd (OMA.S_oeis_a211384.a e) + 1) →
+      a q = 7 ^ j → a (5 * q) = 7 ^ t → j + 13 ≤ t
 ```

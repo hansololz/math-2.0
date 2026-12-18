@@ -15,15 +15,16 @@ API int shortlist(uint32_t low,uint32_t high,uint32_t goal,
                   const uint32_t *ps,uint32_t np,
                   fact *work,const uint32_t *const *blocks,
                   const uint32_t *lengths,uint32_t nblocks,uint32_t *out) {
-    if (!low || high<low || high-low>=B || high>2147483647u ||
-        nb<=((high/2+B-1)/B) || !np || ps[np-1]<46340) return 1;
+    if (!low || high<low || high-low>=B || high>3000000000u ||
+        nb<=((high/2+B-1)/B) || !np || ps[np-1]<46340 ||
+        ps[np-1]<high/ps[np-1]) return 1;
     for (uint32_t i=0;i<=high-low;++i) {
         work[i].left=low+i;
         work[i].count=0;
     }
     for (uint32_t t=0;t<np;++t) {
         uint32_t p=ps[t];
-        if (p<2 || p>46500) return 2;
+        if (p<2 || p>55000) return 2;
         if (p>high/p) break;
         for (uint32_t m=(low+p-1)/p*p;m<=high;m+=p) {
             fact *r=work+(m-low);

@@ -75,23 +75,25 @@ class Prefix(Lower):
 
 
 class Reverse:
-    def __init__(self):
-        self.lib=ct.CDLL(str(WORK/'auditstream2148.dll'))
+    def __init__(self,library='auditstream2148.dll',primes=PS,capacity=CAP):
+        self.capacity=capacity
+        self.lib=ct.CDLL(str(WORK/library))
         self.lib.review.argtypes=[U,P,P,U,P,U,P,P,ct.c_size_t,P,ct.c_size_t,P]
-        self.ps=(U*len(PS))(*PS)
+        self.ps=(U*len(primes))(*primes)
         self.work=(U*(12*B))()
         self.events=(U*(B+4))()
 
     def run(self,i,view,seed):
-        check_memory(CAP)
-        data=bytearray(CAP)
+        check_memory(self.capacity)
+        data=bytearray(self.capacity)
         ptr,sz=view.views
-        status=self.lib.review(i,ptr,sz,len(ptr),self.ps,len(PS),self.work,
-                               seed,len(seed),address(data),CAP,self.events)
+        assert self.ps[-1]**2>(i+1)*B
+        status=self.lib.review(i,ptr,sz,len(ptr),self.ps,len(self.ps),self.work,
+                               seed,len(seed),address(data),self.capacity,self.events)
         if status:
             raise ArithmeticError(('review',status,i))
         length=memoryview(data).cast('I')[B]
-        assert 4*(B+1)<length<=CAP
+        assert 4*(B+1)<length<=self.capacity
         raw=memoryview(data)[:length]
         p,s,n,resets=self.events[:4]
         assert i*B<n<=(i+1)*B

@@ -1,6 +1,6 @@
-// Least prime factor for all odd composites < 2^31.
+// Least prime factor for odd composites up to the selected sieve limit.
 // Each batch has a contiguous range [lo,hi) of odd-number indices.
-// Use 64-bit arithmetic for the first odd multiple and stop before 2^31.
+// Use 64-bit arithmetic for the first odd multiple and stop at hi.
 extern "C" __global__ void strike(unsigned *s, const unsigned *primes,
                                   unsigned start, unsigned lo, unsigned hi) {
     unsigned p=primes[start+blockIdx.y];
@@ -14,7 +14,7 @@ extern "C" __global__ void strike(unsigned *s, const unsigned *primes,
 }
 
 // One thread per n. Input begins at first, and length is count.
-// The largest sum before deducting is at most 10*28255.
+// The largest sum before deducting is at most 10*40960.
 extern "C" __global__ void coarse(const unsigned *s, const unsigned *bits,
                                   unsigned first, unsigned count, unsigned *out) {
     unsigned i=blockIdx.x*256+threadIdx.x;

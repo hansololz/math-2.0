@@ -78,10 +78,11 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/check_lift.py"
 & $py "$dir/check_pairs101.py"
 & $py "$dir/audit_pairs101.py"
-$n = 12296
+$n = 14582
 & $py "$dir/continuation.py" check $n
 & $py "$dir/archive_summary.py" $n
 & $py "$dir/extended_bounds.py" $n
+& $py "$dir/check_ranges.py"
 & $py "$dir/bridge_records.py" pair101
 & $py "$dir/check_tails101.py" check
 & $py "$dir/check_tails101_orders.py" check
@@ -109,12 +110,12 @@ The checker also matches the list of prime powers above 100000000 to
 the four residue files, recomputing each gcd with a short literal prefix.
 It treats the saved residues and block summaries as inputs.
 
-With the argument 12296, the same aggregate check reaches 1,229,600,000.
+With the argument 14582, the same aggregate check reaches 1,458,200,000.
 The ordered digest is
-`adec88f6215bef16e19825590a97c11b61bcbc1efa182df6fa0a41da50edcef0`.
-This gives 61,869,267 prime indices, 1,167,730,732
-composite indices and 3,737 prime squares. The
-2916 complete base checks include the exception at 25. The separate
+`8c6912d4f3ef4b0afbe81637a7daf3b42a33c03b6e34564d22891f5821a8d6ed`.
+This gives 72,746,024 prime indices, 1,385,453,975
+composite indices and 4,030 prime squares. The
+3148 complete base checks include the exception at 25. The separate
 skipped intervals are outside this digest.
 
 The baseline computes every
@@ -143,12 +144,16 @@ a total alone does not certify a recurrence, a gcd or a class probability.
 ## Formal check
 
 ```powershell
-.\lab.cmd Verify oeis-a211384
+.\lab.cmd Verify demo -PlannedGiB 22
+$report = '.local/a211384-audit.txt'
+.\lab.cmd Verify oeis-a211384 -PlannedGiB 22 *> $report
+if ($LASTEXITCODE -ne 0) { throw 'Proof verification failed' }
+& $py "$dir/audit_types.py" $report
 ```
 
 Expect exit 0. The output is large because [Proof.lean](Proof.lean)
 prints the actual theorems as well as their axioms. Inspect the matching
-statements and all 116 axiom reports. The [local statement audit](lean-audit.md)
+statements and all 128 axiom reports. The [local statement audit](lean-audit.md)
 records the types and axiom groups for comparison. The run used only subsets of
 `propext`, `Classical.choice` and `Quot.sound`. Small table evaluations,
 including `Lowell.value625`, use kernel computation. Allow substantial
@@ -580,14 +585,21 @@ input ledgers and operand blocks. The new paired scan resumes from
 the last complete direct and reverse record. The pilot checks the
 last three blocks of the previous run. As before, give each long
 operation enough time with a fresh UTC cutoff in `$until`.
-Substitute the final number of 100,000-term blocks for `$n`.
+The extension can run in several sessions. Repeat `extend` with a
+fresh cutoff until the endpoint is reached. The `--long` option
+uses the same long residue filter on CPU. The unscreened pilot and
+the early part of the original run used the previous library.
+For `match`, use the complete set of 14,582 blocks.
 
 ```powershell
-$n = 12296
-.\lab.cmd Memory -PlannedGiB 39
-.\lab.cmd GPU
+$n = 14582
+.\lab.cmd Memory -PlannedGiB 43
+.\lab.cmd GPU -PlannedGiB 1
+clang -DSEGMENTED -DLONG_SCREEN -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/auditstream.c" -o "$w/auditstream40960.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+if ($LASTEXITCODE -ne 0) { throw 'Build failed for the long screen' }
+& $py "$dir/prime_screen.py"
 & $py "$dir/continuation.py" pilot 10740 $until
-& $py "$dir/continuation.py" extend $n $until
+& $py "$dir/continuation.py" extend $n $until --gpu
 & $py "$dir/continuation.py" match $n
 & $py "$dir/archive_summary.py" $n
 & $py "$dir/extended_bounds.py" $n
@@ -659,3 +671,263 @@ The earlier intermediate estimates can be checked separately by
 running [ap_union.py](ap_union.py) without arguments and
 [ap_middle.py](ap_middle.py) with a fresh UTC cutoff. The two
 stronger estimates use the four ledgers just described.
+
+## Growth from the running maximum
+
+Use the same local paths and CPU limits as above. The [proof](ap-record.md)
+uses the higher threshold. Checking the ledgers alone only verifies
+the interval structure, counts and digests shown in the summary.
+Fetch the [BMOR table](https://nt.math.ubc.ca/BeMaObRe/c-psi-theta-pi/c_all_rounded.txt)
+as data if checking the external constant against the authors' file.
+The constants command checks its SHA-256.
+
+```powershell
+$w = '.local/a211384-dec16'
+$t = "$HOME/.elan/toolchains/leanprover--lean4---v4.36.0"
+$env:PATH = "$t/bin;$env:PATH"
+.\lab.cmd Memory -PlannedGiB 2
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/check_record.py" constants "$w/c_all_rounded.txt" --higher
+& $py "$dir/check_record.py" ledger --higher
+clang -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/ap_proth.c" -o "$w/ap_proth.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+if ($LASTEXITCODE) { throw "Build failed for ap_proth.c" }
+$until = [datetime]::UtcNow.AddHours(4).ToString('yyyy-MM-ddTHH:mm:ssZ')
+& $py "$dir/ap_small.py" cpu $until --higher
+& $py "$dir/ap_record.py" resume $until --higher
+& $py "$dir/check_record.py" check $until --higher
+& $py "$dir/sample_record.py" $until
+```
+
+Use an appropriate UTC cutoff for each job. The small search uses
+`gpu` followed by `write` to generate a scratch ledger and compare
+it with the prime sieve. The large search uses the CUDA filter in
+`resume` mode. Its `cpu` alternative uses GMP. The checker reads
+the resulting local lists and verifies all the witnesses again.
+The original computation ran `check_record.py stage $until $stop --higher`
+with successive stops 1800, 2950 and 3243, resuming at the last
+complete row after an interruption. Each stage compares digests of
+all earlier lists to the scratch ledger before processing the new ones.
+The full `check` mode ignores the scratch ledger.
+
+To reproduce the intermediate multiplier 90721 instead, use
+`--record` for `ap_small.py` and omit `--higher` on the other
+two scripts. This uses 46631 primes per long interval. The
+[short](ap-small-record.csv) and [long](ap-record.csv) ledgers
+refer to this earlier calculation. From the pivot at \(10^{21}\)
+through \(10^{96}\), the higher search can reuse those prime lists
+when present, checking the stronger conditions on every witness.
+
+## The 101 families and their first exponents
+
+After the earlier 101 checks, use the new stored operands to check
+the [progressions and cutoff](tail101-results.md). The first three
+commands below need only the campaign files and local Python environment.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 3
+.\lab.cmd GPU
+$until = [datetime]::UtcNow.AddMinutes(20).ToString('yyyy-MM-ddTHH:mm:ssZ')
+& $py "$dir/eleven101.py" check
+& $py "$dir/check_front.py" check
+& $py "$dir/front_limit.py" full $until
+```
+
+With the 50-million base cache, paired continuation through at least
+14110 blocks and the 3000 libraries described below, regenerate the
+operands and the searches as follows. Use a fresh cutoff if needed.
+The first and second scans use accelerator controls on the initial and
+final test ranges. All accepted congruences are checked again on CPU.
+The CPU-only prime sieve above checks for missing factors independently.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 43
+.\lab.cmd GPU -PlannedGiB 1
+$until = [datetime]::UtcNow.AddHours(1).ToString('yyyy-MM-ddTHH:mm:ssZ')
+& $py "$dir/eleven101.py" match $until
+& $py "$dir/tail_front.py" early $until
+& $py "$dir/tail_front.py" deep $until
+& $py "$dir/front_terms.py" terms $until
+& $py "$dir/front_terms.py" search
+& $py "$dir/tail_front.py" rest $until
+& $py "$dir/front_terms.py" more $until
+& $py "$dir/front_terms.py" combined
+& $py "$dir/check_front.py" write
+& $py "$dir/tail_front.py" tip $until
+& $py "$dir/front_terms.py" tip $until
+& $py "$dir/front_limit.py" write
+& $py "$dir/front_limit.py" full $until
+```
+
+The `write` modes compare existing certificates, creating only missing
+ones. For the new witnesses `check_front.py table` repeats the small
+block checks directly with offsets and hashes. The larger operands use
+the earlier term files, [eleven101.json](eleven101.json) and the new
+[initial](front-terms.json), [additional](front-rest.json) and
+[last](front-tip.json) reconstructions. Each regenerated operand was
+taken from a block matching the archived SHA-256.
+
+## The two isolated multiples of 101
+
+Use the complete continuation, the earlier bridge records and the same
+scratch directory `$w`. A short archive check reads the stored term
+values and summaries. It does not reconstruct the operands, sieve the
+skipped indices or repeat the steps of the two recurrences.
+
+```powershell
+& $py "$dir/singleton_records.py" check 1 40900 24698
+& $py "$dir/singleton_records.py" check 2 43500 28539
+& $py "$dir/check_singletons.py"
+```
+
+For a full replay, keep the 2148 libraries in place. Build the
+larger libraries with the same Lean Clang and GMP setup. Run the
+following phases serially. Check available memory and device load
+between stages. The `gpu` step uses the device for the initial
+upper bounds. Both refinement orders run on CPU. Each `recover`
+run can take hours and restarts from the last completed block.
+Use a fresh, authorized absolute UTC cutoff in `$until` for each
+long step. If a time or memory check interrupts a step, inspect
+the last completed record and rerun that command with the new
+cutoff after checking resources. The `match` step requires a
+complete run in scratch.
+
+```powershell
+$t = "$HOME/.elan/toolchains/leanprover--lean4---v4.36.0"
+$env:PATH = "$t/bin;$env:PATH"
+$w = '.local/a211384-dec16'
+foreach ($src in 'wide','auditstream','binary_filter','cascade') {
+    $flags = if ($src -eq 'auditstream') {'-DSEGMENTED'} else {'-DDIRECT_LIMBS'}
+    clang $flags -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/$src.c" -o "$w/${src}3000.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+    if ($LASTEXITCODE -ne 0) { throw "Build failed for $src" }
+}
+.\lab.cmd Memory -PlannedGiB 46
+.\lab.cmd GPU -PlannedGiB 7
+& $py "$dir/singleton_bounds.py" gpu 1 $until
+& $py "$dir/singleton_bounds.py" refine 1 40900 21475 $until
+& $py "$dir/singleton_bridge.py" collect 1 $until 2477505030
+& $py "$dir/singleton_bridge.py" bounds 1 40900 24698
+& $py "$dir/singleton_bridge.py" recover 1 40900 24698 $until
+& $py "$dir/singleton_records.py" match 1 40900 24698
+```
+
+The second reconstruction uses the upper bound on the term at
+2,494,800,000 from the first reconstruction. Each stage reads
+the block lengths through half its own endpoint. The coarse
+sieve digest and the two refinement orders must agree before
+using their estimates.
+
+```powershell
+$origin = 24948
+foreach ($end in 26114,27400,28400,28800,29164) {
+    .\lab.cmd Memory -PlannedGiB 46
+    .\lab.cmd GPU -PlannedGiB 7
+    & $py "$dir/singleton_bounds.py" gpu $end $until
+    if ($LASTEXITCODE -ne 0) { throw "Check sieve at $end" }
+    & $py "$dir/singleton_bounds.py" refine $end 43500 $origin $until
+    if ($LASTEXITCODE -ne 0) { throw "Check refinement at $end" }
+    $origin = $end
+}
+& $py "$dir/singleton_bridge.py" collect 2 $until 2862219360 2853991140
+& $py "$dir/singleton_bridge.py" bounds 2 43500 28539
+& $py "$dir/singleton_bridge.py" recover 2 43500 28539 $until
+& $py "$dir/singleton_records.py" match 2 43500 28539
+```
+
+## Larger divisor thresholds
+
+For the larger cutoff calculation use the same work directory and
+the archived binary range. The `outer` search uses the remaining
+unsigned 32-bit range. The Python replay needs the raw endpoint of
+the preceding block. The `full` check reads the campaign files alone,
+tests the arithmetic and sieves all primes through \(2^{32}-1\).
+It takes several minutes. Use `check` to omit the final sieve.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 43
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/tail_front.py" outer $until
+& $py "$dir/replay101.py" $until --outer
+& $py "$dir/outer_limit.py" full $until
+```
+
+## Reconstructing the shared divisor and checking its progressions
+
+Use the earlier `binary-coarse.json` in scratch and the completed
+14,582-block scan. Run both refinements before the recovery. The
+bounds check compares every retained list. Use a fresh cutoff
+for hours-long commands as needed.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 44
+.\lab.cmd GPU
+& $py "$dir/binary_filter.py" sieve 32500 14582 15270 $until
+& $py "$dir/cascade.py" outer 14582 $until
+& $py "$dir/outer_bridge.py" bounds 15213
+& $py "$dir/outer_bridge.py" recover 15213 $until
+& $py "$dir/outer_bridge.py" match 15213
+& $py "$dir/replay101.py" $until --shared
+```
+
+The short arithmetic checks use the saved terms and summaries.
+The `all` command recomputes the intermediate linear bound after
+49 further witnesses in this one family. The preceding section's
+`full` check also uses the shared divisor record.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 4
+& $py "$dir/outer_bridge.py" check 15213
+& $py "$dir/outer_limit.py" check
+& $py "$dir/outer_orders.py" check
+& $py "$dir/outer_orders.py" all
+```
+
+## The final 101-smooth table
+
+Run after the earlier positive witness checks. The first command
+regenerates the extra table from the first ten cached blocks and
+the indicated larger terms. The second works without the cache.
+It checks every extra progression, the 106 remaining small cases
+and the two computations of each upper fraction. Allow several
+minutes and give each command a fresh UTC cutoff.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 6
+.\lab.cmd GPU
+& $py "$dir/million_orders.py" search $until
+& $py "$dir/million_orders.py" check $until
+```
+
+The expected count is 80,163 additions to 15,235 previous
+progressions. The 13 rows contribute at most 0.393976853 to the
+linear coefficient. Combining with the earlier 97-smooth result
+gives 0.621888575 outside the two-variable family.
+
+## Extended divisor lists
+
+After the two earlier prime-product checks, verify the 62 remaining
+lists through \(101^5-1\). The first command checks the two factors,
+divisor arithmetic and total count of primes. The second repeats
+the full sieve and product test in four contiguous intervals. On
+the 16-logical-processor machine run the latter alone with a mask
+of 15 covering the entire pool.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 4
+.\lab.cmd GPU
+& $py "$dir/next_limit.py" check
+(Get-Process -Id $PID).ProcessorAffinity = 15
+& $py "$dir/next_limit.py" $until
+```
+
+For the additional Python replay of the maximal index divisors
+of the two isolated cases, keep the 500 base blocks and the
+packed extended blocks in place. This checks 100 small values
+against the authenticated base blocks, decodes each required
+previous block and rebuilds blocks 577, 601 and 702 by segmented
+factorization and exact Python arithmetic.
+
+```powershell
+.\lab.cmd Memory -PlannedGiB 40
+.\lab.cmd GPU
+& $py "$dir/replay_operands.py" $until
+```

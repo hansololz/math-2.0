@@ -261,7 +261,7 @@ nothing about jumps to values with several distinct prime factors.
 
 ## Updated numerical bounds
 
-The paired recurrence and screens now reach \(B=1\,229\,600\,000\).
+The paired recurrence and screens now reach \(B=1\,458\,200\,000\).
 The [stream](stream.csv), [paired scan](twin.csv) and
 [continuation](continuation.csv) extend
 the earlier tables. The checks here concern actual terms at primes and
@@ -269,42 +269,42 @@ prime squares, and actual composite jumps. The separate search for
 perfect powers of \(A(n-1)+1\) still ends at 268500000.
 
 Under the numerical premises \(P(B), S(B)\), a mixed index with
-prime-power value through \(B^2=1\,511\,916\,160\,000\,000\,000\)
+prime-power value through \(B^2=2\,126\,347\,240\,000\,000\,000\)
 must be \(pq\) with primes \(p<B<q\). This applies to possible
 counterexamples to H3. The power-of-two restrictions above give
-\(n>4\,535\,748\,480\,000\,000\,000\) if \(3\mid n\)
-and \(n>1\,859\,052\,110\,336\,000\,000\,000\,000\,000\) otherwise.
+\(n>6\,379\,041\,720\,000\,000\,000\) if \(3\mid n\)
+and \(n>3\,100\,639\,545\,368\,000\,000\,000\,000\,000\) otherwise.
 
 [extended_bounds.py](extended_bounds.py) checks the bit comparisons
-below. Now \(A(B)\ge 2^{29928}\). Use the same argument as for the
+below. Now \(A(B)\ge 2^{32232}\). Use the same argument as for the
 earlier exponent table, with the direct composite-jump check below
-\(B\) and \(h\) times the bit length at \(C\) at most 29928.
+\(B\) and \(h\) times the bit length at \(C\) at most 32232.
 
 | \(C\) | Bits | \(h\) | Composite endpoint | Min. \(t\) | Mixed endpoint | Min. \(t\) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100000 | 281 | 100 | 10000000000 | 101 | 122960000000000 | 102 |
-| 1000000 | 901 | 32 | 1000000000000 | 33 | 1229600000000000 | 34 |
-| 4100000 | 1841 | 16 | 16810000000000 | 17 | 5041360000000000 | 18 |
-| 10400000 | 2946 | 10 | 108160000000000 | 11 | 12787840000000000 | 12 |
-| 29300000 | 4978 | 6 | 858490000000000 | 7 | 36027280000000000 | 8 |
-| 42100000 | 5947 | 5 | 1772410000000000 | 6 | 51766160000000000 | 7 |
-| 66900000 | 7475 | 4 | 4475610000000000 | 5 | 82260240000000000 | 6 |
-| 122000000 | 9970 | 3 | 14884000000000000 | 4 | 150011200000000000 | 5 |
-| 277600000 | 14917 | 2 | 77061760000000000 | 3 | 341336960000000000 | 4 |
+| 100000 | 281 | 100 | 10000000000 | 101 | 145820000000000 | 102 |
+| 1100000 | 944 | 32 | 1210000000000 | 33 | 1604020000000000 | 34 |
+| 4600000 | 2005 | 16 | 21160000000000 | 17 | 6707720000000000 | 18 |
+| 12400000 | 3218 | 10 | 153760000000000 | 11 | 18081680000000000 | 12 |
+| 33700000 | 5353 | 6 | 1135690000000000 | 7 | 49141340000000000 | 8 |
+| 49000000 | 6445 | 5 | 2401000000000000 | 6 | 71451800000000000 | 7 |
+| 78200000 | 8036 | 4 | 6115240000000000 | 5 | 114031240000000000 | 6 |
+| 137700000 | 10728 | 3 | 18961290000000000 | 4 | 200794140000000000 | 5 |
+| 328800000 | 16109 | 2 | 108109440000000000 | 3 | 479456160000000000 | 4 |
 
-For fixed small prime divisors the [progression growth estimate](ap-union.md)
+For fixed small prime divisors the [progression growth estimate](ap-record.md)
 gives a separate restriction **without an upper endpoint**. If primes
 \(p<q\) divide \(n\), \(A(n)=r^t\) and \(A(q)=r^j\), then
 \(r^j>A(B)\) by the prime screen. Combining the minimum exponent
-from \(r^j\ge2^{29928}\) with the minimum increase gives the following.
+from \(r^j\ge2^{32232}\) with the minimum increase gives the following.
 
 | \(p\) | \(r\) | Min. \(j\) | Min. \(t-j\) | Min. \(t\) |
 | ---: | ---: | ---: | ---: | ---: |
-| 5 | 7 | 10661 | 11 | 10672 |
-| 7 | 13 | 8088 | 9 | 8097 |
-| 13 | 5 | 12890 | 20 | 12910 |
-| 17 | 73 | 4836 | 8 | 4844 |
-| 19 | 11 | 8652 | 14 | 8666 |
+| 5 | 7 | 11482 | 13 | 11495 |
+| 7 | 13 | 8711 | 10 | 8721 |
+| 13 | 5 | 13882 | 22 | 13904 |
+| 17 | 73 | 5208 | 9 | 5217 |
+| 19 | 11 | 9318 | 15 | 9333 |
 
 These restrictions do not decide whether simultaneous prime-power
 identities can occur.

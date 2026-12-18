@@ -5,6 +5,7 @@ proper-divisor table to B suffices for an extension to any point <=2B.
 Use whole blocks and stop safely at an earlier cutoff if necessary.
 """
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from datetime import datetime
 from hashlib import sha256
 from sys import argv,byteorder
@@ -23,7 +24,7 @@ CHECKPOINTS=tuple(M+j for j in (-2,-1,0,1))
 TRACKED=POINTS+CHECKPOINTS
 
 
-def extend(mode,stop,deadline):
+def extend(mode,stop,deadline,screen=''):
     start,cpu=monotonic(),process_time()
     def guard():
         check_memory(3*GIB)
@@ -51,9 +52,10 @@ def extend(mode,stop,deadline):
         if first==stop:
             print('Done previously',first)
             return
-    assert first<stop<=12500
+    assert first<stop<=(16500 if screen else 12500)
     z=Prefix(rows,guard,stop)
-    review=Review(guard,maximum=stop,library='auditstream2148.dll',targets=TRACKED,operands=z)
+    library='auditstream40960.dll' if screen else 'auditstream2148.dll'
+    review=Review(guard,maximum=stop,library=library,targets=TRACKED,operands=z)
     powers=prime_powers(stop*B)
     print('Prefix ready',first,stop,elapsed(start,cpu),flush=True)
 
@@ -62,7 +64,7 @@ def extend(mode,stop,deadline):
             return
         r,future=pair
         a=future.result()
-        assert r['bits']<=32768
+        assert r['bits']<=32*review.digits
         assert r['end']==a['end'] and r['sha256']==a['sha256']
         if mode=='pilot':
             old,checked=baseline[r['end']//B-LIMIT-1]
@@ -74,7 +76,11 @@ def extend(mode,stop,deadline):
               r['gap_bits'],r['families'],elapsed(start,cpu),flush=True)
 
     pair=None
-    with ThreadPoolExecutor(1) as helper, ThreadPoolExecutor(1) as prep, ThreadPoolExecutor(1) as check:
+    with ExitStack() as stack, ThreadPoolExecutor(1) as helper, ThreadPoolExecutor(1) as prep, ThreadPoolExecutor(1) as check:
+        if screen=='--gpu':
+            from prime_screen import Batch
+            review.batch_filter=Batch(review)
+            stack.callback(review.batch_filter.close)
         pending=prep.submit(z.ready,first,helper)
         for i in range(first,stop):
             guard()
@@ -123,7 +129,7 @@ def checkpoint(mode,stop,scan):
 
 
 def summary(mode,stop):
-    assert LIMIT<stop<=12500
+    assert LIMIT<stop<=16500
     prior=records('stream')+records('twin')
     earlier=records('stream-gcd')+records('twin-gcd')
     if mode=='check':
@@ -138,10 +144,15 @@ def summary(mode,stop):
           'prime squares',sum(int(r['squares_tested']) for r in scan))
     print('Minimum new composite gap and location',
           min((int(r['min_gap']),int(r['min_index'])) for r in scan))
-    if mode in ('write','match'):
+    if mode in ('write','match','append'):
         for name,rows in [('continuation',scan),('continuation-gcd',gs)]:
             path=HERE/(name+'.csv')
             data=csv_text(rows)
+            if mode=='append':
+                old=path.read_text(encoding='ascii')
+                assert old.endswith('\n') and data.startswith(old)
+                with path.open('a',encoding='ascii',newline='') as f:
+                    f.write(data[len(old):])
             if mode=='write' and not path.exists():
                 with path.open('x',encoding='ascii',newline='') as f:
                     f.write(data)
@@ -152,14 +163,14 @@ def summary(mode,stop):
 if __name__=='__main__':
     assert __debug__ and byteorder=='little'
     if argv[1] in ('pilot','extend'):
-        assert len(argv)==4
+        assert len(argv)==4 or (len(argv)==5 and argv[1]=='extend' and argv[4] in ('--gpu','--long'))
         try:
-            extend(argv[1],int(argv[2]),datetime.fromisoformat(argv[3]))
+            extend(argv[1],int(argv[2]),datetime.fromisoformat(argv[3]),*argv[4:])
         except TimeoutError as exc:
             if argv[1]!='extend' or exc.args!=('continuation',):
                 raise
             done=sum(1 for _ in lines(LOG)) if LOG.exists() else 0
             print('Planned pause after',done,'blocks, endpoint',(LIMIT+done)*B,flush=True)
     else:
-        assert argv[1] in ('check','write','match','progress') and len(argv)==3
+        assert argv[1] in ('check','write','match','progress','append') and len(argv)==3
         summary(argv[1],int(argv[2]))

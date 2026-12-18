@@ -5,12 +5,19 @@
 typedef struct {uint32_t rem,nf,p[10];} factors;
 void __gmpz_fdiv_r(Z*,const Z*,const Z*);
 
-/* With at most 1024 base-2^32 digits and weights below 2^20,
-   the unsigned sum is strictly below 2^62. The weights are powers
+#ifdef LONG_SCREEN
+#define DIGITS 1280
+#else
+#define DIGITS 1024
+#endif
+API uint32_t filter_digits(void) { return DIGITS; }
+
+/* With at most 1280 base-2^32 digits and weights below 2^20,
+   the unsigned sum is strictly below 2^63. The weights are powers
    of 2^32 modulo m, one row for each test, computed by auditstream.py. */
 static uint32_t residue(const uint32_t *x,uint32_t n,const uint32_t *weights,
                         uint32_t index,uint32_t m) {
-    const uint32_t *w=weights+1024*index;
+    const uint32_t *w=weights+DIGITS*index;
     uint64_t sum=0;
     for (uint32_t i=0;i<n;++i) sum+=(uint64_t)x[i]*w[i];
     return (uint32_t)(sum%m);
@@ -23,8 +30,8 @@ static uint32_t residue(const uint32_t *x,uint32_t n,const uint32_t *weights,
 API int filter_index(const unsigned char *bytes,size_t len,const uint32_t *small,
                      uint32_t nsmall,const uint32_t *filters,uint32_t rows,
                      const uint32_t *weights) {
-    if (!len || len>4096) return 1;
-    uint32_t x[1024],bits=(uint32_t)(8*len),n=(uint32_t)((len+3)/4);
+    if (!len || len>4*DIGITS) return 1;
+    uint32_t x[DIGITS],bits=(uint32_t)(8*len),n=(uint32_t)((len+3)/4);
     x[n-1]=0;
     for (size_t i=0;i<len;++i) ((unsigned char*)x)[i]=bytes[i];
     for (uint32_t i=0;i<nsmall;++i) {
@@ -69,7 +76,7 @@ API int review(uint32_t index,const void *const *view,const uint32_t *sz,
                uint32_t count,const uint32_t *ps,uint32_t np,factors *work,
                const void *seed,size_t seed_len,uint32_t *raw,size_t capacity,
                uint32_t *events) {
-    if (index<1 || index>=21475 || capacity<=400004 || !seed_len) return 1;
+    if (index<1 || index>=30000 || capacity<=400004 || !seed_len) return 1;
     uint32_t start=index*100000,hi=start+100000;
     if (!np || ps[0]!=2 || ps[np-1]<23174 || ps[np-1]<hi/ps[np-1]) return 2;
     for (uint32_t i=0;i<100000;++i) {

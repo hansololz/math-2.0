@@ -160,6 +160,13 @@ The [recorded term](pair101-records.json) at
 prime cofactors. The [two-exponent sieve](smooth101.md) uses
 this term for all \(i,j\ge4\) in \(59^i101^j\).
 
+## Two further ranges
+
+With the [continuous extension](continuation.csv) to 1,458,200,000,
+the same method also gives the two ranges ending at 2,494,800,000
+and 2,916,400,000. See [the isolated cases](singleton.md) for the
+sum over the retained upper bounds and the exact conclusions.
+
 ## Scope of verification
 
 These are exact numerical calculations with shared data. The Lean
@@ -173,3 +180,25 @@ and upper endpoint, lower endpoint bit length, location and value
 of the minimum lower composite gap, and the upper reset count.
 Checking a compact archive alone does not recompute the bounds or
 trajectories. See the [replay instructions](reproduce.md).
+
+## Combined count of complete blocks
+
+The [independent sieve](check_ranges.py) checks both stored digests
+on each complete block, the recorded locations of the minimum
+composite gaps and the prime counts by block. It combines the two
+adjacent ranges at the fifth power of 73. This includes the
+[shared divisor](tail101-results.md) and [isolated terms](singleton.md).
+All endpoints are inclusive.
+
+| First index | Last index | Composites |
+| ---: | ---: | ---: |
+| 1,525,100,001 | 1,527,000,000 | 1,810,176 |
+| 1,674,600,001 | 1,675,500,000 | 857,649 |
+| 2,043,100,001 | 2,095,100,000 | 49,575,862 |
+| 2,135,000,001 | 2,147,500,000 | 11,917,964 |
+| 2,477,000,001 | 2,494,800,000 | 16,977,350 |
+| 2,862,300,001 | 2,916,400,000 | 51,616,881 |
+
+These 1,392 blocks contain 132,755,882 composites. Counting them
+does not independently establish the term values or any intervening
+gap. They are disjoint from the continuous scan through 1,458,200,000.

@@ -1,4 +1,4 @@
-﻿# Research log
+# Research log
 
 ## Attempts and evidence
 
@@ -2353,3 +2353,878 @@ Tool status. The memory guard stopped an early run at 10852 blocks and it resume
 ### 2026-12-17 17:50:29 UTC - Closed
 
 The last timed checks at 16:44:01 UTC showed StopAwake and AwakeStatus inactive, zero campaign research workers and git diff --check exit 0. Elapsed to that checkpoint from 08:44:20 was 7 h 59 min 41 s. During the final handoff edit the next clock reading jumped to 17:50:18 UTC. The Windows clock confirmed the jump and AwakeStatus remained inactive. No research was performed during that unaccounted interval, which is excluded from the work time. The requested deadline was 16:44:20 UTC. No background work remains.
+
+## 2026-12-17 17:57:02 UTC - Thirteen-hour continuation
+
+Start 2026-12-17T17:57:02Z, 46,800 seconds, deadline 2026-12-18T06:57:02Z. OpenAI in this session, self-review. Awake active PID 7156. No other research workers seen. Resume H3 at the simultaneous powers question and the effective growth gap. The paired prefix ends at 12296 blocks. See queue.md for related targets. No submissions or paid requests authorized.
+
+### 2026-12-17 17:59:42 UTC - Readiness, tracker and next finite test (2 min elapsed, 777 full min left)
+
+.\setup.cmd Check, Local and Test each returned 0. Lean demo printed only propext, Classical.choice and Quot.sound. https://oeis.org/A211384/internal revision 29 in search results still states Lowell's conjecture (direct OEIS page open failed). https://lefttosolve.com/p/oeis-a211384 and https://wiki.lefttosolve.com/api/frontier/oeis-a211384 checked. At 17:58 UTC https://lefttosolve.com/api/problems/ returned no solution for the root and each of five Wiki leaves, including oeis-a211384.R1.H1.R1.H2.R1.H3. No failure items surfaced for root or H3. No full proof found in ID searches. Local H3 equivalence and the simultaneous powers remain the priority. A text encoding issue in the resume header edit was corrected and the diff checked.
+Pilot continuation.py extend 12500 2026-12-17T19:05:00Z, same immutable inputs and continuation.jsonl, preserving the prior CSV snapshot. Test for composite unit gaps, prime-power hits and new all-exponent witnesses. Stop if an event occurs. Prior algorithms reviewed. Sequential exact GMP with shared inputs, mask 7 of 16, no CPU quota beyond affinity. CPU 5% before launch, Memory -PlannedGiB 40 passed 52.47/54.22, RTX 5080 14.11 GiB free 1%, NVRTC 13 available, nvcc absent. Save GPU work for independent suitable filters. Awake active.
+
+### 2026-12-17 18:03:50 UTC - Two precursor restrictions and a moment argument (6 min elapsed, 773 full min left)
+
+Paired worker at 1231300000 (30007 bits), wall 219.33 CPU 449, mask 7. Memory 20.65 / 47.21, GPU 14.11 free 1%, Awake active. Restart continuation.py extend 12500 2026-12-17T19:05:00Z before cutoff. The bounded local ratio rotation approach to effective H3 stalled. A log interval of length log 5 is shorter than the rotation interval log 6 of growth.md. Even over log 6, discrete jumps in the limiting ratios do not force an unbounded multiplier. Single doubled prime increments with 2t-1 restricted still require unbounded common factors, as in the earlier log. No claim those ratios stay bounded.
+New proof candidate inspired by all-factors.md, harmonic.md and interval-sieve.md. Count reciprocal mass of prime-power jumps up to X, L=1+log log X. Split by largest prime q in [Y,2Y). In a single color class S all factors of m=n/q are supported on S through 2Y. For every prime s in S the residues q=1 and mq=1 mod s are forbidden. Bound the k-th moment of the harmonic mass of allowed m at q by sieving q for k different m's, k about log L. Greedily keep tuples with small total reciprocal mass of collision primes s>W=L^12. Estimate pair collisions using a largest prime factor >s^2 or a smooth number bound. The cost at small primes can be kept bounded outside few exceptional classes, which carry little total q-mass. Try for O(L), improving O(L^2) from summing the pointwise sieve and including higher multiplicities. Self-review needed before acceptance.
+
+### 2026-12-17 18:07:28 UTC - Moment draft and scan slowdown (10 min elapsed, 769 full min left)
+
+Draft jump-mass.md gives O_h((2+log log X)^h) harmonic mass for coprime pairs with at most h term factors. Separate the class of the largest prime from the h-1 other representatives. A first attempt charged the cutoff losses to the largest-prime class alone. That would ignore the shared classes in all moment estimates. Keep the factor P_0 for those classes and sum it with weights 1/b instead. Tiny classes require restricting tuple weights to m with a factor from that class or dropping the whole class from the tests. Repeated m's below W are removed first. Pending review including the single-base refinement.
+At 18:06:55 block 12325 had 2446/4783 prime-index fallbacks after the 30000-bit threshold, no event. Time per block roughly doubled. No mathematical failure. Memory 21.33/47.86, GPU 14.11 free 1%, Awake active, CPU 820.36/432.52 under mask 7. Next test a larger exponent table for the second filter, keeping exact positive controls. Continue same extension until the cutoff or 12500.
+
+### 2026-12-17 18:09:52 UTC - 40960-bit filter and resume at 12332 (12 min elapsed, 767 full min left)
+
+Cooperative pause through 1233200000, exit 0, 36 new blocks. Removed the marker after the worker exited. Built auditstream40960.dll with -DSEGMENTED -DLONG_SCREEN and the documented Clang/GMP invocation. The 1280-digit screen has 172 small primes and a final exponent of 4099. prime_screen.py used mask 8 within pool 15. On RTX 5080, NVRTC SM120, CPU and CUDA flags identical on 4928 deterministic rows, including all 63 prime-power controls, 1646 fallbacks. CPU 0.07483 s vs GPU 0.01381 including transfers, startup 0.41226 s. First 128 compared with Python. Max sum <2^63. RAM/commit 53.02/54.11, Memory -PlannedGiB 43 passed, GPU -PlannedGiB 1 passed 14.11 free 0%, Awake active.
+Next run from project root, (Get-Process -Id $PID).ProcessorAffinity=7 then & .\.local\venv\Scripts\python.exe campaigns/oeis-a211384-divisibility-sequences/continuation.py extend 16500 2026-12-18T06:22:00Z --gpu. Output .local/a211384-dec16/dec17-long.txt. First and every 50th CUDA block rechecked by CPU, busy-device CPU fallback, Python verifies all survivors, separate exact GMP direct path as before. Stop at any hit or disagreement. Check actual count in continuation.jsonl before using progress/append/match/check, no credit for planned endpoint. Long worker checkpoint every 100k.
+
+### 2026-12-17 18:11:33 UTC - Paired scan (14 min elapsed, 765 full min left)
+
+Paired scan through 1233700000 (30042 bits). No flagged hits through this checkpoint. Wall 95.29 s, CPU 166.55 s, mask 7. RAM/commit headroom 19.98/46.22 GiB, GPU free 13.82 GiB load 1%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 18:13:22 UTC - Review of the reciprocal sum proof (16 min elapsed, 763 full min left)
+
+Self-review of jump-mass.md, informal proof. For fixed h≥1 the reciprocal sum through X over n with coprime consecutive terms and omega(A(n))≤h is O_h((2+log log X)^h), saving one factor of log log X over integration of interval-sieve.md. For jumps to powers of one fixed prime the stronger bound is O((1+log log L) log L), L=2+log log X. Check of the short final prime range used the additive difference estimate in all-factors.md. Proof review covered q=2, b=1, powers of q in m, repeated prime factors, S absent from m, the diagonal excluded in (4), Z<W and the case of classes contributing few primes. In (4) the smooth tail includes the larger member only, prior to summing 1/a. For (5) the complete-period normalized weights have absolute value ≤1 and the logarithmic error is O((k+k²)/W). The complementary sifted set of m depends on q, but the proof only uses (4) for unrestricted m and a lower bound on the retained mass. For the final sum the k cutoff is charged to S alone, the other classes to P_0 via (9). This result is consistent with primes alone having harmonic mass of order L in the enlarged one-color count. The theorem does not resolve isolated H3 examples. No novelty claim. .\lab.cmd Run oeis-a211384 -PlannedGiB 1 passed the 10000-term check on mask 8. First 4752 live sieve flags matched, GPU 0.0151 versus CPU 0.2304 seconds, no discrepancy.
+
+### 2026-12-17 18:20:42 UTC - Paired scan (23 min elapsed, 756 full min left)
+
+Paired scan through 1239500000 (30189 bits). No flagged hits through this checkpoint. Wall 640.75 s, CPU 1472.30 s, mask 7. RAM/commit headroom 20.61/46.82 GiB, GPU free 13.82 GiB load 1%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 18:29:43 UTC - Paired scan (32 min elapsed, 747 full min left)
+
+Paired scan through 1245200000 (30189 bits). No flagged hits through this checkpoint. Wall 1182.27 s, CPU 2748.39 s, mask 7. RAM/commit headroom 20.54/46.43 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 18:38:49 UTC - Paired scan (41 min elapsed, 738 full min left)
+
+Paired scan through 1251000000 (30189 bits). No flagged hits through this checkpoint. Wall 1729.50 s, CPU 4053.45 s, mask 7. RAM/commit headroom 20.39/46.28 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 18:47:51 UTC - Paired scan (50 min elapsed, 729 full min left)
+
+Paired scan through 1256800000 (30189 bits). No flagged hits through this checkpoint. Wall 2275.53 s, CPU 5359.28 s, mask 7. RAM/commit headroom 20.68/46.58 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 18:48:24 UTC - First archive expansion (51 min elapsed, 728 full min left)
+
+On mask 8 continuation.py append/match/check 12568, archive_summary.py 12568 and extended_bounds.py 12568 returned 0. The 12296-block prefix matched before appending. Through 1256800000, 63168312 primes, 1193631687 composites, 3776 prime squares, 2950 all-exponent bases (2909,35,6 at exponents 2,3,4). Ordered SHA-256 a8d00464b62df40b81b1c53ac9e2dad26bf44a060970ada3f03c565a6484eb5f. New j≥10754 for base 7. First five live GPU controls matched, including transfers GPU 15–30ms and CPU 227–377ms. No new event. Keep extending the same paired ledger. RAM/commit 20.49/46.37, GPU 13.82 free, Awake active.
+
+### 2026-12-17 18:52:20 UTC - Starting the 101-smooth singleton test (55 min elapsed, 724 full min left)
+
+Newly covered 1,247,400,000 contains all proper-divisor terms through the block containing q=2494751459. The predecessor of 4989502919 is 2q, and q-1 is twice 1247375729. The other isolated case is not yet in reach. No general upper bound for log A(x) followed from the single largest forced intersection subtraction. For a putative linear profile the residual coefficient can still diverge as the sum of prime reciprocals. Repetition of a prime-sized interval through an integer dilation and a smaller dilation loses an endpoint when passing down. No contradiction to bounded multipliers.
+Compiled binary_filter3000.dll and cascade3000.dll with the Clang flags in reproduce.md. singleton_bounds.py gpu 1 2026-12-17T19:00:00Z checked the initial exponents on 3473 blocks (21475 to 24947 inclusive), using a GPU odd sieve through 2494800000. CPU and GPU matched on 11 complete blocks, CPU 0.02921 vs GPU 0.00104 with transfers, startup 0.614 s and total wall 1.35 s. Maximum 63032. Try singleton_bounds.py refine 1 40900 24924 2026-12-17T19:10:00Z. Aim to find a recent large modulus to reconstruct q, or quantify the missing suffix. Independent ascending and descending shared deductions from bridges.md, matching the GPU digest first. Uses mask 8, shares the existing mapped files with the main worker on 7. RAM/commit 20.65/46.56, Memory -PlannedGiB 9 passed. GPU 13.82 free load 0% before the sweep.
+
+### 2026-12-17 18:53:50 UTC - Singleton pilot and full upper bound pass (56 min elapsed, 723 full min left)
+
+singleton_bounds.py refine 1 40900 24924 2026-12-17T19:10:00Z exited 0 in 65.81 s, CPU 65.14. Last 24 blocks through 2494800000 give 1978 retained upper exponents, peak 41553 at 2494583910, 167549 before q. Only 10 before q reach 41400 in that sample. These are upper bounds on log moduli, not verified reset locations. Memory 20.36/46.23, GPU 13.82 free 1%, Awake active. Extend singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8. Recheck all coarse GPU block digests and both refinement orders through the gap after the binary bridge. The main paired worker continues on mask 7.
+
+### 2026-12-17 18:57:35 UTC - Paired scan (60 min elapsed, 719 full min left)
+
+Paired scan through 1262400000 (30397 bits). No flagged hits through this checkpoint. Wall 2850.39 s, CPU 6738.70 s, mask 7. RAM/commit headroom 18.16/43.98 GiB, GPU free 13.82 GiB load 1%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 19:03:38 UTC - Isolated predecessor checkpoint (66 min elapsed, 713 full min left)
+
+2026-12-17T19:03:33+00:00 24600 kept 41970 (41894, 2477505030) wall 582.03 cpu 580.95 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 17.88/43.69, GPU free 13.82 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 19:06:36 UTC - Paired scan (69 min elapsed, 710 full min left)
+
+Paired scan through 1267400000 (30397 bits). No flagged hits through this checkpoint. Wall 3396.50 s, CPU 8054.62 s, mask 7. RAM/commit headroom 17.56/43.36 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 19:12:40 UTC - Isolated predecessor checkpoint (75 min elapsed, 704 full min left)
+
+2026-12-17T19:11:47+00:00 24300 kept 42257 (41894, 2477505030) wall 1076.24 cpu 1073.75 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 19.06/44.87, GPU free 13.82 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 19:15:42 UTC - Paired scan (78 min elapsed, 701 full min left)
+
+Paired scan through 1272300000 (30397 bits). No flagged hits through this checkpoint. Wall 3934.00 s, CPU 9356.86 s, mask 7. RAM/commit headroom 17.75/43.53 GiB, GPU free 13.82 GiB load 1%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 19:21:41 UTC - Isolated predecessor checkpoint (84 min elapsed, 695 full min left)
+
+2026-12-17T19:21:08+00:00 23950 kept 42366 (41894, 2477505030) wall 1637.09 cpu 1633.45 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 18.25/44.03, GPU free 13.82 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 19:24:43 UTC - Paired scan (87 min elapsed, 692 full min left)
+
+Paired scan through 1277300000 (30397 bits). No flagged hits through this checkpoint. Wall 4481.44 s, CPU 10686.89 s, mask 7. RAM/commit headroom 17.72/43.49 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 19:30:43 UTC - Isolated predecessor checkpoint (93 min elapsed, 686 full min left)
+
+2026-12-17T19:29:55+00:00 23600 kept 42366 (41894, 2477505030) wall 2164.04 cpu 2159.23 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 18.07/43.87, GPU free 13.82 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 19:33:45 UTC - Paired scan (96 min elapsed, 683 full min left)
+
+Paired scan through 1282300000 (30435 bits). No flagged hits through this checkpoint. Wall 5031.07 s, CPU 12016.12 s, mask 7. RAM/commit headroom 18.41/44.17 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 19:42:03 UTC - Isolated predecessor checkpoint (105 min elapsed, 674 full min left)
+
+2026-12-17T19:41:54+00:00 23100 kept 42366 (41894, 2477505030) wall 2883.39 cpu 2876.92 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 17.61/43.38, GPU free 13.82 load 1%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 19:42:46 UTC - Paired scan (105 min elapsed, 674 full min left)
+
+Paired scan through 1287200000 (30472 bits). No flagged hits through this checkpoint. Wall 5567.71 s, CPU 13331.02 s, mask 7. RAM/commit headroom 18.04/43.83 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 19:51:09 UTC - Isolated predecessor checkpoint (114 min elapsed, 665 full min left)
+
+2026-12-17T19:50:55+00:00 22700 kept 42366 (41894, 2477505030) wall 3424.70 cpu 3416.94 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 18.16/43.93, GPU free 13.82 load 1%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 19:51:47 UTC - Paired scan (114 min elapsed, 665 full min left)
+
+Paired scan through 1292000000 (30590 bits). No flagged hits through this checkpoint. Wall 6109.26 s, CPU 14615.44 s, mask 7. RAM/commit headroom 18.03/43.79 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 20:00:10 UTC - Isolated predecessor checkpoint (123 min elapsed, 656 full min left)
+
+2026-12-17T19:59:47+00:00 22250 kept 42366 (41894, 2477505030) wall 3956.18 cpu 3947.28 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 18.3/44.07, GPU free 13.82 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 20:00:48 UTC - Paired scan (123 min elapsed, 656 full min left)
+
+Paired scan through 1296900000 (30590 bits). No flagged hits through this checkpoint. Wall 6653.56 s, CPU 15934.78 s, mask 7. RAM/commit headroom 18.17/43.93 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 20:09:16 UTC - Isolated predecessor checkpoint (132 min elapsed, 647 full min left)
+
+2026-12-17T20:08:18+00:00 21800 kept 42366 (41894, 2477505030) wall 4467.32 cpu 4457.08 in first. Resume singleton_bounds.py refine 1 40900 21475 2026-12-17T21:20:00Z on mask 8 if interrupted. RAM/commit 17.88/43.65, GPU free 13.82 load 1%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 20:09:50 UTC - Paired scan (132 min elapsed, 647 full min left)
+
+Paired scan through 1301700000 (30590 bits). No flagged hits through this checkpoint. Wall 7187.16 s, CPU 17212.81 s, mask 7. RAM/commit headroom 18.4/44.17 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 18:09 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 20:14:23 UTC - Completed upper bounds for q=2494751459 (137 min elapsed, 642 full min left)
+
+Both refinement orders and coarse hash comparison passed all 3473 blocks. Full ledger .local/a211384-dec16/singleton-refine-24948-40900.jsonl has 42366 retained pairs, top 41894 at 2477505030. Wall 4811.40 CPU 4800.38 on mask 8. Built wide3000.dll and auditstream3000.dll with the previously documented flags for wide and auditstream and increased index guards (uint32 indices, ≤3 billion). singleton_bridge.py bounds 1 40900 24775 gives upper seed with 41795 bits, 19505 retained pairs before block 24775, 23218584 initial refinements. Main scan at 1304100000. Mask 8, Memory -PlannedGiB 12 passed at 20.70/46.51, GPU 13.82 load 0%, Awake active. Run singleton_bridge.py collect 1 2026-12-17T20:40:00Z 2477505030. Determine exact modulus, the two factors at q-1 and n's maximal proper divisor terms. No claim for q yet.
+
+### 2026-12-17 20:17:04 UTC - Decision to reconstruct from block 24698 (140 min elapsed, 639 full min left)
+
+singleton_bridge.py collect 1 2026-12-17T20:40:00Z 2477505030 matched the archived input blocks. CPU 133.41 wall 134.91, exit 0. Actual modulus 41638 bits at 2477505030 and 30190 at q-1. Thus starting the upper simulation with 41795 bits at block 24775 could fail to meet. Earlier high exponents are not necessarily actual large steps. Choose block 24698 (upper 41561 bits, 3183 retained among 22406034 refinements). Test for equality by the last block, no assertion of a forced reset yet. Temporarily pause the paired prefix via its cooperative marker. Host free 21.24, commit 47.03, GPU 13.82, Awake active.
+
+### 2026-12-17 20:17:26 UTC - Prefix paused at 13057, singleton recovery (140 min elapsed, 639 full min left)
+
+Paired prefix exited 0 at 1305700000. Wall 7626.17 CPU 18273.91. All 15 GPU comparisons matched. Removed only this run's pause marker. Memory -PlannedGiB 45 passed 53.77/54.37. GPU 14.11, Awake active. Start singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7. Use 250 blocks. The predictions are provisional until the two trajectories agree and the hashes have been checked. Separate export of the 13057-block continuous ledger on mask 8.
+
+### 2026-12-17 20:19:06 UTC - Reverse pass guard fixed, archive checked (142 min elapsed, 637 full min left)
+
+Tool failure, not a counterexample. singleton_bridge.py recover failed at block 24698, status 2 before the first block could be accepted. Reverse.run passed the old table length for the new prime list through 55000. Replaced len(PS) by len(self.ps) and added the square check. The prior collect targets at most 1247400000 so even the original length sufficed and the authenticated hashes agreed. Memory 53.79/54.39, GPU 14.11, Awake active. Retry the same flagged run after fixing the code.
+Independent scratch checks: bridge_records.py --match for all four earlier bridges passed after factoring out trajectory and audit_suffix. continuation.py append/match/check 13057 and archive_summary.py 13057 passed. 65500083 primes, 1240199916 composites and 3837 prime squares, 3000 prime bases (2959/35/6), ordered SHA-256 6a21f311f5ab3bc32b3267b3f92024358f26bf07b46015ec4eb056d5be890a81. extended_bounds.py 13057 gives j≥10897 at p=5.
+
+### 2026-12-17 20:28:48 UTC - Reconstruction checkpoint (151 min elapsed, 628 full min left)
+
+2026-12-17T20:28:27+00:00 24722 41500 41561 meet 0 wall 560.83 cpu 896.62 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 17.9/43.79, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 20:37:50 UTC - Reconstruction checkpoint (160 min elapsed, 619 full min left)
+
+2026-12-17T20:37:28+00:00 24749 41500 41561 meet 0 wall 1102.04 cpu 1780.64 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 16.22/42.25, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 20:46:56 UTC - Reconstruction checkpoint (169 min elapsed, 610 full min left)
+
+2026-12-17T20:46:25+00:00 24775 41638 41638 meet 2477500001 wall 1639.31 cpu 2654.91 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 17.63/43.68, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 20:48:16 UTC - Equality in the first bridge and second range setup (171 min elapsed, 608 full min left)
+
+Trajectories agreed at 2476948110 during block 24769. Both have 41638 bits by the end of block 24775. Continue to 24948 before checking the isolated case. For the second singleton, use the first bridge endpoint as an initial bound after verification. Stage further upper estimates as the operands become available. singleton_bounds.py gpu 26114 2026-12-17T21:00:00Z matched the CPU arrays for 8 controls, wall 0.903s, CPU 18.46ms vs GPU with transfers 0.64ms on controls. 1166 blocks covered, peak coarse 64071. A transient Win32_Processor load reading 100 was rechecked via the formatted performance counters, 23 and 16 percent total with the research worker around 191/1600. Memory -PlannedGiB 8 passed 17.32/43.36, GPU 14.11 load 0%, Awake active. On mask 8 run singleton_bounds.py refine 26114 43500 24948 2026-12-17T22:10:00Z, using the common read-only cache.
+
+### 2026-12-17 20:57:54 UTC - Reconstruction checkpoint (180 min elapsed, 599 full min left)
+
+2026-12-17T20:57:36+00:00 24803 41638 41638 meet 2480300001 wall 2310.28 cpu 3770.02 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 14.74/40.74, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 20:57:57 UTC - Isolated predecessor checkpoint (180 min elapsed, 599 full min left)
+
+2026-12-17T20:57:28+00:00 25650 kept 0 None wall 550.63 cpu 549.58 in band1. Resume singleton_bounds.py refine 26114 43500 24948 2026-12-17T22:10:00Z on mask 8 if interrupted. RAM/commit 14.75/40.74, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 21:07:00 UTC - Isolated predecessor checkpoint (189 min elapsed, 590 full min left)
+
+2026-12-17T21:06:45+00:00 25150 kept 0 None wall 1108.43 cpu 1106.30 in band1. Resume singleton_bounds.py refine 26114 43500 24948 2026-12-17T22:10:00Z on mask 8 if interrupted. RAM/commit 13.63/39.53, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 21:07:00 UTC - Reconstruction checkpoint (189 min elapsed, 590 full min left)
+
+2026-12-17T21:06:44+00:00 24825 41638 41638 meet 2482500001 wall 2858.03 cpu 4695.19 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 13.63/39.53, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 21:11:33 UTC - First segment toward q=2916399593 (194 min elapsed, 585 full min left)
+
+singleton_bounds.py refine 26114 43500 24948 passed all 1166 blocks, 6195600 initial refinements, no survivors, CPU 1320.55 wall 1323.20. Signature 2f6e4a4485e832e3db8e5256daa24b769855fcf7b3b4cedd314b1e399b0dff82. Rechecked bounds 1 40900 24698 after modularizing read_bounds, same 41561 bits. Later stages use endpoints 27400,28400,29164 once the prefix is sufficiently long. First reconstruction continues. Plan to verify the multi-residue sieve from jump-mass.md with Lean when host memory is available. Prior single-residue proof uses private local kernels so can generalize the proof and retain the single-residue statement as a corollary.
+
+### 2026-12-17 21:16:01 UTC - Reconstruction checkpoint (198 min elapsed, 581 full min left)
+
+2026-12-17T21:15:52+00:00 24850 41638 41638 meet 2485000001 wall 3406.15 cpu 5597.47 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 16.21/42.24, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 21:25:07 UTC - Reconstruction checkpoint (208 min elapsed, 571 full min left)
+
+2026-12-17T21:25:01+00:00 24877 41638 41638 meet 2487700001 wall 3954.52 cpu 6486.77 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 17.35/43.38, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 21:34:09 UTC - Reconstruction checkpoint (217 min elapsed, 562 full min left)
+
+2026-12-17T21:33:50+00:00 24903 41638 41638 meet 2490300001 wall 4483.41 cpu 7350.05 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 16.22/42.24, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 21:43:15 UTC - Reconstruction checkpoint (226 min elapsed, 553 full min left)
+
+2026-12-17T21:42:43+00:00 24929 41638 41638 meet 2492900001 wall 5016.75 cpu 8213.22 in recover1. Resume singleton_bridge.py recover 1 40900 24698 2026-12-17T22:35:00Z on mask 7 if interrupted. RAM/commit 16.2/42.21, GPU free 14.11 load 0%, Awake active. Suffix remains unverified.
+
+### 2026-12-17 21:49:36 UTC - 61 excludes 4989502919 (232 min elapsed, 547 full min left)
+
+singleton_bridge.py recover 1 40900 24698 completed at 21:48:50 UTC, 5383.57 wall and 8808.38 CPU on mask 7. singleton_records.py write/match/check 1 40900 24698 all passed. First agreement at 2476948110. Complete suffix 2477000001 through 2494800000, 16977350 composites, 202-bit minimum gap. A(2494751459) has 41638 bits, residue 61 mod 72, and gcd 61 with all three maximal proper divisor terms for 4989502919. Independent literal recurrence through 83 gives A(83)=18544 and a separate byte-by-byte residue on the hex value in singleton-1.json gives 0 mod 61. Since 83 divides n and q=2494751459 divides n-1, both adjacent terms are divisible by 61. Finite evidence with an exact divisibility argument. This resolves the first of the previously identified isolated cases. The two reconstructions share earlier operands. Memory -PlannedGiB 20 passed at 53.81/54.39, GPU 14.11 free 0%, Awake active. Run .\lab.cmd Verify demo before generalizing the Lean sieve.
+
+### 2026-12-17 21:52:11 UTC - Multi-residue proof check (235 min elapsed, 544 full min left)
+
+.\lab.cmd Verify demo passed, consecutive_even with propext, Classical.choice, Quot.sound. Memory -PlannedGiB 16 passed 50.29/45.12, GPU 14.11, Awake active. Generalized the single-residue sieve to a centered indicator for arbitrary finite sets, preserving missing_residues as a corollary. Added conditional singleton_progression and singleton_exclusion with the actual large residue as sole computational assumption. .\lab.cmd Verify oeis-a211384 -PlannedGiB 16 to verify-residue1.txt, full source.
+
+### 2026-12-17 21:54:59 UTC - First Lean run did not compile (237 min elapsed, 542 full min left)
+
+verify-residue1.txt exit 1. The nonnegative product lemma was misapplied, simplification missed the cast of the prime product, and the kernel tried to compare large recurrence applications at 4989502918 and 4989502919-1 by reduction. Used prod_le_prod₀, an explicit cast rewrite, and the literal predecessor expression respectively. Removed an unused variable warning and deprecated multiplication lemma. No claims based on the failed output. Rerun .\lab.cmd Verify oeis-a211384 -PlannedGiB 16 to verify-residue2.txt. Memory 53.43/54.21, GPU 14.11, Awake active.
+
+### 2026-12-17 21:56:33 UTC - Three additional Lean checks passed, starting toward 14582 (239 min elapsed, 540 full min left)
+
+.\lab.cmd Verify oeis-a211384 -PlannedGiB 16 exited 0 at 21:56:15 UTC. Checked verify-residue2.txt for the exact types, no warnings, axioms propext, Classical.choice, Quot.sound for missing_sets, singleton_progression and singleton_exclusion. Checked residueMass b Y is the squarefree sum of products of the class count divided by the prime. The first lemma assumes T in range X and arbitrary b p subsets of range p, with avoidance at primes through Y, concluding card T * residueMass b Y ≤ X + Y^4. The other two have the computational assumption 61 ∣ a 2494751459. Lean-verified locally only for the displayed implications. audit_types.py --preview matched all 116 earlier types, 119 expected axiom reports. LF source hash dd69f0abfb3b0e27227b7ea07f947f2b550c5a500141c33dcb8d8bef4635f543.
+Now continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7, scratch dec17-second.txt, to enable the term at 2916399593. The continuous archive ends at 13057. Memory -PlannedGiB 43 passed 53.41/54.18, GPU 14.11 free 0%, Awake active. Stage additional upper filters when 13700 and 14200 become available.
+
+### 2026-12-17 22:02:47 UTC - Records among even-index multipliers (245 min elapsed, 534 full min left)
+
+audit_types.py passed again against the updated lean-audit.md. Follow-up modular tests on A(2494751459) gave 83 as the only prime through 101 sharing a factor with it. A(2^29) and A(2^30) also share 59. The multiplicative order of 2 modulo 2494751459 is already even, so no new obstruction to the odd exponent families from that test. No additional family removed.
+New route for the H3 multiplier bound. In the progression lemma, each u=A(2t)/A(t) is divisible by 3. The running maximum w allows at most w/3 records, and each nonrecord costs a relative factor at least w/(w-1) in A(2t) divided by the running maximum. Goal N < H exp(-2/3) under failure. Initial self-review and computational choices pending. Search on improved progression estimates located the same Bennett et al. paper, https://arxiv.org/abs/1802.00085. Local table comparison on mask 8 for the 180 classes with G ≥44467 up to d,e ≤2000 and de ≤200000 gives d=128,e=315,Q=20160 as the best direct analytic threshold by this method (10^95 or higher). The 27720 class used previously does not by itself suffice. Try verified finite prime counts and Proth certificates. Memory -PlannedGiB 3 at 21.20/47.15, GPU free 13.82 at 0%, Awake active. Main paired worker continues on mask 7.
+
+### 2026-12-17 22:04:35 UTC - Sufficient small intervals at 90721 (247 min elapsed, 532 full min left)
+
+Arithmetic check A(128)=90720, A(315)=29484000. Increasing the product cap to 600000 in ap_small.py --record gives a large enough union. ap_small.py gpu 2026-12-17T22:14:00Z --record on mask 8 completed 193 intervals from 1200000000 to 10^13, 977 classes with G at least 90720, in 9.74 seconds including CPU controls. This is a candidate ledger. Need 46631 distinct primes per interval. Memory -PlannedGiB 2 passed 20.28/46.23, GPU -PlannedGiB 1 passed 13.82 GiB free 0%, Awake active. Run ap_small.py write 2026-12-17T22:20:00Z --record to reconstruct independently on the CPU and publish locally only on agreement.
+
+### 2026-12-17 22:05:40 UTC - Short intervals match (248 min elapsed, 531 full min left)
+
+ap_small.py write 2026-12-17T22:20:00Z --record completed in 36.08 s. CPU prime sieve agreed with the GPU ledger for all 193 intervals (minimum 46632 distinct primes). Result ap-small-record.csv. Next check the large finite gap using independent order tests. ap_proth.cu implements a Montgomery base-3 test for t=1 mod 2^32. ap_proth.c uses direct GMP, optionally testing an extra prime r dividing t-1. Pilot with fresh controls. Memory 20.50/46.44, GPU 13.82 free load 0%, Awake active.
+
+### 2026-12-17 22:06:47 UTC - Large interval order-test controls (249 min elapsed, 530 full min left)
+
+Built ap_proth.dll with same native Lean-GMP setup as ap_orders.c. ap_record.py pilot 2026-12-17T22:25:00Z, mask 8, 2.62 s, first and last low bands plus five GPU bands. On 59505 candidates at 319 bits the GPU took 0.158 s including NVRTC and transfers for that width, CPU GMP 0.782 s, identical flags. On 74 bits steady GPU 0.00027 s vs CPU 0.05977. Python checked 300 accepted orders on each of seven bands. Launch ap_record.py resume 2026-12-17T23:15:00Z on mask 8, scratch ap-proth.txt and ap-record/*.bin. Use independent verification before accepting the count. Memory -PlannedGiB 2 passed 20.61/46.54, GPU -PlannedGiB 1 passed 13.82 free 0%, Awake active.
+
+### 2026-12-17 22:06:51 UTC - Paired scan (249 min elapsed, 530 full min left)
+
+Paired scan through 1311400000 (30897 bits). No flagged hits through this checkpoint. Wall 607.01 s, CPU 1396.92 s, mask 7. RAM/commit headroom 20.39/46.26 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 22:10:04 UTC - Record lemma review and analytic tail (253 min elapsed, 526 full min left)
+
+Adversarial check: let w be final maximum u and w_i the running maximum. A record preserves monotonicity of A(2t_i)/w_i since the new normalized value is A(t_i) and the previous one is at most A(t_{i-1}). On a nonrecord, the gap is at least A(t_i) ≥ A(2t_i)/w, with unchanged w_i. Thus the nonrecord factors multiply regardless of interleaving. The positive multiples of 3 up to w bound the record count by w/3, including the first. N < w(1/3 + log(H/w)) ≤ H exp(-2/3) by 1+z ≤ exp z. This covers equality at an old maximum as a nonrecord.
+Rechecked BMOR Theorem 1.2 and (1.11), https://arxiv.org/pdf/1802.00085#page=5. The web tool could not open the table, but a fresh in-memory HTTPS download with Windows WebClient from https://nt.math.ubc.ca/BeMaObRe/c-psi-theta-pi/c_all_rounded.txt matched local SHA-256 ce5d67887f3e95a4b76b5cfcf9037187c0399357d6848a2f24e65cadf03f443c. check_record.py constants .local/a211384-dec16/c_all_rounded.txt passed, c_theta=0.002639, x ≥10^96, prime lower bound >10^86. Candidate generation on mask 8 past band 1390, no inference yet. Last RAM/commit 19.81/45.82, GPU free 13.60 load 5%, Awake active. Continue with check_record.py write after completion. The side idea of extending grid growth by changing the larger comparison prime alone still loses the extra growth to a larger index scale. No stronger asymptotic bound obtained there.
+
+### 2026-12-17 22:11:24 UTC - Prime witnesses through 10^96 ready to check (254 min elapsed, 525 full min left)
+
+ap_record.py resume completed mask 8 exit 0 in 270.365 s, 1795 intervals, first 214 via GMP extra order test, remaining 1581 via CUDA. At 319 bits a warm GPU control took 0.00277 s with transfers vs 1.46542 s CPU for 59505 inputs. Candidate lists in .local/a211384-dec16/ap-record. Proof draft ap-record.md. Memory 19.54/45.44, GPU 13.60 free 11%, Awake active. Starting check_record.py write 2026-12-17T23:22:00Z, scratch ap-check.txt, mask 8. Recheck every candidate by direct Python integer orders in the first range and direct GMP in the second, including ordering, congruences, order factors, counts and coverage.
+
+### 2026-12-17 22:15:03 UTC - Direct order verification in progress (258 min elapsed, 521 full min left)
+
+check_record.py write passed through 740 of 1795 intervals. Scratch ap-check.txt, mask 8. The paired scan reached 1315700000 on mask 7. Last RAM/commit 20.53/46.40, GPU free 13.82 at 0%, Awake active. Drafted a more direct logarithmic invariant for Lean in session memory. Track both card ≤ w (1/3 + log(A(y)/A(x))) and card ≤ w (1/3 + log(A(2y)/(w A(x)))) at each prefix, using w=0 when empty. Records use a rise of at least 3, nonrecords use log z ≤ z−1. No compilation yet. Test when memory permits after the main scan.
+
+### 2026-12-17 22:16:52 UTC - Paired scan (259 min elapsed, 520 full min left)
+
+Paired scan through 1316800000 (30946 bits). No flagged hits through this checkpoint. Wall 1204.60 s, CPU 2849.38 s, mask 7. RAM/commit headroom 20.33/46.18 GiB, GPU free 13.82 GiB load 1%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 22:19:49 UTC - Progression verification (262 min elapsed, 517 full min left)
+
+Verified 1400 through 1591513180465608... wall 482.17 in check. Resume check_record.py write 2026-12-17T23:22:00Z on mask 8 if interrupted. RAM/commit 20.55/46.41, GPU free 13.82 load 0%, Awake active. Ledger pending.
+
+### 2026-12-17 22:25:04 UTC - Verified 83,702,645 orders and the 90721 multiplier (268 min elapsed, 511 full min left)
+
+check_record.py write completed, exit 0, 807.63 s (mask 8). 1795 consecutive intervals, each with 46631 distinct primes. Every small auxiliary r checked by trial division and every t through 10^21 checked with Python orders. Higher t rechecked by CPU GMP on all GPU witnesses. Ordered witness digests in ap-record.csv, SHA-256 80ec7e2649ac7d4fe96102783e557c83f09ef17adce87e463e3970c0974406cc. Short ledger ap-small-record.csv SHA-256 c7db20fb120750406facb0030d752bef2049ad0fc1b75feabac0a4901cf203d5. Full result in ap-record.md, informal proof with computed premises and external analytic input. Minimum differences 12,9,22,8,15 for p=5,7,13,17,19. Exponent 14.18 with explicit constant. Does not settle H3. Self-review only. Last memory 19.85/45.70, GPU 13.82 free load 0%, Awake active. Update current references and check alternative routes for the open prime-power step.
+
+### 2026-12-17 22:26:34 UTC - Attempt to improve the five exponent bounds together (269 min elapsed, 510 full min left)
+
+A(4096)=1190027353278187670400 has gcd 453600 with A(315), so every Proth witness already checked above 10^21 also works for a larger threshold. Try H=123137 and 63293 primes with s=1.118. For the analytic part A(324)=36940800, A(185)=861952 have gcd 123136. Use t=14338 mod 14985, odd t=29323 mod 29970. A first scan of representatives stepping by 162 within the odd modulus found none because the reduced representative is even. Check the 81-step condition together with oddness. This raises the differences for p=5,7,17 to 13,10,9. CPU/GPU pilots before scheduling with the paired scan. Memory 19.71/45.54, GPU 13.82 free 0%, Awake active. Run ap_small.py gpu 2026-12-17T22:45:00Z --higher with cap 1000000.
+
+### 2026-12-17 22:26:54 UTC - Paired scan (269 min elapsed, 510 full min left)
+
+Paired scan through 1322300000 (30955 bits). No flagged hits through this checkpoint. Wall 1814.48 s, CPU 4315.25 s, mask 7. RAM/commit headroom 19.47/45.31 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 22:26:54 UTC - Higher short-range candidate (269 min elapsed, 510 full min left)
+
+ap_small.py gpu --higher succeeded over 193 intervals and 1753 classes in 14.98 s. Run ap_small.py write 2026-12-17T22:50:00Z --higher on mask 8 to compare a full CPU reconstruction.
+
+### 2026-12-17 22:28:16 UTC - Higher union agrees, next long pilot (271 min elapsed, 508 full min left)
+
+ap_small.py write --higher agreed in 65.63 s, minimum 63293, exactly the goal. At paired endpoint 1323000000 the printed [[36373,2,36]] is the normal prime-power gcd record for 36373 squared, not a unit jump. For the lower order bands, use d=512,e=495,gcd=181440 to avoid a very large auxiliary prime range with d=4096. Above 10^21 switch to d=4096 and e=315. Reuse the earlier prime lists and recheck them all with the larger gcd requirement. Memory 21.30/46.85, GPU 13.82 free load 0%, Awake active.
+
+### 2026-12-17 22:28:33 UTC - Higher order tests passed the pilot (271 min elapsed, 508 full min left)
+
+ap_record.py pilot 2026-12-17T22:45:00Z --higher. Seven interval pilots passed in 8.93 s. For 59488 inputs at 549 bits the CUDA control matched GMP (0.66005 s with startup against 4.0747 s). Seven Python spot checks of 300 successes each. Launch ap_record.py resume 2026-12-17T23:28:00Z --higher, mask 8, scratch ap-high.txt, lists ap-higher/*.bin. Pause at a complete batch for the 13700 operand extension if needed. Last RAM 21.30 free, GPU 13.82, Awake active.
+
+### 2026-12-17 22:30:29 UTC - Higher analytic constants and prior ledger (273 min elapsed, 506 full min left)
+
+check_record.py constants .local/a211384-dec16/c_all_rounded.txt --higher passed. For 14985 the table gives c_theta=0.0027033, phi=7776. Integer comparisons verify log(10^165)>379, log(1.118*10^165)<381 and the count lower bound >10^155. Checked odd representative 29323. check_record.py ledger still matches both 90721 hashes after parameterization. Updated current references to the proven 90721 result, with the larger computation still pending. Use check_record.py stage UTC 1800 --higher after generation, then advance the verified prefix to 3243 in bounded stages. At each restart the saved certificate lists are hashed again. Last RAM 19.61/46.19, GPU free 13.59 at 1%, Awake active.
+
+### 2026-12-17 22:36:59 UTC - Paired scan (279 min elapsed, 500 full min left)
+
+Paired scan through 1327700000 (30994 bits). No flagged hits through this checkpoint. Wall 2421.49 s, CPU 5771.06 s, mask 7. RAM/commit headroom 19.87/45.69 GiB, GPU free 13.59 GiB load 15%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 22:37:47 UTC - Prime witness generation (280 min elapsed, 499 full min left)
+
+Band 2680 through 1700107632051889... tested 1070824 GPU 0.092 wall 0.545 total 551.45 in high. Resume ap_record.py resume 2026-12-17T23:28:00Z --higher on mask 8 if interrupted. RAM/commit 20.39/46.19, GPU free 13.59 load 21%, Awake active. Ledger pending.
+
+### 2026-12-17 22:43:37 UTC - All 3243 larger witness lists generated (286 min elapsed, 493 full min left)
+
+ap_record.py resume 2026-12-17T23:28:00Z --higher finished in 889.927 s on mask 8. At 549 bits the warm check on 59488 values matched CPU, GPU including transfers 0.01009 s vs 4.98688 s. Paired scan now at 1331100000. Memory -PlannedGiB 2 passed 20.76/46.69, GPU 13.82 free load 0%, Awake active. Starting with an empty certificate-check ledger, run check_record.py stage 2026-12-17T23:46:00Z 1800 --higher on mask 8 to check the first 1800 intervals with Python and GMP directly. Scratch ap-stage1800.txt and checked-higher.csv.
+
+### 2026-12-17 22:47:01 UTC - Paired scan (289 min elapsed, 490 full min left)
+
+Paired scan through 1333000000 (30994 bits). No flagged hits through this checkpoint. Wall 3020.23 s, CPU 7197.83 s, mask 7. RAM/commit headroom 20/45.8 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 22:52:54 UTC - Progression verification (295 min elapsed, 484 full min left)
+
+Verified 1240 through 3763042327875874... wall 541.73 in stage1800. Resume check_record.py stage 2026-12-17T23:46:00Z 1800 --higher on mask 8 if interrupted. RAM/commit 20.24/46.06, GPU free 13.82 load 0%, Awake active. Ledger pending.
+
+### 2026-12-17 22:57:07 UTC - Paired scan (300 min elapsed, 479 full min left)
+
+Paired scan through 1338400000 (30994 bits). No flagged hits through this checkpoint. Wall 3620.75 s, CPU 8672.22 s, mask 7. RAM/commit headroom 20.26/46.07 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 23:01:56 UTC - Progression verification (304 min elapsed, 475 full min left)
+
+Verified 1780 through 2061598968602753... wall 1095.53 in stage1800. Resume check_record.py stage 2026-12-17T23:46:00Z 1800 --higher on mask 8 if interrupted. RAM/commit 20.81/46.64, GPU free 13.82 load 0%, Awake active. Ledger pending.
+
+### 2026-12-17 23:02:35 UTC - Verified first 1800 intervals at 123137 (305 min elapsed, 474 full min left)
+
+check_record.py stage 2026-12-17T23:46:00Z 1800 --higher completed successfully in 1120.31 s, SHA-256 of checked-higher.csv c30997a59189274fe1664b7e65aa0abaef8e180ee51192ce1876b40f532cd48b. Paired scan 1341300000. Memory -PlannedGiB 2 at 21.03/46.88, GPU 13.82 free 0%, Awake active. Continue on mask 8 with check_record.py stage 2026-12-18T00:12:00Z 2950 --higher, scratch ap-stage2950.txt. This will rehash the first 1800 witness files and check the next 1150 intervals from scratch.
+
+### 2026-12-17 23:07:08 UTC - Paired scan (310 min elapsed, 469 full min left)
+
+Paired scan through 1343900000 (30994 bits). No flagged hits through this checkpoint. Wall 4230.25 s, CPU 10167.52 s, mask 7. RAM/commit headroom 19.72/45.53 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 23:11:55 UTC - Progression verification (314 min elapsed, 465 full min left)
+
+Verified 2120 through 3096444109939904... wall 528.29 in stage2950. Resume check_record.py stage 2026-12-18T00:12:00Z 2950 --higher on mask 8 if interrupted. RAM/commit 20.66/46.49, GPU free 13.82 load 0%, Awake active. Ledger pending.
+
+### 2026-12-17 23:17:14 UTC - Paired scan (320 min elapsed, 459 full min left)
+
+Paired scan through 1349200000 (30994 bits). No flagged hits through this checkpoint. Wall 4829.02 s, CPU 11627.30 s, mask 7. RAM/commit headroom 20.07/45.85 GiB, GPU free 13.82 GiB load 1%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 23:20:56 UTC - Progression verification (323 min elapsed, 456 full min left)
+
+Verified 2380 through 7648105003909258... wall 1085.31 in stage2950. Resume check_record.py stage 2026-12-18T00:12:00Z 2950 --higher on mask 8 if interrupted. RAM/commit 20.74/46.56, GPU free 13.82 load 0%, Awake active. Ledger pending.
+
+### 2026-12-17 23:27:15 UTC - Paired scan (330 min elapsed, 449 full min left)
+
+Paired scan through 1354500000 (31120 bits). No flagged hits through this checkpoint. Wall 5436.28 s, CPU 13107.95 s, mask 7. RAM/commit headroom 20.37/46.19 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 23:29:57 UTC - Progression verification (332 min elapsed, 447 full min left)
+
+Verified 2600 through 2342484113656392... wall 1605.75 in stage2950. Resume check_record.py stage 2026-12-18T00:12:00Z 2950 --higher on mask 8 if interrupted. RAM/commit 19.76/45.59, GPU free 13.82 load 1%, Awake active. Ledger pending.
+
+### 2026-12-17 23:37:21 UTC - Paired scan (340 min elapsed, 439 full min left)
+
+Paired scan through 1359700000 (31120 bits). No flagged hits through this checkpoint. Wall 6036.27 s, CPU 14551.69 s, mask 7. RAM/commit headroom 20.05/45.84 GiB, GPU free 13.82 GiB load 1%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 23:38:59 UTC - Progression verification (341 min elapsed, 438 full min left)
+
+Verified 2780 through 8896756054220904... wall 2127.59 in stage2950. Resume check_record.py stage 2026-12-18T00:12:00Z 2950 --higher on mask 8 if interrupted. RAM/commit 19.76/45.56, GPU free 13.82 load 1%, Awake active. Ledger pending.
+
+### 2026-12-17 23:47:03 UTC - 2950 verified intervals (350 min elapsed, 429 full min left)
+
+check_record.py stage 2026-12-18T00:12:00Z 2950 --higher exited successfully after 2653.21 s. checked-higher.csv SHA-256 344e38090a5f1a6e0ce68376e9e7a7712da2626bee0a291edb16538da1e6855e. Paired scan now at 1364700000. Memory -PlannedGiB 2 at 20.36/46.21, GPU free 13.82 load 0%, Awake active. Finish on mask 8 with check_record.py stage 2026-12-18T00:34:00Z 3243 --higher, scratch ap-stage3243.txt. Then export paired prefix through 13700 and refine the 26114 to 27400 band for the second isolated case.
+
+### 2026-12-17 23:47:22 UTC - Paired scan (350 min elapsed, 429 full min left)
+
+Paired scan through 1365000000 (31157 bits). No flagged hits through this checkpoint. Wall 6647.12 s, CPU 16027.03 s, mask 7. RAM/commit headroom 20.57/46.4 GiB, GPU free 13.82 GiB load 0%, Awake active. Continue from the last paired line with the 21:56 UTC command if interrupted. CSV export pending.
+
+### 2026-12-17 23:51:54 UTC - Server restart interrupted both workers (354 min elapsed, 425 full min left)
+
+At 23:51:35 UTC neither Python worker remained. The last printed paired block was 1367100000 and checked-higher.csv has 3025 complete entries by line count. No mathematical failure. Awake active, original end still 06:57:02 UTC. Memory -PlannedGiB 45 passed 53.59/54.31, GPU 14.1 free load 0%. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu (mask 7, scratch dec17-restart.txt) with full chain validation, and check_record.py stage 2026-12-18T00:34:00Z 3243 --higher (mask 8, scratch higher-restart.txt) rehashing earlier checked rows.
+
+### 2026-12-18 00:01:39 UTC - higher-restart checkpoint (364 min elapsed, 415 full min left)
+
+Verified 3160 through 115245939087517784... wall 524.49. Resume check_record.py stage 2026-12-18T00:34:00Z 3243 --higher on mask 8 if interrupted. RAM/commit 20.25/46.01, GPU free 13.81 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:01:39 UTC - dec17-restart checkpoint (364 min elapsed, 415 full min left)
+
+2026-12-18T00:01:25+00:00 extend 1371600000 31157 350 [] wall 570.79 cpu 1333.62. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 20.25/46.01, GPU free 13.81 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:06:42 UTC - All 205,259,199 prime certificates passed (369 min elapsed, 410 full min left)
+
+check_record.py stage 2026-12-18T00:34:00Z 3243 --higher exit 0, 863.84 s this restart. Scratch verified through 3025 before restart, all earlier files rehashed. ap-small-higher.csv SHA-256 263721ec22fccfac5380c965b0f6043f0882f1ba5d615131701b5c6c6b28a595, ap-higher.csv d94667098fff51f404a9b7d09a698aa6903fe2f8ba7a2f975baaf4be5c3f60e4. With the published estimate and the running maximum lemma the bound is 123137, giving gaps 13,10,22,9,15. Informal mathematical proof with finite calculations. Paired worker now at 1374200000. RAM/commit 20.42/46.28 with planned 3, GPU 13.81 free load 0%, Awake active. Run continuation.py append, match, check, archive_summary.py and extended_bounds.py at 13700 on mask 8.
+
+### 2026-12-18 00:07:02 UTC - Paired prefix audited through 1370000000 (370 min elapsed, 409 full min left)
+
+CSV append, match, check and aggregate passed. Ordered block digest 587dd7dcaa65be51c45a3f8b5fd392910c7de7c57edef44d1e4fec48b3116b1c. 1301439462 composites, 68560537 primes, 3925 prime squares, 3071 prime bases. No additional composite unit steps. RAM/commit 20.25/46.11 planned 8, GPU 13.81 free 0% planned 7, Awake active. Next singleton_bounds.py gpu 27400 2026-12-18T00:30:00Z.
+
+### 2026-12-18 00:07:09 UTC - Second band preliminary bounds (370 min elapsed, 409 full min left)
+
+singleton_bounds.py gpu 27400 completed, 1286 blocks, 8 controls CPU 0.02143 s vs GPU with transfer 0.00071, total 0.953. Same capacity and affinity. Continue singleton_bounds.py refine 27400 43500 26114 2026-12-18T01:15:00Z on mask 8, scratch band2.txt, matching both CPU orders against the GPU digests.
+
+### 2026-12-18 00:08:36 UTC - Higher bound self-review and reproduction (371 min elapsed, 408 full min left)
+
+Updated ap-record.md, problem.md, product.md, queue.md, power-transfer.md, extended_bounds.py and reproduce.md. Audited the three divisor pairs separately. At t below the pivot d=512, e=495 require 256r | t-1 and the extra order condition for the prime r. Above it, a power of two larger than sqrt(t) is sufficient, with d=4096, e=315 and t odd. The analytic pair uses odd representatives of 14338 mod 14985 and gcd(A(324),A(185))=123136. The orders are sufficient for all prime divisors of t and t is necessarily prime. Strict ordering checks remove duplicates. Caching accepted prime lists does not waive the stronger verification. The finite and analytic inputs imply the informal bound A(2 floor(1.118x)) ≥ 123137 A(x) at x≥1200000000. Current monitor jobs are the paired scan and second refinement band.
+
+### 2026-12-18 00:10:40 UTC - dec17-restart checkpoint (373 min elapsed, 406 full min left)
+
+2026-12-18T00:10:29+00:00 extend 1376300000 31157 351 [] wall 1114.40 cpu 2646.11. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 17.6/43.41, GPU free 13.81 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:16:25 UTC - band2 checkpoint (379 min elapsed, 400 full min left)
+
+2026-12-18T00:16:12+00:00 27100 kept 0 None wall 542.71 cpu 541.61. Resume singleton_bounds.py refine 27400 43500 26114 2026-12-18T01:15:00Z on mask 8 if interrupted. RAM/commit 18.51/44.35, GPU free 13.81 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:19:45 UTC - dec17-restart checkpoint (382 min elapsed, 397 full min left)
+
+2026-12-18T00:19:35+00:00 extend 1381000000 31492 349 [] wall 1660.65 cpu 3966.92. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 17.62/43.44, GPU free 13.81 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:25:26 UTC - band2 checkpoint (388 min elapsed, 391 full min left)
+
+2026-12-18T00:24:33+00:00 26800 kept 0 None wall 1043.33 cpu 1040.98. Resume singleton_bounds.py refine 27400 43500 26114 2026-12-18T01:15:00Z on mask 8 if interrupted. RAM/commit 17.29/43.11, GPU free 13.81 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:28:47 UTC - dec17-restart checkpoint (391 min elapsed, 388 full min left)
+
+2026-12-18T00:28:37+00:00 extend 1385600000 31566 192 [[37223, 2, 90]] wall 2202.06 cpu 5281.30. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 17.73/43.54, GPU free 13.81 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:34:28 UTC - band2 checkpoint (397 min elapsed, 382 full min left)
+
+2026-12-18T00:33:57+00:00 26450 kept 0 None wall 1607.26 cpu 1603.69. Resume singleton_bounds.py refine 27400 43500 26114 2026-12-18T01:15:00Z on mask 8 if interrupted. RAM/commit 17.56/43.43, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:37:52 UTC - dec17-restart checkpoint (400 min elapsed, 379 full min left)
+
+2026-12-18T00:37:41+00:00 extend 1390200000 31566 355 [] wall 2746.59 cpu 6596.56. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 17.76/43.6, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 00:42:40 UTC - No retained exponent through 2740000000 (405 min elapsed, 374 full min left)
+
+Second band passed both orders and GPU for 1286 blocks. 10,186,516 refined candidates, none reaches 43500. Table signature 7c55c5964ee2c2ac1b2c8f4a196d5ba4e0c745c12b5af992065c5f7e6bd39e8e, ordered refinement digest 96df9086d39e1bb1dc59a079247298dd7ba42af9c10be35fb7b9c7c8559fcdb2, wall/CPU 2112.19/2107.41. Paired scan at 1392600000, RAM/commit 20.93/46.38 with planned 12, GPU 13.76 free 0%, Awake active. Run .\lab.cmd Verify demo on spare mask 8 before testing the finite progression lemma.
+
+### 2026-12-18 00:46:06 UTC - Formalizing the running maximum argument (409 min elapsed, 370 full min left)
+
+.\lab.cmd Verify demo -PlannedGiB 12 succeeded on mask 8 after a slow Mathlib import. RAM/commit now 20.90/46.41 with planned 13 for the campaign's smaller imports on a single thread, GPU 13.76 free load 0%, Awake active. .\lab.cmd Verify oeis-a211384 -PlannedGiB 13 to verify-record1.txt. Strengthened the private double-step lemma, kept the old bound as a corollary, added a real log inequality, induction on y and progression_records. No claim pending audit.
+
+### 2026-12-18 00:48:06 UTC - Memory guard stopped the scan and first record proof failed (411 min elapsed, 368 full min left)
+
+verify-record1.txt exit 1. Lean 4 rejected a broken line after exact_mod_cast on the no-event branch at 5957. sorryAx in the output invalidates the new proof. Corrected the layout. The Lean memory estimate of 13 GiB was too low. The scan guard exited at 6.83 GiB available, 29.04 GiB commit, just after paired block 13951. No mathematical failure there. RAM/commit recovered to 53.66/54.02, GPU 14.04 free 0%, Awake active. Serialize all further Lean work. Run .\lab.cmd Verify oeis-a211384 -PlannedGiB 22 alone to verify-record2.txt before resuming the paired ledger.
+
+### 2026-12-18 00:49:50 UTC - Finite record lemma compiled and audited (412 min elapsed, 367 full min left)
+
+.\lab.cmd Verify oeis-a211384 -PlannedGiB 22 exited 0, 00:49:36 UTC. verify-record2.txt has no errors or warnings. audit_types.py --preview compared 119 previous exact types and all 120 axiom reports. Reviewed the newly printed progression_records with natural n≥2, y≥n, H, a finite set of primes n<t≤y and witnesses d|2(t−1), e|2(t−1)+1 with gcd(A(d),A(e))+1≥H. Its conclusion is min(H, card S * exp(2/3)) A(n) ≤ A(2y) over the reals. Only propext, Classical.choice and Quot.sound. LF SHA-256 20ccdbd78e69d81de95e46bec786695c84bace2563a98af727e33b31c3449750. This finite inequality is Lean-verified locally. The external prime supply is separate. Memory now 53.67/54.02 planned 43, GPU 14.04 free 0% planned 1, Awake active. Restart continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 after 13951, scratch dec17-third.txt.
+
+### 2026-12-18 00:52:12 UTC - New common divisor of four 101 families (415 min elapsed, 364 full min left)
+
+audit_types.py passed final comparison of 120 types plus axiom reports against lean-audit.md. Enumerated all divisors of the 13 initial 101 cases below the enlarged prefix. D=11*101^4=1144664411 exceeds the earlier extra101 cutoff 1130000000. It divides every term index in the rows m=11,407,1067,103499 at and above their starting exponents. A factor of 3 would remove all four rows. Test eleven101.py write 2026-12-18T01:20:00Z on mask 8. The 25.48 GiB read-only mapped files already reside in the same host under the main worker. 21 additional dependent blocks total 2.51 GiB, sieve 2.14 GiB and buffers, planned 11 passed at 20.05/45.54, GPU 13.76 free load 2%, Awake active. Sequential recurrence and exact validation on CPU.
+
+### 2026-12-18 00:54:05 UTC - Common divisor does not eliminate four rows (417 min elapsed, 362 full min left)
+
+eleven101.py write 2026-12-18T01:20:00Z passed both recurrence orders including block digest and target recurrence. A(1144664411) has 28990 bits and residue 40 mod 72, not divisible by 3. New operand eleven101.json. Cross-check of the 15157 older progressions, first surviving exponents in each of four rows against e≤100000 with this divisor found nothing more. RAM/commit 20.01/45.52 planned 3, GPU free 13.76 load 0% planned 1, Awake active. Try tail_front.py early and deep 2026-12-18T01:10:00Z on mask 8 using a CUDA congruence scan for possible precursor divisors.
+
+### 2026-12-18 00:55:08 UTC - Searching predecessor divisors at the first exponents (418 min elapsed, 361 full min left)
+
+tail_front.py early and deep completed on mask 8. 191 passing exponents through k=100 gave 526 candidate divisors through 50 million, 13 first candidates gave 33 divisors through 1370000000. Both GPU searches matched direct integer controls at both ends. At low e GPU with transfers 0.00072 s vs CPU 0.27726 early and 0.00037 vs 0.00872 deep. Total 0.94/0.44 s. This is discovery only. Use front_terms.py terms 2026-12-18T01:25:00Z to reconstitute 5 missing values with digest checks, then front_terms.py search. RAM/commit 19.98/45.49 planned 11 with same shared base as eleven101.py, GPU 13.76 free load 0%, Awake active.
+
+### 2026-12-18 00:56:40 UTC - 71 further individual exponent exclusions found (419 min elapsed, 360 full min left)
+
+front_terms.py terms matched the 5 target blocks in 59.28 seconds, front_terms.py search found 71 sufficient exclusions among 191 previously passing exponents through 100. All hits used e≤50 million. In particular (m,p)=(43,101) advanced from 11 to 17, (24679,101) from 13 to 15. Needs independent audit. Additional first tests for 43 with e=586707241 and 1173414482 did not contribute. Memory 20.93/46.46, GPU 13.76 free 0%, Awake active. Try tail_front.py rest 2026-12-18T01:16:00Z for the 120 remaining exponents to e≤1370000000.
+
+### 2026-12-18 00:57:11 UTC - Twenty further divisor terms to reconstruct (420 min elapsed, 359 full min left)
+
+tail_front.py rest found 33 divisors, CPU/GPU controls at both ends passed (low GPU including transfer 0.00084 s vs CPU 0.17219 s), total 2.54 s. Keep only the maximal divisors under divisibility for each k. RAM/commit 19.73/45.28 planned 11 plus shared read-only base, GPU 13.76 free 0%, Awake active. Run front_terms.py more 2026-12-18T01:35:00Z on mask 8, scratch frontmore.txt. Probe the 20 maximal divisors with the earlier authenticated blocks.
+
+### 2026-12-18 00:59:07 UTC - dec17-third checkpoint (422 min elapsed, 357 full min left)
+
+2026-12-18T00:58:58+00:00 extend 1399700000 31805 353 [] wall 548.18 cpu 1282.55. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 14.98/40.47, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 01:02:10 UTC - Further 20 blocks authenticated (425 min elapsed, 354 full min left)
+
+front_terms.py more matched all 20 in 278.52 seconds on mask 8. First combined run failed sorting tuples with lists. Period diagnostics then had no input file. Corrected the collection type and retrying front_terms.py combined. RAM/commit 20.09/45.62, GPU free 13.76 load 0%, Awake active.
+
+### 2026-12-18 01:02:54 UTC - Combined 83 candidate progressions (425 min elapsed, 354 full min left)
+
+Combined search produced 83 exclusions, including 12 from larger e. Checked 29 periods have at most one compatible prime-power component outside the earlier modulus. Full modular witness check with authenticated small inputs, followed by both original CRT algorithms in check_front.py write. RAM/commit 20.21/45.74 planned 3, GPU 13.76 free load 0%, Awake active.
+
+### 2026-12-18 01:04:41 UTC - 83 exponents excluded independently (427 min elapsed, 352 full min left)
+
+check_front.py write verified 83 progressions and all 15157 earlier ones. Both CRT counts agree with 29 newly used periods. New upper coefficients 0.428214784 for the 13 rows and 0.656126506 including the 97-smooth families outside the joint family. 108 exponents through 100 left open by the lists. The first k in the 43 and 24679 rows is now 17 and 15, respectively. New objective: certify both-divisor cutoff failures for all 108 using an independent sieve of residual factors. Initial scratch extraction found 57 e values, product of residuals 38627 bits. Use tail_front.py tip 2026-12-18T01:20:00Z for the last possible e up to 1458200000. Last headroom 19.90/45.43 planned 9 and GPU 13.76 free 0%, Awake active.
+
+### 2026-12-18 01:05:38 UTC - CPU test for missed small primes (428 min elapsed, 351 full min left)
+
+tail_front.py tip found one further operand 1410894614=2*705447307 at (1067,101,70), controls matched in both ranges. This needs the 14200 export. front_limit.py write creates candidate factors and the values needed up to 50 million. It then checks maximal divisor pairs other than the tip, provisionally. Follow with an independent CPU segmented sieve of all small prime factors of the residual product, including the tip candidate. RAM/commit 20.23/45.75 planned 3, GPU 13.76 free 0%, Awake active.
+
+### 2026-12-18 01:05:46 UTC - Provisional 286 maximal pairs (428 min elapsed, 351 full min left)
+
+front_limit.py write produced a 38627-bit residual product from 108 cases. All checked gcds equal 1 with pairs involving e=1410894614 still pending. Launch front_limit.py sieve 2026-12-18T01:34:00Z mask 8, output frontsieve.txt. Product-gcd check for all remaining possible small prime factors.
+
+### 2026-12-18 01:08:08 UTC - dec17-third checkpoint (431 min elapsed, 348 full min left)
+
+2026-12-18T01:08:05+00:00 extend 1404500000 31832 351 [] wall 1094.75 cpu 2599.30. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 20.26/45.76, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 01:09:25 UTC - Independent small-prime completeness check passed (432 min elapsed, 347 full min left)
+
+front_limit.py sieve 2026-12-18T01:34:00Z matched 72746024 primes through 1458200000 in 129.60 s. None divided the residual product after removing the proposed prime factors. Regular CPU segmented sieve and gcd against batch products, separate from GPU discovery. The only remaining operand in this test is A(1410894614), which needs prefix block 14109. All 83 new periods are at least 276, so no other repeat through 100 was lost when selecting exponents for this test. Updated tail101-results.md. Next append, match, check and aggregate at 14110 when available, then front_terms.py tip and front_limit.py full. Prefix now through 1405100000 on mask 7, RAM/commit 19.86/45.33, GPU free 13.76 load 0%, Awake active.
+
+### 2026-12-18 01:17:14 UTC - dec17-third checkpoint (440 min elapsed, 339 full min left)
+
+2026-12-18T01:17:02+00:00 extend 1409700000 31890 352 [] wall 1631.38 cpu 3881.69. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 21.3/45.63, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 01:19:58 UTC - New operand available (442 min elapsed, 337 full min left)
+
+The continuous scan passed 1411200000 on mask 7. RAM/commit 22.34/46.49 planned 3, GPU 13.76 free load 2%, Awake active. Run continuation.py append/match/check 14110 and both aggregate checkers before reconstituting A(1410894614).
+
+### 2026-12-18 01:20:21 UTC - 14110 export passed (443 min elapsed, 336 full min left)
+
+14110 append/match/check passed, ordered hash a81a2ea4762d926a29b6ebcb6900804f6201df3469e67e9965e7abb8e21d1d74. 1,340,492,768 composites, 70,507,231 primes, 3,977 prime squares and 3,108 prime bases. Memory 21.61/45.75 planned 12 with shared mapped inputs, GPU 13.76 free 0%, Awake active. Run front_terms.py tip 2026-12-18T01:33:00Z then front_limit.py check on mask 8.
+
+### 2026-12-18 01:25:12 UTC - A sharp divisor cutoff for 1067 times 101^70 (448 min elapsed, 331 full min left)
+
+front_terms.py tip matched the block for e=1410894614 in 64.86 seconds. front_limit.py check returned two positive gcds, both for (1067,101,70). They are 156228655 at d=1099331167 and 5387195 at d=1144664411. Both have factor 5. Independently checked 101^352723653 ≡ 1 mod e, 1067*101^70 ≡ 1 mod e, A(e) has 31890 bits, is 45 mod 72 and 0 mod 5. A patch invocation stalled and was terminated before any edits. Confirmed file state and applied the checks by exact text replacement. Test exact cutoff with explicit checks of 2 and 705447307, and run full checker after strengthening exception assertions. RAM/commit 22.35/46.50 planned 3, GPU 13.76 free 2%, Awake active.
+
+### 2026-12-18 01:26:15 UTC - dec17-third checkpoint (449 min elapsed, 330 full min left)
+
+2026-12-18T01:26:10+00:00 extend 1414800000 31910 357 [] wall 2180.02 cpu 5185.19. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 21.73/45.85, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 01:27:56 UTC - Exact cutoff and 107 misses confirmed (450 min elapsed, 329 full min left)
+
+front_limit.py full 2026-12-18T01:35:00Z exited 0, 135.81 s sieve, 72746024 primes through 1458200000. 286 maximal pairs across 108 cases, exactly the two positive gcds at e=1410894614. For 1067*101^70 also checked both proper nontrivial divisors of e against each d. The sharp cutoff is e. All 107 other cases fail the test through 1458200000, including the 13 first exponents. Documented in tail101-results.md. Only finite evidence. Paired worker now past 1415400000, RAM/commit 21.76/45.90, GPU 13.76 free 2%, Awake active. Next 14200 export and 28400 refinement.
+
+### 2026-12-18 01:35:20 UTC - dec17-third checkpoint (458 min elapsed, 321 full min left)
+
+2026-12-18T01:35:10+00:00 extend 1419900000 32016 355 [] wall 2719.33 cpu 6483.83. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 21.85/46.03, GPU free 13.76 load 2%, Awake active. Validation pending.
+
+### 2026-12-18 01:37:18 UTC - Paired export at 14200 (460 min elapsed, 319 full min left)
+
+Paired worker passed 1421000000. Memory planned 3 at 21.19/45.38, GPU 13.76 free load 0%, Awake active. Run continuation.py append/match/check 14200, archive_summary.py and extended_bounds.py on mask 8.
+
+### 2026-12-18 01:37:35 UTC - Continuous result at 1420000000 (460 min elapsed, 319 full min left)
+
+Checks passed, 1349065373 composites, 70934626 primes, 3990 prime squares, 3115 bases. Ordered block digest 09bc3f6d5c41737cba078265acc5f3f641b396f23bdfbfbc033bcba65017e3c7. No further composite unit jumps. Memory planned 8 at 21.68/45.87, GPU 13.76 free load 0% planned 7, Awake active. Run singleton_bounds.py gpu 28400 2026-12-18T01:55:00Z on mask 8.
+
+### 2026-12-18 01:37:44 UTC - Third band candidates (460 min elapsed, 319 full min left)
+
+GPU 28400 completed 1000 blocks in 0.912 s, controls 0.02146 CPU vs 0.00068 GPU. Continue singleton_bounds.py refine 28400 43500 27400 2026-12-18T02:39:00Z with same headroom on mask 8. Scratch band3.txt.
+
+### 2026-12-18 01:44:22 UTC - dec17-third checkpoint (467 min elapsed, 312 full min left)
+
+2026-12-18T01:44:14+00:00 extend 1424700000 32016 354 [] wall 3263.64 cpu 7810.41. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 18.9/43.06, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 01:46:59 UTC - band3 checkpoint (469 min elapsed, 310 full min left)
+
+2026-12-18T01:46:35+00:00 28150 kept 11917 (44232, 2833841010) wall 530.94 cpu 530.02. Resume singleton_bounds.py refine 28400 43500 27400 2026-12-18T02:39:00Z on mask 8 if interrupted. RAM/commit 18.73/42.9, GPU free 13.76 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 01:53:31 UTC - dec17-third checkpoint (476 min elapsed, 303 full min left)
+
+2026-12-18T01:53:14+00:00 extend 1429200000 32057 357 [] wall 3803.80 cpu 9107.09. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 18.46/42.67, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 01:56:00 UTC - band3 checkpoint (478 min elapsed, 301 full min left)
+
+2026-12-18T01:54:36+00:00 27900 kept 15015 (44232, 2833841010) wall 1011.47 cpu 1009.47. Resume singleton_bounds.py refine 28400 43500 27400 2026-12-18T02:39:00Z on mask 8 if interrupted. RAM/commit 18.81/43.04, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:02:32 UTC - dec17-third checkpoint (485 min elapsed, 294 full min left)
+
+2026-12-18T02:02:30+00:00 extend 1433900000 32057 354 [] wall 4359.89 cpu 10450.61. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 18.58/42.85, GPU free 13.78 load 2%, Awake active. Validation pending.
+
+### 2026-12-18 02:05:01 UTC - band3 checkpoint (487 min elapsed, 292 full min left)
+
+2026-12-18T02:04:09+00:00 27600 kept 16067 (44232, 2833841010) wall 1584.50 cpu 1581.23. Resume singleton_bounds.py refine 28400 43500 27400 2026-12-18T02:39:00Z on mask 8 if interrupted. RAM/commit 17.92/42.17, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:10:43 UTC - Third band matched, splitting remaining bounds (493 min elapsed, 286 full min left)
+
+singleton_bounds.py refine 28400 43500 27400 passed 1000 blocks, 9366216 candidates, 16069 retained, peak 44232 at 2833841010. Table 2acd88f6f6d827e3206c6197b8b17da94142fa7c547ea5e113cdb6cd14842631 and digest ccc7c285ae85e907d812e7b21be9c88cb74faddb69c9ad281eefb68a2f5f1d04. Wall/CPU 1946.98/1942.70. To free time for the two exact trajectories split 28400 to 29164 once more at 28800. This processes 400 blocks before the prefix ends. No changes to the mathematical filters. Paired worker through 1438000000, RAM/commit 21.46/45.77, GPU free 13.78 load 2%, Awake active. Next 14400 append and 28800 GPU pilot.
+
+### 2026-12-18 02:11:33 UTC - dec17-third checkpoint (494 min elapsed, 285 full min left)
+
+2026-12-18T02:11:25+00:00 extend 1438500000 32057 354 [] wall 4894.41 cpu 11751.23. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 22.5/46.8, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:14:50 UTC - 14400 export and fourth band pilot (497 min elapsed, 282 full min left)
+
+Paired endpoint 1440300000. RAM/commit 21.41/45.79 planned 8, GPU free 13.78 load 0% planned 7, Awake active. Run continuation.py append/match/check 14400, archive_summary.py and extended_bounds.py then singleton_bounds.py gpu 28800 2026-12-18T02:35:00Z on mask 8.
+
+### 2026-12-18 02:15:10 UTC - 14400 passed, start band 4 (498 min elapsed, 281 full min left)
+
+Prefix through 1440000000 with 1368116997 composites, 71883002 primes, 4009 squares, 3130 bases. Ordered digest 02a34a43ec70efe60df59b4881f891454051f9389b814549ceed89f7983cca14. GPU pilot 6 controls in 0.00054 s with copy vs 0.01612 CPU, 400 blocks passed preliminary check in 0.789 s. Continue singleton_bounds.py refine 28800 43500 28400 2026-12-18T02:49:00Z on mask 8 with same resource limits.
+
+### 2026-12-18 02:20:34 UTC - dec17-third checkpoint (503 min elapsed, 276 full min left)
+
+2026-12-18T02:20:29+00:00 extend 1443300000 32057 356 [] wall 5438.33 cpu 13057.75. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 19.13/42.89, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:24:26 UTC - band4 checkpoint (507 min elapsed, 272 full min left)
+
+2026-12-18T02:24:14+00:00 28550 kept 45000 (44597, 2862219360) wall 543.68 cpu 542.75. Resume singleton_bounds.py refine 28800 43500 28400 2026-12-18T02:49:00Z on mask 8 if interrupted. RAM/commit 18.72/42.49, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:29:35 UTC - dec17-third checkpoint (512 min elapsed, 267 full min left)
+
+2026-12-18T02:29:29+00:00 extend 1447800000 32057 353 [] wall 5978.86 cpu 14356.88. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 21.95/45.75, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:30:22 UTC - Fourth band matched, study the largest bounds (513 min elapsed, 266 full min left)
+
+28800 refinement passed 400 blocks and 4146515 refinements, 59988 entries retained. Peak 44597 at 2862219360, next 44589 at 2864982120. Table 2e006b1d08cdaeed795ca04be2f54064f8d69c03ad0631db795b479cad32d74f and digest f5f8a98648b851ab86d1ee88b30964d987b1e801a79a48efcbeb434834f2ced7. Wall 855.34 CPU 853.77. To tighten earlier bounds if needed, collect all factors for the nine entries at or above 44490 in this band and n/p for the second case. Shared read-only base, RAM/commit 22.34/46.16 with planned 12, GPU 13.78 free load 2%, Awake active. singleton_bridge.py probe 2 2026-12-18T02:48:00Z 2862219360 2864982120 2860147290 2853991140 2858886030 2861678820 2873961090 2859644970 2861408550 mask 8.
+
+### 2026-12-18 02:38:37 UTC - dec17-third checkpoint (521 min elapsed, 258 full min left)
+
+2026-12-18T02:38:29+00:00 extend 1452300000 32109 357 [] wall 6518.40 cpu 15661.47. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 18.05/41.63, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:38:39 UTC - probe checkpoint (521 min elapsed, 258 full min left)
+
+Collected 9529 1 wall 492.85 cpu 492.23. Resume singleton_bridge.py probe 2 2026-12-18T02:48:00Z 2862219360 2864982120 2860147290 2853991140 2858886030 2861678820 2873961090 2859644970 2861408550 on mask 8 if interrupted. RAM/commit 18.16/41.73, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:43:14 UTC - Nine exact moduli in the fourth band (526 min elapsed, 253 full min left)
+
+singleton_bridge.py probe on mask 8 recovered 73 blocks, including both n/p for the second isolated case. 753.98 s wall, 752.89 CPU. The largest exact modulus of these nine is 44355 bits at 2862219360 vs its 44597 upper exponent. Others range 44148–44266. Coarse values alone can overstate a step by hundreds of bits. RAM/commit now 22.33/45.97, GPU 13.78 free load 0%, Awake active. Paired scan at 1454600000. Finish the 14582 scan before the last 364 upper blocks. Then choose a bracketing start based on the new peak or sharpen the earlier upper estimates.
+
+### 2026-12-18 02:47:43 UTC - dec17-third checkpoint (530 min elapsed, 249 full min left)
+
+2026-12-18T02:47:35+00:00 extend 1457200000 32232 355 [] wall 7064.34 cpu 16974.48. Resume continuation.py extend 14582 2026-12-18T03:50:00Z --gpu on mask 7 if interrupted. RAM/commit 22.2/45.85, GPU free 13.78 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 02:49:35 UTC - Paired main run finished (532 min elapsed, 247 full min left)
+
+continuation.py extend 14582 2026-12-18T03:50:00Z --gpu finished 02:49:20 UTC exit 0. Last segment from 13951 took 7169.41 wall and 17207.75 CPU mask 7. RAM/commit 54.33/54.20 planned 43, GPU 14.07 free at 0% planned 7, Awake active. Final append/match/check, archive_summary, extended_bounds and singleton_bounds.py gpu 29164 2026-12-18T03:10:00Z.
+
+### 2026-12-18 02:49:53 UTC - 14582 export verified, final modulus band (532 min elapsed, 247 full min left)
+
+append, match, check, archive_summary and extended_bounds passed. Ordered block digest 8c6912d4f3ef4b0afbe81637a7daf3b42a33c03b6e34564d22891f5821a8d6ed. 1,385,453,975 composites, 72,746,024 primes (also counted by the independent front_limit sieve), 4030 prime squares and 3148 prime bases. Composite unit jumps still only 10,25. A(1458200000) has 32233 bits. GPU 29164 passed 5 controls 0.00041 vs 0.01148 s CPU, 0.753 total. Run singleton_bounds.py refine 29164 43500 28800 2026-12-18T03:22:00Z mask 7 now free, scratch band5.txt. Same resource limits.
+
+### 2026-12-18 02:51:42 UTC - Plan a one-term tightening for the second prime (534 min elapsed, 245 full min left)
+
+With start 28585, only 2853991140 has a pre-start upper exponent over 44343. Its exact LCM has 44178 bits. The 44355-bit modulus at 2862219360 could force agreement with this tighter start. Last upper band in progress. RAM/commit 25.67/51 planned 14 with shared mappings, GPU 14.07 free 2%, Awake active. Collect the two required operands for q−1 and check both earlier exact moduli again using singleton_bridge.py collect 2 2026-12-18T03:15:00Z 2862219360 2853991140 on mask 8.
+
+### 2026-12-18 02:53:10 UTC - Second operands ready and start options (536 min elapsed, 243 full min left)
+
+singleton_bridge.py collect 2 2026-12-18T03:15:00Z 2862219360 2853991140 completed 56.69 s, replayed 14581 and block 0. L(2916399592) has 32234 bits, L(2862219360) has 44355 bits. Start 28539 excludes the overestimated step at 2853991140, with estimated upper seed length only 44344 bits even without individual corrections. This should suffice to meet. Enabled prefetch of one block in singleton_bridge.py recover using the paired scan's snapshot approach. Mutable pointers are copied and raw input buffers pinned. Peak union of adjacent caches 11.03 GiB, raw base, sieve, two outputs and cache total 43.10 GiB before packed temporaries/overhead. Plan 46 GiB. Final band still running.
+
+### 2026-12-18 02:58:08 UTC - band5 checkpoint (541 min elapsed, 238 full min left)
+
+2026-12-18T02:57:24+00:00 28900 kept 8347 (44319, 2913330420) wall 450.72 cpu 490.02. Resume singleton_bounds.py refine 29164 43500 28800 2026-12-18T03:22:00Z on mask 7 if interrupted. RAM/commit 25.79/51.14, GPU free 14.07 load 0%, Awake active. Validation pending.
+
+### 2026-12-18 03:00:25 UTC - Recover the second prime, 625 blocks (543 min elapsed, 236 full min left)
+
+Last band passed 364 blocks, 3737697 candidates and 13520 retained, peak 44437 at 2880297420. Table 8da0af441141448d479fdaa5157539b4f6233bb7131b056d6dc941575cd0ed50 and digest bede9fc958b61b1464d2e0518391cf2e3f2775d6763d3563e873f4c3953dbdcc, wall/CPU 604.82/658.28. singleton_bridge.py bounds 2 43500 28539 reported 44344 bits with 29440 retained out of 27196427 candidates in the skipped interval. Use the unmodified sum of bounds. Memory planned 46 passed 54.30/54.21, GPU 14.07 free 0%, Awake active. Launch singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z mask 15, scratch recover2.txt, with two recurrences and at most two preparation threads. Check speed and first meeting before long monitoring.
+
+### 2026-12-18 03:07:03 UTC - Two trajectories (550 min elapsed, 229 full min left)
+
+28557 44178 44344 meet 0 wall 391.14 cpu 917.41. 19 of 625 blocks. RAM/commit 14.86/40.19 GiB, GPU free 14.07 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 03:15:17 UTC - Two trajectories (558 min elapsed, 221 full min left)
+
+28585 44178 44344 meet 0 wall 876.34 cpu 2151.53. 47 of 625 blocks. RAM/commit 14.32/39.66 GiB, GPU free 14.07 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 03:23:23 UTC - Two trajectories (566 min elapsed, 213 full min left)
+
+28614 44287 44344 meet 0 wall 1371.09 cpu 3419.19. 76 of 625 blocks. RAM/commit 13.76/39.1 GiB, GPU free 14.07 load 1%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 03:31:24 UTC - Two trajectories (574 min elapsed, 205 full min left)
+
+28642 44355 44355 meet 2864200001 wall 1845.22 cpu 4638.19. 104 of 625 blocks. RAM/commit 13.17/38.51 GiB, GPU free 14.07 load 2%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 03:31:50 UTC - First agreement at 2862219360 (574 min elapsed, 205 full min left)
+
+The two trajectories met in block 28622 at 2862219360 (03:25:37 UTC) with 44355 bits. This is the predicted large modulus. Every subsequent completed block so far agrees throughout. Block 28643 at 03:31:29, wall 1863.38 CPU 4701.50, mask 15. RAM/commit 14.47/39.80, GPU 14.07 free load 2%, Awake active. Continue to q=2916399593, verify with singleton_records.py write/match/check 2 43500 28539. No inference yet at q.
+
+### 2026-12-18 03:37:31 UTC - Review of the mixed-index count and replication steps (580 min elapsed, 199 full min left)
+
+Updated smooth.md, smooth101.md, problem.md, queue.md and reproduce.md with the extended continuous endpoint, the two sets of refinement commands and the local type checker. On rederiving (4)–(9) in jump-mass.md, the collision tail needs the conditioning mass at least 1, the distinction between U and U_S is essential and disjointness S from T0 holds by using only the other colors in b. No error found. Seeking o(log log X) for mixed indices: at present the prime-class proof alone also counts the primes themselves. A bound on log A(x) by x to a power below 1 would help via counting distinct exponents in one class, but an LCM bound by the sum loses a diverging prime harmonic sum, and knowledge of just pairwise intersections remains insufficient. No improvement claimed yet. Second recovery active, block 28662, with agreeing full blocks. Await the ongoing paired run.
+
+### 2026-12-18 03:41:06 UTC - Two trajectories (584 min elapsed, 195 full min left)
+
+28676 44355 44355 meet 2867600001 wall 2430.38 cpu 6142.27. 138 of 625 blocks. RAM/commit 14.2/39.53 GiB, GPU free 14.07 load 2%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 03:50:07 UTC - Two trajectories (593 min elapsed, 186 full min left)
+
+28707 44355 44355 meet 2870700001 wall 2968.32 cpu 7497.34. 169 of 625 blocks. RAM/commit 14.7/40.06 GiB, GPU free 14.07 load 2%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 03:59:13 UTC - Two trajectories (602 min elapsed, 177 full min left)
+
+28739 44355 44355 meet 2873900001 wall 3513.37 cpu 8903.81. 201 of 625 blocks. RAM/commit 14.76/40.09 GiB, GPU free 14.07 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 04:08:14 UTC - Two trajectories (611 min elapsed, 168 full min left)
+
+28771 44355 44355 meet 2877100001 wall 4064.20 cpu 10305.45. 233 of 625 blocks. RAM/commit 14.23/39.56 GiB, GPU free 14.07 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 04:17:20 UTC - Two trajectories (620 min elapsed, 159 full min left)
+
+28803 44355 44355 meet 2880300001 wall 4607.00 cpu 11714.58. 265 of 625 blocks. RAM/commit 14.26/39.59 GiB, GPU free 14.07 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 04:26:22 UTC - Two trajectories (629 min elapsed, 150 full min left)
+
+28835 44355 44355 meet 2883500001 wall 5148.52 cpu 13125.47. 297 of 625 blocks. RAM/commit 14.83/40.17 GiB, GPU free 14.07 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 04:35:27 UTC - Two trajectories (638 min elapsed, 141 full min left)
+
+28867 44355 44355 meet 2886700001 wall 5696.67 cpu 14519.67. 329 of 625 blocks. RAM/commit 14.26/39.91 GiB, GPU free 14.17 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 04:44:29 UTC - Two trajectories (647 min elapsed, 132 full min left)
+
+28898 44355 44355 meet 2889800001 wall 6228.25 cpu 15869.16. 360 of 625 blocks. RAM/commit 12.91/38.51 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 04:53:35 UTC - Two trajectories (656 min elapsed, 123 full min left)
+
+28930 44355 44355 meet 2893000001 wall 6773.59 cpu 17258.61. 392 of 625 blocks. RAM/commit 16.44/38.77 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 05:02:36 UTC - Two trajectories (665 min elapsed, 114 full min left)
+
+28962 44355 44355 meet 2896200001 wall 7327.45 cpu 18672.33. 424 of 625 blocks. RAM/commit 17.26/39.48 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 05:11:42 UTC - Two trajectories (674 min elapsed, 105 full min left)
+
+28993 44355 44355 meet 2899300001 wall 7860.89 cpu 20033.88. 455 of 625 blocks. RAM/commit 17.14/39.39 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 05:15:25 UTC - Plan for the remaining verification (678 min elapsed, 101 full min left)
+
+The 1067 times 101^k exclusion admits a small Lean proof of the entire k=70+352723653*j progression. Use ZMod.natCast_eq_natCast_iff and Mathlib.Tactic.ReduceModChar to certify the large exponent via modular squaring, then crossed_divisors with the two residues modulo 5 as numerical hypotheses. No change to Proof.lean before the worker completes and Verify demo passes. At 29006 of 29163 (zero-based) the two trajectories still agree. Check the second case before deciding which additional implication to formalize. Keep mask 15 for the current run.
+
+### 2026-12-18 05:20:43 UTC - Two trajectories (683 min elapsed, 96 full min left)
+
+29025 44355 44355 meet 2902500001 wall 8409.35 cpu 21454.73. 487 of 625 blocks. RAM/commit 17.73/40.02 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 05:29:49 UTC - Two trajectories (692 min elapsed, 87 full min left)
+
+29056 44355 44355 meet 2905600001 wall 8941.84 cpu 22812.02. 518 of 625 blocks. RAM/commit 17.7/40.01 GiB, GPU free 14.06 load 2%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 05:38:50 UTC - Two trajectories (701 min elapsed, 78 full min left)
+
+29088 44355 44355 meet 2908800001 wall 9498.13 cpu 24223.92. 550 of 625 blocks. RAM/commit 17.04/39.21 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 05:47:56 UTC - Two trajectories (710 min elapsed, 69 full min left)
+
+29119 44355 44355 meet 2911900001 wall 10018.83 cpu 25595.92. 581 of 625 blocks. RAM/commit 17.36/39.59 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 05:56:57 UTC - Two trajectories (719 min elapsed, 60 full min left)
+
+29152 44355 44355 meet 2915200001 wall 10590.53 cpu 27052.09. 614 of 625 blocks. RAM/commit 17.34/39.66 GiB, GPU free 14.06 load 0%, Awake active. Restart singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z on mask 15 if interrupted, validate final ledger before drawing conclusions.
+
+### 2026-12-18 06:00:18 UTC - Second recovery complete (723 min elapsed, 56 full min left)
+
+singleton_bridge.py recover 2 43500 28539 2026-12-18T06:48:00Z finished all 625 blocks 06:00:06, exit 0, wall 10780.76 CPU 27524.03, 44355 endpoint bits, RAM/commit after exit 54.17/54.19 GiB, GPU free 14.06 load 0%, Awake active. Export and independently check the prime-index term.
+
+### 2026-12-18 06:01:03 UTC - Both terms coprime to the second prime value (724 min elapsed, 55 full min left)
+
+singleton_records.py write, match, check 2 43500 28539 exit 0. Complete suffix 2862300001..2916400000 has 51616881 composites with minimum gap bit length 215. Total across five separated ranges 130945706 composites in 137300000 steps. Second prime term 44355 bits and 37 mod 72. Both maximal proper divisors 70274689 and 57750487 give gcd 1. Independent literal prefix, trial division, byte remainders and lcm check gave A(83)=18544, A(101)=31249, L has 13985 bits and is coprime to 3A(q). This refutes the proper-divisor method here, with no conclusion about the jump. For m=A(2q)/(3A(q)), the residue (-3A(q))^(-1) mod L is 13981 bits. Develop and verify an exact criterion. RAM/commit 54.16/54.18 planned 22 passed, GPU free 14.06 load 0%, Awake active, no Python or Lean workers seen (process query exit 1 for absent names). Start Verify demo on mask 8.
+
+### 2026-12-18 06:03:25 UTC - Lean checks for the new 101 tests (726 min elapsed, 53 full min left)
+
+Verify demo exit 0, expected propext/Classical.choice/Quot.sound only for consecutive_even. RAM/commit 53.83/53.88 before -PlannedGiB 22, GPU 14.06 load 0%, Awake active. Verify oeis-a211384 -PlannedGiB 22 on mask 8, output verify-record3.txt. Candidate tail_progression, multiplier_residue, singleton_residue. No formal claim until exact statement and axiom check.
+
+### 2026-12-18 06:05:28 UTC - Lean attempt 3 failed during kernel reduction (728 min elapsed, 51 full min left)
+
+The launcher exited 1. Warning for exponents during push_cast and kernel deep recursion at singleton_residue, so no new claims from this file. Retain the divisions and subtraction literally in all occurrences of a in the statement, avoid any conversion that may unfold the sequence, and rewrite the casts directly. Retry verify-record4.txt on mask 8. RAM/commit 53.81/53.86 GiB, GPU 14.06 free 0%, Awake active. Separate exploratory test with front_limit.inputs up to 2^32-1 using the existing list found 7 larger index divisors and 3 predecessor divisors before searching for extra primes. Next check if a new interval would yield a stronger finite obstruction.
+
+### 2026-12-18 06:05:59 UTC - Extend the crossed-divisor boundary (728 min elapsed, 51 full min left)
+
+Look for a predecessor divisor within one of the five reconstructed intervals, or give the first unavailable operand for each early exponent. Test the 108 cases on the remaining uint32 range [1458200001,4294967295]. The CUDA products use uint64, the last block is truncated, and all exponents are at most 100. GPU controls and a later CPU prime-product test planned. Memory 49.07/45.74 GiB -PlannedGiB 2, GPU -PlannedGiB 1 at 14.06 load 0%, mask 3 within aggregate with Lean mask 8.
+
+### 2026-12-18 06:07:30 UTC - Through the uint32 boundary (730 min elapsed, 49 full min left)
+
+CUDA outer 108 cases, 7 additional divisors, wall 4.64 s after checks. Controls 145 and 0 hits, 0.00129 and 0.00021 s GPU vs 0.09026 and 0.13718 CPU. Trial factorization gives four additional primes 2322682889,2956198547,3574057633,4107063943 and three doubles of known primes. CPU verify complete product over primes through 4294967295 via front_limit.sieve with the enlarged candidate list. Memory -PlannedGiB 44 passed at 53.63/53.68 GiB (need only 1), GPU 14.06 free load 0%, mask 8. Verify-record4 exited 0, no warnings, preview matched 120 and reviewed the 3 new types and axiom triples. Update the audit and check it again.
+
+### 2026-12-18 06:08:40 UTC - Verified types and new predecessor replay (731 min elapsed, 48 full min left)
+
+audit_types.py verify-record4.txt matched all 123 types and 123 reports, LF SHA d31fbeb93ee6427f21ddf174cb4625b779885fe5aa38975902e36d9017b6c99c. Verified the 3 extra theorems with no warnings and only propext, Classical.choice and Quot.sound. Among the 7 new predecessor divisors only 2138539682 is in an authenticated range. replay101.py 2026-12-18T06:18:00Z --outer will reconstruct its full block from a committed seed with Python integers, check SHA-256 of the whole block then keep four terms. Mask 7 alongside CPU sieve 8. RAM/commit 53.66/53.69 -PlannedGiB 43 passed. GPU 14.06 free load 0%, Awake active.
+
+### 2026-12-18 06:11:44 UTC - Further exclusion and a test of a whole family (734 min elapsed, 45 full min left)
+
+replay101.py --outer reproduced the full 21385 block, SHA-256 and summary on Python integers in wall 122.46 CPU 148.86 with the previous seed and existing operands. For n=23*101^54 the divisor at e=2138539682 gives gcd 1640 on both d=23696923 and 104060401, yielding a new periodic exclusion. outer_limit.py check computes 276 maximal known pairs and no other new hits. check_singletons.py passed. Tool note: a PowerShell Get-ChildItem array filter was invalid, Test-Path succeeded. Try bounding increments up to d=1526916283, the first new index divisor for nine cases. Since d=149683*101^2 a factor of 3 in A(d) would eliminate that entire tail. Reuse the existing binary-coarse GPU hashes for comparison if proceeding further. First estimate the leading modulus and whether reaching d is feasible. Memory -PlannedGiB 38 passed at 53.67/53.68 GiB. GPU 14.06 free load 0%, Awake active. Mask 7 with CPU sieve 8. binary_filter.py sieve 32500 14582 15270 2026-12-18T06:34:00Z
+
+### 2026-12-18 06:12:59 UTC - Prime completeness and second refinement (735 min elapsed, 44 full min left)
+
+Complete 203280221 primes through 2^32-1, elapsed 319.01 s, exact segmented CPU product against the 38501-bit residual, no omissions in the enlarged list. For 62 cases all possible pairs now ruled out through that limit. For k=54 the order computed was 1069269840. Start cascade.py outer 14582 2026-12-18T06:35:00Z on mask 8 with first filter on 7. Shared 25.48 GiB immutable cache mapped read only. Incremental Memory -PlannedGiB 11 passed at 26.96/52.47 GiB, GPU 14.06 load 0%, Awake active. First upper at 1526581980 has exponent 33665, a mere 334303 steps before the target, but its exact size and earlier competition remain unknown.
+
+### 2026-12-18 06:13:35 UTC - Probe for a short recovery (736 min elapsed, 43 full min left)
+
+Preliminary list five upper exponents at least 33540 since 1520000000. Reconstruct authenticated operands for large moduli from the old prefix. binary_terms.py binary-filter-32500-15270.jsonl:33540:1520000000 2026-12-18T06:29:00Z on mask 3 inside the aggregate 15, additional host budget 14 GiB allowing for shared read-only files. RAM/commit 25.62/51.08, GPU 14.06 load 0%, Awake active. If the largest earlier estimate exceeds all later true moduli, start before it or use the exact modulus in its place. No inference from upper bounds alone.
+
+### 2026-12-18 06:16:57 UTC - Seed planning at d=1526916283 (739 min elapsed, 40 full min left)
+
+binary_terms.py probe exited 0, 30 regenerated or loaded blocks, 39 terms, wall 138.51 CPU 154.00. Exact bit lengths 33159,33331,33328,33402,33278 in ascending index order from 1522280760. Use first=15213 to start before 1521319800 with all earlier skipped bounds seen so far giving a 33240-bit sum. Estimated 57 blocks to recover. Need both full ledgers to compare, then outer_bridge.py bounds 15213 and recover 15213 after resource checks. Existing refined ledgers above 21475 and the earlier binary scan have no retained estimates through 2393389223, 2510298074 or 2124701602 at their respective high thresholds. This does not decide whether a new coalescence is possible. RAM/commit 25.79/51.25 GPU 14.06 free load 0%, Awake active. Existing two passes remain on 7 and 8.
+
+### 2026-12-18 06:17:37 UTC - Cross-check of the saved boundary program (740 min elapsed, 39 full min left)
+
+Run outer_limit.py full 2026-12-18T06:32:00Z on mask 4, inside 15. Earlier interactive sieve completed with the expected total. This replay checks the saved generalized divisor routine with all divisors, the two thresholds, 276 pairs, 62 full exclusions at this cutoff and seven extra predecessor divisors. The saved program checks the final count explicitly. RAM/commit 25.76/51.20 -PlannedGiB 2, GPU 14.06 free 0%, Awake active. No new claim of jumps.
+
+### 2026-12-18 06:19:47 UTC - Bound passes agree on the 149683 family (742 min elapsed, 37 full min left)
+
+Both 688-block passes exit 0. Reverse 421.99 wall 426.70 CPU, forward 390.25 wall 387.47 CPU, 74701 equal retained pairs. outer_bridge.py bounds 15213 verifies 6067846 refinements and 27391 retained pairs in the skipped 63100000 steps. Upper seed 2^33327 after including earlier blocks. This is smaller than the known 33402-bit modulus near the target. Test outer_bridge.py recover 15213 2026-12-18T06:49:00Z on mask 11 with independent sieve on 4. RAM/commit 53.67/53.69 planned 44, GPU 14.06 free 0%, Awake active. Upon completion run outer_bridge.py write/match/check 15213.
+
+### 2026-12-18 06:21:05 UTC - Public status recheck (744 min elapsed, 35 full min left)
+
+At 06:20 UTC Left to Solve root API https://lefttosolve.com/api/problems/oeis-a211384 solution null, statement exactly as in problem.md. H3 API /api/problems/oeis-a211384.R1.H1.R1.H2.R1.H3 solved false, refuted false, solution null and same statement. https://wiki.lefttosolve.com/api/frontier/oeis-a211384 openNeeded=5, ready=0, leaves R1.H1.R1.H1, R1.H1.R1.H2.R1.H1 through H3, R1.H2. Public toolchain at google-deepmind/formal-conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53 still Lean 4.33.1. Web tool first extractor failed on a plain string result, direct opens for OEIS and Wiki failed, but indexed OEIS and A211384/internal still give Lowell's conjecture and Wiki via Invoke-RestMethod succeeded. Search by ID, theorem and H3 found no resolution. No novelty inference. RAM/commit 21.59/47.02 GPU free 14.06 load 2%, Awake active, outer block 15213 not converged yet. Same restart commands as above.
+
+### 2026-12-18 06:23:56 UTC - Complete second prime-product test and begin final checks (746 min elapsed, 33 full min left)
+
+outer_limit.py full exit 0, 203280221 primes through 4294967295, wall 355.61 s. Recovery through 1522400000. RAM/commit 21.71/47.20 -PlannedGiB 4 passed, GPU 14.06 free 0%, Awake active. Use the freed CPU on mask 4 within the total mask 15. In order: check_front.py table, eleven101.py check, front_limit.py check, outer_limit.py check, check_record.py ledger --higher, check_record.py ledger, check_record.py constants .local/a211384-dec16/c_all_rounded.txt --higher, continuation.py check 14582, continuation.py match 14582, archive_summary.py 14582, extended_bounds.py 14582, singleton_records.py check 1 40900 24698, singleton_records.py check 2 43500 28539, check_singletons.py, audit_types.py .local/a211384-dec16/verify-record4.txt. Outputs in checked-final.txt. Stop at first failure.
+
+### 2026-12-18 06:24:02 UTC - Fix PowerShell datetime comparison (747 min elapsed, 32 full min left)
+
+The first audit shell command raised its own time guard before any test. The [datetime] cast converted a Z suffix to local time, compared to a UTC object without converting it back. Use [datetimeoffset]::Parse(...).UtcDateTime explicitly. The Python workers use aware UTC timestamps and are unaffected.
+
+### 2026-12-18 06:25:45 UTC - All 15 checkpoint tests passed, smaller divisors (748 min elapsed, 31 full min left)
+
+All exit 0 in checked-final.txt, including table, both match and check, two ledgers, exact constants, outer arithmetic and the Lean audit. Initial intuition about 25 at index 23 was wrong. A(23)=199, coprime to A(2138539682). The literal prefix through 10201 gives a cleaner input for each progression. A(11)=22 and gcd with A(1410894614) is 11, while A(101^2)=3042493721933775234238181379253 and gcd with A(2138539682) is 41. Also gcd of this last small term with A(1410894614) is 97949. Verify the two smaller common factors, add a lemma for all multiples of 11 and one for all multiples of 10201 with the corresponding shifted divisibilities, then specialize to progressions. RAM/commit 20.71/46.20 GiB planned 3, GPU free 14.06 load 0%, Awake active. Only the 1526916283 recovery remains running, through 1523000000 at 06:25:12 UTC.
+
+### 2026-12-18 06:31:33 UTC - Agreement near the new shared divisor (754 min elapsed, 25 full min left)
+
+The first meeting is 1525032600 at 06:30:22 UTC, wall 634.79 s, 33331 bits. Through 1525500000 all later blocks agree and 15 remain. RAM/commit 20.76/46.25 GPU 14.06 free load 0%, Awake active. outer_limit.py check with literal A(11) and A(10201) passed. After the job exits check archive, family and counts and run Lean demo before new changes. Restart outer_bridge.py recover 15213 2026-12-18T06:49:00Z on mask 11 if interrupted.
+
+### 2026-12-18 06:35:07 UTC - Sixth range and exact divisor term (758 min elapsed, 21 full min left)
+
+Recovery exit 0 at 06:34:49 UTC, wall 901.44 CPU 1459.55. outer_bridge.py write, match and check 15213 all passed. First meeting 1525032600. Complete suffix 1525100001..1527000000 contains 1810176 composites, minimum gap bits 355. Across six ranges 139200000 steps and 132755882 composites. A(1526916283) is 33402 bits, 8 mod 72, so the hoped-for factor 3 is absent. Check the gcd for k=33 and any new period exclusions using 2 or other factors. Memory -PlannedGiB 22 at 53.79/53.85, GPU 14.06 load 2%, Awake active. Start Verify demo on 8 without heavy concurrent work.
+
+### 2026-12-18 06:35:41 UTC - Prove the smaller witness implications (758 min elapsed, 21 full min left)
+
+Demo exit 0 with standard axiom triple. A(1646)=239304088569783, gcd with A(1526916283) is 1, so no k=33 exclusion. Test periodic_exclusion, eleven_progression and square_progression in Verify oeis-a211384 -PlannedGiB 22, mask 8, verify-record5.txt. Memory 53.74/53.80, GPU 14.06 free 0%, Awake active.
+
+### 2026-12-18 06:36:27 UTC - Test periodic exclusions with the new factor (759 min elapsed, 20 full min left)
+
+outer_orders.py write searches predecessor divisors through 100000 in the row 149683*101^k. Require a common factor with A(1526916283), verify each progression directly and compare two CRT counts to see if the upper fraction falls. Memory 41.15/37.8 planned 4, GPU 14.06 free 0%. Mask 4 separate from Lean on 8.
+
+### 2026-12-18 06:38:46 UTC - Verified progressions and final period search (761 min elapsed, 18 full min left)
+
+Verify-record5.txt exit 0, all 126 type and axiom checks passed with no warnings. LF SHA cdcec149620a8bcdfa9ab31c1c022f0244708c580474d89951ee97bafd3dbee2. Reviewed periodic_exclusion, eleven_progression using only 11 | A(1410894614), and square_progression using 41 in A(10201), A(2138539682). outer_orders.py write and all verified 49 further progressions and a new 149683 row fraction 0.155221611. Contribution 0.427953286 combined 0.655865008. Try million_orders.py search 2026-12-18T06:46:00Z, CPU sequential changing factorization, small-order and gcd tests using the validated 10 initial blocks, solely for positive witnesses. Require literal recurrence to 1000000, direct checks and both rounding directions by two CRT methods. No effect on earlier verified results unless new checks pass. Mask 8, -PlannedGiB 5 passed at 53.74/53.78, GPU 14.06 free 0%, Awake active.
+
+### 2026-12-18 06:39:52 UTC - Check the larger progressions table (762 min elapsed, 17 full min left)
+
+million_orders.py search exited 0, 358873 candidate hits before redundancy removal, 80163 additional records. Run million_orders.py check 2026-12-18T06:49:00Z for the independent recurrence, witness and CRT checks before using these numbers. RAM/commit 53.73/53.77 GiB, planned 6 passed, GPU 14.06 free load 0%, mask 8. The 46 GiB simultaneous replay plan failed the 8 GiB commit condition. Defer replay101.py --shared until the verification completes, budget 43 GiB as in the previous Python replay. outer_limit.py check including the shared value gives 258 maximal pairs, all 106 cases fail through 2124701601, 62 through 4294967295.
+
+### 2026-12-18 06:41:45 UTC - Stronger 101-smooth coefficient and third replay (764 min elapsed, 15 full min left)
+
+million_orders.py check exit 0 after independently recomputing the first 1000000 values by all multiples and both CRT bounds. All 80163 extra witnesses valid, 95398 in the count including 49 from the new shared term. Linear coefficient 0.393976853 for these 13 tails, combined 0.621888575 outside the joint family. A separate index-only check retained all 108 before the two large predecessor hits, first exponents unchanged. Replay replay101.py 2026-12-18T06:50:00Z --shared on mask 7 with incoming block hash from the matched recovery and full Python re-evaluation. RAM/commit 53.74/53.78 GiB, planned 43 passed, GPU 14.06 free load 0%, Awake active.
+
+### 2026-12-18 06:42:46 UTC - First exponents in final table (765 min elapsed, 14 full min left)
+
+The revised million_orders.py check recomputes the first exponents using the 54 omitted progressions and the two larger hits as well as the CRT calculation. Recheck and compare the output with the updated table in tail101-results.md. Memory -PlannedGiB 6 passed at 20.05/45.54, GPU 14.06 free load 0%, Awake active, mask 8 separate from replay 7. million_orders.py check 2026-12-18T06:49:00Z
+
+### 2026-12-18 06:43:31 UTC - Independent shared replay and concrete growth implication (766 min elapsed, 13 full min left)
+
+replay101.py --shared exit 0, 4737 primes, 4 selected terms and full block hashes confirmed in 93.17 wall 101.48 CPU seconds. Final H3 task: deduce 123137 from the 63293-prime hypothesis inside Lean using the degree-five exponential Taylor bound, then prove t≥j+13 under the two finite prime assumptions. This leaves only the specific prime-supply estimates outside Lean for this implication. Verify demo -PlannedGiB 22 on mask 4 with the CRT check on mask 8. Memory 49.15/49.20 GiB, GPU 14.04 free 0%, Awake active.
+
+### 2026-12-18 06:44:45 UTC - Concrete exponent gap check (767 min elapsed, 12 full min left)
+
+Verify demo passed on mask 4 with standard axiom triple. The amended million_orders.py check exited 0 preserving 13 row counts, first exponents and 0.621888575. Test records_123137 and seven_records, Verify oeis-a211384 -PlannedGiB 22 on mask 8, output verify-record6.txt. RAM/commit 49.39/49.47, GPU 14.04 load 0%, Awake active. If blocked retain the 126-statement checked version.
+
+### 2026-12-18 06:45:36 UTC - Cross-check the high-threshold prime certificates (768 min elapsed, 11 full min left)
+
+Use sample_record.py 2026-12-18T06:52:00Z to read all 3243 raw lists, compare digests, and independently recompute the base-3 order conditions in Python at both endpoints and 32 digest-selected positions per interval. This complements full GMP/Python verification. RAM/commit 35.61/32.29 GiB, planned 2, GPU free 14.04 load 0%, Awake active, mask 4 alongside Lean 8.
+
+### 2026-12-18 06:47:10 UTC - Two exact Lean deductions and sampled orders (770 min elapsed, 9 full min left)
+
+Verify-record6 exit 0, statements reviewed: records_123137 uses 63293 distinct primes with the gcd condition, seven_records assumes exactly two such intervals and the two term equalities and gives j+13≤t. No warnings or extra axioms. Updated audit and checked 128 types and 128 axiom reports, LF SHA b6bae00ecd6d1a72469d435d52403b712bec39c9d68cafe44d7f24f892a45144. sample_record.py rehashed all 14787017004 bytes in 3243 lists and independently passed 110249 order samples, wall 37.59s CPU-only. Link and AST check passed including all 13 updated rows compared to millionfinal.txt. Memory 49.37/49.45, GPU free 14.04 load 0%, Awake active. Remaining time for final mathematical and data audit.
+
+### 2026-12-18 06:47:57 UTC - Check a larger exact prime cutoff on the 62 survivors (770 min elapsed, 9 full min left)
+
+The smallest untested index divisor in these rows is often 101^5. Verify the interval 2^32 through 101^5-1=10510100500 using exact CPU prime products on the residuals of just the 62 cases. This goes beyond the verified uint32 GPU kernel, no floating-point screen used. Four contiguous pieces, worker pool within mask 15, 3 GiB planned with 49.38/49.47 available, GPU 14.04 free load 0%, Awake active. next_limit.py 2026-12-18T06:55:10Z. Keep the uint32 claim separate until the check passes.
+
+### 2026-12-18 06:50:27 UTC - Extension through 101^5-1 (773 min elapsed, 6 full min left)
+
+next_limit.py exact CPU controls all four child masks 15, exit 0. Each contiguous piece finished in 133 s, 273898947 primes in (2^32−1,10510100500], two residual factors 8518547003 and 9511188847. The 62 cases fail through 4474597242, 34 through 10510100500. Check endpoints and total independently via archive_summary.prime_counts using distinct quotients. Memory 53.67/53.76 planned 2, GPU free 14.04 load 0%, Awake active. Mask 8.
+
+### 2026-12-18 06:51:21 UTC - Check archived index operands separately (774 min elapsed, 5 full min left)
+
+next_limit.py check passed with trial divisions and independent quotient prime counts. Final targeted replay: authenticate all 500 base blocks, compare small operands and recompute complete blocks at 57750487, 60114493 and 70274689 for the two isolated n/p pairs outside the cache. Python segmented factorization, LCM and byte packing with previous block hash checked. Mask 7, RAM/commit 53.64/53.74 GiB planned 40 passed, GPU 14.04 free 0%, Awake active. replay_operands.py 2026-12-18T06:55:20Z.
+
+### 2026-12-18 06:51:49 UTC - Replay ledger selection corrected (774 min elapsed, 5 full min left)
+
+The first operand check reached the block endpoint assertion but used wide.csv, which begins above 100000000. These three blocks belong to verification.csv. Corrected the source and indices and rerun replay_operands.py 2026-12-18T06:55:20Z. No term disagreement. RAM/commit 53.65/53.74 planned 40, GPU 14.04 free 0%, mask 7.
+
+### 2026-12-18 06:52:56 UTC - Independent block hash agreement (775 min elapsed, 4 full min left)
+
+Corrected replay_operands.py exit 0 in 28.95s on mask 7. 100 operands through 50 million matched directly. Python replays of blocks 577, 601, 702 match the SHA-256 and the three larger index divisors. All 500 input digests and the preceding block digests passed. Prepare closing checks with no accelerated workload. RAM/commit 53.63/53.73 GiB planned 4, GPU 14.04 free 0%, Awake active. Check launcher, relevant saved tables, archive audit, file integrity, links, types and whitespace.
+
+### 2026-12-18 06:53:37 UTC - Independent coverage check (776 min elapsed, 3 full min left)
+
+The lab Run launcher and literal OEIS b-file comparison passed all 10000 entries. 30 Python files parsed and 10 changed JSON files read, 401 local links checked, all 13 printed table rows and 95398 total progressions match millionfinal.txt, git diff --check exit 0 with CRLF advisory notices. Added check_ranges.py to merge contiguous complete suffixes, check matching digests and minimum step records and sieve each whole range independently for the exact composite counts. Mask 8, RAM/commit 53.63/53.72 planned 4, GPU 14.04 free 0%, Awake active.
+
+### 2026-12-18 06:54:13 UTC - Reconciliation of all disjoint ranges (777 min elapsed, 2 full min left)
+
+check_ranges.py confirmed 132755882 composites and 139200000 steps with location and matching block commitments. Run the original record checkers together once more as a cross-check of the aggregate with the final sources, including the frozen base index in outer_bridge.py. Mask 4, memory 53.62/53.72 GiB planned 3, GPU 14.04 free 0%, Awake active. bridge_records.py bridge, bridge_records.py fifth, bridge_records.py mixed59, bridge_records.py pair101, singleton_records.py match 1 40900 24698, singleton_records.py match 2 43500 28539, outer_bridge.py match 15213, outer_limit.py check, next_limit.py check, audit_types.py .local/a211384-dec16/verify-record6.txt.
+
+### 2026-12-18 06:55:12 UTC - Session delta certified (778 min elapsed, 1 full min left)
+
+All 10 closing archive cross-checks passed, including the three full ledger matches, independent arithmetic and exact types. Recomputed SHA-256 of ordered digests at both the starting 12296 and final 14582 blocks. They match adec88f6215bef16e19825590a97c11b61bcbc1efa182df6fa0a41da50edcef0 and 8c6912d4f3ef4b0afbe81637a7daf3b42a33c03b6e34564d22891f5821a8d6ed. New continuous steps 228600000 of which 217723243 composite. Including the three new separated ranges, 302400000 steps and 288127650 composites added. Total covered composites 1518209857. PowerShell Select-Object failed to combine two index arrays during source viewing, resolved by reading slices separately. No numerical failures. Memory 53.63/53.73 GPU 14.04 free load 0%, Awake active. Final file checks and status handoff next.
+
+### 2026-12-18 06:55:45 UTC - Closing assessment for the thirteen-hour continuation (778 min elapsed, 1 full min left)
+
+A211384 only. The target and H3 remain open. No counterexample was found. Continuous coverage now ends at 1458200000 with 10 and 25 the only composite jumps. Two implementations shared archived operands. The six separately enumerated ranges are in bridges.md and their gaps are untested. At 4989502919 the common divisor 61 excludes a jump. The other isolated case 5832799187 reduces exactly to the multiplier congruence in singleton.md. Both prime-index values were recovered by two monotone recurrences. The 101-smooth reduction, 95398 progressions used in the count and the further exclusions are in tail101-results.md. The bound outside the two-variable family is 0.621888575 log X + O(1).
+
+The reciprocal-sum proof in jump-mass.md is informal and self-reviewed. The finite growth argument in ap-record.md uses separate analytic and prime-supply inputs. Two sets of 63293 primes suffice to force t≥j+13 in the 5q case. All 128 exact Lean types and dependency reports are in lean-audit.md, checked locally on Lean 4.36.0. This includes conditional implications and supporting lemmas only. The upstream revision pins 4.33.1 and has not been compiled here. No priority or publication claim. No submission or automatic paid request, and no other model solicited for review.
+
+Operational issues included a server restart, a memory-guard pause, a failed Lean attempt and shell and retrieval errors detailed above. Completed ledgers were reconciled after recovery. No unresolved worker failure contributes a claimed result. The direct OEIS refresh was unavailable on the final search, indexed text agreed, and the live tracker APIs still showed five open leaves. Checked 31 Python sources by AST, 10 JSON files, 404 relative links, table rows against checker output, git diff --check exit 0. Standard LF-to-CRLF notices. No unrelated paths in git status. Resources at the last check 53.60 GiB RAM, 53.71 GiB commit headroom, GPU 14.04 GiB free at 2%, Awake active. No remaining Python or Lean workers observed.
+
+Next start from queue.md, first the two simultaneous powers for q and 5q. For computation, use reproduce.md. The first missing term in 15 early tests is at 2393389223 and in nine others at 2613873637. No job should auto-resume. Review public status again and give new work a new time budget.
+
+### 2026-12-18 06:56:22 UTC - File audit before expiry (779 min elapsed, 0 full min left)
+
+Direct CSV parse with all fields present: 3842 new continuation blocks relative to the 10740-block baseline, 539 continuation gcd rows, 80163 million-order rows, 3243 high-threshold lists, 49 extra shared-divisor rows. Source files and small certificates are in the campaign and visible to Git. No commit. SHA-256 of the current bytes: continuation.csv E67D0B7726F4BF3BFD1D6562A77EB2B044A1C55089A6FE080CF54352BDAA58D7, continuation-gcd.csv 0F943C2DBEC23E60E0BB2E3CFCECB22612EA0306BB5223F9183BFA780B8361CE, million-orders.csv 0CB36D501101509D08F6BEEEC6C0860410BCD812DE58A49C019851E4737329D5, lean-audit.md FFB49F36721303D7674F5A21D022033B6AA531FE426FDEA8A8F72B183F3A2277. For the proof itself use the LF-normalized digest recorded in lean-audit.md. RAM/commit 53.61/53.71 GiB, GPU free 14.04 GiB at 0%, Awake active.
+
+### 2026-12-18 06:57:02 UTC - End of requested session
+
+Elapsed 46,800 seconds (13 hours) since 2026-12-17 17:57:02 UTC. Final type check matched 128 statements and 128 axiom reports. Git diff --check passed. No compute workers before expiry or at close. StopAwake and AwakeStatus both reported inactive at 06:57:02 UTC. The conjecture and H3 remain open. No automatic continuation. See resume.md, queue.md and the closing assessment above.

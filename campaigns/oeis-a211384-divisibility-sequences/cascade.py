@@ -24,10 +24,14 @@ DEST=WORK/'cascade.jsonl'
 
 
 def main(mode,first,deadline):
-    assert __debug__ and byteorder=='little' and mode in ('pilot','check','mixed59')
-    end={'pilot':STOP,'check':FIRST,'mixed59':MIXED.stop}[mode]
+    assert __debug__ and byteorder=='little' and mode in ('pilot','check','mixed59','outer')
+    end={'pilot':STOP,'check':FIRST,'mixed59':MIXED.stop,'outer':15270}[mode]
     dest=WORK/'mixed59-cascade.jsonl' if mode=='mixed59' else DEST
+    if mode=='outer':
+        dest=WORK/'outer-cascade.jsonl'
     def target(i):
+        if mode=='outer':
+            return 32500
         if mode=='mixed59':
             return MIXED.goal
         return LOW if i<STOP else GOAL

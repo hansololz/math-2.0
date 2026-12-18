@@ -1,4 +1,4 @@
-"""Reconstruct either selected 101-smooth block with Python integers.
+"""Reconstruct a selected 101-smooth or predecessor block with Python integers.
 The previous seed and authenticated proper-divisor data remain shared.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,7 @@ from memory_guard import check_memory,GIB
 from reset59 import get,splits
 
 
-def replay(until,paired):
+def replay(until,paired,outer=False,shared=False):
     start,cpu=monotonic(),process_time()
     def guard():
         check_memory(3*GIB)
@@ -24,14 +24,25 @@ def replay(until,paired):
             raise TimeoutError
     guard()
     target=59**3*101**2 if paired else M
+    if outer:
+        target=2138539682
+    if shared:
+        from outer_bridge import TARGET,PATH,plan as shared_plan
+        target=TARGET
     i=(target-1)//B
-    if paired:
-        from binary_bridge import PAIR
-        doc=json.loads((HERE/'pair101-records.json').read_text())
-        previous=next(r for r in lines(PAIR.file) if r['i']==i-1)
+    if paired or outer or shared:
+        from binary_bridge import PAIR,BINARY
+        if shared:
+            doc=json.loads(PATH.read_text())
+            plan=shared_plan(15213,doc['bounds'])
+        else:
+            plan=BINARY if outer else PAIR
+            doc=json.loads((HERE/('bridge-records.json' if outer else 'pair101-records.json')).read_text())
+        assert doc['meeting']<i*B
+        previous=next(r for r in lines(plan.file) if r['i']==i-1)
         assert previous['direct']['last']==previous['reverse']['last']
         seed=bytes.fromhex(previous['direct']['last'])
-        a,b=doc['blocks'][-2:]
+        a,b=doc['blocks'][i-plan.first-1:i-plan.first+1]
         assert a[0]==i-1 and b[0]==i and a[4]==a[6] and b[3:5]==b[5:7]
         record=dict(seed=a[4],last=b[4],sha256=b[3],primes=b[1],
                     min_index=b[8],min_gap=int(b[9],16))
@@ -44,7 +55,10 @@ def replay(until,paired):
     assert sha256(seed).hexdigest()==record['seed']
     x=int.from_bytes(seed,'little')
     terms={int(k):int(v,16) for k,v in doc['terms'].items()}
-    assert sorted(terms)==list(range(target-2,target+2))
+    if outer:
+        terms={}
+    else:
+        assert sorted(terms)==list(range(target-2,target+2))
     rows,_=archive()
     high=(i+1)*B
     primes=[p for p in range(2,isqrt(high)+1) if all(p%j for j in range(2,isqrt(p)+1))]
@@ -69,6 +83,8 @@ def replay(until,paired):
                 assert gap>1
                 best=min(best or (gap,n),(gap,n))
             x+=gap
+            if outer and target-2<=n<=target+1:
+                terms[n]=x
             if n in terms:
                 assert x==terms[n]
                 seen.add(n)
@@ -78,13 +94,23 @@ def replay(until,paired):
         pack_into('<I',data,4*B,len(data))
         assert sha256(data).hexdigest()==record['sha256']
         assert sha256(raw).hexdigest()==record['last']
-        assert seen==terms.keys() and terms[target]%72==(44 if paired else 16)
+        assert seen==terms.keys() and sorted(terms)==list(range(target-2,target+2))
+        if not outer:
+            assert terms[target]%72==(8 if shared else 44 if paired else 16)
         assert count==int(record['primes'])
         assert best==(int(record['min_gap']),int(record['min_index']))
+        if outer:
+            path=HERE/'front-outer.json'
+            data={str(j):hex(x) for j,x in terms.items()}
+            if not path.exists():
+                with path.open('x',encoding='ascii',newline='') as f:
+                    json.dump(data,f,indent=1)
+                    f.write('\n')
+            assert data==json.loads(path.read_text())
         print('Done',high,count,'primes',len(seen),'selected terms',elapsed(start,cpu),flush=True)
         del view
 
 
 if __name__=='__main__':
-    assert __debug__ and argv[2:] in ([],['--pair'])
-    replay(datetime.fromisoformat(argv[1]),'--pair' in argv)
+    assert __debug__ and argv[2:] in ([],['--pair'],['--outer'],['--shared'])
+    replay(datetime.fromisoformat(argv[1]),'--pair' in argv,'--outer' in argv,'--shared' in argv)
