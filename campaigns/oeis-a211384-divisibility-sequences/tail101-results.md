@@ -10,7 +10,8 @@ Outside this family the following list is necessary.
   restrictions in [tails101-orders.csv](tails101-orders.csv),
   [front101.csv](front101.csv), plus the [shared-divisor witnesses](outer-orders.csv)
   and the [first](million-orders.csv), [second](longer-orders.csv)
-  and [third](shared-orders.csv) extensions.
+  and [third](shared-orders.csv) extensions, followed by the
+  [joint tests](joint-periods.md).
 
 None of the surviving cases has been shown to give a jump. The
 [isolated calculation](singleton.md) excludes 4,989,502,919 by a
@@ -31,6 +32,10 @@ factor of 61. See below for the first exponents still passing.
 | 103499 | 101 | 6 | 13430 | 6 | 0.146466957 |
 | 149683 | 101 | 5 | 13337 | 5 | 0.140694033 |
 | 205379 | 101 | 11 | 14809 | 18 | 0.085386877 |
+
+These counts and upper fractions describe the first 169,826 classes.
+See [the additional joint count](joint-periods.md#larger-set) for
+16,917 further classes and the resulting smaller fractions.
 
 ## Finite reduction
 
@@ -306,6 +311,7 @@ The final row includes cases with a still larger next index.
 | First new divisor | Cases |
 | ---: | ---: |
 | 4,474,597,243 | 5 |
+| 5,912,397,094 | 1 |
 | 6,139,563,659 | 8 |
 | 8,518,547,003 | 1 |
 | 9,511,188,847 | 1 |
@@ -409,32 +415,33 @@ Within each side replace available divisors by the maximal available
 ones under divisibility. A smaller divisor of one of these has a
 term dividing its term. Hence when all tested gcds equal 1, this
 rules out success below the first uncovered divisor on either side.
-The [updated calculation](recovered_limit.py) makes 242 maximal
+The [updated calculation](recovered_limit.py) makes 253 maximal
 comparisons across the 108 cases. Five cases give the thresholds
 above. For the other **103** the table gives the first uncovered
 divisor, or the end of the sieve plus one when none is missing.
 
 | First uncovered index or lower bound | Cases |
 | ---: | ---: |
-| 2,956,198,547 | 1 |
-| 3,017,751,629 | 7 |
 | 3,574,057,633 | 1 |
 | 3,586,477,781 | 15 |
-| 3,850,234,837 | 9 |
+| 3,850,234,837 | 13 |
 | 4,107,063,943 | 1 |
 | 4,474,597,243 | 5 |
+| 5,912,397,094 | 1 |
 | 6,139,563,659 | 8 |
 | 7,489,473,139 | 1 |
 | 8,518,547,003 | 1 |
 | 9,511,188,847 | 1 |
 | 9,694,102,109 | 7 |
 | 10,093,858,897 | 6 |
-| At least 10,510,100,501, base 101 | 28 |
+| At least 10,510,100,501, base 101 | 31 |
 | 20,911,900,673 | 1 |
 | At least 42,180,533,641, base 59 | 11 |
 
-In particular the test fails through 2,956,198,546 in every
-remaining case, through 4,474,597,242 in 69 cases and through
-10,510,100,500 in 40 cases. The first unknown is a predecessor
-prime for \(667\cdot101^{51}\). The table gives no positive evidence
-for a unit jump.
+In particular the test fails through 3,574,057,632 in every
+remaining case, through 4,474,597,242 in 73 cases and through
+10,510,100,500 in 43 cases. The first unknown is a predecessor
+prime for \(149683\cdot101^{97}\). This table uses the
+[two later terms](bridges.md#continuing-past-three-billion).
+For \(667\cdot101^{51}\) the next missing divisor is now twice
+2,956,198,547. The table gives no positive evidence for a unit jump.

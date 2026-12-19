@@ -11,7 +11,7 @@ HERE=Path(__file__).resolve().parent
 B=100000
 
 
-def main(current,extra_prime=False):
+def main(current,extra_prime=False,extension=0):
     ranges=[]
     blocks={}
     files=['bridge-records','mixed59-records','fifth-records',
@@ -22,10 +22,13 @@ def main(current,extra_prime=False):
         from archive_summary import prime_counts,records
         continuation=records('continuation')
         end_prefix=int(continuation[-1]['end'])//B
-        assert 15000<=end_prefix<=16500 and len(continuation)==end_prefix-10740
+        assert 15000<=end_prefix<=18000 and len(continuation)==end_prefix-10740
         extra=['shared-23','shared-43','adjacent-2510','adjacent-2124']
         if extra_prime:
             extra.append('shared-2322')
+        extra.extend(['adjacent-2956','adjacent-3017','adjacent-3024'][:extension])
+        if extension==4:
+            extra.extend(['adjacent-2514','adjacent-2515'])
         files.extend(extra)
     for stem in files:
         doc=json.loads((HERE/(stem+'.json')).read_text())
@@ -43,10 +46,12 @@ def main(current,extra_prime=False):
             assert i*B<r[8]<=(i+1)*B
             if i<end_prefix:
                 earlier=continuation[i-10740]
-                assert stem=='outer-records' and int(earlier['end'])==(i+1)*B
+                assert stem in ('outer-records','mixed59-records')
+                assert int(earlier['end'])==(i+1)*B
                 assert r[3:5]==[earlier['sha256'],earlier['last']]
                 assert int(earlier['primes'])==r[1] and int(earlier['bits'])==r[7]
                 assert int(earlier['min_gap'])==int(r[9],16)
+                assert int(earlier['min_index'])==r[8]
                 overlap+=1
                 continue
             blocks[i]=r
@@ -58,8 +63,8 @@ def main(current,extra_prime=False):
             l=merged.pop()[0]
         merged.append((l,h))
     if current:
-        assert overlap==max(0,min(end_prefix,15270)-15251)
-        assert len(blocks)+overlap==1392+346+203+155+297+(319 if extra_prime else 0)
+        assert overlap==sum(max(0,min(end_prefix,r)-l) for l,r in [(15251,15270),(16746,16755)])
+        assert len(blocks)+overlap==1392+346+203+155+297+(319 if extra_prime else 0)+(0,398,1014,1079,1135)[extension]
     else:
         assert len(merged)==6 and len(blocks)==1392
     root=isqrt(merged[-1][1]*B)
@@ -88,12 +93,14 @@ def main(current,extra_prime=False):
         n=end_prefix*B
         comp=n-1-prime_counts(n)[0]
         print('Continuous',n,comp,'overlap',overlap*B)
-        print('Union',n+len(blocks)*B,comp+total,'new composites',comp+total-1518209857)
+        print('Union',n+len(blocks)*B,comp+total,'added since 15089 and 2712',comp+total-1692389922)
     else:
         assert total==132755882
 
 
 if __name__=='__main__':
     assert __debug__
-    assert argv[1:] in ([],['--current'],['--current','--prime'])
-    main(bool(argv[1:]),'--prime' in argv)
+    assert argv[1:] in ([],['--current'],['--current','--prime'],
+                        ['--current','--prime','2956'],['--current','--prime','3017'],
+                        ['--current','--prime','3024'],['--current','--prime','all'])
+    main(bool(argv[1:]),'--prime' in argv,{'2956':1,'3017':2,'3024':3,'all':4}.get(argv[-1],0))

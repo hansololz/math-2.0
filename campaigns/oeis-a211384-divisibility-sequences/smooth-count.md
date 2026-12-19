@@ -2,6 +2,13 @@
 
 ## Updated bound
 
+Including the [7,362 further mixed progressions](joint-periods.md#adding-the-cutoff-witnesses)
+and [period 43](bridges.md#period-43-for-powers-of-59)
+reduces the coefficient below to **0.212737751** with the same five
+families and first open exponents.
+
+### Before the extra progressions
+
 Among odd composite indices with no prime factor above 97, the
 known exception 25 and **five families** remain after the checks.
 Their count through \(X\) gives the upper bound

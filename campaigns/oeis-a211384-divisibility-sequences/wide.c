@@ -1,11 +1,18 @@
 /* Exact positive-integer operations using the local Win64 GMP ABI.
-   All indices in this backend are positive and at most 3000000000.
+   The largest index is WIDE_BLOCKS * 100000. Allow headroom for
+   one more prime stride in both uint32_t factorization loops.
    Native words for GMP's bit size and for import/export use size_t. */
 #include <stdint.h>
 #include <stddef.h>
 typedef struct { int alloc, size; void *limbs; } Z;
 #define API __declspec(dllexport)
 #define B 100000u
+#ifndef WIDE_BLOCKS
+#define WIDE_BLOCKS 30000
+#endif
+#if WIDE_BLOCKS < 1 || WIDE_BLOCKS > 30243
+#error "Check index capacity and prime coverage before increasing WIDE_BLOCKS"
+#endif
 void __gmpz_init(Z*);
 void __gmpz_set_ui(Z*,unsigned long);
 void __gmpz_clear(Z*);
@@ -115,7 +122,7 @@ API int replay(uint32_t idx, const uint32_t *const *blocks, uint32_t count,
                const uint32_t *lengths, const uint16_t *spf, size_t spf_len,
                const uint8_t *seed, size_t seed_len,
                uint32_t *out, uint32_t capacity, uint32_t *events, int mode) {
-    if (idx==0 || idx>=30000 || spf_len<=(idx+1)*B ||
+    if (idx==0 || idx>=WIDE_BLOCKS || spf_len<=(idx+1)*B ||
         !seed_len || capacity<4*(B+1) || count<=(idx-1)/2) return 1;
     Z prev,lcm,a,b,u;
     __gmpz_init(&prev); __gmpz_init(&lcm);

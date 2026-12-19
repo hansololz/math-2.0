@@ -1,5 +1,8 @@
 // One possible predecessor divisor e per thread. Entries use sorted
 // (base, exponent, multiplier), so most successive powers are reused.
+#ifndef MAX_HITS
+#define MAX_HITS 65536
+#endif
 typedef unsigned U;
 typedef unsigned long long Q;
 extern "C" __global__ void find_tail(U low,U n,U count,const U *cases,U *out){
@@ -16,7 +19,7 @@ extern "C" __global__ void find_tail(U low,U n,U count,const U *cases,U *out){
         }
         if(((Q)x*m)%e==1){
             U pos=atomicAdd(out,1u);
-            if(pos<65536){out[2*pos+1]=j;out[2*pos+2]=e;}
+            if(pos<MAX_HITS){out[2*pos+1]=j;out[2*pos+2]=e;}
         }
     }
 }

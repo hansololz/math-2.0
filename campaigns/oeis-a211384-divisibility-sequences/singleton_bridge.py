@@ -15,15 +15,23 @@ import json
 from binary_bridge import Plan,Reverse,check_pair,digest
 from continuation import LOG
 from memory_guard import check_memory,GIB
-from singleton_bounds import B,NS,FIRST,PS,WORK,UTC,Lower,lines,table,STAGES,ENDS
+from singleton_bounds import B,NS,FIRST,WORK,UTC,Lower,lines,table,STAGES,ENDS
+from confirm import primes_to
 from twin import LEDGER,OUT
 from wide import HERE,elapsed,value,reblock
 
 CAP=4*(B+1)+6200*B
+MAX_STOP=30243
+PS=primes_to(55100)
+
+
+def suffix(stop):
+    assert stop<=MAX_STOP
+    return '30243' if stop>30178 else '30178' if stop>30000 else '3000'
 
 
 def factors(n):
-    assert 1<n<=30000*B and PS[-1]**2>n
+    assert 1<n<=MAX_STOP*B and PS[-1]**2>n
     ans=[]
     for p in PS:
         if n<p*p:
@@ -46,15 +54,17 @@ def parameters(which):
 
 class Inputs(Lower):
     def deps(self,i):
-        assert 0<=i<30000
+        assert 0<=i<MAX_STOP
         return {i//p for p in PS[:17] if i//p>=500}
 
     def __init__(self,stop,guard,full):
-        assert PS[16]==59 and PS[17]>60
+        assert stop<=MAX_STOP and PS[-1]**2>stop*B
+        assert PS[16]==59 and PS[17]*500>=MAX_STOP
         self.rows,_=table(stop)
         extra=list(lines(LEDGER))+[r for r,_ in lines(OUT)]
         extra.extend(r for r,_ in islice(lines(LOG),len(self.rows)-10740))
-        super().__init__(stop if full else len(self.rows),guard,extra_rows=extra,library='wide3000.dll')
+        lib='wide'+suffix(stop if full else len(self.rows))+'.dll'
+        super().__init__(stop if full else len(self.rows),guard,extra_rows=extra,library=lib)
         assert len(self.old)==len(self.rows)
         for i,row in enumerate(self.old[500:],500):
             assert row['end']==(i+1)*B and row['sha256']==self.rows[i]['sha256']
@@ -217,7 +227,7 @@ def recover(plan,until,initial=None):
         return
     # The Inputs ledger includes at least the original 10740 blocks.
     z=Inputs(max(plan.stop,21500),guard,True)
-    rev=Reverse('auditstream3000.dll',PS,CAP)
+    rev=Reverse('auditstream'+suffix(plan.stop)+'.dll',PS,CAP)
     print('Ready',first,'through',plan.stop,'upper seed bits',int.from_bytes(y,'little').bit_length(),
           elapsed(t,cpu),flush=True)
     # Snapshot pins every input buffer until both algorithms finish.

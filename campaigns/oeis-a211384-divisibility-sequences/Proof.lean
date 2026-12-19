@@ -2981,6 +2981,44 @@ theorem missing_sets {X Y : ℕ} (hY : 1 ≤ Y) (T : Finset ℕ)
 #print missing_sets
 #print axioms missing_sets
 
+/-- A sieve on a progression. The length bound concerns the parameters.
+Only primes coprime to the common difference may carry exclusions. -/
+theorem progression_missing_sets {X Y : ℕ} (hY : 1 ≤ Y) (a D : ℕ) (T : Finset ℕ)
+    (ht : T ⊆ range X) (b : ℕ → Finset ℕ)
+    (hb : ∀ p : ℕ, p.Prime → b p ⊆ range p)
+    (hc : ∀ p : ℕ, p.Prime → ¬p.Coprime D → b p = ∅)
+    (h : ∀ j ∈ T, ∀ p : ℕ, p.Prime → p ≤ Y → (a+D*j)%p ∉ b p) :
+    (T.card:ℝ) * residueMass b Y ≤ X + (Y:ℝ)^4 := by
+  classical
+  let c := fun p : ℕ => (range p).filter (fun j => (a+D*j)%p ∈ b p)
+  have count (p : ℕ) (hp : p.Prime) : ((c p).card:ℝ) = (b p).card := by
+    by_cases hd : p.Coprime D
+    · have he := full_period hp.pos hd (fun j => if j ∈ b p then (1:ℝ) else 0) a
+      have hf : (range p).filter (fun j => j ∈ b p) = b p := by
+        ext j
+        rw [mem_filter]
+        exact ⟨fun hj => hj.2, fun hj => ⟨hb p hp hj, hj⟩⟩
+      simpa only [← sum_filter, sum_const, nsmul_eq_mul, mul_one, hf, c] using he
+    · simp [c,hc p hp hd]
+  have hm : residueMass b Y = residueMass c Y := by
+    unfold residueMass
+    apply sum_congr rfl
+    intro d _
+    apply prod_congr rfl
+    intro p hp
+    rw [count p (Nat.mem_primeFactors.mp hp).1]
+  rw [hm]
+  apply missing_sets hY T ht c (fun _ _ => filter_subset _ _)
+  intro j hj p hp hle hjp
+  have he : a+D*(j%p) ≡ a+D*j [MOD p] :=
+    (Nat.ModEq.refl a).add ((Nat.mod_modEq j p).mul_left D)
+  apply h j hj p hp hle
+  rw [← show (a+D*(j%p))%p = (a+D*j)%p from he]
+  exact (mem_filter.mp hjp).2
+
+#print progression_missing_sets
+#print axioms progression_missing_sets
+
 /-- The input is an arbitrary interval subset with one prescribed
 missing residue at each prime through Y. -/
 theorem missing_residues {X Y : ℕ} (hY : 1 ≤ Y) (T : Finset ℕ)
@@ -6460,4 +6498,347 @@ theorem seventeen_prime_progression (he : 17 ∣ a 2322682889) (j : ℕ) :
 
 #print seventeen_prime_progression
 #print axioms seventeen_prime_progression
+end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+open Finset
+
+/-- A single base and an arbitrary allowed list of exponents on a block.
+The marked indices need not be primes or jumps. -/
+theorem exponent_block_mass {r P : ℕ} (hP : 0 < P) (T E : Finset ℕ)
+    (ht : ∀ d ∈ T, P ≤ d ∧ ∃ j ∈ E, a d = r^j) :
+    T.card ≤ E.card ∧ (∑ d ∈ T, 1 / (d : ℝ)) ≤ (E.card : ℝ) / P := by
+  have hc : T.card ≤ E.card := by
+    have hsub : T.image a ⊆ E.image (fun j => r^j) := by
+      intro x hx
+      obtain ⟨d,hd,rfl⟩ := mem_image.mp hx
+      obtain ⟨j,hj,he⟩ := (ht d hd).2
+      exact mem_image.mpr ⟨j,hj,he.symm⟩
+    have h := card_le_card hsub
+    rw [card_image_of_injective _ term_strictMono.injective] at h
+    exact h.trans card_image_le
+  refine ⟨hc, ?_⟩
+  calc
+    _ ≤ ∑ _d ∈ T, 1 / (P : ℝ) := by
+      apply sum_le_sum
+      intro d hd
+      exact one_div_le_one_div_of_le (by exact_mod_cast hP) (by exact_mod_cast (ht d hd).1)
+    _ = (T.card : ℝ) / P := by rw [sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_one]
+    _ ≤ _ := div_le_div_of_nonneg_right (by exact_mod_cast hc) (by positivity)
+
+#print exponent_block_mass
+#print axioms exponent_block_mass
+end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+/-- Even without a jump, a predecessor divisor carrying the same base
+must be smaller than some proper divisor of the power index. -/
+theorem pure_predecessor {n e r t j : ℕ} (hn : 3 ≤ n) (hr : r.Prime)
+    (ha : a n = r^t) (he : 1 < e) (hd : e ∣ n-1) (hb : a e = r^j) :
+    ∃ d ∈ n.properDivisors, e < d := by
+  have hen := Nat.le_of_dvd (by omega : 0 < n-1) hd
+  have hj : 0 < j := by
+    by_contra! hz
+    have h := above_one he
+    rw [hb, show j = 0 by omega, pow_zero] at h
+    omega
+  have hjt : j < t := (Nat.pow_lt_pow_iff_right hr.one_lt).mp (by
+    rw [← hb, ← ha]
+    exact term_strictMono (by omega))
+  have hdiv : a e ∣ a n := by rw [hb, ha]; exact pow_dvd_pow r hjt.le
+  have hg := Nat.dvd_sub hdiv (term_dvd hd)
+  have hinc := term_strictMono (show n-1 < n by omega)
+  have hgap := Nat.le_of_dvd (Nat.sub_pos_of_lt hinc) hg
+  by_contra! h
+  have hmod : n.properDivisors.lcm a ∣ r^(j-1) := by
+    apply Finset.lcm_dvd
+    intro d hmem
+    have hdn := (Nat.mem_properDivisors.mp hmem).1
+    have hlt : d < e := by
+      have hle := h d hmem
+      have hne : d ≠ e := by
+        intro heq
+        subst d
+        have hf := Nat.dvd_sub hdn hd
+        rw [show n - (n-1) = 1 by omega] at hf
+        exact (by omega : e ≠ 1) (Nat.eq_one_of_dvd_one hf)
+      omega
+    have hv := term_dvd hdn
+    rw [ha] at hv
+    obtain ⟨v,_,hv⟩ := (Nat.dvd_prime_pow hr).mp hv
+    have hvj : v < j := (Nat.pow_lt_pow_iff_right hr.one_lt).mp (by
+      rw [← hv, ← hb]
+      exact term_strictMono hlt)
+    rw [hv]
+    exact pow_dvd_pow r (by omega)
+  have hle := interval_moduli (b:=n-1) (n:=n) (M:=r^(j-1)) (by omega) (by omega)
+    (fun i hi hi' => by
+      rw [show i = n by omega]
+      exact Nat.le_of_dvd (Nat.pow_pos hr.pos) hmod)
+  rw [show n-(n-1) = 1 by omega, one_mul] at hle
+  have hpow : r^(j-1) < r^j := (Nat.pow_lt_pow_iff_right hr.one_lt).mpr (by omega)
+  rw [hb] at hgap
+  omega
+
+#print pure_predecessor
+#print axioms pure_predecessor
+end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+/-- Two divisors of an index with a prime-power term impose a small
+factor on the larger divisor whenever it is one modulo the smaller. -/
+theorem small_factor_predecessor {N e k : ℕ} (he : 1 < e) (hk : 0 < k)
+    (heN : e ∣ N) (hdN : k*e + 1 ∣ N) (ha : IsPrimePow (a N)) :
+    ∃ c : ℕ, 1 < c ∧ c < k ∧ c ∣ k*e + 1 := by
+  obtain ⟨r,t,hr,_,ht⟩ := (isPrimePow_nat_iff _).mp ha
+  have hdv := term_dvd hdN
+  have hev := term_dvd heN
+  rw [← ht] at hdv hev
+  obtain ⟨u,_,hu⟩ := (Nat.dvd_prime_pow hr).mp hdv
+  obtain ⟨v,_,hv⟩ := (Nat.dvd_prime_pow hr).mp hev
+  have hl : e ≤ k*e := by simpa using Nat.mul_le_mul_right e (show 1 ≤ k by omega)
+  obtain ⟨d,hd,hed⟩ := pure_predecessor (by omega : 3 ≤ k*e + 1) hr hu he
+    (by simp) hv
+  obtain ⟨⟨c,hc⟩,hdlt⟩ := Nat.mem_properDivisors.mp hd
+  have hc1 : 1 < c := by
+    by_contra! h
+    have hu' := Nat.mul_le_mul_left d h
+    rw [mul_one] at hu'
+    omega
+  refine ⟨c,hc1,?_,⟨d,hc.trans (mul_comm d c)⟩⟩
+  by_contra! h
+  have hmul := Nat.mul_le_mul_right e h
+  have hsep : e*c + c ≤ d*c := by
+    have h' := Nat.mul_le_mul_right c (show e+1 ≤ d by omega)
+    rwa [add_mul, one_mul] at h'
+  rw [mul_comm e c] at hsep
+  omega
+
+#print small_factor_predecessor
+#print axioms small_factor_predecessor
+
+theorem double_neighbor {N e : ℕ} (he : 1 < e) (heN : e ∣ N)
+    (hdN : 2*e + 1 ∣ N) : ¬ IsPrimePow (a N) := by
+  intro ha
+  obtain ⟨c,hc,hc',_⟩ := small_factor_predecessor he (by decide : 0 < 2) heN hdN ha
+  omega
+
+#print double_neighbor
+#print axioms double_neighbor
+end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+/-- A step arriving at a power cannot more than double the value. -/
+theorem pure_half {d r i : ℕ} (hd : 3 ≤ d) (hr : r.Prime)
+    (ha : a d = r^i) : a d ≤ 2 * a (d-1) := by
+  have hi : 0 < i := by
+    by_contra! hz
+    have h := above_one (show 1 < d by omega)
+    rw [ha, show i = 0 by omega, pow_zero] at h
+    omega
+  have hdiv : d.properDivisors.lcm a ∣ r^(i-1) := by
+    apply Finset.lcm_dvd
+    intro j hj
+    obtain ⟨hjd,hlt⟩ := Nat.mem_properDivisors.mp hj
+    have hv := term_dvd hjd
+    rw [ha] at hv
+    obtain ⟨v,_,he⟩ := (Nat.dvd_prime_pow hr).mp hv
+    have hvi := term_strictMono hlt
+    rw [ha,he] at hvi
+    have h := (Nat.pow_lt_pow_iff_right hr.one_lt).mp hvi
+    rw [he]
+    exact pow_dvd_pow r (by omega)
+  have hb := interval_moduli (b:=d-1) (n:=d) (M:=r^(i-1)) (by omega) (by omega)
+    (fun j hj hj' => by
+      rw [show j = d by omega]
+      exact Nat.le_of_dvd (Nat.pow_pos hr.pos) hdiv)
+  rw [show d - (d-1) = 1 by omega, one_mul] at hb
+  have hx : 2*r^(i-1) ≤ a d := by
+    calc
+      _ ≤ r*r^(i-1) := Nat.mul_le_mul_right _ hr.two_le
+      _ = a d := by rw [← pow_succ', Nat.sub_add_cancel hi, ← ha]
+  omega
+
+#print pure_half
+#print axioms pure_half
+
+/-- The numerator after reducing the ratio at d divides the quotient
+of terms at m*d and m. No jump is required at d. -/
+theorem reduced_product {m d N : ℕ} (hm : 0 < m) (hd : 3 ≤ d)
+    (hn : m*d ∣ N) (hp : IsPrimePow (a N)) :
+    a m * a d ∣ a (m*d) * Nat.gcd (a d) (a (d-1)) := by
+  obtain ⟨r,t,hr,_,ht⟩ := (isPrimePow_nat_iff _).mp hp
+  have hab := term_dvd hn
+  rw [← ht] at hab
+  obtain ⟨s,_,hs⟩ := (Nat.dvd_prime_pow hr).mp hab
+  have hma := term_dvd (dvd_mul_right m d)
+  have hda := term_dvd (dvd_mul_left d m)
+  rw [hs] at hma hda
+  obtain ⟨i,_,hi⟩ := (Nat.dvd_prime_pow hr).mp hma
+  obtain ⟨j,_,hj⟩ := (Nat.dvd_prime_pow hr).mp hda
+  have hhalf := pure_half hd hr hj
+  have hstep := term_strictMono (Nat.mul_lt_mul_of_pos_left
+    (show d-1 < d by omega) hm)
+  have hprev := term_strictMono (show d-1 < d by omega)
+  have hg : Nat.gcd (a m) (a (d-1)) ∣ r^i :=
+    dvd_trans (Nat.gcd_dvd_left _ _) (dvd_of_eq hi)
+  obtain ⟨v,_,hv⟩ := (Nat.dvd_prime_pow hr).mp hg
+  have hvj : v < j := by
+    have he := Nat.le_of_dvd (term_pos (d-1) (by omega))
+      (Nat.gcd_dvd_right (a m) (a (d-1)))
+    rw [hv] at he
+    rw [hj] at hprev
+    exact (Nat.pow_lt_pow_iff_right hr.one_lt).mp (he.trans_lt hprev)
+  have hsmall : a m * a d < 2 * (a (m*d) * Nat.gcd (a m) (a (d-1))) := by
+    have hmul := Nat.lcm_dvd (term_dvd (dvd_mul_right m (d-1)))
+      (term_dvd (dvd_mul_left (d-1) m))
+    have hlt := (Nat.le_of_dvd (term_pos (m*(d-1)) (Nat.mul_pos hm (by omega))) hmul).trans_lt hstep
+    have hgpos : 0 < Nat.gcd (a m) (a (d-1)) := by rw [hv]; exact Nat.pow_pos hr.pos
+    calc
+      _ ≤ a m * (2 * a (d-1)) := Nat.mul_le_mul_left _ hhalf
+      _ = 2 * (Nat.lcm (a m) (a (d-1)) * Nat.gcd (a m) (a (d-1))) := by
+        rw [mul_comm (Nat.lcm _ _), Nat.gcd_mul_lcm]
+        ring
+      _ < _ := Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_right hlt hgpos) (by decide)
+  rw [hv,hi,hj,hs,← pow_add,← pow_add] at hsmall
+  have hij : i+j ≤ s+v := by
+    by_contra! h
+    have he := Nat.pow_le_pow_right hr.pos (show s+v+1 ≤ i+j by omega)
+    rw [pow_succ'] at he
+    exact (not_lt_of_ge ((Nat.mul_le_mul_right _ hr.two_le).trans he)) hsmall
+  have hvd : r^v ∣ Nat.gcd (a d) (a (d-1)) := by
+    apply Nat.dvd_gcd
+    · rw [hj]
+      exact pow_dvd_pow _ hvj.le
+    · rw [← hv]
+      exact Nat.gcd_dvd_right _ _
+  rw [hj] at hvd
+  rw [hi,hj,hs,← pow_add]
+  exact dvd_trans (pow_dvd_pow r hij) (by rw [pow_add]; exact Nat.mul_dvd_mul dvd_rfl hvd)
+
+#print reduced_product
+#print axioms reduced_product
+
+/-- Any list of factors may be removed, in any order. Each occurrence
+contributes the numerator of the reduced ratio at that factor. -/
+theorem reduced_list {N m : ℕ} (hp : IsPrimePow (a N)) (hm : 0 < m)
+    (ds : List ℕ) (hd : ∀ d ∈ ds, 3 ≤ d) (hn : m*ds.prod ∣ N) :
+    a m * (ds.map a).prod ∣
+      a (m*ds.prod) * (ds.map (fun d => Nat.gcd (a d) (a (d-1)))).prod := by
+  induction ds generalizing m with
+  | nil => simp
+  | cons d ds ih =>
+    have hd' := hd d (by simp)
+    rw [List.prod_cons, ← mul_assoc] at hn
+    have h := reduced_product hm hd' (dvd_trans (dvd_mul_right (m*d) ds.prod) hn) hp
+    have hs := ih (Nat.mul_pos hm (by omega : 0 < d))
+      (fun e he => hd e (by simp [he])) hn
+    simp only [List.map_cons, List.prod_cons]
+    rw [← mul_assoc m d, ← mul_assoc (a m) (a d)]
+    refine dvd_trans (Nat.mul_dvd_mul h (dvd_refl (ds.map a).prod)) ?_
+    rw [mul_right_comm (a (m*d)), mul_left_comm (a (m*d*ds.prod)), mul_comm (Nat.gcd _ _)]
+    exact Nat.mul_dvd_mul hs dvd_rfl
+
+#print reduced_list
+#print axioms reduced_list
+end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 8192 in
+/-- The twenty rows of witnesses14243.csv. The two large sequence
+divisibilities are premises. The powers modulo e are checked here. -/
+theorem twenty_progressions {m k t e : ℕ}
+    (h : (m,k,t,e) ∈ [
+      (667,192675,616960,616961),
+      (667,257471,1162536,1162537),
+      (24679,1002441,1162536,1162537),
+      (667,175192,295849,1183397),
+      (24679,203544,295849,1183397),
+      (667,816181,832934,1665869),
+      (667,483510,1475249,2950499),
+      (667,372345,497912,2987473),
+      (667,1199609,2082682,4165366),
+      (667,115413,2582108,5164217),
+      (667,429439,1184603,7107619),
+      (24679,385283,2400254,7200763),
+      (24679,1862429,8030878,8030879),
+      (667,361479,3999743,15998974),
+      (24679,776693,8711693,17423387),
+      (667,4600625,9027126,18054254),
+      (667,2885229,35530332,35530333),
+      (667,637875,1414556,37485787),
+      (24679,1924947,5678700,45594754),
+      (24679,4963307,24974649,49949299)])
+    (hd : 14243 ∣ a 3017751629) (he : 14243 ∣ a e) (j : ℕ) :
+    a (m * 101^(k + t*j)) ≠ a (m * 101^(k + t*j) - 1) + 1 := by
+  have hc : 29 ∣ m ∧ 4 ≤ k ∧ m * 101^k ≡ 1 [MOD e] ∧ 101^t ≡ 1 [MOD e] := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at h
+    rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+    all_goals
+      rcases h with ⟨rfl,rfl,rfl,rfl⟩
+      refine ⟨by decide, by decide, ?_, ?_⟩
+      · rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_mul, Nat.cast_pow, Nat.cast_one,
+            Nat.cast_ofNat, Nat.cast_ofNat]
+        reduce_mod_char
+      · rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
+        reduce_mod_char
+  obtain ⟨hm,hk,hv,hper⟩ := hc
+  have hu : 3017751629 ∣ m * 101^k := by
+    rw [show 3017751629 = 29*101^4 by decide]
+    exact Nat.mul_dvd_mul hm (pow_dvd_pow _ hk)
+  exact periodic_exclusion (by decide) hd he hu hv hper j
+
+#print twenty_progressions
+#print axioms twenty_progressions
+end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+/-- The computed factor 17 at the larger predecessor divisor excludes
+all positive multiples of exponent 43 at base 59. -/
+theorem period_forty_three (he : 17 ∣ a 2515865158) {k : ℕ}
+    (hk : 1 ≤ k) (ht : 43 ∣ k) : a (59^k) ≠ a (59^k-1) + 1 := by
+  apply power_family (d:=2515865158) hk ht (by decide)
+  intro hc
+  have hd : 17 ∣ a (59^1) := by
+    rw [pow_one]
+    exact (by decide +kernel : 17 ∣ a 59)
+  have hv := Nat.dvd_gcd hd he
+  rw [hc.gcd_eq_one] at hv
+  exact (by decide : ¬ 17 ∣ 1) hv
+
+#print period_forty_three
+#print axioms period_forty_three
+
+/-- The small index is 23 times 73. Both term divisibilities are
+numerical inputs to the progression statement. -/
+theorem twenty_three_progression (hd : 4 ∣ a 1679) (he : 4 ∣ a 3024268981)
+    (j : ℕ) :
+    a (23 * 73^(62 + 496521762*j)) ≠ a (23 * 73^(62 + 496521762*j) - 1) + 1 := by
+  have hp : 73^496521762 ≡ 1 [MOD 3024268981] := by
+    rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
+    reduce_mod_char
+  exact periodic_exclusion (p := 73) (m := 23) (k := 62) (t := 496521762)
+    (by decide) hd he (by decide) (by decide) hp j
+
+#print twenty_three_progression
+#print axioms twenty_three_progression
 end Lowell

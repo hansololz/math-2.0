@@ -242,16 +242,113 @@ All endpoints are inclusive.
 
 | First index | Last index | Composites |
 | ---: | ---: | ---: |
-| 1,525,100,001 | 1,527,000,000 | 1,810,176 |
-| 1,674,600,001 | 1,675,500,000 | 857,649 |
 | 2,043,100,001 | 2,124,800,000 | 77,892,162 |
 | 2,135,000,001 | 2,147,500,000 | 11,917,964 |
 | 2,290,800,001 | 2,322,700,000 | 30,420,409 |
 | 2,358,800,001 | 2,393,400,000 | 32,997,358 |
-| 2,477,000,001 | 2,510,300,000 | 31,761,360 |
+| 2,477,000,001 | 2,515,900,000 | 37,102,398 |
 | 2,593,600,001 | 2,613,900,000 | 19,363,946 |
-| 2,862,300,001 | 2,916,400,000 | 51,616,881 |
+| 2,862,300,001 | 3,024,300,000 | 154,570,772 |
 
-These 2,712 blocks contain 258,637,905 composites. Counting them
+These 3,819 blocks contain 364,265,009 composites. Counting them
 does not independently establish the term values or any intervening
-gap. They are disjoint from the continuous scan through 1,508,900,000.
+gap. They are disjoint from the continuous scan through 1,703,300,000.
+The old ranges beginning at 1,525,100,001 and 1,674,600,001 now fall
+inside the prefix. Their 28 blocks match on hashes, counts, lengths
+in bits, minimum gaps and their locations. Counting each block once
+gives 1,618,981,710 composites in the prefix and 364,265,009 beyond,
+or **1,983,246,719** in total. This is an increase of 290,856,797
+over the previous union. The 28 overlapping blocks account for
+2,667,825 composites.
+
+The smallest recorded composite step among the added indices is
+\[
+  10771127771602003541103857438677795524695162209433979175
+  \quad\text{at } n=1522482361=39019^2 .
+\]
+A [Python integer replay](replay101.py) of block 15225 reproduced
+the step and its location using the saved seed and earlier operands.
+The same replay of block 17033 matched the final prefix record.
+Blocks 15252 and 16747, the first complete blocks in each earlier
+range now included in the prefix, passed as well. The
+[comparison of handoffs](block_counts.py) checks the minimum over
+all 3,051 new blocks with the option `--added`.
+
+## Continuing past three billion
+
+The [first new continuation](adjacent-2956.json) uses the common
+endpoint of singleton-2 at 2,916,400,000. The [second](adjacent-3017.json)
+uses the resulting endpoint at 2,956,200,000. Unlike an upper and
+lower seed comparison, both begin with exactly the same known term.
+The full first block of each is included. The 398 and 616 blocks
+added 37,974,474 and 58,777,132 composite indices respectively.
+Both recurrence paths agree on every block. Python integer replays
+of the two target blocks agree on all four selected values, the
+block digest, final term, prime count and minimum composite gap.
+All three methods use common earlier operands and the same seed
+at each target block.
+
+The prime \(e=2956198547\) divides \(667\cdot101^{51}-1\).
+Its term has 44,537 bits, equals 1 modulo 72 and is coprime to
+the terms at \(667\cdot101^3\) and \(23\cdot101^4\).
+The index \(D=29\cdot101^4=3017751629\) gives a term with
+45,258 bits, equal to 64 modulo 72. This term is also coprime
+to \(A(e)\). In particular the factor 3 does not occur at \(D\),
+so the attempted simultaneous exclusion of the 667 and 24679 rows
+fails. Instead 14,243 divides \(A(D)\) and yields the
+[twenty progression witnesses](witnesses14243.csv).
+See [reproduction](reproduce.md#from-2916400000-to-the-next-two-tests)
+for the native bounds and two-pass verification commands.
+
+## A successful predecessor test beyond three billion
+
+For \(n=23\cdot73^{62}\), the only predecessor divisors above 1
+through 3,024,268,981 are
+\[
+     2,\quad67,\quad134,\quad45138343,\quad90276686,\quad
+       e=3024268981=67\cdot45138343 .
+\]
+The first five fail the common-factor test through this cutoff.
+The [third continuation](adjacent-3024.json) starts at 3,017,800,001
+with the saved endpoint from the previous recovery. It reaches
+3,024,300,000 in 65 full blocks covering 6,202,285 composite indices.
+The resulting 45,258-bit \(A(e)\) is 32 modulo 72. In particular
+\[
+              \gcd(A(1679),A(e))=4,\qquad
+              A(1679)=284428312960772,\quad1679=23\cdot73.
+\]
+The [checker](check_cutoff97.py) computes the smaller value from the
+literal recurrence. Since \(73^{496521762}\equiv1\pmod e\), **no**
+\(23\cdot73^{62+496521762j}\), \(j\ge0\), gives a unit jump. In fact
+the gap is at least 4. The period is exact since dividing it by any
+of its distinct prime factors \(2,3,11,2539,2963\) fails the
+congruence. See [the other exponents](cutoff97.md) for the computation
+of all smaller divisors.
+
+The [Lean implication](lean-audit.md#twenty_three_progression)
+takes the two divisibilities by 4 as inputs and verifies the modular
+arithmetic and the exclusion for all \(j\).
+
+## Period 43 for powers of 59
+
+Both \(e_1=2514653074=2\cdot1257326537\) and
+\(e_2=2515865158=2\cdot1257932579\) divide \(59^{43}-1\).
+Their halves are primes with term values recorded in the
+[upper operands](cutoff97-upper.json). The [first run](adjacent-2514.json)
+continues the [previous endpoint](adjacent-2510.json) at 2,510,300,000
+by 44 blocks with 4,196,444 composite indices. The [second run](adjacent-2515.json)
+adds 12 blocks with 1,144,594 composites through 2,515,900,000.
+Both target blocks passed full Python integer replays after the
+two recurrence passes. Each term has 41,638 bits. The residues modulo
+72 are 48 and 21, respectively. In particular
+\[
+    \gcd(A(59^5),A(e_1))=1,\qquad
+    \gcd(A(59),A(e_2))=17,\qquad A(59)=3757.
+\]
+For \(k>0\) divisible by 43, \(59\mid59^k\) and
+\(e_2\mid59^k-1\). The gap at \(59^k\) is therefore a positive
+multiple of 17. The [Lean implication](lean-audit.md#period_forty_three)
+requires the single numerical premise \(17\mid A(e_2)\). The
+[finite test](cutoff97.md#results) gives \(e_2\) as the first
+successful cutoff for \(59^{43}\). The order modulo \(e_2\)
+is exactly 43 since 43 is prime and \(59\not\equiv1\pmod{e_2}\).

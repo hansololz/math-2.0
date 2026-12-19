@@ -21,6 +21,10 @@ for a prime \(r\) and \(0<i<j<t\). We prove the following restrictions.
 None of the inequalities assumes a jump at \(pq\). Larger exponents
 remain possible under these tests.
 
+See also [a version for arbitrary composite divisors](reduced-product.md),
+which multiplies by the numerator after reducing the ratio to the
+preceding term. Its list version permits repeated factors.
+
 ## Product inequality
 
 For \(m>0,\ q\ge2\) with \(A(q)=A(q-1)+1\), suppose
@@ -65,7 +69,7 @@ predecessor equality is impossible.
 
 These arguments are formalized in [Proof.lean](Proof.lean) as
 **product_at_jump**, **power_product**, **five_growth**, **five_exponent**
-and **five_cofactor**. The iteration over all prime factors is informal.
+and **five_cofactor**. The [list version](lean-audit.md#reduced_list) now gives the iteration after clearing gcds.
 
 ## At least eighteen times the term
 

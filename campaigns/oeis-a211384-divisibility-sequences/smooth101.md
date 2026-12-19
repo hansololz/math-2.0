@@ -32,8 +32,9 @@ unless the index is exactly \(59^i101^j\) with \(i,j\ge4\).
 All possibilities outside this family contribute \(O(\log X)\),
 since the bounded exponents have only finitely many choices.
 The [explicit list for multiples of 101](tail101-results.md)
-and the [97-smooth count](smooth-count.md) bound that contribution
-by \(0.614071210\log X+O(1)\).
+and the [97-smooth count](smooth-count.md), with the
+[additional progressions](joint-periods.md#adding-the-cutoff-witnesses), bound that contribution
+by \(0.569276674\log X+O(1)\).
 
 ## A sieve in two exponents
 

@@ -10,7 +10,7 @@ def main():
     B = 1074000000
     if len(argv)==2:
         B=int(argv[1])*100000
-        assert 1074000000<B<=1650000000
+        assert 1074000000<B<=1800000000
         pages.append(records('continuation'))
     rows = sum(pages,[])
     assert [int(r['end']) for r in rows]==list(range(100000,B+1,100000))

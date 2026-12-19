@@ -1,4 +1,4 @@
-"""Continue two already determined intervals to the next missing predecessors."""
+"""Continue from verified block endpoints to selected divisors or predecessors."""
 from datetime import datetime
 from math import gcd, lcm
 from sys import argv,byteorder
@@ -11,13 +11,23 @@ from singleton_bridge import B,HERE,WORK,Plan,factors,lines,digest,recover
 # target divisor, exponent case, previous checked endpoint and seed ledger
 JOBS={
     2124:(2124701602,10201*59**55,'pair101-records','pair101'),
-    2510:(2510298074,3*101**48,'singleton-1','singleton-bridge-24948-24698-40900')
+    2510:(2510298074,3*101**48,'singleton-1','singleton-bridge-24948-24698-40900'),
+    2514:(2514653074,59**43,'adjacent-2510','adjacent-2510'),
+    2515:(2515865158,59**43,'adjacent-2514','adjacent-2514'),
+    2956:(2956198547,667*101**51,'singleton-2','singleton-bridge-29164-28539-43500'),
+    3017:(29*101**4,667*101**51,'adjacent-2956','adjacent-2956'),
+    3024:(67*45138343,23*73**62,'adjacent-3017','adjacent-3017')
 }
 
 
 def setup(k):
     n,case,source,ledger=JOBS[k]
-    assert (case-1)%n==0 and factors(n)==[2,n//2]
+    if k==3024:
+        assert (case-1)%n==0 and factors(n)==[67,45138343]
+    elif k==3017:
+        assert case%n==0 and factors(n)==[29,101]
+    else:
+        assert (case-1)%n==0 and factors(n)==([n] if k==2956 else [2,n//2])
     doc=json.loads((HERE/(source+'.json')).read_text())
     last=doc['blocks'][-1]
     assert doc['meeting']<=last[0]*B and last[3:5]==last[5:7]
@@ -48,6 +58,48 @@ def audit(k,plan,sig,doc):
         assert prime_counts(b)[0]-prime_counts(a)[0]==count
     t=audit_suffix(plan,doc)
     n,case=JOBS[k][:2]
+    if k in (2514,2515):
+        from check_progressions import get_terms
+        half=int(json.loads((HERE/'cutoff97-upper.json').read_text())[str(n//2)],16)
+        mod=lcm(3,half)
+        assert half%3==1 and t[n]==(1+t[n-1]//mod)*mod
+        x=get_terms()[59**5]
+        assert gcd(x,mod)==1 and (case-1)%n==0 and pow(59,43,n)==1
+        print('Predecessor divisor',n,'bits',t[n].bit_length(),'mod 72',t[n]%72,
+              'gcd at 59^5',gcd(x,t[n]),'including first block',lo+1,plan.stop*B,
+              'composites',sum(B-r[1] for r in doc['blocks']))
+        return
+    if k==3024:
+        from check_progressions import get_terms
+        a=lookup([67,45138343])
+        mod=lcm(a[67],a[45138343])
+        assert t[n]==(1+t[n-1]//mod)*mod
+        terms=get_terms()
+        ds=[73**5,23*73**4]
+        assert all(case%d==0 for d in ds)
+        print('Predecessor divisor',n,'bits',t[n].bit_length(),'mod 72',t[n]%72,
+              'gcds',[(d,gcd(t[n],terms[d])) for d in ds],
+              'including first block',lo+1,plan.stop*B,
+              'composites',sum(B-r[1] for r in doc['blocks']))
+        return
+    if k==3017:
+        a=lookup([n//29,n//101])
+        m=lcm(a[n//29],a[n//101])
+        assert t[n]==(1+t[n-1]//m)*m
+        e=JOBS[2956][0]
+        prior=json.loads((HERE/'adjacent-2956.json').read_text())
+        assert (case-1)%e==0
+        print('Index',n,'bits',t[n].bit_length(),'mod 72',t[n]%72,
+              'gcd at',e,gcd(t[n],int(prior['terms'][str(e)],16)),
+              'including first block',lo+1,plan.stop*B,
+              'composites',sum(B-r[1] for r in doc['blocks']))
+        return
+    if k==2956:
+        assert factors(n)==[n] and t[n]==t[n-1]+1 and t[n]%3==1
+        print('Prime',n,'bits',t[n].bit_length(),'mod 72',t[n]%72,
+              'including first block',lo+1,plan.stop*B,
+              'composites',sum(B-r[1] for r in doc['blocks']))
+        return
     u=lookup([n//2])[n//2]
     assert doc['half']==hex(u)
     m=lcm(3,u)
@@ -74,8 +126,9 @@ def main(mode,k):
         return recover(plan,datetime.fromisoformat(argv[3]),initial)
     assert mode in ('write','match')
     doc=trajectory(plan,*initial)
-    d=plan.points[2]//2
-    doc['half']=hex(lookup([d])[d])
+    if k not in (2514,2515,2956,3017,3024):
+        d=plan.points[2]//2
+        doc['half']=hex(lookup([d])[d])
     audit(k,plan,sig,doc)
     if mode=='write' and not path.exists():
         with path.open('x',encoding='ascii',newline='') as f:

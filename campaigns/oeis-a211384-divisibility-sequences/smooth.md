@@ -242,14 +242,15 @@ and \(59^5\) exceed \(2^{29}\).
 ## Latest power tests
 
 The [additional period witnesses](period-bank.md) give surviving
-exponent fractions at most 0.134567286 at 2 and 0.161492299 at 59.
+exponent fractions at most 0.134567286 at 2 and 0.159194131 at 59.
+The latter includes [period 43](bridges.md#period-43-for-powers-of-59).
 The [reconstructed term](bridges.md) at \(2^{31}\) extends the
 crossed-divisor obstruction at exponent 41 through 4,294,967,295.
 The two gcds are still one.
 
 ## Updated power tests
 
-The [new period calculation](prime-periods.md) includes 97 more
+The [earlier period calculation](prime-periods.md) includes 97 more
 prime periods for 2 and 48 for 59. With the three binary witnesses
 below the resulting upper fractions of surviving exponents are
 0.144332886 for 2 and 0.172105834 for 59.
@@ -262,9 +263,9 @@ scan covers every smaller exponent at least 2, including the known
 exception \(5^2\). See [twin_records.py](twin_records.py) for the
 combination with the earlier tables.
 
-With the [additional blocks](continuation-gcd.csv) through 1,508,900,000,
-the total increases to **3192**. The first stored witness is at
-exponent 2 for 3151 bases, at 3 for 35 and at 4 for 6.
+With the [additional blocks](continuation-gcd.csv) through 1,703,300,000,
+the total increases to **3369**. The first stored witness is at
+exponent 2 for 3326 bases, at 3 for 37 and at 4 for 6.
 [archive_summary.py](archive_summary.py) checks coverage and the
 gcds of the saved residues with the literal prefix.
 

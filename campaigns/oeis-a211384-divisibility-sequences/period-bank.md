@@ -1,5 +1,13 @@
 # Further exclusions at bases 2 and 59
 
+Adding [period 43](bridges.md#period-43-for-powers-of-59) gives
+84,267 periods for 59. The [two calculations](period43.py) use
+the same earlier bank and give an upper fraction of **0.159194131**
+after this addition. There are 83,556 minimal periods under divisibility.
+The bound for 2 remains 0.134567286.
+
+## Earlier bank
+
 For a prime \(p\) and fixed \(j\), the witnesses here consist of
 integers \(t,d,g\) with
 \[

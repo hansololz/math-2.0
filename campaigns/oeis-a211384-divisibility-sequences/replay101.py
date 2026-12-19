@@ -1,4 +1,4 @@
-"""Reconstruct a selected 101-smooth or predecessor block with Python integers.
+"""Reconstruct a selected smooth or predecessor block with Python integers.
 The previous seed and authenticated proper-divisor data remain shared.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,7 @@ from memory_guard import check_memory,GIB
 from reset59 import get,splits
 
 
-def replay(until,paired,outer=False,shared=False,new=None,last=False):
+def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None):
     start,cpu=monotonic(),process_time()
     def guard():
         check_memory((2 if new else 3)*GIB)
@@ -25,14 +25,19 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False):
     guard()
     target=59**3*101**2 if paired else M
     if last:
-        target=int(records('continuation')[-1]['end'])
+        saved=records('continuation')
+        if block is None:
+            block=LIMIT+len(saved)
+        assert LIMIT+2<=block<=LIMIT+len(saved)
+        target=int(saved[block-LIMIT-1]['end'])
+        assert target==block*B
     if outer:
         target=2138539682
     if shared:
         from outer_bridge import TARGET,PATH,plan as shared_plan
         target=TARGET
     if new:
-        if new in (23,43,2322,2956):
+        if new in (23,43,2322):
             from shared101 import make_plan
             doc=json.loads((HERE/f'shared-{new}.json').read_text())
             plan=make_plan(new,doc['blocks'][0][0])
@@ -129,6 +134,8 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False):
             assert terms[target]%72==(8 if shared else 44 if paired else 16)
         assert count==int(record['primes'])
         assert best==(int(record['min_gap']),int(record['min_index']))
+        if last:
+            print('Minimum gap and index',*best,flush=True)
         if outer:
             path=HERE/'front-outer.json'
             data={str(j):hex(x) for j,x in terms.items()}
@@ -142,8 +149,13 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False):
 
 
 if __name__=='__main__':
-    assert __debug__ and argv[2:] in ([],['--pair'],['--outer'],['--shared'],['--last'],
-                                     ['23'],['43'],['2124'],['2510'],['2322'],['2956'])
+    assert __debug__
+    if len(argv)==4 and argv[2]=='--block':
+        replay(datetime.fromisoformat(argv[1]),False,last=True,block=int(argv[3]))
+        raise SystemExit(0)
+    assert argv[2:] in ([],['--pair'],['--outer'],['--shared'],['--last'],
+                                     ['23'],['43'],['2124'],['2510'],['2322'],['2956'],['3017'],['3024'],
+                                     ['2514'],['2515'])
     new=int(argv[2]) if len(argv)==3 and argv[2].isdigit() else None
     replay(datetime.fromisoformat(argv[1]),'--pair' in argv,'--outer' in argv,'--shared' in argv,
            new,'--last' in argv)

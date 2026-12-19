@@ -52,7 +52,7 @@ def extend(mode,stop,deadline,screen=''):
         if first==stop:
             print('Done previously',first)
             return
-    assert first<stop<=(16500 if screen else 12500)
+    assert first<stop<=(18000 if screen else 12500)
     z=Prefix(rows,guard,stop)
     library='auditstream40960.dll' if screen else 'auditstream2148.dll'
     review=Review(guard,maximum=stop,library=library,targets=TRACKED,operands=z)
@@ -129,7 +129,7 @@ def checkpoint(mode,stop,scan):
 
 
 def summary(mode,stop):
-    assert LIMIT<stop<=16500
+    assert LIMIT<stop<=18000
     prior=records('stream')+records('twin')
     earlier=records('stream-gcd')+records('twin-gcd')
     if mode=='check':

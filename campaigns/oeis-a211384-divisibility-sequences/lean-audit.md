@@ -1,8 +1,8 @@
 # Local Lean statement audit
 
-Generated from the successful 2026-12-18 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
+Generated from the successful 2026-12-19 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `a59c408a4f5ddda0ffc206fd700411756990b93b83aa45a74ee052aa47fd9525`.
+LF source SHA-256 `004ca3a608db9cc32caada8d1fc344a42f3304b7c9b72d50ea50f8cb7c5573fa`.
 
 These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
@@ -10,7 +10,7 @@ These are the types reported by Lean, with proof bodies omitted. Each heading us
 
 * `value625` uses no axioms.
 * `small_three_blocks` and `covered_progression` use only `propext`.
-* The other 132 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* The other 143 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
@@ -1390,4 +1390,100 @@ H3 ↔
 ```lean
 17 ∣ a 2322682889 →
   ∀ (j : ℕ), a (10201 * 59 ^ (75 + 1161341444 * j)) ≠ a (10201 * 59 ^ (75 + 1161341444 * j) - 1) + 1
+```
+
+### exponent_block_mass
+
+```lean
+∀ {r P : ℕ},
+  0 < P →
+    ∀ (T E : Finset ℕ),
+      (∀ d ∈ T, P ≤ d ∧ ∃ j ∈ E, OMA.S_oeis_a211384.a d = r ^ j) → #T ≤ #E ∧ ∑ d ∈ T, 1 / ↑d ≤ ↑(#E) / ↑P
+```
+
+### pure_predecessor
+
+```lean
+∀ {n e r t j : ℕ},
+  3 ≤ n → Nat.Prime r → a n = r ^ t → 1 < e → e ∣ n - 1 → a e = r ^ j → ∃ d ∈ n.properDivisors, e < d
+```
+
+### small_factor_predecessor
+
+```lean
+∀ {N e k : ℕ},
+  1 < e → 0 < k → e ∣ N → k * e + 1 ∣ N → IsPrimePow (a N) → ∃ c, 1 < c ∧ c < k ∧ c ∣ k * e + 1
+```
+
+### double_neighbor
+
+```lean
+∀ {N e : ℕ}, 1 < e → e ∣ N → 2 * e + 1 ∣ N → ¬IsPrimePow (a N)
+```
+
+### pure_half
+
+```lean
+∀ {d r i : ℕ}, 3 ≤ d → Nat.Prime r → a d = r ^ i → a d ≤ 2 * a (d - 1)
+```
+
+### reduced_product
+
+```lean
+∀ {m d N : ℕ},
+  0 < m → 3 ≤ d → m * d ∣ N → IsPrimePow (a N) → a m * a d ∣ a (m * d) * (a d).gcd (a (d - 1))
+```
+
+### reduced_list
+
+```lean
+∀ {N m : ℕ},
+  IsPrimePow (a N) →
+    0 < m →
+      ∀ (ds : List ℕ),
+        (∀ d ∈ ds, 3 ≤ d) →
+          m * ds.prod ∣ N →
+            a m * (List.map a ds).prod ∣ a (m * ds.prod) * (List.map (fun d => (a d).gcd (a (d - 1))) ds).prod
+```
+
+### twenty_progressions
+
+```lean
+∀ {m k t e : ℕ},
+  (m, k, t, e) ∈
+      [(667, 192675, 616960, 616961), (667, 257471, 1162536, 1162537), (24679, 1002441, 1162536, 1162537),
+        (667, 175192, 295849, 1183397), (24679, 203544, 295849, 1183397), (667, 816181, 832934, 1665869),
+        (667, 483510, 1475249, 2950499), (667, 372345, 497912, 2987473), (667, 1199609, 2082682, 4165366),
+        (667, 115413, 2582108, 5164217), (667, 429439, 1184603, 7107619), (24679, 385283, 2400254, 7200763),
+        (24679, 1862429, 8030878, 8030879), (667, 361479, 3999743, 15998974), (24679, 776693, 8711693, 17423387),
+        (667, 4600625, 9027126, 18054254), (667, 2885229, 35530332, 35530333), (667, 637875, 1414556, 37485787),
+        (24679, 1924947, 5678700, 45594754), (24679, 4963307, 24974649, 49949299)] →
+    14243 ∣ a 3017751629 → 14243 ∣ a e → ∀ (j : ℕ), a (m * 101 ^ (k + t * j)) ≠ a (m * 101 ^ (k + t * j) - 1) + 1
+```
+
+### period_forty_three
+
+```lean
+17 ∣ a 2515865158 → ∀ {k : ℕ}, 1 ≤ k → 43 ∣ k → a (59 ^ k) ≠ a (59 ^ k - 1) + 1
+```
+
+### twenty_three_progression
+
+```lean
+4 ∣ a 1679 →
+  4 ∣ a 3024268981 → ∀ (j : ℕ), a (23 * 73 ^ (62 + 496521762 * j)) ≠ a (23 * 73 ^ (62 + 496521762 * j) - 1) + 1
+```
+
+### progression_missing_sets
+
+```lean
+∀ {X Y : ℕ},
+  1 ≤ Y →
+    ∀ (a D : ℕ),
+      ∀ T ⊆ range X,
+        ∀ (b : ℕ → Finset ℕ),
+          (∀ (p : ℕ), Nat.Prime p → b p ⊆ range p) →
+            (∀ (p : ℕ), Nat.Prime p → ¬p.Coprime D → b p = ∅) →
+              (∀ j ∈ T, ∀ (p : ℕ), Nat.Prime p → p ≤ Y → (a + D * j) % p ∉ b p) →
+                ↑(#T) * residueMass b Y ≤ ↑X + ↑Y ^ 4
 ```

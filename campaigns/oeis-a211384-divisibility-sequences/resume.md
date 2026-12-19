@@ -1,5 +1,109 @@
 # Resume A211384
 
+## Thirteen hours from 2026-12-18 18:15:06 UTC
+
+Duration 46,800 seconds through 2026-12-19 07:15:06 UTC.
+Active campaign A211384. See the [latest entries](log.md) for the progress,
+restart commands and any interruptions. The starting position was the
+1,508,900,000 prefix and nine later intervals. Lowell and H3 remain open here.
+
+### Results and next steps
+
+At 07:01 UTC on 2026-12-19 the public tracker still had five open
+leaves. No solution was listed for them or the root. The work used
+self-review, public read-only sources and local computation.
+No paid requests or submissions were made. The scheduled scan
+stopped normally at block 17,033. The time stop above belongs to
+this session only. The boundary replays are complete. No further
+work is scheduled.
+
+* The continuous prefix through **1,703,300,000** contains
+  1,618,981,710 composite indices. Only 10 and 25 have a unit jump.
+  [Seven separate ranges](bridges.md#combined-count-of-complete-blocks)
+  through 3,024,300,000 add 364,265,009 composite indices with
+  no further examples. Gaps remain. After subtracting 28 overlapping
+  blocks the session added **290,856,797** composite checks, giving
+  1,983,246,719 in all. The two recurrence paths share earlier data.
+  The [new prime counts](block_counts.py) cover every prefix block.
+  Python integer replays passed for ten distinct blocks. These include
+  the five new targets, both ends of the prefix extension, the block
+  with the smallest new composite gap and one block of each overlap.
+* The [local Lean audit](lean-audit.md) has 146 statements, up from
+  135. The [predecessor restriction](predecessor-pairs.md) rules out
+  a prime-power value at every multiple of \(e(2e+1)\) for \(e>1\).
+  The [reduced product](reduced-product.md) applies to arbitrary lists
+  of factors, without a jump assumption. Numerical hypotheses in the
+  progression results remain separate. Verification used Lean and
+  Mathlib 4.36.0 locally. The tracker toolchain 4.33.1 was not tested.
+* The [70 small-exponent tests](cutoff97.md#results) gave 19 first
+  successful cutoffs, including an exclusion at every positive
+  multiple of exponent 43 for powers of 59. The remaining 51 are
+  undecided. The [joint counts](joint-periods.md#adding-the-cutoff-witnesses)
+  give upper coefficients of 0.212737751 for odd 97-smooth composite
+  jumps and 0.569276674 for odd 101-smooth composite jumps outside
+  \(59^i101^j,\ i,j\ge4\), both multiplying \(\log X\) up to bounded
+  error. The latter two-exponent family remains open.
+* The [small-exponent argument](small-exponents.md),
+  [primorial growth bound](primorial-growth.md),
+  [recursive fixed-base estimate](recursive-mass.md) and
+  [relaxed example](recursive-example.md) are informal. The last
+  shows that minimality outside a set of upper Banach density zero
+  still permits mixed jumps of reciprocal sum growing faster than
+  \(\log\log\log X\) for a single prescribed prime base at least five.
+  No claim of publication priority is made.
+
+Read [the queue](queue.md) and refresh the public status before
+further work. The first case of H3 is still a product of two distinct
+primes. For the subcase \(5q\), the term at \(q\) would have to be
+\(7^j\) with \(q>1703300000,\ j\ge12401\), and the exponent at
+\(5q\) must be at least \(j+13\). Another question is whether the
+relaxed example survives a polynomial ceiling on log term size.
+
+### Reproduction and restart
+
+Use [the reproduction instructions](reproduce.md) and
+the [session log](log.md). The active archive has 6,293 continuation
+rows and 840 gcd rows. After the readiness checks the following
+commands recheck the handoff from the project root.
+
+~~~powershell
+$dir = 'campaigns/oeis-a211384-divisibility-sequences'
+$py = '.\.local\venv\Scripts\python.exe'
+(Get-Process -Id $PID).ProcessorAffinity = 15
+$env:OMP_NUM_THREADS = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+& $py "$dir/continuation.py" match 17033
+& $py "$dir/archive_summary.py" 17033
+& $py "$dir/extended_bounds.py" 17033
+& $py "$dir/check_ranges.py" --current --prime all
+& $py "$dir/block_counts.py" ([DateTime]::UtcNow.AddMinutes(2).ToString('yyyy-MM-ddTHH:mm:ssZ')) --added
+& $py "$dir/audit_cutoffs.py"
+& $py "$dir/audit_types.py" .local/a211384-dec16/dec19-0710.txt
+~~~
+
+For another authorized timed session use a new UTC cutoff in
+`$until`, leaving time for checks. Keep the scratch ledgers, cached
+operands and DLLs. The current upper limit is 18,000 blocks. Check
+for active workers first. Start only after the resource checks pass.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 43
+if ($LASTEXITCODE) { throw 'memory' }
+.\lab.cmd GPU -PlannedGiB 1
+if ($LASTEXITCODE) { throw 'GPU' }
+& $py "$dir/continuation.py" extend 18000 $until --gpu
+~~~
+
+After a clean pause read the last complete record of
+`.local/a211384-dec16/continuation.jsonl`. Use its endpoint divided
+by 100,000 for append, match, check and the aggregate scripts. Do
+not assume that hitting the time stop reached the requested block.
+The [next 101-smooth tests](tail101-results.md) need prefix blocks
+17,871 and 17,933 and a separate audit of the native limits above
+3.05 billion. The prefix is also short of the next missing operand
+at 1,833,439,859 in the \(59^{67}\) test.
+
 ## Nine hours from 2026-12-18 07:57:21 UTC
 
 Duration 32,400 seconds through 2026-12-18 16:57:21 UTC.

@@ -12,9 +12,13 @@ For the true [A211384](problem.md), with natural logarithms,
 \]
 For instance a proposed H3 value \(A(n)=r^t\) must have
 \(t\log r\le 28n^\sigma\). Thus the exponent at a given index cannot
-be taken arbitrarily large, as is done at the forced pairs in the
+be taken arbitrarily large, as is done at the selected pairs in the
 [relaxed examples](pointwise-example.md). The bound is too large
 to exclude all possible exponents.
+
+See [the primorial bound](primorial-growth.md) for an asymptotic
+improvement over (1) by more than any fixed power of the logarithm.
+The explicit prefix estimates below remain useful for smaller arguments.
 
 ## Dyadic increments
 

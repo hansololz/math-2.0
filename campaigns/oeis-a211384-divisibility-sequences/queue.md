@@ -1,4 +1,4 @@
-﻿# Next questions for A211384
+# Next questions for A211384
 
 Read the [current results](problem.md), [handoff](resume.md) and
 [latest log](log.md). Refresh the public status of the five terminal
@@ -14,7 +14,10 @@ dividing the index with
  A(p)=r^i,\qquad A(q)=r^j,\qquad A(n)=r^t,\qquad 0<i<j<t .
 \]
 It must avoid \(p\mid q-1\), and \(q\) must exceed the checked prime
-screen limit. Start with \(n=pq\). The jump requires
+screen limit. The [predecessor test](predecessor-pairs.md) also
+applies to composite divisors. In particular, two divisors \(e>1\)
+and \(2e+1\) are impossible. This leaves \(n=pq\) as the first
+case. The jump requires
 \(A(pq-1)+1=r^t\). Conversely that equality and the two prime-index
 equalities with \(t>j\) suffice by the cofactor test. Seek an obstruction
 to these simultaneous identities. A composite perfect power at a prime
@@ -22,7 +25,7 @@ index alone is insufficient, as \(A(97)=161^2\) illustrates.
 
 A concrete test is \(p=5\), giving \(r=7\). The [prime screen and
 growth estimates](power-transfer.md#updated-numerical-bounds)
-require \(q>1508900000,\ j\ge11694,\ t\ge j+13\). For each
+require \(q>1703300000,\ j\ge12401,\ t\ge j+13\). For each
 \(d\mid q-1\) and \(e\mid 5q-1\), require \(A(d)\mid 7^j-1\)
 and \(A(e)\mid 7^t-1\), respectively. A factor of 7 in either
 divisor term is fatal. A fixed cutoff on these divisor tests misses
@@ -35,7 +38,9 @@ solution. Seek a relation between the multipliers at \(q-1\) and
 is an effective cutoff in the fixed-multiplier finiteness proof.
 Its use of the first two examples has no bound on their sizes.
 
-The [new upper bound](upper-growth.md) gives
+The [asymptotic estimate](primorial-growth.md) improves the power
+bound below by more than any fixed power of the logarithm.
+The [explicit upper bound](upper-growth.md) gives
 \(j\log 7\le10^{-6}q^\sigma,\ t\log 7\le10^{-6}(5q)^\sigma\) with
 \(\sigma<1.225\). Thus it would suffice to force the LCM of
 the orders of 7 at a selection of predecessor divisor terms
@@ -46,7 +51,10 @@ these orders can themselves have large common factors.
 
 The first remaining powers for the 59 and 2 families are
 \(59^{13}\) and \(2^{41}\). The [updated calculations](smooth.md)
-settle multiples of binary exponents 37, 53 and 73. Both-divisor
+settle multiples of binary exponents 37, 53 and 73 and all multiples
+of 43 in the 59 family. For the [51 cases](cutoff97.md#results)
+still open through exponent 100, the smallest missing divisor is
+1,833,439,859 in the test at \(59^{67}\). Both-divisor
 cutoffs through 42180533640 and 4294967295 respectively miss the
 two remaining test cases. The next larger index divisors are
 \(59^6\) and \(2^{32}\). The [recovered term](bridges.md) at
@@ -74,20 +82,18 @@ The [two further index divisors](bridges.md#two-more-index-divisors)
 at 2,393,389,223 and 2,613,873,637 both fail the factor-of-three
 test. The predecessor at 2,510,298,074 gives a
 [new progression](tail101-results.md#a-third-exact-threshold).
-For \(667\cdot101^{51}\) test the predecessor prime 2,956,198,547.
-The known endpoint at 2,916,400,000 and the continuous prefix
-supply all proper cofactor inputs up to that prime. The
-[first ten exact moduli](reproduce.md#next-predecessor-probe)
-did not certify a closer starting block. The three highest
-estimates each decreased by more than 200 bits. Either use the
-known endpoint directly or refine more of the retained bounds
-before looking for a merger. No term at 2,956,198,547 is claimed.
-For the whole \(667\) and \(24679\) rows,
-\(29\cdot101^4=3\,017\,751\,629\) would suffice if its term
-is divisible by 3. The prefix now supplies the required earlier terms through
-1,508,900,000 for a continuation through its 100,000-step block. Check
-all 3-billion limits in the native libraries and factor tables
-before attempting this.
+The [two next terms](bridges.md#continuing-past-three-billion) are
+now known. At 2,956,198,547 the term is coprime to the relevant
+operands, and at \(29\cdot101^4=3\,017\,751\,629\) its residue
+is 64 modulo 72. The latter gives [twenty exclusions](joint-periods.md)
+via 14243. For \(667\cdot101^{51}\) the next missing divisor is
+5,912,397,094. The [earliest outstanding operand](tail101-results.md)
+is the prime 3,574,057,633 dividing \(149683\cdot101^{97}-1\).
+The two target blocks ending at 3,574,100,000 and 3,586,500,000
+need the prefix through blocks 17871 and 17933, respectively, for
+the direct method. Review native range checks, prime and factor tables,
+packed inputs and all cofactor dependencies first. In particular the
+range above 3,050,000,000 needs the prime 61 in the block cache plan.
 
 ## 3. From sparsity to exclusion
 
@@ -101,7 +107,11 @@ over 47.46 percent of all indices even with unlimited prime powers.
 [Factor growth](factor-density.md) gives density zero for prime-power
 jumps. Their [reciprocal sum](jump-mass.md) is \(O(\log\log X)\).
 Test whether the reciprocal sum for **mixed** indices alone can be
-made \(o(\log\log X)\). The [mixed example](mixed-example.md)
+made \(o(\log\log X)\). This now holds if any divisor \(d>1\)
+has [a small exponent](small-exponents.md), even with a varying
+base and an unrestricted number of prime factors. The unresolved
+case has large exponents at every divisor including the index itself.
+The [mixed example](mixed-example.md)
 and the [counting example](pointwise-example.md) show why one
 must use more than index divisibility, strict increase, prime
 steps and a finite prefix. At fixed cofactor the
@@ -116,8 +126,14 @@ restriction it suffices to bound the reciprocal contribution from
 large cofactors in the remaining central range of \(\omega(n)\).
 The proof currently saves a power of \(H\) on the tails by an
 exponential weight. That argument loses the saving in the middle.
-Try to use the additional requirement that every divisor term is
-itself a power of \(r\), even when the divisor is composite.
+The [recursive sieve](recursive-mass.md) now bounds the full sum by
+\(O_\epsilon(H(\log\log\log H)^{1+\epsilon})\), where
+\(H=\log(2+\log\log X)\). The [relaxed example](recursive-example.md)
+rules out \(O(H)\) from those constraints even with pure powers at
+all divisor indices and minimal steps outside a set of upper Banach
+density zero. A possible next test is whether the argument survives a
+polynomial upper bound on the logarithm of every term. The example
+uses unrestricted exponents at many predecessors.
 
 The [all-jump bound](density.md) remains positive. A sufficient
 statement for density zero of all jumps would be that for almost every

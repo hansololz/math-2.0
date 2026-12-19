@@ -78,10 +78,13 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/check_lift.py"
 & $py "$dir/check_pairs101.py"
 & $py "$dir/audit_pairs101.py"
-$n = 15089
+$n = 17033
 & $py "$dir/continuation.py" check $n
 & $py "$dir/archive_summary.py" $n
 & $py "$dir/extended_bounds.py" $n
+& $py "$dir/check_ranges.py" --current --prime all
+& $py "$dir/block_counts.py" ([DateTime]::UtcNow.AddMinutes(2).ToString('yyyy-MM-ddTHH:mm:ssZ')) --added
+& $py "$dir/audit_cutoffs.py"
 & $py "$dir/check_ranges.py"
 & $py "$dir/bridge_records.py" pair101
 & $py "$dir/check_tails101.py" check
@@ -110,13 +113,21 @@ The checker also matches the list of prime powers above 100000000 to
 the four residue files, recomputing each gcd with a short literal prefix.
 It treats the saved residues and block summaries as inputs.
 
-With the argument 15089, the same aggregate check reaches 1,508,900,000.
+With the argument 17033, the same aggregate check reaches 1,703,300,000.
 The ordered digest is
-`8b86749786863aaade50954455e9c406d40a899f482bf1236b5cc82c248508e2`.
-This gives 75,147,982 prime indices, 1,433,752,017
-composite indices and 4,092 prime squares. The
-3192 complete base checks include the exception at 25. The separate
-skipped intervals are outside this digest.
+`f972adc08dad14b74a3edbf8b486152287941e35f20b55c09383778a0c7d6e89`.
+This gives 84,318,289 prime indices, 1,618,981,710
+composite indices and 4,322 prime squares. The
+3,369 complete base checks include the exception at 25. This digest
+covers only the continuous prefix. [block_counts.py](block_counts.py)
+uses an odd-only sieve to count primes and prime squares separately
+in all 17,033 blocks and checks the compositeness of the available
+minimum-gap locations. The `--added` option also compares the two
+handoffs, checking the minimum recorded gap across the 3,051 new
+blocks and the count of 290,856,797 new composite indices. The full [range check](check_ranges.py)
+recounts a further 364,265,009 composites across seven intervals.
+It compares the 28 overlapping records to the prefix and counts
+each once. The two checks use the stored gaps as inputs.
 
 The baseline computes every
 term through 10000 using all proper divisors. To compare against an
@@ -153,7 +164,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Proof verification failed' }
 
 Expect exit 0. The output is large because [Proof.lean](Proof.lean)
 prints the actual theorems as well as their axioms. Inspect the matching
-statements and all 135 axiom reports. The [local statement audit](lean-audit.md)
+statements and all 146 axiom reports. The [local statement audit](lean-audit.md)
 records the types and axiom groups for comparison. The run used only subsets of
 `propext`, `Classical.choice` and `Quot.sound`. Small table evaluations,
 including `Lowell.value625`, use kernel computation. Allow substantial
@@ -589,10 +600,10 @@ The extension can run in several sessions. Repeat `extend` with a
 fresh cutoff until the endpoint is reached. The `--long` option
 uses the same long residue filter on CPU. The unscreened pilot and
 the early part of the original run used the previous library.
-For `match`, use the complete set of 15,089 blocks.
+For `match`, use the complete set of 17,033 blocks.
 
 ```powershell
-$n = 15089
+$n = 17033
 .\lab.cmd Memory -PlannedGiB 43
 .\lab.cmd GPU -PlannedGiB 1
 clang -DSEGMENTED -DLONG_SCREEN -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/auditstream.c" -o "$w/auditstream40960.dll" -L "$t/lib" -lgmp -fuse-ld=lld
@@ -602,6 +613,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed for the long screen' }
 & $py "$dir/continuation.py" extend $n $until --gpu
 & $py "$dir/continuation.py" match $n
 & $py "$dir/replay101.py" $until --last
+& $py "$dir/replay101.py" $until --block 15090
+& $py "$dir/replay101.py" $until --block 15225
+& $py "$dir/replay101.py" $until --block 15252
+& $py "$dir/replay101.py" $until --block 16747
 & $py "$dir/archive_summary.py" $n
 & $py "$dir/extended_bounds.py" $n
 & $py "$dir/binary_bridge.py" pair101 $until
@@ -1092,9 +1107,10 @@ if ($keys.Count -ne 20) { throw 'changed peak list' }
 & $py "$dir/check_ranges.py" --current --prime
 ~~~
 
-The final command independently recounts primes in the nine
-separated ranges. It checks the paired digests and gap summaries.
-The prefix through 1,508,900,000 and those ranges together cover
+At the earlier 15,089-block prefix the final command independently
+recounted primes in nine separated ranges, also comparing the paired
+digests and gap summaries. That prefix through 1,508,900,000 and
+those ranges together covered
 1,692,389,922 distinct composite indices.
 
 ## Extended divisor sieve
@@ -1165,3 +1181,199 @@ The upper seeds for the three starts have 44,687, 44,687 and
 mergers fail the sufficient comparison. There is no conclusion
 about whether the two trajectories would later meet.
 No blocks from this probe are included in the verified ranges.
+
+## From 2,916,400,000 to the next two tests
+
+The first continuation uses the two original 3000 libraries. Start
+with the completed singleton-2 ledger and a continuous prefix of
+at least 15,089 blocks. The second continuation uses a separate
+build to lift the old 30,000-block limit to 30,178. The direct
+sieve stores least factors up to the square root in unsigned
+16-bit cells. The reverse segment uses primes through 54,983,
+whose square is 3,023,130,289. All loop values, including the
+last step past the endpoint, are less than \(2^{32}\).
+At most nine distinct factors occur since the first ten primes
+have product 6,469,693,230. The cache needs only the primes
+through 59 since the next prime 61
+gives \(\lfloor30177/61\rfloor<500\). This bound applies to
+all recursive dependencies. Each native pass checks the output
+capacity. These changes apply to direct recovery only. The earlier
+coarse and refined upper estimates keep their own bounds.
+
+Run from the root with the same processor mask and thread settings
+as above. Set a fresh UTC cutoff in $until for each long command.
+Run heavy commands serially. Check the two headroom counters again
+before each recovery or replay. Use the project Python as $py and
+the campaign folder as $dir.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU
+& $py "$dir/adjacent101.py" seed 2956
+& $py "$dir/adjacent101.py" recover 2956 $until
+foreach ($mode in 'write','match','check') {
+    & $py "$dir/adjacent101.py" $mode 2956
+    if ($LASTEXITCODE) { throw $mode }
+}
+& $py "$dir/check_ranges.py" --current --prime 2956
+& $py "$dir/recovered_limit.py" 4 extended
+& $py "$dir/replay101.py" $until 2956
+~~~
+
+Use the same 4.36.0 toolchain as for the 3000 libraries.
+
+~~~powershell
+$t = "$HOME/.elan/toolchains/leanprover--lean4---v4.36.0"
+$env:PATH = "$t/bin;$env:PATH"
+$w = '.local/a211384-dec16'
+foreach ($src in 'wide','auditstream') {
+    $flags = if ($src -eq 'auditstream') {'-DSEGMENTED'} else {'-DDIRECT_LIMBS'}
+    clang $flags -DWIDE_BLOCKS=30178 -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/$src.c" -o "$w/${src}30178.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+    if ($LASTEXITCODE -ne 0) { throw "Build failed for $src" }
+    Get-FileHash "$w/${src}30178.dll" | Select-Object -ExpandProperty Hash
+}
+~~~
+
+The larger library names are selected only for recoveries with an
+endpoint above 30,000 blocks. The last-block Python replay factors
+the target interval independently, and needs the native factor
+table only for the earlier operands.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU
+& $py "$dir/adjacent101.py" seed 3017
+& $py "$dir/adjacent101.py" recover 3017 $until
+foreach ($mode in 'write','match','check') {
+    & $py "$dir/adjacent101.py" $mode 3017
+    if ($LASTEXITCODE) { throw $mode }
+}
+& $py "$dir/check_ranges.py" --current --prime 3017
+& $py "$dir/recovered_limit.py" 5 extended
+& $py "$dir/replay101.py" $until 3017
+~~~
+
+The command to check the separate [divisor obstruction](predecessor-pairs.md)
+and two trial-division examples is
+
+~~~powershell
+& $py "$dir/check_predecessor_pairs.py"
+~~~
+
+## Extra exponent progressions
+
+Use the project Python with assertions enabled and the same CPU
+affinity as above. Set `$until` to a fresh absolute UTC deadline.
+The proof of the count is in [joint-periods.md](joint-periods.md).
+Use the stored CSV files directly to verify positive results. The
+checks need the first 50 million terms in the authenticated cache,
+the earlier exponent witnesses and the paired results through 3017.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 5
+.\lab.cmd GPU
+& $py "$dir/check14243.py" measure $until
+& $py "$dir/followup_count.py" check $until
+& $py "$dir/followup_count.py" measure $until
+& $py "$dir/joint_bound.py" test
+& $py "$dir/joint_bound.py" measure $until 20000 1000000
+& $py "$dir/joint_bound.py" measure $until 50000 5000000
+~~~
+
+The measure commands include the witness checks. The separate check
+of the 79 progressions also authenticates earlier front operands.
+The optional GPU discovery used the local NVRTC backend. The first
+command below needs a new scratch ledger, so skip it when the
+completed ledger is present. The CSV writers compare existing files.
+
+~~~powershell
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/more14243.py" 500 5000000 $until
+& $py "$dir/check14243.py" write $until
+& $py "$dir/mixed_tail.py" 20000 1000000 $until
+& $py "$dir/mixed_tail.py" 50000 5000000 $until
+~~~
+
+For [the four mixed 97-smooth rows](joint-periods.md#four-further-families)
+run the following. The first command is optional GPU discovery.
+The second checks the positive witnesses and the count on the CPU.
+
+~~~powershell
+& $py "$dir/joint97.py" find 50000 5000000 $until
+& $py "$dir/joint97.py" measure 50000 5000000 $until
+~~~
+
+Run the second check across both lists, reading the local blocks
+through 50 million. The measure mode skips those reads.
+
+~~~powershell
+& $py "$dir/audit_joint.py" full $until
+~~~
+
+## Early exponent cutoffs below 101
+
+The first part uses only candidate generation on GPU. The full
+command checks divisibility against a segmented CPU sieve through
+\(2^{32}-1\). The next two commands compare sorted prime digests
+and hits in each band up to \(59^6-1\). They resume completed
+segments in the scratch ledgers long97.gpu and long97.cpu.
+Use new ledgers for a complete repetition. The check command
+compares both completed ledgers.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 4
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/cutoff97.py" find $until
+& $py "$dir/cutoff97.py" full $until
+& $py "$dir/long97.py" gpu $until
+& $py "$dir/long97.py" cpu $until
+& $py "$dir/long97.py" check $until
+& $py "$dir/cutoff97.py" small $until
+& $py "$dir/check_cutoff97.py" pilot $until
+& $py "$dir/cutoff97_terms.py" plan $until
+~~~
+
+To extend the saved block at 3,017,800,000, use the same build
+loop as for 30178 with **30243** in the macro and both library
+names. Keep the earlier builds. The square root of the new endpoint
+has integer part 54,993. The prime table through 55,100 suffices,
+and the next block dependency at 61 still lies within the raw cache.
+The final block needs the continuous prefix through block 15122.
+To reproduce all 62 earlier operands, use the saved prefix through
+block 16500, the two existing isolated ledgers and the base cache.
+Use one heavy worker at a time.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU
+& $py "$dir/adjacent101.py" seed 3024
+& $py "$dir/adjacent101.py" recover 3024 $until
+foreach ($mode in 'write','match','check') {
+    & $py "$dir/adjacent101.py" $mode 3024
+    if ($LASTEXITCODE) { throw $mode }
+}
+& $py "$dir/check_ranges.py" --current --prime 3024
+& $py "$dir/replay101.py" $until 3024
+& $py "$dir/cutoff97_terms.py" write $until
+& $py "$dir/cutoff97_terms.py" match $until
+foreach ($job in 2514,2515) {
+    & $py "$dir/adjacent101.py" seed $job
+    if ($LASTEXITCODE) { throw $job }
+    & $py "$dir/adjacent101.py" recover $job $until
+    if ($LASTEXITCODE) { throw $job }
+    foreach ($mode in 'write','match','check') {
+        & $py "$dir/adjacent101.py" $mode $job
+        if ($LASTEXITCODE) { throw $mode }
+    }
+    & $py "$dir/replay101.py" $until $job
+    if ($LASTEXITCODE) { throw $job }
+}
+& $py "$dir/check_ranges.py" --current --prime all
+& $py "$dir/check_cutoff97.py" write $until
+& $py "$dir/check_cutoff97.py" table $until
+& $py "$dir/check_cutoff97.py" check $until
+& $py "$dir/audit_cutoffs.py"
+& $py "$dir/period43.py"
+& $py "$dir/joint97.py" updated 50000 5000000 $until
+& $py "$dir/audit_joint.py" updated $until
+~~~

@@ -20,7 +20,9 @@ or, in a different extension, the [pointwise order](pointwise-example.md).
 There is a stronger estimate for **one specified base** \(r\), uniformly
 in the prime \(r\). For every \(\epsilon>0\) the sum over jumps
 to powers of \(r\) is \(O_\epsilon(L^\epsilon)\). We give a bound
-in terms of iterated logarithms below. The [ranked cofactor argument](ranked-cofactors.md)
+in terms of iterated logarithms below. The [recursive sieve](recursive-mass.md)
+improves the unrestricted fixed-base estimate by conditioning on
+small residues. The [ranked cofactor argument](ranked-cofactors.md)
 improves this further for bounded numbers of distinct index factors,
 including all mixed semiprimes. None of these estimates rules out
 individual examples or even infinitely many.

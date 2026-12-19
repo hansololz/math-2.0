@@ -24,6 +24,10 @@ def terms(stage):
     files.extend((f'adjacent-{j}',JOBS[j][0]) for j in [2510,2124][:stage])
     if stage>=3:
         files.append(('shared-2322',SHARED[2322][2]))
+    if stage>=4:
+        files.append(('adjacent-2956',JOBS[2956][0]))
+    if stage>=5:
+        files.append(('adjacent-3017',JOBS[3017][0]))
     for name,n in files:
         doc=json.loads((HERE/f'{name}.json').read_text())
         assert doc['meeting']<n and n not in a
@@ -78,6 +82,12 @@ def check(stage,extended=False):
         assert all(covered(e,right) for e in es if e<cut)
         tests+=len(left)*len(right)
         pos=[(d,e,gcd(a[d],a[e])) for d in left for e in right if gcd(a[d],a[e])>1]
+        if stage>=4 and (m,p,k)==(667,101,51):
+            e=2956198547
+            assert (n-1)%e==0 and e in es and a[e]%72==1
+            assert all(gcd(a[d],a[e])==1 for d in (687210767,2393389223))
+            if stage==4:
+                assert not pos and cut==3017751629
         if stage>=1 and (m,p,k)==(3,101,48):
             e=2510298074
             assert pos==[(312181203,e,2)] and a[e]%72==6
@@ -128,7 +138,7 @@ def check(stage,extended=False):
     print('Examples',sorted(first.items()))
     assert earlier_hits=={row[:3] for row in hits}
     assert len(hits)+sum(unknown.values())==108
-    if stage==3:
+    if stage in (3,4,5):
         expected={2956198547:1,3017751629:7,3574057633:1,3586477781:15,
                   3850234837:9,4107063943:1}
         if extended:
@@ -137,10 +147,22 @@ def check(stage,extended=False):
                              20911900673:1,LAST+1:11})
         else:
             expected[CAP+1]=69
-        assert unknown==expected and tests==242
+        if stage>=4:
+            del expected[2956198547]
+            expected[3017751629]+=1
+        if stage==5:
+            del expected[3017751629]
+            expected[3850234837]+=4
+            if extended:
+                expected[5912397094]=1
+                expected[STOP+1]+=3
+            else:
+                expected[CAP+1]+=4
+            assert a[3017751629]%72==64 and gcd(a[3017751629],a[2956198547])==1
+        assert unknown==expected and tests=={3:242,4:244,5:253}[stage]
 
 
 if __name__=='__main__':
-    assert __debug__ and argv[1:2] in ([],['0'],['1'],['2'],['3'])
+    assert __debug__ and argv[1:2] in ([],['0'],['1'],['2'],['3'],['4'],['5'])
     assert argv[2:] in ([],['extended'])
     check(int(argv[1]) if len(argv)>1 else 2,argv[2:]==['extended'])
