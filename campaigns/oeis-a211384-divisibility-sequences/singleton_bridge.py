@@ -21,12 +21,14 @@ from twin import LEDGER,OUT
 from wide import HERE,elapsed,value,reblock
 
 CAP=4*(B+1)+6200*B
-MAX_STOP=30243
-PS=primes_to(55100)
+MAX_STOP=35865
+PS=primes_to(60000)
 
 
 def suffix(stop):
     assert stop<=MAX_STOP
+    if stop>30243:
+        return '35865'
     return '30243' if stop>30178 else '30178' if stop>30000 else '3000'
 
 
@@ -53,13 +55,28 @@ def parameters(which):
 
 
 class Inputs(Lower):
+    def cache_indices(self,i):
+        need=set()
+        todo=self.deps(i)
+        while todo:
+            j=todo.pop()
+            need.add(j)
+            if j>=1343:
+                todo.update(self.deps(j)-need)
+        return need
+
+    def can_prefetch(self,i):
+        # Do not hold two large snapshots across a cache transition.
+        both=self.cache_indices(i) | self.cache_indices(i+1)
+        return sum(self.old[j]['bytes'] for j in both)<=10*GIB+GIB//2
+
     def deps(self,i):
         assert 0<=i<MAX_STOP
-        return {i//p for p in PS[:17] if i//p>=500}
+        return {i//p for p in PS[:20] if i//p>=500}
 
     def __init__(self,stop,guard,full):
         assert stop<=MAX_STOP and PS[-1]**2>stop*B
-        assert PS[16]==59 and PS[17]*500>=MAX_STOP
+        assert PS[19]==71 and PS[20]*500>=MAX_STOP
         self.rows,_=table(stop)
         extra=list(lines(LEDGER))+[r for r,_ in lines(OUT)]
         extra.extend(r for r,_ in islice(lines(LOG),len(self.rows)-10740))
@@ -92,8 +109,8 @@ def read_terms(rows):
 def collect(which,ns,until,probe=False):
     n,q,stop=parameters(which)
     if probe:
-        assert which==2 and ns and max(ns)<=29562*B
-        stop=28800 if max(ns)<=28800*B else 29562
+        assert which==2 and ns and all(1<x<=MAX_STOP*B for x in ns)
+        stop=next(limit for limit in (28800,29562,MAX_STOP) if max(ns)<=limit*B)
     indices=ns if probe else ns+[q-1]
     rows,_=table(stop)
     file,terms=read_terms(rows)
@@ -113,6 +130,9 @@ def collect(which,ns,until,probe=False):
     if want:
         guard()
         z=Inputs(stop,guard,False)
+        # Only proper cofactors are reconstructed, hence at most half
+        # the chosen endpoint and still within the 3000 library.
+        assert len(rows)<=30000
         rev=Reverse('auditstream3000.dll',PS,CAP)
         print('Requested blocks',len(want),elapsed(start,cpu),flush=True)
         with ThreadPoolExecutor(1) as helper:
@@ -227,7 +247,8 @@ def recover(plan,until,initial=None):
         return
     # The Inputs ledger includes at least the original 10740 blocks.
     z=Inputs(max(plan.stop,21500),guard,True)
-    rev=Reverse('auditstream'+suffix(plan.stop)+'.dll',PS,CAP)
+    capacity=CAP if plan.stop<=30243 else 4*(B+1)+6800*B
+    rev=Reverse('auditstream'+suffix(plan.stop)+'.dll',PS,capacity)
     print('Ready',first,'through',plan.stop,'upper seed bits',int.from_bytes(y,'little').bit_length(),
           elapsed(t,cpu),flush=True)
     # Snapshot pins every input buffer until both algorithms finish.
@@ -239,16 +260,19 @@ def recover(plan,until,initial=None):
         for i in range(first,plan.stop):
             guard()
             view=pending.result()
+            pending=None
             assert view.i==i
             guard()
-            if i+1<plan.stop:
+            if i+1<plan.stop and z.can_prefetch(i):
                 pending=prep.submit(z.ready,i+1,helper)
             job=other.submit(rev.run,i,view,y)
-            lower,r=reblock(z.lib,i,view.views,z.s,x,1,CAP)
+            lower,r=reblock(z.lib,i,view.views,z.s,x,1,capacity)
             r['seed']=digest(x)
             upper,a=job.result()
             entry=check_pair(i,lower,upper,r,a,x==y,plan)
             del lower,upper,job,view
+            if i+1<plan.stop and pending is None:
+                pending=prep.submit(z.ready,i+1,helper)
             with plan.file.open('a',encoding='ascii',newline='') as f:
                 f.write(json.dumps(entry,separators=(',',':'))+'\n')
             x,y=bytes.fromhex(r['last']),bytes.fromhex(a['last'])

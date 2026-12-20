@@ -8,7 +8,7 @@ API int cascade(uint32_t start, uint32_t count, const factors *fs,
                 const uint32_t *coarse, const uint32_t *bits,
                 const void *const *view, const uint32_t *sz, uint32_t nb,
                 uint32_t threshold, uint32_t *out) {
-    if (!count || count>B || start<1074000000u || start>2999900000u ||
+    if (!count || count>B || start<1074000000u || start>(WIDE_BLOCKS-1)*B ||
         !threshold || nb<2148) return 1;
     Z acc,y,h;
     __gmpz_init(&acc); __gmpz_init(&y); __gmpz_init(&h);

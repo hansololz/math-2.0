@@ -242,37 +242,55 @@ All endpoints are inclusive.
 
 | First index | Last index | Composites |
 | ---: | ---: | ---: |
-| 2,043,100,001 | 2,124,800,000 | 77,892,162 |
-| 2,135,000,001 | 2,147,500,000 | 11,917,964 |
-| 2,290,800,001 | 2,322,700,000 | 30,420,409 |
+| 2,290,800,001 | 2,348,600,000 | 55,120,217 |
 | 2,358,800,001 | 2,393,400,000 | 32,997,358 |
 | 2,477,000,001 | 2,515,900,000 | 37,102,398 |
-| 2,593,600,001 | 2,613,900,000 | 19,363,946 |
+| 2,593,600,001 | 2,661,300,000 | 64,579,602 |
 | 2,862,300,001 | 3,024,300,000 | 154,570,772 |
+| 3,550,100,001 | 3,586,500,000 | 34,745,109 |
 
-These 3,819 blocks contain 364,265,009 composites. Counting them
-does not independently establish the term values or any intervening
-gap. They are disjoint from the continuous scan through 1,703,300,000.
-The old ranges beginning at 1,525,100,001 and 1,674,600,001 now fall
-inside the prefix. Their 28 blocks match on hashes, counts, lengths
-in bits, minimum gaps and their locations. Counting each block once
-gives 1,618,981,710 composites in the prefix and 364,265,009 beyond,
-or **1,983,246,719** in total. This is an increase of 290,856,797
-over the previous union. The 28 overlapping blocks account for
-2,667,825 composites.
+These 3,974 blocks contain 379,115,456 composites. The continuous
+scan through 2,147,500,000 supplies another 2,042,401,644, giving
+**2,421,517,100** distinct composite indices. The two native passes
+share earlier terms. The prime recount does not independently establish
+the term values. The gaps between the listed intervals remain open.
 
-The smallest recorded composite step among the added indices is
+The extension from 1,703,300,000 adds 4,442 prefix blocks. Two
+earlier ranges beginning at 2,043,100,001 and 2,135,000,001 fall
+inside it, accounting for 942 blocks and 89,810,126 composites.
+Together with the previous 28 overlaps, 970 blocks agree on hashes,
+counts, bit lengths, minimum gaps and their locations. Excluding
+the overlaps leaves 333,609,808 new composites in the prefix.
+The [two predecessor tests](cutoff97.md#the-exponent-74) add
+24,699,808 and 45,215,656 composites. The
+[two divisors above 3.5 billion](#two-divisors-above-35-billion)
+add another 34,745,109. The increase over the previous 1,983,246,719
+is **438,270,381**.
+
+Among these additions the smallest recorded composite step is
 \[
-  10771127771602003541103857438677795524695162209433979175
-  \quad\text{at } n=1522482361=39019^2 .
+  19979034294266658370635715954076912571225892809988583131
+  \quad\text{at } n=1943839921=44089^2 .
 \]
-A [Python integer replay](replay101.py) of block 15225 reproduced
-the step and its location using the saved seed and earlier operands.
-The same replay of block 17033 matched the final prefix record.
-Blocks 15252 and 16747, the first complete blocks in each earlier
-range now included in the prefix, passed as well. The
-[comparison of handoffs](block_counts.py) checks the minimum over
-all 3,051 new blocks with the option `--added`.
+The [block comparison](block_counts.py) checks the minimum over
+4,597 newly covered blocks with the option `--since-17033`.
+The older option `--added` checks the preceding 3,051 blocks.
+
+The [Python integer replay](replay101.py) reproduced that minimum
+in block 19,439 and the complete prefix endpoint in block 21,475.
+It also matched the four selected values in each of the six blocks
+ending at 1,833,500,000, 1,850,700,000, 2,348,600,000, 2,661,300,000,
+3,574,100,000 and 3,586,500,000. These checks reuse the seed and
+the earlier proper-divisor data for each block.
+
+Eight further checks passed, for a total of sixteen blocks. Blocks
+17,034, 18,000 and 18,001 test the start and an intermediate
+boundary of the extension. Blocks 20,432, 21,248 and 21,351 cover
+three ends of the two new overlaps. Block 21,475 above supplies
+the fourth. Block 17,933 contains the highest proper cofactor
+needed by the run through 3,586,500,000. The minimum composite
+gap in block 21,472 occurs at \(46337^2=2147117569\), the largest
+prime square in the continuous scan.
 
 ## Continuing past three billion
 
@@ -352,3 +370,36 @@ requires the single numerical premise \(17\mid A(e_2)\). The
 [finite test](cutoff97.md#results) gives \(e_2\) as the first
 successful cutoff for \(59^{43}\). The order modulo \(e_2\)
 is exactly 43 since 43 is prime and \(59\not\equiv1\pmod{e_2}\).
+
+## Two divisors above 3.5 billion
+
+For \(n=149683\cdot101^{97}\), consider
+\[
+ e=3574057633\mid n-1,\qquad
+ d=59^2\cdot101^3=3586477781\mid n .
+\]
+The [first recovery](shared-3574.json) computes \(A(e)\), and
+[its continuation](adjacent-3586.json) computes \(A(d)\).
+Both values have 48,914 bits. The residues modulo 72 are 1 and
+16 respectively. Their gcd is one, so this pair does not exclude
+a unit jump. The [full divisor comparisons](tail101-results.md)
+use the values in 16 previously incomplete tests.
+
+Start at the [known endpoint](adjacent-3024.json) 3,024,300,000.
+For the next 503,700,000 steps through 3,528,000,000 use the
+[shared cofactor bound](#bounding-the-missed-increments) with
+threshold 48,000. The segmented CPU sieve matched the GPU hashes.
+Both orders of refinement tested 35,263,329 candidates in the
+skipped interval and retained 4,630. With the histogram \(H_s\)
+of the retained exponents the starting upper bound is
+\[
+   2^{45258}+(503700000-4630)2^{47999}+\sum_s H_s2^s.
+\]
+It has 48,689 bits. The lower seed is 1. Both extremal paths
+first agree at **3,550,086,540**, inside block 35,501.
+The first complete block counted starts at 3,550,100,001.
+The 240 complete blocks through 3,574,100,000 include 22,908,589
+composites. The continuation contributes another 124 complete
+blocks with 11,836,520 composites through 3,586,500,000. No
+composite unit step occurs in either set of complete blocks.
+The recovery leaves the original skipped interval open.

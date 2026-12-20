@@ -7414,3 +7414,3685 @@ The requested 13 hours ran from 2026-12-18 18:15:06 to 2026-12-19 07:15:06 UTC. 
 The checked prefix ends at 1,703,300,000. The seven disjoint later intervals end as high as 3,024,300,000 with gaps. Across 1,983,246,719 distinct composite indices, 290,856,797 newly covered in this run, only 10 and 25 have a unit step. These are finite recurrence checks with shared earlier data. The local Lean 4.36.0 audit now covers 146 statements, 11 added, including the unconditional two-divisor exclusion. The larger progression operands remain computational inputs. Informal arguments were self-reviewed. Neither Lowell nor H3 was proved or refuted. No novelty claim. The next main target is to control the two simultaneous prime-power identities for a mixed index pq.
 
 Block 15090 replay passed with 4654 primes. The ten distinct replay blocks include both boundaries and one in each overlap. Final script syntax, JSON parsing, documentation links and git diff checks passed. All changes are local to this campaign. Earlier implementation and retrieval issues are recorded separately from the unresolved mathematical tests.
+
+### 2026-12-19 08:12:15 UTC - New 24-hour session
+
+Duration 86,400 seconds. Stop by 2026-12-20 08:12:15 UTC. OpenAI Codex,
+self-review, only A211384 per CURRENT.md. No submissions or paid requests.
+Read the previous close, queue and resume. The first task is H3 for a
+product of distinct primes. A counterexample is a mixed index n with
+A(n-1)+1=A(n)=r^t for prime r, t positive. Also extend the finite checks
+to get the operands needed for the next missing divisors.
+
+Readiness from the project root with .\lab.cmd List, .\setup.cmd Check
+and Local passed. RTX 5080, 14.25 GiB free, load 1 percent. RAM and commit
+headroom 52.2 and 55.04 GiB. Awake initially refused a duplicate request.
+AwakeStatus and the command line confirm a preexisting same-campaign
+helper through 2026-12-19T17:11:43Z. No scan worker detected. Check again
+before extending. OEIS https://oeis.org/A211384 and revision 29 still
+list the conjecture in indexed copies. At 08:13 UTC the Wiki frontier
+https://wiki.lefttosolve.com/api/frontier/oeis-a211384 has five leaves
+and /api/problems/ on lefttosolve.com returned no solution at the root
+or any of those five IDs. No novelty or global status claim.
+
+### 2026-12-19 08:15 UTC - Starting two-pass extension
+
+Full setup.cmd Test exited 0, demo consecutive_even reported propext,
+Classical.choice and Quot.sound. During Lean, the 43 GiB plan failed the
+commit guard, so the scan was deferred. After Lean, 53.49 GiB RAM and
+56.07 GiB headroom. No other worker detected. RTX 5080 prime_screen.py
+pilot matched 4928 rows including 63 deliberate powers, 1646 fallbacks
+and 128 Python controls. CPU 56 ms, GPU 11 ms with transfers plus 626 ms
+startup. Starting from 17033. Target 18000 to enable both later operands.
+From project root using the environment in resume.md (CPU affinity 15),
+restart with the following command before the stage cutoff, subject to
+resource checks and no other writer.
+& $py "$dir/continuation.py" extend 18000 2026-12-19T14:00:00Z --gpu
+
+### 2026-12-19 08:22:00 UTC (585 s elapsed, 85815 s left)
+
+The flat-ratio approach at 5q still needs large common factors at
+coprime indices. Repeating the double/ triple comparison alone stalls.
+Instead sparse-scales.md gives a stronger restriction on all small
+multipliers with fixed base. Self-reviewed informal argument. From
+two earlier powers use many growth inequalities up to the third prime.
+This supplies log A(f) >> log d log f. Use f and a fourth prime to
+contradict a small ratio at a fifth prime. On [B,3B/2) for log log q,
+four groups of bounded width suffice. For fixed exponent loss this
+improves O(J/log J) to O(log(2J)), and for loss (log log q)^(-K)
+gives O(log^2(2J)). Checked the floors, uniform constants, geometric
+sum and exceptional zero factor against Thorner and Zaman v2 pp. 1-3,
+https://arxiv.org/pdf/2108.10878. Uniform constants do not permit a
+union over unboundedly many bases. The full H3 remains open.
+
+Current worker 10752, affinity 15, two passes completed through
+1705800000 in 350.46 s wall and 812.61 s CPU (about 14.5 percent
+of the 16 logical processors). GPU matched 4759 real rows at block
+17033. Awake active. Latest checks had 18.57 GiB RAM, 46.02 commit,
+13.92 GiB free on the GPU. Stage restart as above. The active process
+has the previous code loaded. Prepared the next stage after block 18000
+in continuation.py, check_ranges.py, archive_summary.py, extended_bounds.py
+and replay101.py. The binary bridge Prefix supports block indices 0..21474
+using primes through 41 and archived operands below block 10740.
+The last bound 2147500000 has 38940 bits in the previous bridge,
+within the 40960-bit screen. Direct and audit loops use unsigned
+32-bit indices, and the sieve stores factors at most 46341. The only
+new unresolved predecessor operands below this limit are 1833439859
+and 1850633683, both trial-division primes. The 2105009086 case already
+has an earlier exclusion. Next check a historical match before the
+extension. Use continuation.py extend 21475 with a fresh stage cutoff
+before the session deadline and --gpu, after checking resources.
+
+### 2026-12-19 08:23:38 UTC (683 s elapsed, 85717 s left)
+
+Historical controls after the edits passed. continuation.py match 17033
+compared 6293 summary and 840 gcd rows. check_ranges.py --current --prime all
+reproduced 1983246719 composite checks, archive_summary.py 17033 reproduced
+3369 prime bases and extended_bounds.py 17033 gave 12401 and 13 at p=5.
+Added the finite pair_growth_chain and two_pair_growth proofs to Proof.lean.
+Unverified pending a free 22 GiB plan after this stage. Next run the
+launcher Verify oeis-a211384 -PlannedGiB 22, inspect statements and axioms,
+update lean-audit.md and rerun audit_types.py. Stage 1 through 1706700000.
+Automatic checkpoint monitor follows the active worker and reads resource
+headroom and AwakeStatus during the long scan. The same command above
+resumes the stage from the scratch ledger.
+
+### 2026-12-19 08:31:49 UTC (1175 s elapsed, 85225 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.89             46.49        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T08:31:44+00:00 extend 1711100000 34815 371 [] wall 953.99 cpu 2404.80
+2026-12-19T08:31:53+00:00 extend 1711200000 34815 372 [] wall 963.80 cpu 2424.27
+
+### 2026-12-19 08:32:04 UTC (1189 s elapsed, 85211 s left)
+
+The first monitor checkpoint was saved. Its final diagnostic for
+ProcessorAffinity used a PowerShell comparison against an IntPtr and
+failed after writing the record. Converted it with ToInt64() and tested
+the expression on PID 10752. Affinity is 15 and the worker continued
+uninterrupted. This was a monitor error only.
+
+### 2026-12-19 08:41:37 UTC (1763 s elapsed, 84637 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.95             45.69        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T08:41:24+00:00 extend 1716200000 34815 369 [] wall 1534.10 cpu 3912.86
+2026-12-19T08:41:36+00:00 extend 1716300000 34815 371 [] wall 1546.03 cpu 3949.09
+
+### 2026-12-19 08:51:09 UTC (2334 s elapsed, 84066 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.86              45.6        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T08:50:57+00:00 extend 1721200000 34835 370 [] wall 2107.01 cpu 5402.28
+2026-12-19T08:51:08+00:00 extend 1721300000 34835 370 [] wall 2118.81 cpu 5441.77
+
+### 2026-12-19 09:00:44 UTC (2910 s elapsed, 83490 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.71             46.27        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T09:00:27+00:00 extend 1726100000 34872 374 [] wall 2677.27 cpu 6880.02
+2026-12-19T09:00:37+00:00 extend 1726200000 34872 369 [] wall 2687.02 cpu 6898.47
+
+### 2026-12-19 09:10:16 UTC (3481 s elapsed, 82919 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.69             46.18        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T09:10:05+00:00 extend 1731100000 34889 371 [] wall 3255.19 cpu 8361.36
+2026-12-19T09:10:16+00:00 extend 1731200000 34950 374 [] wall 3266.47 cpu 8388.11
+
+### 2026-12-19 09:19:52 UTC (4057 s elapsed, 82343 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.92             46.49        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T09:19:36+00:00 extend 1736100000 34950 369 [] wall 3826.52 cpu 9853.64
+2026-12-19T09:19:46+00:00 extend 1736200000 34950 374 [] wall 3836.26 cpu 9871.34
+
+### 2026-12-19 09:29:23 UTC (4628 s elapsed, 81772 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          22.01             46.58        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T09:29:13+00:00 extend 1741100000 34950 373 [] wall 4403.34 cpu 11351.09
+2026-12-19T09:29:23+00:00 extend 1741200000 34950 372 [] wall 4413.09 cpu 11372.88
+
+### 2026-12-19 09:38:59 UTC (5204 s elapsed, 81196 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.87             46.48        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T09:38:40+00:00 extend 1746000000 34950 375 [] wall 4970.27 cpu 12818.50
+2026-12-19T09:38:52+00:00 extend 1746100000 34950 371 [] wall 4982.24 cpu 12846.42
+
+### 2026-12-19 09:48:30 UTC (5775 s elapsed, 80625 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.41             46.02        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T09:48:21+00:00 extend 1751000000 35007 370 [] wall 5550.91 cpu 14326.16
+2026-12-19T09:48:33+00:00 extend 1751100000 35007 372 [] wall 5563.31 cpu 14362.08
+
+### 2026-12-19 09:58:06 UTC (6351 s elapsed, 80049 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           21.1             45.74        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T09:57:48+00:00 extend 1755800000 35137 373 [] wall 6118.12 cpu 15781.64
+2026-12-19T09:58:01+00:00 extend 1755900000 35137 189 [[41903, 2, 1]] wall 6131.13 cpu 15822.58
+
+### 2026-12-19 10:07:37 UTC (6922 s elapsed, 79478 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.18             45.83        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T10:07:25+00:00 extend 1760700000 35315 376 [] wall 6695.50 cpu 17280.75
+2026-12-19T10:07:35+00:00 extend 1760800000 35315 377 [] wall 6705.40 cpu 17300.22
+
+### 2026-12-19 10:17:13 UTC (7498 s elapsed, 78902 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.19             45.82        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T10:16:54+00:00 extend 1765500000 35572 187 [[42017, 2, 112]] wall 7264.30 cpu 18763.39
+2026-12-19T10:17:04+00:00 extend 1765600000 35572 190 [[42019, 2, 3]] wall 7274.34 cpu 18782.12
+
+### 2026-12-19 10:26:44 UTC (8070 s elapsed, 78330 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.61             46.28        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T10:26:28+00:00 extend 1770300000 35773 375 [] wall 7838.36 cpu 20244.45
+2026-12-19T10:26:39+00:00 extend 1770400000 35773 375 [] wall 7849.08 cpu 20269.42
+
+### 2026-12-19 10:36:20 UTC (8646 s elapsed, 77754 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.32             45.99        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T10:36:02+00:00 extend 1775100000 35780 189 [[42131, 2, 95]] wall 8412.53 cpu 21725.78
+2026-12-19T10:36:12+00:00 extend 1775200000 35780 375 [] wall 8422.60 cpu 21745.67
+
+### 2026-12-19 10:45:51 UTC (9217 s elapsed, 77183 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          21.02              45.7        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T10:45:40+00:00 extend 1780000000 35843 377 [] wall 8990.62 cpu 23237.61
+2026-12-19T10:45:53+00:00 extend 1780100000 35843 376 [] wall 9003.27 cpu 23282.28
+
+### 2026-12-19 10:55:27 UTC (9792 s elapsed, 76608 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.69             45.34        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T10:55:13+00:00 extend 1784800000 35875 376 [[1213, 3, 4]] wall 9563.65 cpu 24720.28
+2026-12-19T10:55:27+00:00 extend 1784900000 35875 378 [] wall 9577.09 cpu 24766.52
+
+### 2026-12-19 11:04:58 UTC (10364 s elapsed, 76036 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           21.2             45.87        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:04:49+00:00 extend 1789600000 35875 377 [] wall 10139.81 cpu 26210.86
+2026-12-19T11:05:02+00:00 extend 1789700000 35875 374 [] wall 10152.72 cpu 26251.17
+
+### 2026-12-19 11:14:34 UTC (10940 s elapsed, 75460 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.97             45.67        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:14:14+00:00 extend 1794300000 35875 189 [[42359, 2, 3]] wall 10704.44 cpu 27680.12
+2026-12-19T11:14:25+00:00 extend 1794400000 35875 376 [] wall 10714.99 cpu 27704.97
+
+### 2026-12-19 11:24:05 UTC (11511 s elapsed, 74889 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 18000 2026-12-19T14:00:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           21.3             46.02        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:23:49+00:00 extend 1799100000 35979 377 [] wall 11279.54 cpu 29185.33
+2026-12-19T11:23:59+00:00 extend 1799200000 35979 378 [] wall 11289.74 cpu 29205.27
+
+### 2026-12-19 11:26:20 UTC (11646 s elapsed, 74754 s left)
+
+At 11:25:31 the first worker exited 0 at block 18000, 11380.94 s
+wall and 29412.81 s CPU. Both recurrence paths agree, sharing earlier
+data. No new composite jump or screened prime-power exception.
+continuation.py append, match and check 18000 all passed (7260 and
+955 rows). archive_summary.py 18000 reports 88862422 primes,
+1711137577 composites, 3460 prime bases. check_ranges.py --current
+--prime all gives 2075402586 distinct composite checks, 92155867
+more than at the start. extended_bounds.py 18000 gives minimum j=12816
+and t>=j+13 for 5q. Started native Verify after .\lab.cmd Memory
+-PlannedGiB 22, 54.96 RAM and 56.02 commit available. Report file
+.local/a211384-dec16/dec19-1125.txt. No other research workers.
+
+### 2026-12-19 11:28:49 UTC (11794 s elapsed, 74606 s left)
+
+Native .\lab.cmd Verify oeis-a211384 -PlannedGiB 22 exited 0. Checked
+the exact printed statements and reports in dec19-1125.txt. pair_growth_chain
+and two_pair_growth depend on propext, Classical.choice and Quot.sound.
+Updated lean-audit.md and audit_types.py matched all 148 types and axiom
+reports without warnings. Finite iterations only, prime-count assumptions
+remain. Stage two planned on the same pool, with 46 GiB planned and 1 GiB
+device. Prior bridge terms are independent upper endpoints for deciding
+screen size, but use the same archived inputs. Restart from root with
+the variables in resume.md and no other writer, stopping before cutoff.
+& $py "$dir/continuation.py" extend 21475 2026-12-20T06:45:00Z --gpu
+
+### 2026-12-19 11:32:45 UTC (12031 s elapsed, 74369 s left)
+
+Next numerical target is a pair of divisors at 3574057633 and
+3586477781. Direct recurrence over the entire missing range would be
+too slow. Try a bound on the sum of missed increments and locate
+a short interval where extremal trajectories coincide. C limits in
+wide.c, binary_filter.c and cascade.c adjusted to 35865 blocks. For
+the sieve 3586500000+60000 fits unsigned 32 bits, and 59999 squared
+exceeds the endpoint. At most nine primes per factorization. The
+GPU keeps its 64-bit strike offsets. The source and limb ABI remain
+local. singleton_bounds.py now includes all products of two distinct
+primes from 10 through 71 used in the deductions. The cofactor table
+ends at 17933. Built four new 35865 DLLs as documented for 30178
+but with binary_filter and cascade as well. RTX 5080 pilot with 8 GiB
+device and 3 GiB host planned, mask 15. singleton_bounds.py gpu 35865
+2026-12-19T11:36:00Z agreed on all 23 controls lasting 0.07576 s
+CPU and 0.00228 s GPU with copies. 5622 blocks computed in 2.513 s
+including startup and hashes, peak 77644. Too loose to recover a term.
+
+Plan a small CPU/GMP refinement pilot within the existing affinity
+mask. All 25.48 GiB of immutable mappings are already resident with
+the main scan and use the same read-only files. Dependency simulation
+from archive() over all 5622 blocks gives at most 5.09 GiB of live
+unpacked data even counting the previous snapshot. Additional sieve
+0.67 GiB, each temporary packed operand below 0.13 GiB unpacked.
+Check 11 GiB additional headroom including variation in the primary.
+The pilot compares every coarse hash and two opposite refinement
+orders. Last 15 blocks first. The prefix worker PID 6256 remains on
+mask 15 and GPU matched 4721 real entries at block 18000.
+
+### 2026-12-19 11:34:35 UTC (12140 s elapsed, 74260 s left)
+
+The 35865 pilot with singleton_bounds.py refine 35865 47000 35850
+2026-12-19T11:40:00Z on mask 8 simultaneously with the main pass
+completed in 84.20 s and 78.25 CPU s. Read-only mappings were shared,
+available RAM 13.93 and commit 40.30 GiB during the pilot. Kept 41351
+at 47000 but only 4247 at 48000. Maximum 48862 at 3586188060. Use
+48000 on earlier blocks to bound memory and reduce ledgers. Need
+the upper sum only through a starting endpoint below 3574057633.
+Also validated seed ledgers and factorizations for potential continuations
+to 2348595131 and 2661218842 via adjacent101.py seed 2348 and 2661.
+Second worker restart on mask 8, after 11 GiB incremental headroom check
+when the immutable cache is already mapped by the prefix scan. If alone,
+check 40 GiB. No model tools.
+& $py "$dir/singleton_bounds.py" partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+### 2026-12-19 11:38:45 UTC (12391 s elapsed, 74009 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.54             40.93        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:38:24+00:00 extend 1803900000 35979 376 [] wall 568.36 cpu 1385.53
+2026-12-19T11:38:37+00:00 extend 1804000000 35979 192 [[42473, 2, 1]] wall 581.88 cpu 1411.36
+
+### 2026-12-19 11:44:22 UTC (12727 s elapsed, 73673 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.44             40.79        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:40:13+00:00 35750 kept 30048 (48970, 3581227650) wall 331.78 cpu 299.45
+2026-12-19T11:42:33+00:00 35700 kept 46978 (49146, 3571504860) wall 471.87 cpu 428.97
+
+### 2026-12-19 11:48:17 UTC (12962 s elapsed, 73438 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.98             41.35        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:47:59+00:00 extend 1808000000 36213 378 [] wall 1143.25 cpu 2834.14
+2026-12-19T11:48:12+00:00 extend 1808100000 36213 377 [] wall 1156.72 cpu 2867.08
+
+### 2026-12-19 11:53:57 UTC (13303 s elapsed, 73097 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.77             41.13        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:49:53+00:00 35550 kept 94993 (49146, 3571504860) wall 912.19 cpu 831.59
+2026-12-19T11:52:12+00:00 35500 kept 108460 (49146, 3571504860) wall 1051.35 cpu 963.77
+
+### 2026-12-19 11:57:48 UTC (13533 s elapsed, 72867 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.19             40.53        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:57:24+00:00 extend 1812000000 36213 378 [] wall 1708.03 cpu 4245.22
+2026-12-19T11:57:37+00:00 extend 1812100000 36213 379 [] wall 1721.71 cpu 4280.62
+
+### 2026-12-19 12:03:28 UTC (13874 s elapsed, 72526 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.32             40.66        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T11:59:15+00:00 35350 kept 133611 (49146, 3571504860) wall 1474.41 cpu 1354.44
+2026-12-19T12:01:38+00:00 35300 kept 135613 (49146, 3571504860) wall 1617.32 cpu 1484.14
+
+### 2026-12-19 12:07:19 UTC (14105 s elapsed, 72295 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.09             41.45        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:06:58+00:00 extend 1816100000 36213 376 [] wall 2282.68 cpu 5703.00
+2026-12-19T12:07:11+00:00 extend 1816200000 36213 374 [] wall 2295.28 cpu 5724.12
+
+### 2026-12-19 12:13:04 UTC (14450 s elapsed, 71950 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.47             40.81        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:10:46+00:00 35100 kept 139098 (49146, 3571504860) wall 2164.89 cpu 1992.16
+2026-12-19T12:13:02+00:00 35050 kept 139302 (49146, 3571504860) wall 2300.75 cpu 2118.77
+
+### 2026-12-19 12:16:50 UTC (14676 s elapsed, 71724 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.09             40.43        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:16:28+00:00 extend 1820200000 36247 376 [] wall 2852.40 cpu 7135.38
+2026-12-19T12:16:43+00:00 extend 1820300000 36247 378 [] wall 2867.88 cpu 7184.91
+
+### 2026-12-19 12:22:35 UTC (15021 s elapsed, 71379 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.94             41.28        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:19:48+00:00 34900 kept 139842 (49146, 3571504860) wall 2707.63 cpu 2483.39
+2026-12-19T12:21:57+00:00 34850 kept 140149 (49146, 3571504860) wall 2836.27 cpu 2602.83
+
+### 2026-12-19 12:26:22 UTC (15247 s elapsed, 71153 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.62             40.97        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:26:02+00:00 extend 1824300000 36247 377 [] wall 3426.92 cpu 8598.89
+2026-12-19T12:26:16+00:00 extend 1824400000 36247 378 [] wall 3440.16 cpu 8626.92
+
+### 2026-12-19 12:32:11 UTC (15596 s elapsed, 70804 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          13.97              40.3        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:28:23+00:00 34700 kept 140513 (49146, 3571504860) wall 3222.25 cpu 2957.83
+2026-12-19T12:30:28+00:00 34650 kept 140646 (49146, 3571504860) wall 3346.85 cpu 3070.83
+
+### 2026-12-19 12:35:53 UTC (15818 s elapsed, 70582 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.29             41.64        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:35:38+00:00 extend 1828400000 36247 380 [] wall 4002.64 cpu 10055.27
+2026-12-19T12:35:52+00:00 extend 1828500000 36247 378 [] wall 4016.11 cpu 10088.44
+
+### 2026-12-19 12:41:42 UTC (16168 s elapsed, 70232 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.91             41.25        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:39:13+00:00 34450 kept 140727 (49146, 3571504860) wall 3872.19 cpu 3551.52
+2026-12-19T12:41:14+00:00 34400 kept 140728 (49146, 3571504860) wall 3993.55 cpu 3664.12
+
+### 2026-12-19 12:42:12 UTC (16198 s elapsed, 70202 s left)
+
+Refinement continues. Top candidate so far 3571504860 with exponent
+49146. Through block 35200 the maximum in the completed part is
+48688. At 12:35 UTC 15.12 GiB RAM, commit 41.46, VRAM 14.02. CPU
+about 3.43 cores on 16. Prepared shared101.py for 3574, plan to
+try a start at block 35280 and then adjacent101.py for 3586 if
+the bounding paths meet. No conclusion from the preliminary maxima.
+The high-end cache must include primes 61, 67 and 71. Changed
+singleton_bridge.Inputs to cover them and disable prefetch when
+two snapshots would exceed 10.5 GiB. Simulated the dependency sets
+for blocks 35280..35864. Single maximum 8.98 GiB, simultaneous
+maximum without this change 13.32 GiB, 91 transitions above 10.5.
+Use 47 GiB plan when running alone. The table through 17933 suffices.
+The target 3586477781 equals 59^2 times 101^3 and its first cofactor
+60787759 is in front-terms.json. One lookup failed due to missing HERE
+import, corrected and verified via earlier(). The conditional coverage
+and H3 proof are separate. Next test both intervening prime operands
+when the prefix reaches 18507.
+
+### 2026-12-19 12:45:24 UTC (16389 s elapsed, 70011 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.88             41.21        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:44:58+00:00 extend 1832400000 36247 379 [] wall 4562.86 cpu 11470.45
+2026-12-19T12:45:12+00:00 extend 1832500000 36247 380 [] wall 4576.94 cpu 11509.73
+
+### 2026-12-19 12:51:13 UTC (16739 s elapsed, 69661 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.86             41.21        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:47:40+00:00 34250 kept 140728 (49146, 3571504860) wall 4379.02 cpu 4017.39
+2026-12-19T12:49:42+00:00 34200 kept 140728 (49146, 3571504860) wall 4501.52 cpu 4128.31
+
+### 2026-12-19 12:54:55 UTC (16961 s elapsed, 69439 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.97             41.31        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:54:33+00:00 extend 1836500000 36289 379 [] wall 5137.31 cpu 12929.03
+2026-12-19T12:54:46+00:00 extend 1836600000 36289 379 [] wall 5150.60 cpu 12953.00
+
+### 2026-12-19 13:00:45 UTC (17310 s elapsed, 69090 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.39             40.74        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T12:57:55+00:00 34000 kept 140728 (49146, 3571504860) wall 4994.00 cpu 4581.03
+2026-12-19T13:00:02+00:00 33950 kept 140728 (49146, 3571504860) wall 5121.17 cpu 4695.53
+
+### 2026-12-19 13:04:31 UTC (17536 s elapsed, 68864 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           16.1             42.45        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:04:02+00:00 extend 1840600000 36289 380 [] wall 5706.97 cpu 14367.11
+2026-12-19T13:04:18+00:00 extend 1840700000 36289 375 [] wall 5722.18 cpu 14416.58
+
+### 2026-12-19 13:10:16 UTC (17881 s elapsed, 68519 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.16             41.51        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:07:59+00:00 33750 kept 140728 (49146, 3571504860) wall 5598.72 cpu 5137.94
+2026-12-19T13:10:05+00:00 33700 kept 140728 (49146, 3571504860) wall 5723.81 cpu 5252.94
+
+### 2026-12-19 13:14:02 UTC (18107 s elapsed, 68293 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.66             41.12        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:13:39+00:00 extend 1844700000 36289 379 [] wall 6283.52 cpu 15841.88
+2026-12-19T13:13:53+00:00 extend 1844800000 36289 380 [] wall 6297.70 cpu 15869.83
+
+### 2026-12-19 13:19:47 UTC (18453 s elapsed, 67947 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.53             40.98        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:16:01+00:00 33550 kept 140728 (49146, 3571504860) wall 6080.15 cpu 5578.09
+2026-12-19T13:18:00+00:00 33500 kept 140728 (49146, 3571504860) wall 6199.58 cpu 5686.28
+
+### 2026-12-19 13:23:38 UTC (18683 s elapsed, 67717 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.78             41.23        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:23:19+00:00 extend 1848800000 36317 379 [] wall 6863.91 cpu 17298.94
+2026-12-19T13:23:34+00:00 extend 1848900000 36317 378 [] wall 6878.04 cpu 17338.95
+
+### 2026-12-19 13:29:18 UTC (19024 s elapsed, 67376 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.67             41.13        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:27:20+00:00 33250 kept 140728 (49146, 3571504860) wall 6758.95 cpu 6201.98
+2026-12-19T13:29:10+00:00 33200 kept 140728 (49146, 3571504860) wall 6869.54 cpu 6303.91
+
+### 2026-12-19 13:33:09 UTC (19254 s elapsed, 67146 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.49             40.94        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:32:52+00:00 extend 1852900000 36317 378 [] wall 7436.56 cpu 18763.86
+2026-12-19T13:33:06+00:00 extend 1853000000 36317 378 [] wall 7450.05 cpu 18797.55
+
+### 2026-12-19 13:38:50 UTC (19595 s elapsed, 66805 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.81             41.26        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:36:48+00:00 33000 kept 140728 (49146, 3571504860) wall 7327.71 cpu 6718.28
+2026-12-19T13:38:48+00:00 32950 kept 140728 (49146, 3571504860) wall 7447.19 cpu 6826.12
+
+### 2026-12-19 13:42:45 UTC (19830 s elapsed, 66570 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.32             41.79        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 3
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:42:31+00:00 extend 1857000000 36317 377 [] wall 8015.76 cpu 20225.03
+2026-12-19T13:42:45+00:00 extend 1857100000 36317 191 [[43093, 2, 1160]] wall 8029.92 cpu 20263.75
+
+### 2026-12-19 13:42:59 UTC (19845 s elapsed, 66555 s left)
+
+The main prefix passed both prime targets. With 4 GiB planned
+and mask 15, continuation.py append 18507 saved 7767 and 1020 rows
+and the two operand JSONs. The 36247- and 36317-bit values are
+both 1 mod 72. Direct comparisons with all five and ten recorded
+index divisors, respectively, gave gcd one throughout. The extra checker
+next_cutoffs.py 0 reproduced all 70 rows and next_cutoffs.py 2 gave
+failure through 3666879717 at 59^67 and 2661218841 at 11*73^74.
+These are negative tests only. The next missing term is 2348595131.
+Full Python integer replays are pending after the heavy workers.
+The refined exponent records have reached block 32850 backwards,
+140728 retained, currently 49146 maximum. Primary at 1857100000.
+Estimated total CPU utilization 21 percent. Both job monitors active.
+
+### 2026-12-19 13:48:21 UTC (20166 s elapsed, 66234 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.52                42        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:46:22+00:00 32750 kept 140728 (49146, 3571504860) wall 7901.70 cpu 7243.30
+2026-12-19T13:48:17+00:00 32700 kept 140728 (49146, 3571504860) wall 8015.99 cpu 7346.34
+
+### 2026-12-19 13:52:16 UTC (20401 s elapsed, 65999 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          13.69             40.13        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:51:53+00:00 extend 1861000000 36317 376 [] wall 8577.23 cpu 21638.84
+2026-12-19T13:52:08+00:00 extend 1861100000 36317 379 [] wall 8592.63 cpu 21688.86
+
+### 2026-12-19 13:57:52 UTC (20737 s elapsed, 65663 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.03              41.5        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T13:55:36+00:00 32500 kept 140728 (49146, 3571504860) wall 8455.55 cpu 7756.08
+2026-12-19T13:57:22+00:00 32450 kept 140728 (49146, 3571504860) wall 8561.12 cpu 7856.23
+
+### 2026-12-19 14:01:51 UTC (20977 s elapsed, 65423 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.38             41.86        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:01:36+00:00 extend 1865100000 36317 380 [] wall 9160.67 cpu 23123.41
+2026-12-19T14:01:50+00:00 extend 1865200000 36317 380 [] wall 9174.43 cpu 23148.81
+
+### 2026-12-19 14:07:23 UTC (21309 s elapsed, 65091 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.68             41.15        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:04:47+00:00 32250 kept 140728 (49146, 3571504860) wall 9006.65 cpu 8264.95
+2026-12-19T14:06:36+00:00 32200 kept 140728 (49146, 3571504860) wall 9115.23 cpu 8362.42
+
+### 2026-12-19 14:11:23 UTC (21548 s elapsed, 64852 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.65             41.09        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:11:04+00:00 extend 1869100000 36317 379 [] wall 9728.88 cpu 24553.77
+2026-12-19T14:11:18+00:00 extend 1869200000 36317 377 [] wall 9742.64 cpu 24588.12
+
+### 2026-12-19 14:16:54 UTC (21880 s elapsed, 64520 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.87             42.34        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:14:05+00:00 32000 kept 140728 (49146, 3571504860) wall 9563.83 cpu 8771.69
+2026-12-19T14:15:51+00:00 31950 kept 140728 (49146, 3571504860) wall 9670.15 cpu 8869.36
+
+### 2026-12-19 14:20:58 UTC (22124 s elapsed, 64276 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           15.2             41.66        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:20:31+00:00 extend 1873100000 36317 379 [] wall 10295.76 cpu 25990.36
+2026-12-19T14:20:46+00:00 extend 1873200000 36317 381 [] wall 10310.43 cpu 26025.27
+
+### 2026-12-19 14:26:26 UTC (22451 s elapsed, 63949 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.72             41.19        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:24:17+00:00 31700 kept 140728 (49146, 3571504860) wall 10176.34 cpu 9338.23
+2026-12-19T14:25:48+00:00 31650 kept 140728 (49146, 3571504860) wall 10267.12 cpu 9421.27
+
+### 2026-12-19 14:30:30 UTC (22695 s elapsed, 63705 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.28             40.73        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:30:12+00:00 extend 1877200000 36317 379 [] wall 10876.39 cpu 27453.27
+2026-12-19T14:30:27+00:00 extend 1877300000 36317 380 [] wall 10891.72 cpu 27502.59
+
+### 2026-12-19 14:35:57 UTC (23022 s elapsed, 63378 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.11             41.58        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:33:30+00:00 31400 kept 140728 (49146, 3571504860) wall 10728.94 cpu 9844.23
+2026-12-19T14:35:03+00:00 31350 kept 140728 (49146, 3571504860) wall 10822.00 cpu 9928.34
+
+### 2026-12-19 14:40:05 UTC (23271 s elapsed, 63129 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           14.9             41.36        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:39:52+00:00 extend 1881300000 36317 381 [] wall 11456.33 cpu 28926.94
+2026-12-19T14:40:05+00:00 extend 1881400000 36317 380 [] wall 11469.84 cpu 28956.33
+
+### 2026-12-19 14:45:28 UTC (23594 s elapsed, 62806 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.67             41.15        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:42:40+00:00 31100 kept 140728 (49146, 3571504860) wall 11278.97 cpu 10351.14
+2026-12-19T14:44:15+00:00 31050 kept 140728 (49146, 3571504860) wall 11373.80 cpu 10435.28
+
+### 2026-12-19 14:49:37 UTC (23842 s elapsed, 62558 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.75             41.19        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:49:17+00:00 extend 1885300000 36317 378 [] wall 12021.45 cpu 30364.52
+2026-12-19T14:49:31+00:00 extend 1885400000 36317 379 [] wall 12035.58 cpu 30402.34
+
+### 2026-12-19 14:54:59 UTC (24165 s elapsed, 62235 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.87             41.34        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:53:08+00:00 30750 kept 140728 (49146, 3571504860) wall 11907.59 cpu 10920.92
+2026-12-19T14:54:39+00:00 30700 kept 140728 (49146, 3571504860) wall 11998.10 cpu 11003.92
+
+### 2026-12-19 14:59:12 UTC (24418 s elapsed, 61982 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.51             42.01        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T14:58:58+00:00 extend 1889400000 36317 377 [] wall 12602.50 cpu 31847.69
+2026-12-19T14:59:12+00:00 extend 1889500000 36317 379 [] wall 12616.73 cpu 31887.64
+
+### 2026-12-19 15:04:31 UTC (24736 s elapsed, 61664 s left)
+
+Project Python, affinity 8. Resume from last complete block before cutoff with
+singleton_bounds.py partial 35865 48000 30243 35850 2026-12-19T19:30:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.86             41.34        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T15:01:43+00:00 30450 kept 140728 (49146, 3571504860) wall 12422.31 cpu 11393.06
+2026-12-19T15:03:13+00:00 30400 kept 140728 (49146, 3571504860) wall 12511.85 cpu 11473.16
+
+### 2026-12-19 15:08:43 UTC (24989 s elapsed, 61411 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.53             44.06        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T15:08:20+00:00 extend 1893400000 36441 379 [] wall 13164.21 cpu 33271.02
+2026-12-19T15:08:34+00:00 extend 1893500000 36441 382 [] wall 13178.44 cpu 33319.97
+
+### 2026-12-19 15:09:10 UTC (25016 s elapsed, 61384 s left)
+
+Refinement finished at 15:07:27 UTC. Time 12766.07 s wall,
+11704.88 CPU. Both CPU passes and the earlier GPU hashes agree on
+the 5607 refined blocks. shared101.py bounds 3574 35280 passed.
+Through 3528000000 the 503700000 omitted increments use 35263329
+refinement candidates, 4630 retained and a 48689-bit upper bound.
+The largest subsequent candidate bound 49146 is not a lower bound
+or a meeting certificate. After the prefix run test actual meeting with
+shared101.py recover 3574 35280 and a cutoff. Only the prefix worker
+is active. No new jump recorded through 1893300000.
+
+New direction for H3. Two earlier mixed prime-power values with large
+coprime index factors supply the two pairs for sparse-scales.md even
+when their bases are different. Try to force quadratic logarithmic
+growth from every earlier subindex to n outside a small set of scales.
+
+### 2026-12-19 15:11:13 UTC (25139 s elapsed, 61261 s left)
+
+varying-bases.md now gives an informal restriction for H3 with both
+factors large, uniform over bases. If A(n) is a prime power and n has
+coprime divisors at least n^(1/(log log n)^K), two previous occupied
+intervals suffice. The first gives enough growth at a divisor of
+the second for that pair to give a factor y^(1-rho) at every step
+of scale 2(1+rho). Summation forces quadratic logarithmic growth
+with leading coefficient 1/(2 log 2) and relative loss O((log log n)^(-K))
+over specified intervals, except O_K(log^2(2J)) indices among the
+first J log-log intervals. Self-review checked oddness, reduced class,
+shorter interval length, floor sum and the small starting-point case.
+It does not control all 5q. The published prime estimate is the same
+Thorner-Zaman result. First write failed on a quoting error, corrected
+and read back. Prefix at 1894600000, worker 6256 still active on mask
+15. Continue to 21475 with earlier command. Check the helper renewal
+after 17:11:43 UTC. No other active computation.
+
+### 2026-12-19 15:18:14 UTC (25560 s elapsed, 60840 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.24             44.77        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T15:17:59+00:00 extend 1898100000 36441 378 [] wall 13743.05 cpu 34797.20
+2026-12-19T15:18:09+00:00 extend 1898200000 36441 380 [] wall 13753.44 cpu 34816.16
+
+### 2026-12-19 15:27:46 UTC (26131 s elapsed, 60269 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.24             44.76        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T15:27:32+00:00 extend 1902700000 36441 380 [] wall 14316.87 cpu 36268.92
+2026-12-19T15:27:45+00:00 extend 1902800000 36441 379 [] wall 14329.11 cpu 36295.95
+
+### 2026-12-19 15:37:21 UTC (26707 s elapsed, 59693 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.99             44.52        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T15:37:05+00:00 extend 1907300000 36441 379 [] wall 14889.60 cpu 37760.27
+2026-12-19T15:37:17+00:00 extend 1907400000 36441 375 [] wall 14901.23 cpu 37789.72
+
+### 2026-12-19 15:46:53 UTC (27278 s elapsed, 59122 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.46             44.99        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T15:46:39+00:00 extend 1911900000 36532 381 [] wall 15463.18 cpu 39252.34
+2026-12-19T15:46:49+00:00 extend 1912000000 36532 380 [] wall 15473.63 cpu 39272.75
+
+### 2026-12-19 15:56:29 UTC (27854 s elapsed, 58546 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.42             44.96        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T15:56:12+00:00 extend 1916500000 36532 192 [[43777, 2, 77535]] wall 16036.33 cpu 40740.94
+2026-12-19T15:56:24+00:00 extend 1916600000 36532 378 [] wall 16048.54 cpu 40768.00
+
+### 2026-12-19 16:06:00 UTC (28425 s elapsed, 57975 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.67             45.21        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T16:05:48+00:00 extend 1921100000 36532 380 [] wall 16612.71 cpu 42228.23
+2026-12-19T16:05:59+00:00 extend 1921200000 36532 382 [] wall 16623.22 cpu 42248.16
+
+### 2026-12-19 16:15:36 UTC (29001 s elapsed, 57399 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.25             44.78        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T16:15:21+00:00 extend 1925700000 36674 380 [] wall 17185.72 cpu 43710.44
+2026-12-19T16:15:32+00:00 extend 1925800000 36674 379 [] wall 17196.19 cpu 43729.59
+
+### 2026-12-19 16:25:07 UTC (29572 s elapsed, 56828 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.38             43.91        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T16:24:54+00:00 extend 1930300000 36674 382 [] wall 17758.65 cpu 45203.19
+2026-12-19T16:25:07+00:00 extend 1930400000 36674 379 [] wall 17771.32 cpu 45241.59
+
+### 2026-12-19 16:34:43 UTC (30148 s elapsed, 56252 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.93             45.48        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T16:34:28+00:00 extend 1934900000 36690 192 [[43987, 2, 1]] wall 18332.52 cpu 46720.50
+2026-12-19T16:34:40+00:00 extend 1935000000 36690 379 [] wall 18344.93 cpu 46743.47
+
+### 2026-12-19 16:44:14 UTC (30719 s elapsed, 55681 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.16             44.69        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T16:44:04+00:00 extend 1939500000 36927 379 [] wall 18908.38 cpu 48223.56
+2026-12-19T16:44:15+00:00 extend 1939600000 36927 382 [] wall 18919.07 cpu 48247.52
+
+### 2026-12-19 16:53:50 UTC (31295 s elapsed, 55105 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           18.6             45.14        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T16:53:33+00:00 extend 1944000000 36927 380 [] wall 19478.01 cpu 49699.83
+2026-12-19T16:53:46+00:00 extend 1944100000 36927 379 [] wall 19490.99 cpu 49730.02
+
+### 2026-12-19 17:03:21 UTC (31866 s elapsed, 54534 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.56             44.09        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.02
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T17:03:12+00:00 extend 1948600000 36967 381 [] wall 20056.30 cpu 51190.78
+2026-12-19T17:03:25+00:00 extend 1948700000 36967 378 [] wall 20069.91 cpu 51235.34
+
+### 2026-12-19 17:11:45 UTC (32370 s elapsed, 54030 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          16.83             44.51        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.59
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences until 2026-12-20T08:12:15Z (PID 11772)
+
+2026-12-19T17:11:40+00:00 extend 1952600000 36967 379 [] wall 20564.06 cpu 52516.38
+2026-12-19T17:23:35+00:00 extend 1952700000 36967 190 [[44189, 2, 1]] wall 21279.43 cpu 52553.61
+
+### 2026-12-19 17:23:59 UTC (33105 s elapsed, 53295 s left)
+
+The tool host timed out while waiting for the recurrence and lost
+the monitor cell. PowerShell checkpoint output was recovered. A block
+took 715 seconds wall but only 37.23 seconds CPU between 17:11:40
+and 17:23:35, cause unknown. The same worker 6256 continued through
+1952800000, the ledger advanced and the new Awake helper PID 11772
+is active to the original deadline. 17.03 GiB of RAM and 44.66 commit,
+14.55 GiB GPU. No mathematical failure. Restore checkpoint monitoring
+of session 33522 without starting a second writer.
+
+### 2026-12-19 17:33:49 UTC (33694 s elapsed, 52706 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.51             44.58        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.3
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T17:33:39+00:00 extend 1957400000 36967 376 [] wall 21884.12 cpu 54113.88
+2026-12-19T17:33:53+00:00 extend 1957500000 36967 379 [] wall 21897.41 cpu 54149.64
+
+### 2026-12-19 17:43:25 UTC (34270 s elapsed, 52130 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.89             45.35        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.3
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T17:43:01+00:00 extend 1961900000 36967 190 [[44293, 2, 4]] wall 22445.30 cpu 55593.50
+2026-12-19T17:43:16+00:00 extend 1962000000 36967 373 [] wall 22460.73 cpu 55631.81
+
+### 2026-12-19 17:52:56 UTC (34841 s elapsed, 51559 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.12             44.62        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.3
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T17:52:45+00:00 extend 1966500000 36967 382 [] wall 23030.04 cpu 57116.06
+2026-12-19T17:52:56+00:00 extend 1966600000 36967 374 [] wall 23040.74 cpu 57135.42
+
+### 2026-12-19 18:02:32 UTC (35417 s elapsed, 50983 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.02              44.3        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.26
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T18:02:17+00:00 extend 1971000000 37065 382 [] wall 23602.04 cpu 58599.83
+2026-12-19T18:02:31+00:00 extend 1971100000 37065 379 [] wall 23615.82 cpu 58644.00
+
+### 2026-12-19 18:12:03 UTC (35989 s elapsed, 50411 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.58             44.91        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.26
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T18:11:55+00:00 extend 1975500000 37167 381 [] wall 24179.96 cpu 60108.88
+2026-12-19T18:12:06+00:00 extend 1975600000 37167 381 [] wall 24190.76 cpu 60129.41
+
+### 2026-12-19 18:21:39 UTC (36564 s elapsed, 49836 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.57             44.95        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.26
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T18:21:15+00:00 extend 1979900000 37451 383 [] wall 24739.66 cpu 61572.34
+2026-12-19T18:21:35+00:00 extend 1980000000 37451 192 [[44497, 2, 12]] wall 24759.96 cpu 61609.75
+
+### 2026-12-19 18:31:10 UTC (37136 s elapsed, 49264 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.54             44.93        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.26
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T18:30:59+00:00 extend 1984400000 37473 381 [] wall 25323.42 cpu 63082.92
+2026-12-19T18:31:11+00:00 extend 1984500000 37473 377 [] wall 25335.79 cpu 63112.69
+
+### 2026-12-19 18:40:46 UTC (37711 s elapsed, 48689 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.74             43.12        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T18:40:24+00:00 extend 1988800000 37473 382 [] wall 25888.79 cpu 64540.27
+2026-12-19T18:40:39+00:00 extend 1988900000 37473 382 [] wall 25903.22 cpu 64591.83
+
+### 2026-12-19 18:50:17 UTC (38283 s elapsed, 48117 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.56             43.98        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T18:50:06+00:00 extend 1993300000 37473 382 [] wall 26470.21 cpu 66049.95
+2026-12-19T18:50:19+00:00 extend 1993400000 37473 193 [[44647, 2, 1440]] wall 26483.64 cpu 66087.45
+
+### 2026-12-19 18:59:53 UTC (38858 s elapsed, 47542 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.25             43.68        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T18:59:33+00:00 extend 1997700000 37473 383 [] wall 27038.13 cpu 67536.25
+2026-12-19T18:59:44+00:00 extend 1997800000 37473 383 [] wall 27049.04 cpu 67556.05
+
+### 2026-12-19 19:09:24 UTC (39430 s elapsed, 46970 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.45             44.92        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T19:09:15+00:00 extend 2002200000 37473 383 [] wall 27620.12 cpu 69036.39
+2026-12-19T19:09:29+00:00 extend 2002300000 37473 383 [] wall 27633.40 cpu 69071.80
+
+### 2026-12-19 19:19:00 UTC (40005 s elapsed, 46395 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.23             44.72        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T19:18:36+00:00 extend 2006500000 37473 383 [] wall 28180.41 cpu 70486.22
+2026-12-19T19:18:48+00:00 extend 2006600000 37473 382 [] wall 28193.11 cpu 70514.20
+
+### 2026-12-19 19:28:31 UTC (40577 s elapsed, 45823 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.17             43.69        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T19:28:12+00:00 extend 2010900000 37473 194 [[44843, 2, 2]] wall 28756.52 cpu 71956.41
+2026-12-19T19:28:24+00:00 extend 2011000000 37473 383 [] wall 28768.42 cpu 71983.80
+
+### 2026-12-19 19:38:07 UTC (41152 s elapsed, 45248 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.89             44.35        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T19:37:51+00:00 extend 2015400000 37473 195 [[44893, 2, 55]] wall 29336.01 cpu 73477.42
+2026-12-19T19:38:05+00:00 extend 2015500000 37473 383 [] wall 29349.20 cpu 73512.33
+
+### 2026-12-19 19:47:38 UTC (41724 s elapsed, 44676 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.32             43.78        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T19:47:22+00:00 extend 2019800000 37473 385 [] wall 29906.92 cpu 74957.94
+2026-12-19T19:47:36+00:00 extend 2019900000 37473 382 [] wall 29920.91 cpu 75004.25
+
+### 2026-12-19 19:54:54 UTC (42159 s elapsed, 44241 s left)
+
+The two-billion checkpoint passed continuation.py append 20000,
+archive_summary.py 20000 and check_ranges.py --current --prime all.
+At this checkpoint 1901777712 composite indices in the continuous
+prefix and 2266042721 in the union. 3630 prime bases. At 19:54:27
+the scratch ledger reached 2023100000. Next overlap starts after
+2043100000. Compare all stored hashes and min gaps after the run.
+Same restart command as above. The maximum limit remains 21475.
+Both candidate tests at 18335 and 18507 need full Python replays.
+
+### 2026-12-19 19:57:14 UTC (42299 s elapsed, 44101 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           19.1             43.29        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T19:56:51+00:00 extend 2024200000 37473 385 [] wall 30475.78 cpu 76446.16
+2026-12-19T19:57:05+00:00 extend 2024300000 37473 383 [] wall 30489.50 cpu 76491.89
+
+### 2026-12-19 20:06:45 UTC (42871 s elapsed, 43529 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.68             43.93        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.24
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T20:06:30+00:00 extend 2028600000 37474 385 [] wall 31054.54 cpu 77941.44
+2026-12-19T20:06:43+00:00 extend 2028700000 37474 386 [] wall 31067.93 cpu 77977.05
+
+### 2026-12-19 20:16:21 UTC (43446 s elapsed, 42954 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.55             44.04        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T20:16:04+00:00 extend 2033000000 37496 388 [] wall 31628.33 cpu 79435.02
+2026-12-19T20:16:17+00:00 extend 2033100000 37496 387 [] wall 31642.08 cpu 79474.08
+
+### 2026-12-19 20:25:52 UTC (44018 s elapsed, 42382 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.56             43.08        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T20:25:36+00:00 extend 2037400000 37516 194 [[45137, 2, 1]] wall 32200.58 cpu 80914.81
+2026-12-19T20:25:51+00:00 extend 2037500000 37516 385 [] wall 32215.56 cpu 80966.27
+
+### 2026-12-19 20:35:28 UTC (44594 s elapsed, 41806 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           19.4             43.95        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T20:35:12+00:00 extend 2041800000 37682 385 [] wall 32776.27 cpu 82411.84
+2026-12-19T20:35:26+00:00 extend 2041900000 37682 385 [] wall 32790.32 cpu 82457.58
+
+### 2026-12-19 20:44:59 UTC (45165 s elapsed, 41235 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.64             44.22        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T20:44:44+00:00 extend 2046100000 38019 195 [[45233, 2, 2]] wall 33348.66 cpu 83889.58
+2026-12-19T20:44:57+00:00 extend 2046200000 38019 388 [] wall 33361.58 cpu 83918.20
+
+### 2026-12-19 20:54:35 UTC (45741 s elapsed, 40659 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.88             44.48        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T20:54:20+00:00 extend 2050500000 38019 388 [] wall 33924.73 cpu 85399.83
+2026-12-19T20:54:31+00:00 extend 2050600000 38019 388 [] wall 33935.78 cpu 85419.94
+
+### 2026-12-19 21:04:06 UTC (46312 s elapsed, 40088 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          20.88             45.01        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T21:03:59+00:00 extend 2054900000 38019 389 [] wall 34503.57 cpu 86904.36
+2026-12-19T21:04:11+00:00 extend 2055000000 38019 388 [] wall 34516.05 cpu 86927.77
+
+### 2026-12-19 21:13:42 UTC (46888 s elapsed, 39512 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.81             39.45        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T21:13:23+00:00 extend 2059200000 38019 388 [] wall 35068.11 cpu 88372.42
+2026-12-19T21:13:37+00:00 extend 2059300000 38019 388 [] wall 35081.97 cpu 88410.75
+
+### 2026-12-19 21:23:13 UTC (47459 s elapsed, 38941 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           20.3             44.96        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T21:22:57+00:00 extend 2063600000 38019 385 [] wall 35641.62 cpu 89889.59
+2026-12-19T21:23:08+00:00 extend 2063700000 38019 197 [[45427, 2, 4]] wall 35653.01 cpu 89921.19
+
+### 2026-12-19 21:32:49 UTC (48035 s elapsed, 38365 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.11             43.86        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T21:32:25+00:00 extend 2067900000 38019 384 [] wall 36209.29 cpu 91360.44
+2026-12-19T21:32:39+00:00 extend 2068000000 38019 386 [] wall 36223.56 cpu 91385.73
+
+### 2026-12-19 21:42:20 UTC (48606 s elapsed, 37794 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.58             44.36        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T21:42:05+00:00 extend 2072300000 38019 387 [] wall 36789.70 cpu 92877.75
+2026-12-19T21:42:20+00:00 extend 2072400000 38019 198 [[45523, 2, 90]] wall 36804.36 cpu 92911.27
+
+### 2026-12-19 21:51:56 UTC (49182 s elapsed, 37218 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.47             43.26        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T21:51:38+00:00 extend 2076600000 38019 198 [[45569, 2, 19]] wall 37362.19 cpu 94351.12
+2026-12-19T21:51:51+00:00 extend 2076700000 38019 386 [] wall 37375.88 cpu 94391.20
+
+### 2026-12-19 22:01:27 UTC (49753 s elapsed, 36647 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.82             43.61        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T22:01:12+00:00 extend 2080900000 38019 389 [] wall 37936.88 cpu 95854.34
+2026-12-19T22:01:25+00:00 extend 2081000000 38019 389 [] wall 37949.96 cpu 95887.97
+
+### 2026-12-19 22:11:02 UTC (50327 s elapsed, 36073 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.62             44.45        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T22:10:42+00:00 extend 2085200000 38019 389 [] wall 38508.20 cpu 97341.45
+2026-12-19T22:10:56+00:00 extend 2085300000 38019 387 [] wall 38521.88 cpu 97373.14
+
+### 2026-12-19 22:20:33 UTC (50899 s elapsed, 35501 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.95              43.8        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T22:20:14+00:00 extend 2089500000 38212 388 [] wall 39080.27 cpu 98835.53
+2026-12-19T22:20:26+00:00 extend 2089600000 38212 391 [] wall 39091.59 cpu 98857.92
+
+### 2026-12-19 22:30:09 UTC (51474 s elapsed, 34926 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.27             43.11        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T22:29:47+00:00 extend 2093800000 38269 199 [[45757, 2, 7]] wall 39652.76 cpu 100313.39
+2026-12-19T22:30:02+00:00 extend 2093900000 38269 389 [] wall 39667.54 cpu 100363.88
+
+### 2026-12-19 22:39:40 UTC (52046 s elapsed, 34354 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.77             44.71        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T22:39:31+00:00 extend 2098100000 38269 390 [] wall 40236.50 cpu 101838.20
+2026-12-19T22:39:42+00:00 extend 2098200000 38269 387 [] wall 40247.74 cpu 101858.66
+
+### 2026-12-19 22:49:16 UTC (52622 s elapsed, 33778 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.36             44.19        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T22:48:56+00:00 extend 2102300000 38269 388 [] wall 40802.20 cpu 103305.92
+2026-12-19T22:49:10+00:00 extend 2102400000 38269 390 [] wall 40815.38 cpu 103338.72
+
+### 2026-12-19 22:58:48 UTC (53193 s elapsed, 33207 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.98              43.8        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T22:58:33+00:00 extend 2106600000 38269 391 [] wall 41378.43 cpu 104794.19
+2026-12-19T22:58:46+00:00 extend 2106700000 38269 388 [] wall 41392.25 cpu 104830.41
+
+### 2026-12-19 23:08:23 UTC (53769 s elapsed, 32631 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.85             43.69        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T23:08:07+00:00 extend 2110900000 38269 391 [] wall 41952.50 cpu 106306.62
+2026-12-19T23:08:19+00:00 extend 2111000000 38269 387 [] wall 41964.67 cpu 106335.84
+
+### 2026-12-19 23:17:55 UTC (54340 s elapsed, 32060 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          19.35             44.23        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T23:17:34+00:00 extend 2115100000 38269 388 [] wall 42520.32 cpu 107768.70
+2026-12-19T23:17:47+00:00 extend 2115200000 38269 390 [] wall 42532.93 cpu 107802.81
+
+### 2026-12-19 23:27:30 UTC (54916 s elapsed, 31484 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.75             43.67        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T23:27:10+00:00 extend 2119400000 38269 389 [] wall 43095.92 cpu 109271.00
+2026-12-19T23:27:24+00:00 extend 2119500000 38269 388 [] wall 43110.27 cpu 109315.78
+
+### 2026-12-19 23:37:02 UTC (55487 s elapsed, 30913 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.16             43.09        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T23:36:44+00:00 extend 2123700000 38375 392 [] wall 43669.79 cpu 110782.73
+2026-12-19T23:36:55+00:00 extend 2123800000 38375 390 [] wall 43681.15 cpu 110803.34
+
+### 2026-12-19 23:46:37 UTC (56063 s elapsed, 30337 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.95             43.92        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T23:46:13+00:00 extend 2127900000 38562 390 [] wall 44239.14 cpu 112267.91
+2026-12-19T23:46:30+00:00 extend 2128000000 38562 386 [] wall 44256.14 cpu 112298.69
+
+### 2026-12-19 23:56:09 UTC (56634 s elapsed, 29766 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.37             43.34        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-19T23:55:56+00:00 extend 2132200000 38574 389 [] wall 44822.16 cpu 113772.41
+2026-12-19T23:56:11+00:00 extend 2132300000 38627 391 [] wall 44837.05 cpu 113824.00
+
+### 2026-12-20 00:05:44 UTC (57210 s elapsed, 29190 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.55             43.55        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T00:05:24+00:00 extend 2136300000 38868 387 [] wall 45389.50 cpu 115236.67
+2026-12-20T00:05:36+00:00 extend 2136400000 38868 389 [] wall 45402.26 cpu 115263.55
+
+### 2026-12-20 00:15:16 UTC (57781 s elapsed, 28619 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.76             43.75        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T00:14:55+00:00 extend 2140500000 38940 388 [] wall 45960.76 cpu 116731.05
+2026-12-20T00:15:06+00:00 extend 2140600000 38940 390 [] wall 45972.23 cpu 116752.72
+
+### 2026-12-20 00:24:51 UTC (58357 s elapsed, 28043 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+continuation.py extend 21475 2026-12-20T06:45:00Z --gpu
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          18.38              43.4        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.22
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T00:24:27+00:00 extend 2144700000 38940 389 [] wall 46533.25 cpu 118228.25
+2026-12-20T00:24:39+00:00 extend 2144800000 38940 390 [] wall 46544.74 cpu 118250.92
+
+### 2026-12-20 00:31:22 UTC (58748 s elapsed, 27652 s left)
+
+Prefix stage completed 00:30:39 UTC, wall 46905.08 CPU 119188.53 s.
+continuation.py append, match and check 21475 passed. 10735 summary
+and 1328 gcd rows. archive_summary.py 21475, extended_bounds.py 21475,
+check_ranges.py --current --prime all and block_counts.py
+2026-12-20T00:35:00Z --added passed. The --added subtotal is historical.
+Through 2147500000 there are 2042401644 composites and 105098355 primes,
+4792 prime squares, jumps [10,25]. 3741 prime bases and j>=13871 at
+5q, with t>=j+13. 970 overlaps including 942 newly overlapping blocks
+matched. Union 2316856527 composites (increase 333609808 before the
+next recovery). Five ranges remain outside the prefix. No discovery
+claim. Next recover 3574057633 from two bounding seeds. If successful
+confirm its recurrence and try 3586477781 using the recovered seed.
+Project Python, mask 15. .\lab.cmd Memory -PlannedGiB 47 and GPU first.
+& $py "$dir/shared101.py" recover 3574 35280 2026-12-20T07:40:00Z
+
+### 2026-12-20 00:42:54 UTC (59440 s elapsed, 26960 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.38              41.3        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T00:42:36+00:00 35308 48373 48689 meet 0 wall 668.15 cpu 1538.58
+2026-12-20T00:42:53+00:00 35309 48373 48689 meet 0 wall 684.33 cpu 1567.91
+
+### 2026-12-20 00:52:25 UTC (60011 s elapsed, 26389 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          12.85             39.77        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T00:52:09+00:00 35334 48373 48689 meet 0 wall 1240.73 cpu 2790.30
+2026-12-20T00:52:28+00:00 35335 48373 48689 meet 0 wall 1259.77 cpu 2854.83
+
+### 2026-12-20 01:02:01 UTC (60587 s elapsed, 25813 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.19             38.11        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 4
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T01:01:03+00:00 35359 48394 48689 meet 0 wall 1774.28 cpu 3988.73
+2026-12-20T01:01:48+00:00 35360 48394 48689 meet 0 wall 1819.37 cpu 4072.39
+
+### 2026-12-20 01:11:32 UTC (61158 s elapsed, 25242 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.49              38.4        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T01:11:00+00:00 35386 48446 48689 meet 0 wall 2371.22 cpu 5337.23
+2026-12-20T01:11:16+00:00 35387 48480 48689 meet 0 wall 2387.47 cpu 5366.75
+
+### 2026-12-20 01:21:08 UTC (61734 s elapsed, 24666 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.13             38.04        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T01:20:49+00:00 35412 48537 48689 meet 0 wall 2960.69 cpu 6600.33
+2026-12-20T01:21:08+00:00 35413 48537 48689 meet 0 wall 2980.12 cpu 6646.66
+
+### 2026-12-20 01:30:39 UTC (62305 s elapsed, 24095 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.25             38.16        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T01:30:03+00:00 35438 48602 48689 meet 0 wall 3514.48 cpu 7873.91
+2026-12-20T01:30:19+00:00 35439 48602 48689 meet 0 wall 3530.73 cpu 7903.38
+
+### 2026-12-20 01:40:15 UTC (62881 s elapsed, 23519 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.48             38.38        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T01:39:51+00:00 35464 48602 48689 meet 0 wall 4102.74 cpu 9141.88
+2026-12-20T01:40:12+00:00 35465 48602 48689 meet 0 wall 4123.51 cpu 9208.72
+
+### 2026-12-20 01:49:46 UTC (63452 s elapsed, 22948 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.16             38.07        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T01:49:24+00:00 35491 48621 48689 meet 0 wall 4675.65 cpu 10494.41
+2026-12-20T01:49:42+00:00 35492 48621 48689 meet 0 wall 4693.84 cpu 10534.83
+
+### 2026-12-20 01:59:22 UTC (64028 s elapsed, 22372 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          13.78             40.69        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T01:58:52+00:00 35518 48690 48690 meet 3551800001 wall 5243.40 cpu 11818.09
+2026-12-20T01:59:08+00:00 35519 48690 48690 meet 3551900001 wall 5259.71 cpu 11847.72
+
+### 2026-12-20 02:08:53 UTC (64599 s elapsed, 21801 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           11.2             38.09        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T02:08:41+00:00 35545 48767 48767 meet 3554500001 wall 5832.27 cpu 13159.75
+2026-12-20T02:08:58+00:00 35546 48771 48771 meet 3554600001 wall 5849.42 cpu 13205.89
+
+### 2026-12-20 02:18:29 UTC (65175 s elapsed, 21225 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.49              38.4        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T02:18:12+00:00 35571 48771 48771 meet 3557100001 wall 6404.17 cpu 14438.83
+2026-12-20T02:18:29+00:00 35572 48771 48771 meet 3557200001 wall 6420.40 cpu 14468.42
+
+### 2026-12-20 02:28:00 UTC (65746 s elapsed, 20654 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.47             38.39        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T02:27:30+00:00 35596 48771 48771 meet 3559600001 wall 6961.38 cpu 15639.81
+2026-12-20T02:27:49+00:00 35597 48771 48771 meet 3559700001 wall 6981.09 cpu 15707.31
+
+### 2026-12-20 02:37:36 UTC (66322 s elapsed, 20078 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.19             38.11        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T02:37:14+00:00 35622 48771 48771 meet 3562200001 wall 7545.36 cpu 16897.58
+2026-12-20T02:37:32+00:00 35623 48771 48771 meet 3562300001 wall 7563.67 cpu 16951.42
+
+### 2026-12-20 02:47:07 UTC (66893 s elapsed, 19507 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           9.99             36.88        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T02:46:41+00:00 35649 48771 48771 meet 3564900001 wall 8112.23 cpu 18278.16
+2026-12-20T02:46:58+00:00 35650 48771 48771 meet 3565000001 wall 8129.98 cpu 18319.62
+
+### 2026-12-20 02:56:43 UTC (67469 s elapsed, 18931 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.06             37.97        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T02:55:59+00:00 35675 48771 48771 meet 3567500001 wall 8670.78 cpu 19512.53
+2026-12-20T02:56:37+00:00 35676 48771 48771 meet 3567600001 wall 8708.25 cpu 19576.39
+
+### 2026-12-20 03:06:14 UTC (68040 s elapsed, 18360 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          10.55             37.44        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T03:05:45+00:00 35701 48821 48821 meet 3570100001 wall 9256.22 cpu 20813.08
+2026-12-20T03:06:05+00:00 35702 48821 48821 meet 3570200001 wall 9276.29 cpu 20860.56
+
+### 2026-12-20 03:15:50 UTC (68616 s elapsed, 17784 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+shared101.py recover 3574 35280 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.46             38.38        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T03:14:56+00:00 35727 48914 48914 meet 3572700001 wall 9807.19 cpu 22070.23
+2026-12-20T03:15:37+00:00 35728 48914 48914 meet 3572800001 wall 9849.02 cpu 22131.73
+
+### 2026-12-20 03:20:27 UTC (68892 s elapsed, 17508 s left)
+
+High recovery finished at 03:19:59. 10110.53 wall and 22717.83 CPU
+seconds. The bounds meet at 3550086540. shared101.py write, match,
+check 3574 35280 passed. 240 complete blocks from 3550100001 through
+3574100000 give 22908589 more composites. Term at 3574057633
+has 48914 bits, is 1 mod 72. recovered_limit.py 6 extended found
+no new obstruction among 256 maximal pairs. 16 cases need the term
+at 3586477781 next. adjacent101.py seed 3586 matched. check_ranges.py
+--latest gives 2339765116 distinct composite checks. No conclusion on gaps.
+Next from project root on affinity 15 with 47 GiB host, 1 GiB device plan
+& $py "$dir/adjacent101.py" recover 3586 2026-12-20T07:40:00Z
+
+### 2026-12-20 03:30:44 UTC (69509 s elapsed, 16891 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 3586 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          10.02             36.92        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T03:30:23+00:00 35763 48914 48914 meet 3576300001 wall 594.34 cpu 1242.20
+2026-12-20T03:30:40+00:00 35764 48914 48914 meet 3576400001 wall 611.25 cpu 1283.50
+
+### 2026-12-20 03:40:20 UTC (70085 s elapsed, 16315 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 3586 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.46             38.11        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T03:39:30+00:00 35788 48914 48914 meet 3578800001 wall 1141.58 cpu 2453.92
+2026-12-20T03:39:46+00:00 35789 48914 48914 meet 3578900001 wall 1157.90 cpu 2483.53
+
+### 2026-12-20 03:49:51 UTC (70656 s elapsed, 15744 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 3586 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.36             37.99        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T03:49:17+00:00 35814 48914 48914 meet 3581400001 wall 1728.26 cpu 3715.34
+2026-12-20T03:49:35+00:00 35815 48914 48914 meet 3581500001 wall 1746.95 cpu 3776.78
+
+### 2026-12-20 03:59:27 UTC (71232 s elapsed, 15168 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 3586 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          11.27             37.91        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T03:58:27+00:00 35839 48914 48914 meet 3583900001 wall 2278.32 cpu 4909.73
+2026-12-20T03:59:11+00:00 35840 48914 48914 meet 3584000001 wall 2323.06 cpu 4993.50
+
+### 2026-12-20 04:08:34 UTC (71780 s elapsed, 14620 s left)
+
+The 3586 continuation finished at 04:07:55 UTC with 2846.38 s
+wall and 6132.12 CPU. The first adjacent101.py write 3586 audit
+wrongly took the LCM of every value returned by lookup, which
+includes the earlier table. Selected exactly the two proper cofactor
+terms at n/59 and n/101 and added the index and predecessor checks.
+write, match and check then passed. Both terms have 48914 bits and
+their gcd is one. recovered_limit.py 7 extended checked 266 maximal
+pairs. All 103 previously unresolved cases now fail through 3850234836
+and 89 fail through 4474597242. No new exclusion. The full interval
+3550100001..3586500000 adds 34745109 composites. check_ranges.py
+--latest reached 2351601636 in the union. Next use the seed already
+checked at 2322700000, mask 15, 45 GiB host plan.
+& $py "$dir/adjacent101.py" recover 2348 2026-12-20T07:40:00Z
+
+### 2026-12-20 04:11:58 UTC (71984 s elapsed, 14416 s left)
+
+Updated reproduce.md with the compiler flags, pilot and main refinement
+boundaries, continuation, recovery and audit commands for the new stages.
+Still running adjacent101.py recover 2348 2026-12-20T07:40:00Z.
+Both trajectories agree at the end of block 23235. Await completion,
+then write, match, check and run next_cutoffs.py 3. The remaining
+target 2661 and selected Python replays are pending.
+
+### 2026-12-20 04:21:32 UTC (72558 s elapsed, 13842 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2348 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          16.36             43.02        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T04:21:07+00:00 23273 40162 40162 meet 2327300001 wall 751.16 cpu 1828.36
+2026-12-20T04:21:20+00:00 23274 40162 40162 meet 2327400001 wall 764.57 cpu 1861.97
+
+### 2026-12-20 04:31:03 UTC (73129 s elapsed, 13271 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2348 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.24              43.9        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T04:30:55+00:00 23313 40162 40162 meet 2331300001 wall 1339.66 cpu 3319.33
+2026-12-20T04:31:08+00:00 23314 40162 40162 meet 2331400001 wall 1352.66 cpu 3346.78
+
+### 2026-12-20 04:40:39 UTC (73705 s elapsed, 12695 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2348 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.13             43.78        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T04:40:07+00:00 23351 40162 40162 meet 2335100001 wall 1891.74 cpu 4750.73
+2026-12-20T04:40:26+00:00 23352 40162 40162 meet 2335200001 wall 1910.31 cpu 4785.98
+
+### 2026-12-20 04:50:10 UTC (74276 s elapsed, 12124 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2348 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          16.93             43.58        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T04:49:58+00:00 23391 40162 40162 meet 2339100001 wall 2482.03 cpu 6248.12
+2026-12-20T04:50:14+00:00 23392 40162 40162 meet 2339200001 wall 2498.71 cpu 6274.69
+
+### 2026-12-20 04:59:46 UTC (74851 s elapsed, 11549 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2348 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          16.59             43.23        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T04:59:18+00:00 23429 40162 40162 meet 2342900001 wall 3042.51 cpu 7679.50
+2026-12-20T04:59:35+00:00 23430 40162 40162 meet 2343000001 wall 3059.23 cpu 7706.06
+
+### 2026-12-20 05:09:17 UTC (75423 s elapsed, 10977 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2348 2026-12-20T07:40:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.25             43.91        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T05:08:56+00:00 23468 40343 40343 meet 2346800001 wall 3620.64 cpu 9121.05
+2026-12-20T05:09:11+00:00 23469 40343 40343 meet 2346900001 wall 3635.68 cpu 9165.30
+
+### 2026-12-20 05:13:24 UTC (75669 s elapsed, 10731 s left)
+
+Block 23486 finished in 3868.39 s wall, 9758.81 s CPU.
+adjacent101.py write, match and check 2348 agreed. All 259 blocks
+are complete, adding 24699808 composites. The 40343-bit term at
+2348595131 is 30 mod 72 and coprime to the term at 59^5.
+next_cutoffs.py 3 increased the 59^29 failed bound to 4697190261.
+No new exclusion. check_ranges.py --latest has union 2376301444.
+Next use 45 GiB planned and mask 15 to reach the remaining operand.
+& $py "$dir/adjacent101.py" recover 2661 2026-12-20T07:43:00Z
+
+### 2026-12-20 05:15:13 UTC (75778 s elapsed, 10622 s left)
+
+Extended the finite obstruction for 59^i 101^j in smooth101.md.
+The new obstruction routine in recovered_limit.py 7 extended passed.
+The five maximal products below 59*101^4 cover all 19 divisors
+including 1 and have term residues 8, 29, 16, 44, 16 mod 72.
+Thus for the existing factorial progression the crossed-divisor
+test fails even for d through 6139563658 and e below the certified
+prime P. This is a limitation of that test. No unit jump follows.
+Worker adjacent101.py recover 2661 2026-12-20T07:43:00Z is active.
+
+### 2026-12-20 05:24:49 UTC (76354 s elapsed, 10046 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.05              41.7        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T05:24:35+00:00 26177 42042 42042 meet 2617700001 wall 669.81 cpu 1680.70
+2026-12-20T05:24:48+00:00 26178 42042 42042 meet 2617800001 wall 683.02 cpu 1704.69
+
+### 2026-12-20 05:34:20 UTC (76926 s elapsed, 9474 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.44              42.1        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T05:33:58+00:00 26212 42314 42314 meet 2621200001 wall 1232.58 cpu 3095.84
+2026-12-20T05:34:15+00:00 26213 42314 42314 meet 2621300001 wall 1249.88 cpu 3151.11
+
+### 2026-12-20 05:43:56 UTC (77501 s elapsed, 8899 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.19             43.86        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T05:43:36+00:00 26248 42445 42445 meet 2624800001 wall 1811.21 cpu 4579.72
+2026-12-20T05:43:53+00:00 26249 42445 42445 meet 2624900001 wall 1828.32 cpu 4642.70
+
+### 2026-12-20 05:53:27 UTC (78072 s elapsed, 8328 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          14.82             41.49        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.5
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T05:53:02+00:00 26283 42524 42524 meet 2628300001 wall 2376.53 cpu 6029.61
+2026-12-20T05:53:16+00:00 26284 42524 42524 meet 2628400001 wall 2391.14 cpu 6065.86
+
+### 2026-12-20 06:03:03 UTC (78648 s elapsed, 7752 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.95             42.67        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.52
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T06:02:27+00:00 26318 42617 42617 meet 2631800001 wall 2942.13 cpu 7458.56
+2026-12-20T06:02:44+00:00 26319 42617 42617 meet 2631900001 wall 2959.27 cpu 7516.64
+
+### 2026-12-20 06:12:34 UTC (79219 s elapsed, 7181 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          16.22              42.7        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.52
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T06:12:20+00:00 26354 42667 42667 meet 2635400001 wall 3534.81 cpu 8963.59
+2026-12-20T06:12:36+00:00 26355 42667 42667 meet 2635500001 wall 3550.64 cpu 9012.45
+
+### 2026-12-20 06:22:09 UTC (79795 s elapsed, 6605 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.68             41.88        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T06:21:45+00:00 26389 42739 42739 meet 2638900001 wall 4099.80 cpu 10425.47
+2026-12-20T06:22:00+00:00 26390 42739 42739 meet 2639000001 wall 4114.69 cpu 10463.66
+
+### 2026-12-20 06:31:41 UTC (80366 s elapsed, 6034 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          15.95             42.42        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T06:31:30+00:00 26425 42739 42739 meet 2642500001 wall 4684.50 cpu 11910.20
+2026-12-20T06:31:44+00:00 26426 42739 42739 meet 2642600001 wall 4699.00 cpu 11943.84
+
+### 2026-12-20 06:41:16 UTC (80942 s elapsed, 5458 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          16.08             42.39        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T06:40:58+00:00 26460 42755 42755 meet 2646000001 wall 5253.13 cpu 13368.88
+2026-12-20T06:41:12+00:00 26461 42755 42755 meet 2646100001 wall 5267.20 cpu 13406.22
+
+### 2026-12-20 06:50:48 UTC (81513 s elapsed, 4887 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          16.29             42.31        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T06:50:15+00:00 26495 42813 42813 meet 2649500001 wall 5809.68 cpu 14830.25
+2026-12-20T06:50:40+00:00 26496 42813 42813 meet 2649600001 wall 5834.65 cpu 14869.20
+
+### 2026-12-20 07:00:23 UTC (82089 s elapsed, 4311 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           18.5             41.91        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.47
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T06:59:59+00:00 26531 42947 42947 meet 2653100001 wall 6394.14 cpu 16336.30
+2026-12-20T07:00:19+00:00 26532 42947 42947 meet 2653200001 wall 6413.48 cpu 16373.14
+
+### 2026-12-20 07:09:55 UTC (82660 s elapsed, 3740 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+             19             42.56        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T07:09:29+00:00 26566 42948 42948 meet 2656600001 wall 6963.39 cpu 17769.77
+2026-12-20T07:09:46+00:00 26567 42948 42948 meet 2656700001 wall 6980.90 cpu 17830.45
+
+### 2026-12-20 07:19:30 UTC (83236 s elapsed, 3164 s left)
+
+Project Python, affinity 15. Resume from last complete block before cutoff with
+adjacent101.py recover 2661 2026-12-20T07:43:00Z
+
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          17.94             41.53        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+2026-12-20T07:19:06+00:00 26601 42948 42948 meet 2660100001 wall 7540.78 cpu 19245.25
+2026-12-20T07:19:19+00:00 26602 42948 42948 meet 2660200001 wall 7554.11 cpu 19269.72
+
+### 2026-12-20 07:22:49 UTC (83434 s elapsed, 2966 s left)
+
+Completed through block 26613 at 07:22:04 UTC, 7719.04 s wall
+19681.77 CPU. adjacent101.py write, match and check 2661 passed.
+Added 45215656 composite steps. The term at e=2661218842 is 42
+mod 72. next_cutoffs.py 4 gave a NEW EXCLUSION at 11*73^74.
+My first stand-alone small-term check incorrectly initialized A(2)
+by the general recurrence and got A(11)=11. Corrected to the defining
+seeds 1 and 3. Exact small-term replay gives A(11)=22 and gcd 2.
+Direct 11*73^74 mod e = 1. Period 665304710 = 2*5*7*9504353.
+The corresponding four reduced powers give residues 2661218841,
+1863176793, 2635543397 and 2619180157. Thus this entire progression
+is excluded conditional on the large term. 50 still unresolved.
+check_ranges.py --latest and block_counts.py 2026-12-20T08:09:00Z
+--since-17033 agree on 2421517100 distinct composite indices, adding
+438270381. Minimum new gap at 44089^2. Python integer replay of
+the decisive block comes first. Then check three other isolated
+targets, two prefix operands, the minimum and the last prefix block.
+
+### 2026-12-20 07:22:49 UTC (83435 s elapsed, 2965 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z 2661
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.73             55.56        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:25:10 UTC (83576 s elapsed, 2824 s left), replay 2661 exit 0
+Through 2661299999 wall 137.62 cpu 158.64
+Done 2661300000 4554 primes 4 selected terms wall 137.84 cpu 158.86
+
+### 2026-12-20 07:25:10 UTC (83576 s elapsed, 2824 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z 2348
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.73             55.58        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-20 07:26:32 UTC (83658 s elapsed, 2742 s left)
+
+The Python replay of 2661 matched the entire block and all four selected
+terms. Added the conditional eleven_73_progression proof to Proof.lean
+for testing after the replays. Its parity premise stays numerical.
+Added new count paths in joint97.py and audit_joint.py for a density
+comparison. audit_cutoffs.py and audit_cutoffs.py --extended passed
+with 2119 and 2143 negative pairs respectively. Updated cutoff97.md,
+bridges.md, problem.md and queue.md. The first combined patch missed
+the ordering in problem.md, so rewrote the designated sections and
+checked them separately. The next cutoff is 3209158922 at 17*73^99.
+
+07:27:18 UTC (83703 s elapsed, 2697 s left), replay 2348 exit 0
+Through 2348599999 wall 123.54 cpu 141.98
+Done 2348600000 4569 primes 4 selected terms wall 123.74 cpu 142.19
+
+### 2026-12-20 07:27:18 UTC (83703 s elapsed, 2697 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z 3574
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           54.7             55.54        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:30:20 UTC (83886 s elapsed, 2514 s left), replay 3574 exit 0
+Through 3574099999 wall 174.49 cpu 207.86
+Done 3574100000 4491 primes 4 selected terms wall 174.73 cpu 208.11
+
+### 2026-12-20 07:30:20 UTC (83886 s elapsed, 2514 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z 3586
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+           54.7             55.55        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:33:19 UTC (84064 s elapsed, 2336 s left), replay 3586 exit 0
+Through 3586499999 wall 174.63 cpu 208.20
+Done 3586500000 4531 primes 4 selected terms wall 174.88 cpu 208.45
+
+### 2026-12-20 07:33:19 UTC (84064 s elapsed, 2336 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 18335
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.71             55.55        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:35:07 UTC (84172 s elapsed, 2228 s left), replay 18335 exit 0
+Minimum gap and index 78640297135055178929977106247893110742725509958130364021669103564152026340185899102146996904056901732227104144937 1833416239
+Done 1833500000 4767 primes 4 selected terms wall 104.14 cpu 117.73
+
+### 2026-12-20 07:35:07 UTC (84172 s elapsed, 2228 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 18507
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.71             55.55        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 1
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:36:55 UTC (84280 s elapsed, 2120 s left), replay 18507 exit 0
+Minimum gap and index 4260380964419638686198949026853871965401189453654034503522 1850634361
+Done 1850700000 4698 primes 4 selected terms wall 104.43 cpu 117.97
+
+### 2026-12-20 07:36:55 UTC (84280 s elapsed, 2120 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 19439
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.71             55.56        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:38:45 UTC (84391 s elapsed, 2009 s left), replay 19439 exit 0
+Minimum gap and index 19979034294266658370635715954076912571225892809988583131 1943839921
+Done 1943900000 4596 primes 0 selected terms wall 106.95 cpu 123.17
+
+### 2026-12-20 07:38:45 UTC (84391 s elapsed, 2009 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 21475
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.71             55.56        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:40:44 UTC (84510 s elapsed, 1890 s left), replay 21475 exit 0
+Minimum gap and index 3985393309515631469965887844165675917074690676647406170979432318556687868316835925643834619678941779297641294084383872 2147471369
+Done 2147500000 4651 primes 0 selected terms wall 115.32 cpu 134.30
+
+### 2026-12-20 07:40:54 UTC (84519 s elapsed, 1881 s left)
+
+All eight Python replays finished successfully. The small gap at
+1943839921 and all six groups of four terms matched. Begin verification
+of the conditional progression theorem on top of the earlier 148.
+.\lab.cmd Verify oeis-a211384 -PlannedGiB 22 *> .local/a211384-dec16/dec20-0741.txt
+
+### 2026-12-20 07:42:00 UTC (84585 s elapsed, 1815 s left)
+
+Public status refresh 07:41 UTC. The Left to Solve public page still
+states the open problem at https://lefttosolve.com/p/oeis-a211384.
+Invoke-RestMethod on https://wiki.lefttosolve.com/api/frontier/oeis-a211384
+reported five open needed leaves, zero ready. The root and all five node
+IDs under https://lefttosolve.com/api/problems/ returned null solution
+fields. Direct web opens of OEIS A211384 and its internal page failed,
+so the earlier indexed copy is still the latest OEIS evidence here.
+Updated problem.md and the replay details in bridges.md. Verification
+is running on four logical processors, 53.81 GiB free at last check.
+
+### 2026-12-20 07:44:06 UTC (84712 s elapsed, 1688 s left)
+
+Local Lean 4.36.0 Verify completed at 07:43:32 UTC with exit 0.
+Checked the exact type of Lowell.eleven_73_progression. It needs only
+2 dividing A(2661218842) to exclude unit jumps at 11*73^(74+665304710*j)
+for every natural j. Its reported axioms are propext, Classical.choice
+and Quot.sound. audit_types.py .local/a211384-dec16/dec20-0741.txt
+matched all 149 type and axiom reports after updating lean-audit.md.
+No proof of the parity premise in Lean. Next check the joint arithmetic
+with 4 logical CPUs, 5 GiB planned, one worker at a time.
+& $py "$dir/joint97.py" extended 50000 5000000 2026-12-20T07:54:00Z
+& $py "$dir/audit_joint.py" extended 2026-12-20T07:54:00Z
+
+### 2026-12-20 07:48:22 UTC (84967 s elapsed, 1433 s left)
+
+Both joint counts exited 0. In extended mode joint97.py has
+2552 extra classes for 11*73^k and a fraction upper bound of
+0.247680731. audit_joint.py verified 40922 operands, 20 of them
+above 50 million, 57160 rows and 7363 extra classes across all
+four mixed families. The two counts agree in all four rows.
+The upper coefficients 0.212737751 and 0.569276674 are unchanged
+at nine decimal places. Next use replay101.py 2026-12-20T08:07:00Z
+--block with the first new block, two archive boundaries and
+the start and end blocks of the overlapping ranges. Block 21475
+has already passed, leaving six checks.
+
+### 2026-12-20 07:48:22 UTC (84967 s elapsed, 1433 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 17034
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.37             55.38        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:50:02 UTC (85068 s elapsed, 1332 s left), replay 17034 exit 0
+Minimum gap and index 2270628421554005560490058807183474563580388370607084789400312130724813468450716600694665149148798296711205519444 1703369501
+Done 1703400000 4759 primes 0 selected terms wall 97.07 cpu 110.02
+
+### 2026-12-20 07:50:02 UTC (85068 s elapsed, 1332 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 18000
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.38              55.4        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-20 07:50:18 UTC (85084 s elapsed, 1316 s left)
+
+The next missing e for 17*73^99 factors as 2*1604579461.
+audit_cutoffs.terms() contains A(2) and the 34035-bit prime-index
+term, which is 1 modulo 72. The two maximal index divisors below e
+are 17*73^4 and 73^5 with term residues 65 and 1 modulo 72. Their
+terms are odd. No parity shortcut like the one at exponent 74.
+Existing partial-refine-35865-35850-48000.jsonl has no retained
+candidate between blocks 30243 and 32092, which does not ensure a
+meeting. After completing replays, test a lower threshold for this
+region. The earlier joint counts are now in joint-periods.md.
+
+07:51:49 UTC (85174 s elapsed, 1226 s left), replay 18000 exit 0
+Minimum gap and index 648745768841521918234273173650761227974864943292766699634467064816397842896902690895503639148491903981822778785285 1799923057
+Done 1800000000 4790 primes 0 selected terms wall 102.81 cpu 116.16
+
+### 2026-12-20 07:51:49 UTC (85174 s elapsed, 1226 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 18001
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.39              55.4        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:53:35 UTC (85280 s elapsed, 1120 s left), replay 18001 exit 0
+Minimum gap and index 43570497261973272251658642609707861059835336964044301705956657842586541866479601488208023638193176667376796532629 1800069919
+Done 1800100000 4721 primes 0 selected terms wall 102.81 cpu 116.25
+
+### 2026-12-20 07:53:35 UTC (85280 s elapsed, 1120 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 20432
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.38             55.39        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:55:30 UTC (85395 s elapsed, 1005 s left), replay 20432 exit 0
+Minimum gap and index 276815343275552278409957456942367308162617307519956744871591764542554041818432343126442050976073408639824415947732546 2043110801
+Done 2043200000 4647 primes 0 selected terms wall 111.17 cpu 129.28
+
+### 2026-12-20 07:55:30 UTC (85395 s elapsed, 1005 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 21248
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.39              55.4        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:57:27 UTC (85513 s elapsed, 887 s left), replay 21248 exit 0
+Minimum gap and index 5169803211116514354032273315040664876531964005803059655826844812779839298025610554336764988249415314036882769290128430 2124798233
+Done 2124800000 4651 primes 0 selected terms wall 113.94 cpu 133.08
+
+### 2026-12-20 07:57:27 UTC (85513 s elapsed, 887 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:07:00Z --block 21351
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.39             55.41        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 2
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+07:59:26 UTC (85631 s elapsed, 769 s left), replay 21351 exit 0
+Minimum gap and index 289387230099114504243347519788317772469169562164334489152845191556694606730792458535874433939190080891953109301843498 2135025589
+Done 2135100000 4617 primes 0 selected terms wall 115.09 cpu 134.19
+
+### 2026-12-20 07:59:38 UTC (85643 s elapsed, 757 s left)
+
+Six boundary replays all passed. Fourteen blocks now have an
+additional Python recurrence check. Updated resume.md with the new
+audit and results. Pilot the existing GPU-bound refinement over the
+92 blocks finishing at 32092, host plan 40 GiB, mask 15.
+& $py "$dir/singleton_bounds.py" partial 35865 45600 32000 32092 2026-12-20T08:08:30Z
+These are bounds only, no extra terms or verified composite indices.
+
+### 2026-12-20 08:03:13 UTC (85859 s elapsed, 541 s left)
+
+Partial refinement at threshold 45600 over blocks 32000..32091
+(zero based) completed in 199.20 s wall, 220.73 s CPU. Two orders
+and GPU hashes matched. 1103335 candidates checked, 97824 retained,
+97347 retained below the target. Extended the probe to accept indices
+up to 3586500000. Try exact LCM checks for the three highest bounds.
+All earlier operands fit the continuous prefix. Use mask 15, 46 GiB.
+& $py "$dir/singleton_bridge.py" probe 2 2026-12-20T08:08:45Z 3207564360 3207298710 3209155950
+The pilot is for planning only. No extension of verified intervals.
+
+### 2026-12-20 08:06:35 UTC (86061 s elapsed, 339 s left)
+
+The 22 operand blocks for the top three pilot estimates were checked.
+singleton_bridge.py probe 2 finished in 191.10 s wall, 231.94 s CPU.
+Exact lengths at 3207564360, 3207298710, 3209155950 were 46906, 46758,
+46796 versus 47130, 47080, 47072. No determination of the target term.
+Final checks from resume.md plus continuation.py check 21475,
+cutoff_prime.py check, adjacent101.py match 2348, 2661 and 3586
+and shared101.py match 3574 35280. Recheck the saved Lean report.
+
+### 2026-12-20 08:07:21 UTC (86106 s elapsed, 294 s left)
+
+Final verification commands in resume.md and extra checks above all
+exited 0. The ordered prefix digest is ffa628d873ca2e7b8583f0294d689a65f4849622982c73c0404884a212caafd4.
+All 167 Python files parse, checked links resolve and git diff --check
+passed. Two additional Python replays will check the block containing
+the largest prime square in the prefix (46337^2), and the last entire
+input block used by the high scan (ceil(35865/2)). After those, check
+the handoff and stop Awake by the original deadline.
+
+### 2026-12-20 08:07:21 UTC (86107 s elapsed, 293 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:11:43Z --block 21472
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.36             55.38        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+08:09:20 UTC (86226 s elapsed, 174 s left), replay 21472 exit 0
+Minimum gap and index 51931374835818349525517105904935326717736221406210419906724460 2147117569
+Done 2147200000 4675 primes 0 selected terms wall 115.23 cpu 134.36
+
+### 2026-12-20 08:09:20 UTC (86226 s elapsed, 174 s left)
+
+Python replay from authenticated inputs, affinity 15.
+& .\.local\venv\Scripts\python.exe "campaigns/oeis-a211384-divisibility-sequences/replay101.py" 2026-12-20T08:11:43Z --block 17933
+AvailableRamGiB CommitHeadroomGiB WorkerReady
+--------------- ----------------- -----------
+          54.38              55.4        True
+Index       : 0
+Device      : NVIDIA GeForce RTX 5080
+FreeGiB     : 14.51
+LoadPercent : 0
+MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+08:11:06 UTC (86331 s elapsed, 69 s left), replay 17933 exit 0
+Minimum gap and index 806673748500536505833399072526373882092693915828683937846671056290222990931044610892918446684405273230734495374687 1793224393
+Done 1793300000 4699 primes 0 selected terms wall 102.47 cpu 115.86
+
+### 2026-12-20 08:11:37 UTC (86362 s elapsed, 38 s left)
+
+Both final replays passed. Verified all 16 exit codes and local
+transcripts. The minimum for block 21472 coincides with the stored
+prime-square residue at 46337^2. Recounting the six disjoint ranges
+plus prefix gives 2421517100. Local links, Python syntax and git
+diff --check passed after the final handoff edits. No Python,
+Lean or Lake worker remained at 08:11:30 UTC. The last pilot and
+next missing term are recorded in resume.md and reproduce.md.
+No solution of H3 or the root, no external submission or paid call.
+Release the campaign helper, then confirm inactive.
+
+SHA-256 of the eight new or extended data files as saved locally
+
+~~~text
+6f58cfad524e80ded51da9015251548d10e2bfe69651b93e3966423e5679d93c  continuation.csv
+f858827b51e9c57e101a33b72efb1582ae96fa2583dfc98c409f339a0b1168b3  continuation-gcd.csv
+270ebf488b7461aea8dc57449b1111159d6496b98cb7109156ce8490f1651d2e  operand-1833439859.json
+bacbd32c22c28f5cdbfc204591e7e33e1fef3573686931e299526285d4cae755  operand-1850633683.json
+e0d973d791ce45c7b98a78c26dc278c58b0c6c993018c7f5d7d769f500c2559e  shared-3574.json
+18ad8067f7d79f825d790734becfbf0eb475466180ac7b47d0a4e7711c992f90  adjacent-3586.json
+cf1d0b635e9afca30df23bbea259a416f6c594080e7f2b67854a994671c75f8c  adjacent-2348.json
+15c044f31f6ce396c3c45cd28229bcbe74d91711b75070af21c4318d5b2a496f  adjacent-2661.json
+~~~
+
+### 2026-12-20 08:12:15 UTC (86400 s elapsed, 0 s left)
+
+Closed the requested 24-hour window. All eight saved file hashes
+and all continuation endpoints and power indices matched. StopAwake
+and AwakeStatus confirmed release. Inactive for oeis-a211384-divisibility-sequences.
+The conjecture and H3 remain open. The new exponent progression
+is conditional on one numerically checked parity. The prefix ends at
+2147500000. There are 2421517100 distinct composite indices covered
+including the six later ranges. No jobs scheduled. See resume.md for
+recheck commands and queue.md for the next questions.

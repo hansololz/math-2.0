@@ -1,8 +1,8 @@
 # Local Lean statement audit
 
-Generated from the successful 2026-12-19 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
+Generated from the successful 2026-12-20 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `004ca3a608db9cc32caada8d1fc344a42f3304b7c9b72d50ea50f8cb7c5573fa`.
+LF source SHA-256 `231d642eb96b3ff66f56246a5f7fa6f2252822870309a5ddee32182d60bd78d5`.
 
 These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
@@ -10,7 +10,7 @@ These are the types reported by Lean, with proof bodies omitted. Each heading us
 
 * `value625` uses no axioms.
 * `small_three_blocks` and `covered_progression` use only `propext`.
-* The other 143 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* The other 146 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
 
@@ -1486,4 +1486,36 @@ H3 ↔
             (∀ (p : ℕ), Nat.Prime p → ¬p.Coprime D → b p = ∅) →
               (∀ j ∈ T, ∀ (p : ℕ), Nat.Prime p → p ≤ Y → (a + D * j) % p ∉ b p) →
                 ↑(#T) * residueMass b Y ≤ ↑X + ↑Y ^ 4
+```
+
+### pair_growth_chain
+
+```lean
+∀ {d e H k : ℕ},
+  a d ∣ a e →
+    H ≤ a d + 1 →
+      ∀ (x : ℕ → ℕ),
+        (∀ i < k, ∃ y, 2 ≤ x i ∧ x i ≤ y ∧ 2 * y ≤ x (i + 1) ∧ H ≤ (pairPrimes d e (x i) y).card) →
+          H ^ k * a (x 0) ≤ a (x k)
+```
+
+### two_pair_growth
+
+```lean
+∀ {d e f g k h H : ℕ},
+  a d ∣ a e →
+    a f ∣ a g →
+      ∀ (x z : ℕ → ℕ),
+        x k ≤ f →
+          (∀ i < k, ∃ y, 2 ≤ x i ∧ x i ≤ y ∧ 2 * y ≤ x (i + 1) ∧ d ≤ (pairPrimes d e (x i) y).card) →
+            H ≤ d ^ k * a (x 0) + 1 →
+              (∀ i < h, ∃ y, 2 ≤ z i ∧ z i ≤ y ∧ 2 * y ≤ z (i + 1) ∧ H ≤ (pairPrimes f g (z i) y).card) →
+                H ^ h * a (z 0) ≤ a (z h)
+```
+
+### eleven_73_progression
+
+```lean
+2 ∣ a 2661218842 →
+  ∀ (j : ℕ), a (11 * 73 ^ (74 + 665304710 * j)) ≠ a (11 * 73 ^ (74 + 665304710 * j) - 1) + 1
 ```

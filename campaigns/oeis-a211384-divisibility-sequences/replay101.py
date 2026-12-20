@@ -11,7 +11,7 @@ from time import monotonic,process_time
 import json
 
 from binary_bridge import Prefix,archive,elapsed,UTC
-from continuation import M,B,LOG,HERE,WORK,lines,records,LIMIT
+from continuation import M,B,LOG,HERE,WORK,lines,records,LIMIT,DIVISORS
 from memory_guard import check_memory,GIB
 from reset59 import get,splits
 
@@ -37,7 +37,7 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
         from outer_bridge import TARGET,PATH,plan as shared_plan
         target=TARGET
     if new:
-        if new in (23,43,2322):
+        if new in (23,43,2322,3574):
             from shared101 import make_plan
             doc=json.loads((HERE/f'shared-{new}.json').read_text())
             plan=make_plan(new,doc['blocks'][0][0])
@@ -73,6 +73,13 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
     x=int.from_bytes(seed,'little')
     if outer or last:
         terms={}
+        if last:
+            for n in DIVISORS:
+                if i*B<n<=target:
+                    saved=json.loads((HERE/f'operand-{n}.json').read_text())
+                    assert saved['sha256']==record['sha256']
+                    terms={int(k):int(v,16) for k,v in saved['terms'].items()}
+                    assert sorted(terms)==list(range(n-2,n+2))
     else:
         terms={int(k):int(v,16) for k,v in doc['terms'].items()}
         assert sorted(terms)==list(range(target-2,target+2))
@@ -127,7 +134,7 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
         assert sha256(raw).hexdigest()==record['last']
         assert seen==terms.keys()
         if last:
-            assert not terms and high==target and x.bit_length()==int(record['bits'])
+            assert high==target and x.bit_length()==int(record['bits'])
         else:
             assert sorted(terms)==list(range(target-2,target+2))
         if not outer and not new and not last:
@@ -155,7 +162,7 @@ if __name__=='__main__':
         raise SystemExit(0)
     assert argv[2:] in ([],['--pair'],['--outer'],['--shared'],['--last'],
                                      ['23'],['43'],['2124'],['2510'],['2322'],['2956'],['3017'],['3024'],
-                                     ['2514'],['2515'])
+                                     ['2348'],['2514'],['2515'],['2661'],['3574'],['3586'])
     new=int(argv[2]) if len(argv)==3 and argv[2].isdigit() else None
     replay(datetime.fromisoformat(argv[1]),'--pair' in argv,'--outer' in argv,'--shared' in argv,
            new,'--last' in argv)

@@ -240,3 +240,14 @@ composite jumps **outside** \(59^i101^j,\ i,j\ge4\) is at most
               0.569276674\log X+O(1).
 \]
 The quadratic estimate including that family stays unchanged.
+
+## Adding exponent 74
+
+The [new parity test](cutoff97.md#the-exponent-74) adds one class
+for \(11\cdot73^k\), namely \(k\equiv74\bmod665304710\).
+There are now 2,552 additions for that row and 7,363 across the
+four mixed rows. Both counting scripts in extended mode give
+0.247680731 for the first row at nine decimal places. The aggregate
+upper coefficients remain 0.212737751 and 0.569276674 at the same
+precision. The second check used 57,160 rows and 40,922 distinct
+operands, including 20 above 50 million.

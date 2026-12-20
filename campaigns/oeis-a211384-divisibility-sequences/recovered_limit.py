@@ -28,6 +28,10 @@ def terms(stage):
         files.append(('adjacent-2956',JOBS[2956][0]))
     if stage>=5:
         files.append(('adjacent-3017',JOBS[3017][0]))
+    if stage>=6:
+        files.append(('shared-3574',SHARED[3574][2]))
+    if stage>=7:
+        files.append(('adjacent-3586',JOBS[3586][0]))
     for name,n in files:
         doc=json.loads((HERE/f'{name}.json').read_text())
         assert doc['meeting']<n and n not in a
@@ -36,8 +40,23 @@ def terms(stage):
     return a,sorted(data['primes']+ADDITIONAL)
 
 
+def obstruction(a):
+    # Every term below the next cutoff divides one of five terms.
+    stop=59*101**4
+    assert 59**6>stop
+    ds={59**i*101**j for i in range(6) for j in range(6) if 59**i*101**j<stop}
+    top=sorted(d for d in ds if not any(e>d and e%d==0 for e in ds))
+    assert len(ds)==19 and top==[101**4,59**5,59**4*101,59**3*101**2,59**2*101**3]
+    assert all(any(e%d==0 for e in top) for d in ds)
+    assert [a[d]%72 for d in top]==[8,29,16,44,16]
+    assert all(a[d]%3 for d in top)
+    print('Factor 3 absent through',stop-1,'on',len(ds),'divisors including 1')
+
+
 def check(stage,extended=False):
     a,known=terms(stage)
+    if stage==7:
+        obstruction(a)
     rows,rem=inputs(known,CAP,False)
     assert len(rows)==108 and rem.bit_length()==38501
     if extended:
@@ -136,7 +155,16 @@ def check(stage,extended=False):
     print('Maximal pairs',tests,'hits',hits)
     print('First missing or endpoint + 1',sorted(unknown.items()))
     print('Examples',sorted(first.items()))
-    assert earlier_hits=={row[:3] for row in hits}
+    if stage<=5:
+        assert earlier_hits=={row[:3] for row in hits}
+    else:
+        assert earlier_hits<={row[:3] for row in hits}
+        for m,p,k,pos in hits:
+            if (m,p,k) not in earlier_hits:
+                for d,e,g in pos:
+                    assert d==3586477781 or e==3574057633
+                    assert (m*p**k)%d==0 and (m*p**k-1)%e==0
+                    assert g>1 and a[d]%g==a[e]%g==0
     assert len(hits)+sum(unknown.values())==108
     if stage in (3,4,5):
         expected={2956198547:1,3017751629:7,3574057633:1,3586477781:15,
@@ -163,6 +191,6 @@ def check(stage,extended=False):
 
 
 if __name__=='__main__':
-    assert __debug__ and argv[1:2] in ([],['0'],['1'],['2'],['3'],['4'],['5'])
+    assert __debug__ and argv[1:2] in ([],['0'],['1'],['2'],['3'],['4'],['5'],['6'],['7'])
     assert argv[2:] in ([],['extended'])
     check(int(argv[1]) if len(argv)>1 else 2,argv[2:]==['extended'])

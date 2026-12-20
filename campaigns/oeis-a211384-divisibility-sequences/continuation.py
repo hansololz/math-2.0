@@ -21,7 +21,12 @@ from twin_records import gather,csv_text,validate,records,HERE
 LOG=WORK/'continuation.jsonl'
 M=59**4*101
 CHECKPOINTS=tuple(M+j for j in (-2,-1,0,1))
-TRACKED=POINTS+CHECKPOINTS
+# The last eligible block is authenticated independently by bridge-records.
+# All recursive dependencies through here fit Prefix's original operand pool.
+MAX_BLOCK=21475
+DIVISORS=(1833439859,1850633683)
+EXTRA=tuple(n+j for n in DIVISORS for j in (-2,-1,0,1))
+TRACKED=POINTS+CHECKPOINTS+EXTRA
 
 
 def extend(mode,stop,deadline,screen=''):
@@ -52,7 +57,7 @@ def extend(mode,stop,deadline,screen=''):
         if first==stop:
             print('Done previously',first)
             return
-    assert first<stop<=(18000 if screen else 12500)
+    assert first<stop<=(MAX_BLOCK if screen else 12500)
     z=Prefix(rows,guard,stop)
     library='auditstream40960.dll' if screen else 'auditstream2148.dll'
     review=Review(guard,maximum=stop,library=library,targets=TRACKED,operands=z)
@@ -105,7 +110,7 @@ def checkpoint(mode,stop,scan):
             if r['end']>stop*B:
                 break
             assert r['special']==a['special']
-            raw.update(a['special'])
+            raw.update((k,v) for k,v in a['special'].items() if int(k) in CHECKPOINTS)
         rows,_=archive()
         data=dict(terms=raw,operands={str(p):cached(rows,M//p) for p in (59,101)})
         if mode=='write' and not path.exists():
@@ -128,18 +133,47 @@ def checkpoint(mode,stop,scan):
           'step bits',(terms[M]-terms[M-1]).bit_length())
 
 
+def divisor_terms(mode,stop,scan):
+    from math import isqrt
+    for n in DIVISORS:
+        if n+1>stop*B:
+            continue
+        path=HERE/f'operand-{n}.json'
+        if mode!='check':
+            r,a=next((r,a) for r,a in lines(LOG) if r['end']>=n)
+            assert r['special']==a['special']
+            assert r['end']==a['end']==((n-1)//B+1)*B
+            data=dict(sha256=r['sha256'],terms=r['special'])
+            if mode in ('append','write') and not path.exists():
+                with path.open('x',encoding='ascii',newline='') as f:
+                    json.dump(data,f,indent=1)
+                    f.write('\n')
+            if mode!='progress':
+                assert data==json.loads(path.read_text())
+        else:
+            data=json.loads(path.read_text())
+        vals={int(k):int(v,16) for k,v in data['terms'].items()}
+        assert data['sha256']==scan[(n-1)//B-LIMIT]['sha256']
+        assert sorted(vals)==list(range(n-2,n+2))
+        assert vals[n-2]<vals[n-1]<vals[n]<vals[n+1]
+        assert all(n%p for p in range(2,isqrt(n)+1))
+        assert vals[n]==vals[n-1]+1 and vals[n]%3==1
+        print('Divisor',n,'bits',vals[n].bit_length(),'residue mod 72',vals[n]%72)
+
+
 def summary(mode,stop):
-    assert LIMIT<stop<=18000
+    assert LIMIT<stop<=MAX_BLOCK
     prior=records('stream')+records('twin')
     earlier=records('stream-gcd')+records('twin-gcd')
     if mode=='check':
         scan,gs=records('continuation'),records('continuation-gcd')
     else:
-        scan,gs=gather(stop,prior,source=LOG,first=LIMIT,points=CHECKPOINTS)
+        scan,gs=gather(stop,prior,source=LOG,first=LIMIT,points=CHECKPOINTS+EXTRA)
     assert len(scan)==stop-LIMIT
     validate(prior+scan,earlier+gs,stop)
     if stop*B>M:
         checkpoint(mode,stop,scan)
+    divisor_terms(mode,stop,scan)
     print('New blocks',len(scan),'prime indices',sum(int(r['primes']) for r in scan),
           'prime squares',sum(int(r['squares_tested']) for r in scan))
     print('Minimum new composite gap and location',

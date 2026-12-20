@@ -232,7 +232,7 @@ cannot improve the core.
 
 There are a positive proportion of exponent pairs \(i,j\ge4\) at which
 **every** crossed-divisor test with
-\(d\le3586477780,\ e<P\) fails, where
+\(d\le6139563658,\ e<P\) fails, where
 \[
  P=(59^7\cdot101^{18}-1)/2
  =1488397095715058603690395984875655446489700614509
@@ -240,12 +240,18 @@ There are a positive proportion of exponent pairs \(i,j\ge4\) at which
 is prime. Take \(i\equiv7,\ j\equiv18\bmod P!\).
 Every \(e<P\) dividing \(59^i101^j-1\) is coprime to 59 and 101,
 so its two multiplicative orders divide \(P!\). Therefore \(e\mid2P\)
-and \(e\le2\). Of the 18 possible divisors \(59^a101^b\) through
-\(3586477780=59^2\cdot101^3-1\), none has term divisible by 3.
-The [earlier check](audit_pairs101.py) covers the first 16 through
-\(59^4\cdot101-1\). The only further divisors below the new cutoff
-are \(59^4\cdot101\) and \(59^3\cdot101^2\). Their terms are
-16 and 44 modulo 72 respectively.
+and \(e\le2\). For \(d<59\cdot101^4=6139563659\), the 19 possible
+products \(59^a101^b\), including 1, all divide one of
+\[
+ 101^4,\quad59^5,\quad59^4\cdot101,\quad59^3\cdot101^2,\quad
+ 59^2\cdot101^3 .
+\]
+Indeed products of degree at least six exceed the bound. At degree
+five the last four displayed products exhaust the allowed choices.
+The [check at stage 7](recovered_limit.py) gives term residues
+\(8,29,16,44,16\) modulo 72 in that order, using the
+[new fifth term](adjacent-3586.json). By divisibility none of
+the 19 terms shares a factor with \(A(2)=3\).
 This gives at least the proportion \(1/(P!)^2\) for this finite
 obstruction. It gives no unit jump.
 

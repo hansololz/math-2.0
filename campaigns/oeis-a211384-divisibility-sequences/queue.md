@@ -23,16 +23,27 @@ equalities with \(t>j\) suffice by the cofactor test. Seek an obstruction
 to these simultaneous identities. A composite perfect power at a prime
 index alone is insufficient, as \(A(97)=161^2\) illustrates.
 
+If \(p\ge (pq)^{1/(\log\log(pq))^K}\), the
+[growth bound for varying bases](varying-bases.md) forces a
+large exponent difference outside relatively few intervals of
+\(\log\log(pq)\). The exceptional intervals can still contain
+isolated examples. One approach is to derive the two earlier
+coprime pairs in that proof from the recurrence itself, without
+assuming other examples at suitable distances.
+
 A concrete test is \(p=5\), giving \(r=7\). The [prime screen and
 growth estimates](power-transfer.md#updated-numerical-bounds)
-require \(q>1703300000,\ j\ge12401,\ t\ge j+13\). For each
+require \(q>2147500000,\ j\ge13871,\ t\ge j+13\). For each
 \(d\mid q-1\) and \(e\mid 5q-1\), require \(A(d)\mid 7^j-1\)
 and \(A(e)\mid 7^t-1\), respectively. A factor of 7 in either
 divisor term is fatal. A fixed cutoff on these divisor tests misses
 arbitrarily large primes, as shown in [the obstruction](power-transfer.md#what-fixed-divisor-tests-can-miss).
 [Small multipliers](multipliers.md) occur only finitely often for
-each fixed bound, and [the scale argument](windows.md) restricts
-\(t-j\le(2-\epsilon)\log_7 q\). Neither handles even one isolated
+each fixed bound. The [five-prime argument](sparse-scales.md) restricts
+\(t-j\le(2-\epsilon)\log_7 q\) to \(O_\epsilon(\log(2J))\)
+of the first \(J\) intervals on the \(\log\log q\) scale. It also
+works with \(\epsilon=(\log\log q)^{-K}\) at the cost of a further
+logarithm. Neither argument handles even one isolated
 solution. Seek a relation between the multipliers at \(q-1\) and
 \(5q-1\) using a divisor whose size grows with \(q\). Another goal
 is an effective cutoff in the fixed-multiplier finiteness proof.
@@ -52,9 +63,13 @@ these orders can themselves have large common factors.
 The first remaining powers for the 59 and 2 families are
 \(59^{13}\) and \(2^{41}\). The [updated calculations](smooth.md)
 settle multiples of binary exponents 37, 53 and 73 and all multiples
-of 43 in the 59 family. For the [51 cases](cutoff97.md#results)
+of 43 in the 59 family. For the [50 cases](cutoff97.md#the-exponent-74)
 still open through exponent 100, the smallest missing divisor is
-1,833,439,859 in the test at \(59^{67}\). Both-divisor
+3,209,158,922 in the test at \(17\cdot73^{99}\). This is
+\(2\cdot1604579461\). Both proper cofactor terms are known.
+Compare its term with those at \(17\cdot73^4\) and \(73^5\).
+The latter two are odd, so parity alone cannot give an exclusion.
+Both-divisor
 cutoffs through 42180533640 and 4294967295 respectively miss the
 two remaining test cases. The next larger index divisors are
 \(59^6\) and \(2^{32}\). The [recovered term](bridges.md) at
@@ -66,12 +81,11 @@ Use the [five 97-smooth families](smooth-count.md) to prioritize
 other isolated indices with smaller new cofactor requirements.
 
 For [odd multiples of 101](tail101-results.md), the [finite-cutoff obstruction](smooth101.md)
-now goes through \(d=3586477780\).
-The next divisor is \(59^2\cdot101^3=3586477781\). A paired
-reconstruction at this index needs new operand coverage, including
-terms beyond the existing prefix. A factor of 3 there would eliminate
-every \(59^i101^j,\ i,j\ge4\). Both nearer tests at \(59^4\cdot101\)
-and \(59^3\cdot101^2\) failed to supply that factor. The [two prime-index terms](singleton.md)
+now goes through \(d=6139563658\). The newly checked term at
+\(59^2\cdot101^3\) is 16 modulo 72. The next divisor is
+\(59\cdot101^4=6139563659\). A factor of 3 there would eliminate
+every \(59^i101^j,\ i,j\ge4\) by the predecessor test at 2.
+The [two prime-index terms](singleton.md)
 are now known. The factor 61 settles 4989502919. Every pair of proper
 divisors fails for 5832799187. Here \(q=2916399593,\ D=3A(q)\).
 Try to bound or compute the residue of \(1+\lfloor A(2q-1)/D\rfloor\)
@@ -87,13 +101,16 @@ now known. At 2,956,198,547 the term is coprime to the relevant
 operands, and at \(29\cdot101^4=3\,017\,751\,629\) its residue
 is 64 modulo 72. The latter gives [twenty exclusions](joint-periods.md)
 via 14243. For \(667\cdot101^{51}\) the next missing divisor is
-5,912,397,094. The [earliest outstanding operand](tail101-results.md)
-is the prime 3,574,057,633 dividing \(149683\cdot101^{97}-1\).
-The two target blocks ending at 3,574,100,000 and 3,586,500,000
-need the prefix through blocks 17871 and 17933, respectively, for
-the direct method. Review native range checks, prime and factor tables,
-packed inputs and all cofactor dependencies first. In particular the
-range above 3,050,000,000 needs the prime 61 in the block cache plan.
+5,912,397,094. The [next two operands](bridges.md#two-divisors-above-35-billion)
+at 3,574,057,633 and 3,586,477,781 are now known. Their gcd is one.
+The earliest missing operand in the [103 cases](tail101-results.md)
+is \(37\cdot101^4=3\,850\,234\,837\), needed for 13 cases.
+The prefix covers all required cofactors, and the most recent
+matching trajectories end at 3,586,500,000. Review the native limits,
+factor tables and cache plan for this larger range. Blocks above
+36,500 need the prime 73, and those above 38,500 still need all
+primes through 73 since 79 is the next one. Check memory before
+allocating the direct sieve and budget for temporary buffers.
 
 ## 3. From sparsity to exclusion
 

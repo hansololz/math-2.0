@@ -54,6 +54,37 @@ def additions(data):
     print('Added indices',len(added)*BLOCK,'composites',count,'minimum gap and index',*minimum)
 
 
+def since_17033(data):
+    """Subtract the earlier union before counting new blocks."""
+    assert len(data)==21475
+    old=set(range(17033))
+    for l,h in [(20431,21248),(21350,21475),(22908,23227),(23588,23934),
+                (24770,25159),(25936,26139),(28623,30243)]:
+        old.update(range(l,h))
+    assert len(old)==17033+3819
+    fresh={i:(int(r['primes']),int(r['min_gap']),int(r['min_index']))
+           for i,r in enumerate(data) if i not in old}
+    assert len(fresh)==3500
+    assert sum(BLOCK-p for p,_,_ in fresh.values())==333609808
+    for name in ['shared-3574','adjacent-3586','adjacent-2348','adjacent-2661']:
+        path=HERE/(name+'.json')
+        if not path.exists():
+            continue
+        doc=loads(path.read_text())
+        for row in doc['blocks']:
+            i=row[0]
+            if doc['meeting']>i*BLOCK+1:
+                continue
+            assert i not in old and i not in fresh and i>=len(data)
+            assert row[3:5]==row[5:7] and i*BLOCK<row[8]<=(i+1)*BLOCK
+            fresh[i]=(row[1],int(row[9],16),row[8])
+    count=sum(BLOCK-p for p,_,_ in fresh.values())
+    gap,n=min((g,n) for _,g,n in fresh.values())
+    assert gap>1
+    print('Additional indices',len(fresh)*BLOCK,'composites',count,'union',1983246719+count)
+    print('Minimum new gap',gap,'at',n,'block',(n-1)//BLOCK+1)
+
+
 def check(until, compare=False):
     data = list(rows())
     limit = len(data) * BLOCK
@@ -106,8 +137,10 @@ def check(until, compare=False):
     print('Recorded composite jumps', jumps)
     if compare:
         additions(data)
+    if argv[2:]==['--since-17033']:
+        since_17033(data)
 
 
 if __name__ == '__main__':
-    assert __debug__ and len(argv) >= 2 and argv[2:] in ([], ['--added'])
+    assert __debug__ and len(argv) >= 2 and argv[2:] in ([], ['--added'], ['--since-17033'])
     check(datetime.fromisoformat(argv[1]), bool(argv[2:]))

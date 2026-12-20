@@ -62,7 +62,7 @@ def check(top,end,g,a):
     return extra
 
 
-def include_cutoffs(g,extra,a):
+def include_cutoffs(g,extra,a,extended=False):
     # These terms have their own complete block checks.
     for name in ('cutoff97-small','cutoff97-index','cutoff97-upper'):
         for i,s in json.loads((HERE/(name+'.json')).read_text()).items():
@@ -86,10 +86,19 @@ def include_cutoffs(g,extra,a):
         extra[key].add((k%t,t))
         count+=1
     assert count==18
+    if extended:
+        e=2661218842
+        doc=json.loads((HERE/'adjacent-2661.json').read_text())
+        x=int(doc['terms'][str(e)],16)
+        assert doc['meeting']<e and x%72==42 and a[11]==22 and gcd(x,a[11])==2
+        r,t=74,665304710
+        assert 11*pow(73,r,e)%e==pow(73,t,e)==1
+        assert (r,t) not in g[11,73]|extra[11,73]
+        extra[11,73].add((r,t))
 
 
 if __name__=='__main__':
-    assert __debug__ and argv[1] in ('find','check','measure','updated')
+    assert __debug__ and argv[1] in ('find','check','measure','updated','extended')
     top,end=map(int,argv[2:4])
     assert 100<top<=50000 and 1000<=end<=50000000
     added.until=datetime.fromisoformat(argv[4])
@@ -103,13 +112,13 @@ if __name__=='__main__':
         search(top,end,rows,a,INITIAL,'joint97')
     else:
         ex=check(top,end,g,a)
-        if argv[1] in ('measure','updated'):
+        if argv[1] in ('measure','updated','extended'):
             start=monotonic()
             total=old=Fraction(161492299,10**9)/log_lower(59)
-            if argv[1]=='updated':
+            if argv[1] in ('updated','extended'):
                 from period43 import update
                 total=Fraction(update(),10**9)/log_lower(59)
-                include_cutoffs(g,ex,a)
+                include_cutoffs(g,ex,a,argv[1]=='extended')
             for (m,p),pairs in sorted(g.items()):
                 guard()
                 cap,base,n,save,cost=joint(pairs,ex[m,p])

@@ -11,9 +11,10 @@ HERE=Path(__file__).resolve().parent
 B=100000
 
 
-def main(current,extra_prime=False,extension=0):
+def main(current,extra_prime=False,extension=0,latest=False):
     ranges=[]
     blocks={}
+    added=0
     files=['bridge-records','mixed59-records','fifth-records',
            'pair101-records','singleton-1','singleton-2','outer-records']
     end_prefix=14582
@@ -22,13 +23,27 @@ def main(current,extra_prime=False,extension=0):
         from archive_summary import prime_counts,records
         continuation=records('continuation')
         end_prefix=int(continuation[-1]['end'])//B
-        assert 15000<=end_prefix<=18000 and len(continuation)==end_prefix-10740
+        assert 15000<=end_prefix<=21475 and len(continuation)==end_prefix-10740
         extra=['shared-23','shared-43','adjacent-2510','adjacent-2124']
         if extra_prime:
             extra.append('shared-2322')
         extra.extend(['adjacent-2956','adjacent-3017','adjacent-3024'][:extension])
         if extension==4:
             extra.extend(['adjacent-2514','adjacent-2515'])
+        if latest:
+            assert extra_prime and extension==4
+            for name in ['shared-3574','adjacent-3586','adjacent-2348','adjacent-2661']:
+                path=HERE/(name+'.json')
+                if path.exists():
+                    data=json.loads(path.read_text())
+                    start=(data['meeting']+B-2)//B
+                    first,end=data['blocks'][0][0],data['blocks'][-1][0]+1
+                    if name.startswith('adjacent-'):
+                        assert data['meeting']==first*B+1
+                    assert first<=start<end and start>=end_prefix
+                    added+=end-start
+                    extra.append(name)
+                    print('Including',name,start,end)
         files.extend(extra)
     for stem in files:
         doc=json.loads((HERE/(stem+'.json')).read_text())
@@ -46,7 +61,8 @@ def main(current,extra_prime=False,extension=0):
             assert i*B<r[8]<=(i+1)*B
             if i<end_prefix:
                 earlier=continuation[i-10740]
-                assert stem in ('outer-records','mixed59-records')
+                assert stem in ('outer-records','mixed59-records','bridge-records',
+                                'fifth-records','pair101-records','adjacent-2124')
                 assert int(earlier['end'])==(i+1)*B
                 assert r[3:5]==[earlier['sha256'],earlier['last']]
                 assert int(earlier['primes'])==r[1] and int(earlier['bits'])==r[7]
@@ -63,8 +79,9 @@ def main(current,extra_prime=False,extension=0):
             l=merged.pop()[0]
         merged.append((l,h))
     if current:
-        assert overlap==sum(max(0,min(end_prefix,r)-l) for l,r in [(15251,15270),(16746,16755)])
-        assert len(blocks)+overlap==1392+346+203+155+297+(319 if extra_prime else 0)+(0,398,1014,1079,1135)[extension]
+        old=[(15251,15270),(16746,16755),(20431,21248),(21350,21475)]
+        assert overlap==sum(max(0,min(end_prefix,r)-l) for l,r in old)
+        assert len(blocks)+overlap==1392+346+203+155+297+(319 if extra_prime else 0)+(0,398,1014,1079,1135)[extension]+added
     else:
         assert len(merged)==6 and len(blocks)==1392
     root=isqrt(merged[-1][1]*B)
@@ -100,6 +117,9 @@ def main(current,extra_prime=False,extension=0):
 
 if __name__=='__main__':
     assert __debug__
+    if argv[1:]==['--latest']:
+        main(True,True,4,True)
+        raise SystemExit
     assert argv[1:] in ([],['--current'],['--current','--prime'],
                         ['--current','--prime','2956'],['--current','--prime','3017'],
                         ['--current','--prime','3024'],['--current','--prime','all'])

@@ -132,7 +132,7 @@ if __name__ == '__main__':
     assert len(argv)<=2
     if len(argv)==2:
         extra=int(argv[1])-BOUND//SIZE
-        assert 0<extra<=7260
+        assert 0<extra<=21475-10740
         STAGES.append(('continuation',extra))
         BOUND+=extra*SIZE
     witnesses(scans())

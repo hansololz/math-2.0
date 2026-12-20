@@ -310,9 +310,9 @@ The final row includes cases with a still larger next index.
 
 | First new divisor | Cases |
 | ---: | ---: |
-| 4,474,597,243 | 5 |
+| 4,474,597,243 | 14 |
 | 5,912,397,094 | 1 |
-| 6,139,563,659 | 8 |
+| 6,139,563,659 | 15 |
 | 8,518,547,003 | 1 |
 | 9,511,188,847 | 1 |
 | 9,694,102,109 | 7 |
@@ -415,20 +415,18 @@ Within each side replace available divisors by the maximal available
 ones under divisibility. A smaller divisor of one of these has a
 term dividing its term. Hence when all tested gcds equal 1, this
 rules out success below the first uncovered divisor on either side.
-The [updated calculation](recovered_limit.py) makes 253 maximal
+The [updated calculation](recovered_limit.py) makes 266 maximal
 comparisons across the 108 cases. Five cases give the thresholds
 above. For the other **103** the table gives the first uncovered
 divisor, or the end of the sieve plus one when none is missing.
 
 | First uncovered index or lower bound | Cases |
 | ---: | ---: |
-| 3,574,057,633 | 1 |
-| 3,586,477,781 | 15 |
 | 3,850,234,837 | 13 |
 | 4,107,063,943 | 1 |
-| 4,474,597,243 | 5 |
+| 4,474,597,243 | 14 |
 | 5,912,397,094 | 1 |
-| 6,139,563,659 | 8 |
+| 6,139,563,659 | 15 |
 | 7,489,473,139 | 1 |
 | 8,518,547,003 | 1 |
 | 9,511,188,847 | 1 |
@@ -438,10 +436,11 @@ divisor, or the end of the sieve plus one when none is missing.
 | 20,911,900,673 | 1 |
 | At least 42,180,533,641, base 59 | 11 |
 
-In particular the test fails through 3,574,057,632 in every
-remaining case, through 4,474,597,242 in 73 cases and through
-10,510,100,500 in 43 cases. The first unknown is a predecessor
-prime for \(149683\cdot101^{97}\). This table uses the
-[two later terms](bridges.md#continuing-past-three-billion).
+The [two later operands](bridges.md#two-divisors-above-35-billion)
+were coprime. With these included, the test fails through
+3,850,234,836 in all 103 remaining cases, through 4,474,597,242
+in 89 cases and through 10,510,100,500 in 43 cases. The first
+unknown is the index divisor \(37\cdot101^4=3\,850\,234\,837\),
+needed for 13 tests, including \(407\cdot101^4\).
 For \(667\cdot101^{51}\) the next missing divisor is now twice
 2,956,198,547. The table gives no positive evidence for a unit jump.

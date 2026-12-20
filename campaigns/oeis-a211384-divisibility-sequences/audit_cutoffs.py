@@ -9,6 +9,7 @@ from itertools import product
 from json import loads
 from math import gcd, isqrt, prod
 from pathlib import Path
+from sys import argv
 
 HERE = Path(__file__).resolve().parent
 LIMIT = 59**6 - 1
@@ -57,8 +58,14 @@ def prime_factors(n):
         yield n
 
 
-def audit():
+def audit(extended=False):
     a = terms()
+    if extended:
+        for tag in ('operand-1833439859','operand-1850633683','adjacent-2348','adjacent-2661'):
+            table=read(tag)['terms']
+            n=sorted(map(int,table))[2]
+            assert n not in a
+            a[n]=int(table[str(n)],16)
     primes = read('cutoff97-primes') + read('long97-primes')['primes']
     assert len(primes) == len(set(primes)) == 66
     assert all(2 <= p <= LIMIT and all(p % i for i in range(2,isqrt(p)+1)) for p in primes)
@@ -67,6 +74,13 @@ def audit():
     comparisons = occurrences = 0
     for row in DictReader((HERE / 'cutoff97-results.csv').read_text().splitlines()):
         m,p,k,c,d,e,g,t = (int(row[key]) for key in ('m','p','k','failed_through','d','e','g','t'))
+        if extended:
+            if (m,p,k)==(1,59,29):
+                c=4697190261
+            elif (m,p,k)==(1,59,67):
+                c=3666879717
+            elif (m,p,k)==(11,73,74):
+                c,d,e,g,t=2661218841,11,2661218842,2,665304710
         assert (m,p,k) not in seen and 1 <= k <= 100 and 0 < c <= LIMIT
         seen.add((m,p,k))
         n = m*p**k
@@ -94,13 +108,14 @@ def audit():
             assert d == e == t == 0
             negatives.append(c)
     assert len(seen) == 70 and occurrences == 339
-    assert hits == {(1,59):1, (11,73):6, (17,73):5, (23,73):6, (83,59):1}
-    assert len(negatives) == 51 and min(negatives) == 1833439858
-    assert sum(c >= 2**32-1 for c in negatives) == 46 and negatives.count(LIMIT) == 18
+    assert hits == {(1,59):1, (11,73):6+int(extended), (17,73):5, (23,73):6, (83,59):1}
+    assert len(negatives) == 51-int(extended)
+    assert min(negatives) == (3209158921 if extended else 1833439858)
+    assert sum(c >= 2**32-1 for c in negatives) == 46+int(extended) and negatives.count(LIMIT) == 18
     print('Cases',len(seen),'predecessor divisors',occurrences,'negative gcd checks',comparisons)
     print('Exact successes',sum(hits.values()),'unresolved',len(negatives))
 
 
 if __name__ == '__main__':
-    assert __debug__
-    audit()
+    assert __debug__ and argv[1:] in ([],['--extended'])
+    audit(bool(argv[1:]))

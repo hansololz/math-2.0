@@ -78,7 +78,7 @@ Remove-Item Env:A211384_BLOCKS -ErrorAction SilentlyContinue
 & $py "$dir/check_lift.py"
 & $py "$dir/check_pairs101.py"
 & $py "$dir/audit_pairs101.py"
-$n = 17033
+$n = 21475
 & $py "$dir/continuation.py" check $n
 & $py "$dir/archive_summary.py" $n
 & $py "$dir/extended_bounds.py" $n
@@ -113,20 +113,20 @@ The checker also matches the list of prime powers above 100000000 to
 the four residue files, recomputing each gcd with a short literal prefix.
 It treats the saved residues and block summaries as inputs.
 
-With the argument 17033, the same aggregate check reaches 1,703,300,000.
+With the argument 21475, the same aggregate check reaches 2,147,500,000.
 The ordered digest is
-`f972adc08dad14b74a3edbf8b486152287941e35f20b55c09383778a0c7d6e89`.
-This gives 84,318,289 prime indices, 1,618,981,710
-composite indices and 4,322 prime squares. The
-3,369 complete base checks include the exception at 25. This digest
+`ffa628d873ca2e7b8583f0294d689a65f4849622982c73c0404884a212caafd4`.
+This gives 105,098,355 prime indices, 2,042,401,644
+composite indices and 4,792 prime squares. The
+3,741 complete base checks include the exception at 25. This digest
 covers only the continuous prefix. [block_counts.py](block_counts.py)
 uses an odd-only sieve to count primes and prime squares separately
-in all 17,033 blocks and checks the compositeness of the available
-minimum-gap locations. The `--added` option also compares the two
+in all 21,475 blocks and checks the compositeness of the available
+minimum-gap locations. The `--added` option compares two previous
 handoffs, checking the minimum recorded gap across the 3,051 new
-blocks and the count of 290,856,797 new composite indices. The full [range check](check_ranges.py)
-recounts a further 364,265,009 composites across seven intervals.
-It compares the 28 overlapping records to the prefix and counts
+blocks and the count of 290,856,797 new composite indices. The [range check](check_ranges.py)
+with `--latest` handles all later intervals. It compares the 970
+overlapping records to the prefix and counts
 each once. The two checks use the stored gaps as inputs.
 
 The baseline computes every
@@ -164,7 +164,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Proof verification failed' }
 
 Expect exit 0. The output is large because [Proof.lean](Proof.lean)
 prints the actual theorems as well as their axioms. Inspect the matching
-statements and all 146 axiom reports. The [local statement audit](lean-audit.md)
+statements and all 149 axiom reports. The [local statement audit](lean-audit.md)
 records the types and axiom groups for comparison. The run used only subsets of
 `propext`, `Classical.choice` and `Quot.sound`. Small table evaluations,
 including `Lowell.value625`, use kernel computation. Allow substantial
@@ -600,11 +600,11 @@ The extension can run in several sessions. Repeat `extend` with a
 fresh cutoff until the endpoint is reached. The `--long` option
 uses the same long residue filter on CPU. The unscreened pilot and
 the early part of the original run used the previous library.
-For `match`, use the complete set of 17,033 blocks.
+For `match`, use the complete set of 21,475 blocks.
 
 ```powershell
-$n = 17033
-.\lab.cmd Memory -PlannedGiB 43
+$n = 21475
+.\lab.cmd Memory -PlannedGiB 46
 .\lab.cmd GPU -PlannedGiB 1
 clang -DSEGMENTED -DLONG_SCREEN -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/auditstream.c" -o "$w/auditstream40960.dll" -L "$t/lib" -lgmp -fuse-ld=lld
 if ($LASTEXITCODE -ne 0) { throw 'Build failed for the long screen' }
@@ -1377,3 +1377,107 @@ foreach ($job in 2514,2515) {
 & $py "$dir/joint97.py" updated 50000 5000000 $until
 & $py "$dir/audit_joint.py" updated $until
 ~~~
+
+## December 19 and 20 extensions
+
+Use a fresh UTC cutoff in $until and the earlier prefix, bridge
+ledgers and base cache. Run from the project root, with the four
+logical processors and single-threaded library settings above.
+Keep existing DLLs for replay of earlier stages. These builds cover
+up to 3,586,500,000. The new sieve table reaches 60,000. At this
+size every index divided by a prime at least 61 lies below 59 million.
+Recheck the memory and GPU budgets between jobs. Use a single heavy
+worker. Stop on any nonzero process exit.
+
+~~~powershell
+$t="$HOME/.elan/toolchains/leanprover--lean4---v4.36.0"
+$env:PATH="$t/bin;$env:PATH"
+$w='.local/a211384-dec16'
+foreach ($src in 'wide','auditstream','binary_filter','cascade') {
+    $flags = if ($src -eq 'auditstream') {'-DSEGMENTED'} else {'-DDIRECT_LIMBS'}
+    clang $flags -DWIDE_BLOCKS=35865 -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/$src.c" -o "$w/$($src)35865.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+    if ($LASTEXITCODE) { throw "Build failed for $src" }
+}
+.\lab.cmd Memory -PlannedGiB 46
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/continuation.py" extend 21475 $until --gpu
+foreach ($mode in 'append','match','check') {
+    & $py "$dir/continuation.py" $mode 21475
+    if ($LASTEXITCODE) { throw $mode }
+}
+.\lab.cmd GPU -PlannedGiB 8
+& $py "$dir/singleton_bounds.py" gpu 35865 $until
+.\lab.cmd Memory -PlannedGiB 40
+& $py "$dir/singleton_bounds.py" refine 35865 47000 35850 $until
+& $py "$dir/singleton_bounds.py" partial 35865 48000 30243 35850 $until
+.\lab.cmd Memory -PlannedGiB 47
+& $py "$dir/shared101.py" bounds 3574 35280
+& $py "$dir/shared101.py" recover 3574 35280 $until
+foreach ($mode in 'write','match','check') {
+    & $py "$dir/shared101.py" $mode 3574 35280
+    if ($LASTEXITCODE) { throw $mode }
+}
+foreach ($k in 3586,2348,2661) {
+    .\lab.cmd Memory -PlannedGiB 47
+    .\lab.cmd GPU -PlannedGiB 1
+    & $py "$dir/adjacent101.py" seed $k
+    if ($LASTEXITCODE) { throw $k }
+    & $py "$dir/adjacent101.py" recover $k $until
+    if ($LASTEXITCODE) { throw $k }
+    foreach ($mode in 'write','match','check') {
+        & $py "$dir/adjacent101.py" $mode $k
+        if ($LASTEXITCODE) { throw $mode }
+    }
+}
+& $py "$dir/recovered_limit.py" 7 extended
+& $py "$dir/next_cutoffs.py" 4
+& $py "$dir/audit_cutoffs.py" --extended
+& $py "$dir/joint97.py" extended 50000 5000000 $until
+& $py "$dir/audit_joint.py" extended $until
+& $py "$dir/check_ranges.py" --latest
+& $py "$dir/block_counts.py" $until --since-17033
+foreach ($b in 18335,18507,19439,21475,17034,18000,18001,20432,21248,21351,21472,17933) {
+    & $py "$dir/replay101.py" $until --block $b
+    if ($LASTEXITCODE) { throw $b }
+}
+foreach ($k in 3574,3586,2348,2661) {
+    & $py "$dir/replay101.py" $until $k
+    if ($LASTEXITCODE) { throw $k }
+}
+~~~
+
+The replay reconstructs selected blocks with Python integer arithmetic
+and shared inputs. It checks serialization digests and selected terms.
+For the two interval counts, compare the union with the union before
+the extension from block 17033. The latest range checker only includes
+new isolated intervals for which the corresponding JSON files exist.
+
+## Pilot near 3209158922
+
+The first command below uses the completed coarse GPU ledger through
+block 35,865. It refines zero-based blocks 32,000 through 32,091
+in both orders, keeping 97,824 of 1,103,335 candidates. Of these,
+97,347 precede 3,209,158,922. The second command reconstructs
+proper-divisor inputs to the three largest estimated moduli before
+the target in this interval. With fresh time limits and one heavy
+worker at a time, run from the project root.
+
+~~~powershell
+.\lab.cmd GPU -PlannedGiB 1
+.\lab.cmd Memory -PlannedGiB 40
+& $py "$dir/singleton_bounds.py" partial 35865 45600 32000 32092 $until
+.\lab.cmd Memory -PlannedGiB 46
+& $py "$dir/singleton_bridge.py" probe 2 $until 3207564360 3207298710 3209155950
+~~~
+
+| Index | Upper exponent | Exact modulus bit length |
+| ---: | ---: | ---: |
+| 3,207,564,360 | 47,130 | 46,906 |
+| 3,207,298,710 | 47,080 | 46,758 |
+| 3,209,155,950 | 47,072 | 46,796 |
+
+For the rest of the interval after 3,024,300,000, replace 32000
+by 30243 in the partial command, retaining 32092 as the upper end.
+This continues the existing ledger toward earlier blocks. Inspect
+its final complete row before restarting. These modulus checks alone
+give no term at the target and add no composite jump checks.

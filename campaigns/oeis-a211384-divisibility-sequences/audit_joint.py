@@ -67,14 +67,20 @@ def inputs(updated=False):
         yield True,m,p,k,t,d,e
 
 
-def gather(table,updated=False):
+def gather(table,updated=False,extended=False):
     rows=[row for row in inputs(updated) if not updated or (row[1],row[2]) not in CASES]
+    if extended:
+        assert updated
+        rows.append((True,11,73,74,665304710,11,2661218842))
     if table:
         a,_=terms(5)
         if updated:
             import json
             from stream_records import HERE
-            for file in ('adjacent-3024','cutoff97-upper'):
+            files=['adjacent-3024','cutoff97-upper']
+            if extended:
+                files.append('adjacent-2661')
+            for file in files:
                 data=json.loads((HERE/(file+'.json')).read_text())
                 a.update({int(n):int(v,16) for n,v in data.get('terms',data).items()})
         for data in (get_terms(),operands(False)):
@@ -109,7 +115,7 @@ def gather(table,updated=False):
             assert gcd(a[d],a[e])>1,(m,p,r,t,d,e)
         groups[m,p][int(extra)].add((r,t))
     for keys,exp in [(CASES,(0,0) if updated else (169826,16917)),
-                     (FIRST.keys()-CASES.keys(),(49797,7362 if updated else 7344))]:
+                     (FIRST.keys()-CASES.keys(),(49797,7362+int(extended) if updated else 7344))]:
         counts=tuple(sum(len(v[j]) for key,v in groups.items() if key in keys) for j in range(2))
         print('Classes',counts,flush=True)
         assert counts==exp
@@ -208,12 +214,12 @@ def billion(x):
 
 
 if __name__=='__main__':
-    assert __debug__ and argv[1] in ('table','measure','full','updated')
+    assert __debug__ and argv[1] in ('table','measure','full','updated','extended')
     until=datetime.fromisoformat(argv[2])
     guard()
     start=monotonic()
-    updated=argv[1]=='updated'
-    groups=gather(argv[1]!='measure',updated)
+    updated=argv[1] in ('updated','extended')
+    groups=gather(argv[1]!='measure',updated,argv[1]=='extended')
     if argv[1]!='table':
         small=Fraction(161492299,10**9)/log_bound(59)
         if updated:

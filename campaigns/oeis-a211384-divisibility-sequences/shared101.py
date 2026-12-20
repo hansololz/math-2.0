@@ -19,6 +19,7 @@ from singleton_bounds import STAGES
 
 # Origin, upper exponent threshold, target and bound ledgers.
 JOBS={
+    3574:(30243,48000,3574057633,[(35865,35850)]),
     23:(21475,39700,23*101**4,[(24948,23934)]),
     43:(24948,41700,43*59*101**3,[(26114,26114),(27400,26139)]),
     2322:(21475,39700,2322682889,[(24948,23934)]),
@@ -37,7 +38,7 @@ def make_plan(key,first):
 
 def upper(key,plan,summary):
     origin,goal,_,stages=JOBS[key]
-    source={43:'singleton-1',2956:'singleton-2'}.get(key,'bridge-records')
+    source={43:'singleton-1',2956:'singleton-2',3574:'adjacent-3024'}.get(key,'bridge-records')
     row=json.loads((HERE/(source+'.json')).read_text())['blocks'][-1]
     assert row[0]+1==origin and row[4]==row[6]
     hist=summary['histogram']
@@ -133,8 +134,8 @@ def audit(key,plan,doc):
     _,bits=table(plan.stop)
     assert all(bits[(i-1)//B]<=v.bit_length()<=bits[(i+B-1)//B] for i,v in a.items())
     m=lcm(*a.values())
-    if key in (2322,2956):
-        target=10201*59**75 if key==2322 else 667*101**51
+    if key in (2322,2956,3574):
+        target={2322:10201*59**75,2956:667*101**51,3574:149683*101**97}[key]
         assert (target-1)%n==0 and factors(n)==[n]
         assert a=={1:1} and t[n]==t[n-1]+1
     assert t[n]==(1+t[n-1]//m)*m

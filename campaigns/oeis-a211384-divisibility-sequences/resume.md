@@ -1,5 +1,89 @@
 # Resume A211384
 
+## 24 hours starting 2026-12-19 08:12:15 UTC
+
+The 86,400-second session ran to 2026-12-20 08:12:15 UTC.
+Only A211384 was active. See the [log](log.md) for elapsed times,
+failures and commands. The deadlines in older sections are historical.
+
+The [conjecture and H3](problem.md) remain open. The public tracker
+still showed five open terminal goals on December 20 at 07:41 UTC.
+The first proof target is the case of two distinct prime factors.
+For a jump to a prime power at \(5q\) with \(q>5\) prime, the
+[numerical screens](power-transfer.md) require \(q>2147500000\),
+\(A(q)=7^j,\ j\ge13871\), and \(A(5q)=7^t,\ t\ge j+13\).
+
+### Results
+
+* The continuous scan through **2,147,500,000** contains 2,042,401,644
+  composites. The only unit jumps at those indices are 10 and 25.
+  [Six later ranges](bridges.md#combined-count-of-complete-blocks)
+  contain 379,115,456 further composites and no new examples.
+  The total is **2,421,517,100** distinct composites, an increase of
+  **438,270,381** after removing overlaps. The final range ends at
+  3,586,500,000. The intervening gaps are open. The two native passes
+  and the sixteen Python integer replays share earlier data.
+* [Exponent 74](cutoff97.md#the-exponent-74) gives an exclusion for
+  \(11\cdot73^{74+665304710j}\) at every nonnegative integer \(j\).
+  The [Lean result](lean-audit.md#eleven_73_progression) assumes
+  the term at 2,661,218,842 is even. The computation gives 42 modulo
+  72. This brings the small-exponent results to 20 exclusions and
+  50 unresolved cases. The [two counting methods](joint-periods.md#adding-exponent-74)
+  agree at nine decimal places. For the [103 unresolved tests](tail101-results.md),
+  no divisor pair up to 3,850,234,836 works.
+* The [five-prime argument](sparse-scales.md) limits the number of
+  intervals containing small exponent differences for a fixed base.
+  The [varying-base bound](varying-bases.md) treats large coprime
+  factors with one exceptional set for all primes. These informal
+  proofs leave isolated examples open. The two finite growth lemmas
+  and the conditional progression bring the [local audit](lean-audit.md)
+  to 149 statements in Lean and Mathlib 4.36.0. No tracker toolchain
+  check or submission was made.
+
+### Next numerical target
+
+At \(17\cdot73^{99}\) the next missing predecessor divisor is
+3,209,158,922. No value has been obtained at this index.
+The [pilot bounds](reproduce.md#pilot-near-3209158922) cover only
+the last 92 blocks around it. A direct continuation can start at
+the end of the [earlier ledger](adjacent-3024.json) at 3,024,300,000.
+That route requires 1,849 blocks and a new job entry. To try a
+shorter route, extend the partial bounds back to block 30,243 and
+compare refined peaks with exact moduli before choosing the two
+starting values. Check for a meeting before the requested index.
+Neither route is currently running.
+
+### Rechecking this handoff
+
+Use the readiness checks in [README](../../README.md) first.
+The continuation archive has 10,735 rows and 1,328 gcd rows.
+The large ledgers and compiled libraries remain local. Keep those
+files for the Python replays. Read [the next questions](queue.md)
+and the [reproduction steps](reproduce.md#december-19-and-20-extensions)
+before starting another timed run. The current continuous scan is at
+the configured limit of 21,475 blocks. Extending that limit needs a
+review of the dependency coverage, native limits and resource plan.
+
+~~~powershell
+$dir = 'campaigns/oeis-a211384-divisibility-sequences'
+$py = '.\.local\venv\Scripts\python.exe'
+(Get-Process -Id $PID).ProcessorAffinity = 15
+$env:OMP_NUM_THREADS = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+.\lab.cmd Memory -PlannedGiB 5
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/continuation.py" match 21475
+& $py "$dir/archive_summary.py" 21475
+& $py "$dir/extended_bounds.py" 21475
+& $py "$dir/check_ranges.py" --latest
+& $py "$dir/block_counts.py" ([DateTime]::UtcNow.AddMinutes(2).ToString('yyyy-MM-ddTHH:mm:ssZ')) --since-17033
+& $py "$dir/next_cutoffs.py" 4
+& $py "$dir/audit_cutoffs.py" --extended
+& $py "$dir/recovered_limit.py" 7 extended
+& $py "$dir/audit_types.py" .local/a211384-dec16/dec20-0741.txt
+~~~
+
 ## Thirteen hours from 2026-12-18 18:15:06 UTC
 
 Duration 46,800 seconds through 2026-12-19 07:15:06 UTC.

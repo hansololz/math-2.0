@@ -6841,4 +6841,80 @@ theorem twenty_three_progression (hd : 4 ∣ a 1679) (he : 4 ∣ a 3024268981)
 
 #print twenty_three_progression
 #print axioms twenty_three_progression
+
+/-- Accumulate growth at several intervals for one pair of divisors.
+The sequence of endpoints can have gaps. -/
+theorem pair_growth_chain {d e H k : ℕ} (hd : a d ∣ a e) (hh : H ≤ a d + 1)
+    (x : ℕ → ℕ) (steps : ∀ i < k, ∃ y, 2 ≤ x i ∧ x i ≤ y ∧ 2*y ≤ x (i+1) ∧
+      H ≤ (pairPrimes d e (x i) y).card) :
+    H^k * a (x 0) ≤ a (x k) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    obtain ⟨y,hx,hy,hend,hcard⟩ := steps k (by omega)
+    have ht := coprime_pair_growth (d := d) (e := e) hx hy
+    rw [Nat.gcd_eq_left hd] at ht
+    rw [pow_succ', mul_assoc]
+    exact (Nat.mul_le_mul_left H (ih (fun i hi => steps i (by omega)))).trans
+      ((Nat.mul_le_mul_right _ (le_min hh hcard)).trans
+        (ht.trans (term_strictMono.monotone hend)))
+
+#print pair_growth_chain
+#print axioms pair_growth_chain
+
+/-- The first pair supplies the term size needed for the second.
+All prime counts are explicit hypotheses. -/
+theorem two_pair_growth {d e f g k h H : ℕ} (hde : a d ∣ a e) (hfg : a f ∣ a g)
+    (x z : ℕ → ℕ) (hf : x k ≤ f)
+    (first : ∀ i < k, ∃ y, 2 ≤ x i ∧ x i ≤ y ∧ 2*y ≤ x (i+1) ∧
+      d ≤ (pairPrimes d e (x i) y).card)
+    (size : H ≤ d^k * a (x 0) + 1)
+    (second : ∀ i < h, ∃ y, 2 ≤ z i ∧ z i ≤ y ∧ 2*y ≤ z (i+1) ∧
+      H ≤ (pairPrimes f g (z i) y).card) :
+    H^h * a (z 0) ≤ a (z h) := by
+  have hd : d ≤ a d := term_strictMono.id_le d
+  have hl := pair_growth_chain hde (hd.trans (Nat.le_succ _)) x first
+  have ht := hl.trans (term_strictMono.monotone hf)
+  exact pair_growth_chain hfg (size.trans (Nat.add_le_add_right ht 1)) z second
+
+#print two_pair_growth
+#print axioms two_pair_growth
+
+private def residue73 : ℕ → ℕ → ℕ
+  | 0, _ => 1
+  | h+1, k => (residue73 h (k/2) ^ 2 * 73 ^ (k%2)) % 2661218842
+
+private theorem residue73_spec (h k : ℕ) (hk : k < 2^h) :
+    73^k ≡ residue73 h k [MOD 2661218842] := by
+  induction h generalizing k with
+  | zero =>
+    rw [pow_zero] at hk
+    have : k = 0 := by omega
+    rw [this, pow_zero, residue73]
+  | succ h ih =>
+    rw [pow_succ] at hk
+    have step := ((ih (k/2) (by omega)).pow 2).mul_right (73^(k%2))
+    rw [← pow_mul, ← pow_add, show k/2*2+k%2 = k by omega] at step
+    rw [residue73]
+    unfold Nat.ModEq at *
+    rw [Nat.mod_mod]
+    exact step
+
+/-- The numerical input is just the parity of one large term. -/
+theorem eleven_73_progression (he : 2 ∣ a 2661218842) (j : ℕ) :
+    a (11*73^(74+665304710*j)) ≠ a (11*73^(74+665304710*j)-1) + 1 := by
+  have hr : residue73 30 665304710 = 1 := by decide +kernel
+  have period := residue73_spec 30 665304710 (by decide)
+  rw [hr] at period
+  have base : 11*73^74 ≡ 1 [MOD 2661218842] := by decide +kernel
+  have hm := base.mul (period.pow j)
+  rw [← pow_mul, mul_assoc, ← pow_add, one_pow, one_mul] at hm
+  have hv : 2661218842 ∣ 11*73^(74+665304710*j)-1 := hm.symm.dvd'
+  have hu : 11 ∣ 11*73^(74+665304710*j) := dvd_mul_right _ _
+  have left := dvd_trans (show 2 ∣ a 11 by decide +kernel) (term_dvd hu)
+  have right := dvd_trans he (term_dvd hv)
+  omega
+
+#print eleven_73_progression
+#print axioms eleven_73_progression
 end Lowell

@@ -126,3 +126,48 @@ pairs below the failed cutoffs. It checks coverage by divisibility,
 2,119 negative gcds, and the exact order and common factor for each
 of the 19 positive rows. It uses the saved primes and recurrence terms.
 The prime sieves and term reconstructions remain numerical premises.
+
+## The exponent 74
+
+The December 20 extension brings the count to **20 successes and
+50 unresolved cases**. Write \(E=2661218842\) and \(T=665304710\).
+The new exclusion is
+\[
+ n=11\cdot73^{74+Tj},\qquad j=0,1,2,\ldots .
+\]
+Indeed \(11\cdot73^{74}\equiv73^T\equiv1\pmod E\), hence
+\(E\mid n-1\). The recurrence from \(A(1)=1,A(2)=3\) gives
+\(A(11)=22\). The [recovered term](adjacent-2661.json) at \(E\)
+has 42,948 bits and is 42 modulo 72. Therefore \(A(n)\) and
+\(A(n-1)\) are both even by divisibility. Their difference is
+at least two. The [Lean theorem](lean-audit.md#eleven_73_progression)
+proves the entire exclusion from the single assumption that
+the term at E is even. The modular identities and the small-term
+parity are verified in Lean. A [Python replay](replay101.py) checked all 100,000
+steps of the block ending at 2,661,300,000 using the previously
+stored seed and proper-divisor data.
+
+The exact order is \(T=2\cdot5\cdot7\cdot9504353\). In that
+prime order, the four residues of \(73^{T/p}\) modulo \(E\) are
+2,661,218,841, 1,863,176,793, 2,635,543,397 and 2,619,180,157.
+None is 1. This verifies the period for this particular congruence.
+
+The [new search](next_cutoffs.py) at stage 4 changes only three
+rows of the [original table](cutoff97-results.csv). In the last row,
+the two new operands occur in increasing order, with success only
+at the second one. Here \(C\) is the largest tested cutoff with
+no successful pair.
+
+| Index | Additional predecessor divisors | \(C\) | First witness \((d,e)\) |
+| --- | ---: | ---: | --- |
+| \(59^{29}\) | [2,348,595,131](adjacent-2348.json) | 4,697,190,261 | unresolved |
+| \(59^{67}\) | [1,833,439,859](operand-1833439859.json) | 3,666,879,717 | unresolved |
+| \(11\cdot73^{74}\) | [1,850,633,683](operand-1850633683.json) and [2,661,218,842](adjacent-2661.json) | 2,661,218,841 | \((11,2661218842)\) |
+
+The [arithmetic audit](audit_cutoffs.py) with the extended option
+checks the revised rows against the saved factors and terms. Across
+70 cases it checks 339 predecessor divisor occurrences, 2,143
+negative gcds and all 20 witnesses. Of the 50 unresolved cases,
+all fail the test through 3,209,158,921, 47 through \(2^{32}-1\)
+and 18 through \(59^6-1\). The next missing divisor is 3,209,158,922
+at \(17\cdot73^{99}\).
