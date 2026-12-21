@@ -58,8 +58,12 @@ def prime_factors(n):
         yield n
 
 
-def audit(extended=False):
+def audit(extended=False,latest=False):
     a = terms()
+    if latest:
+        assert extended
+        for job,e in ((3209,3209158922),(3667,3666879718)):
+            a[e]=int(read(f'adjacent-{job}')['terms'][str(e)],16)
     if extended:
         for tag in ('operand-1833439859','operand-1850633683','adjacent-2348','adjacent-2661'):
             table=read(tag)['terms']
@@ -78,9 +82,11 @@ def audit(extended=False):
             if (m,p,k)==(1,59,29):
                 c=4697190261
             elif (m,p,k)==(1,59,67):
-                c=3666879717
+                c=5115833776 if latest else 3666879717
             elif (m,p,k)==(11,73,74):
                 c,d,e,g,t=2661218841,11,2661218842,2,665304710
+            elif latest and (m,p,k)==(17,73,99):
+                c=6418317843
         assert (m,p,k) not in seen and 1 <= k <= 100 and 0 < c <= LIMIT
         seen.add((m,p,k))
         n = m*p**k
@@ -110,12 +116,12 @@ def audit(extended=False):
     assert len(seen) == 70 and occurrences == 339
     assert hits == {(1,59):1, (11,73):6+int(extended), (17,73):5, (23,73):6, (83,59):1}
     assert len(negatives) == 51-int(extended)
-    assert min(negatives) == (3209158921 if extended else 1833439858)
-    assert sum(c >= 2**32-1 for c in negatives) == 46+int(extended) and negatives.count(LIMIT) == 18
+    assert min(negatives) == (3863418496 if latest else 3209158921 if extended else 1833439858)
+    assert sum(c >= 2**32-1 for c in negatives) == 46+int(extended)+2*int(latest) and negatives.count(LIMIT) == 18
     print('Cases',len(seen),'predecessor divisors',occurrences,'negative gcd checks',comparisons)
     print('Exact successes',sum(hits.values()),'unresolved',len(negatives))
 
 
 if __name__ == '__main__':
-    assert __debug__ and argv[1:] in ([],['--extended'])
-    audit(bool(argv[1:]))
+    assert __debug__ and argv[1:] in ([],['--extended'],['--latest'])
+    audit(bool(argv[1:]),argv[1:]==['--latest'])

@@ -10,6 +10,11 @@ from singleton_bridge import B,HERE,WORK,Plan,factors,lines,digest,recover
 
 # target divisor, exponent case, previous checked endpoint and seed ledger
 JOBS={
+    2465:((131*379)**2,(131*379)**2,'shared-23','shared-23-23448-39700'),
+    2473:(223**4,223**4,'adjacent-2465','adjacent-2465'),
+    3263:(239**4,239**4,'adjacent-3209','adjacent-3209'),
+    3667:(3666879718,59**67,'adjacent-3586','adjacent-3586'),
+    3209:(3209158922,17*73**99,'adjacent-3024','adjacent-3024'),
     3586:(59**2*101**3,59**2*101**3,'shared-3574',None),
     2348:(2348595131,59**29,'shared-2322','shared-2322-22907-39700'),
     2661:(2661218842,11*73**74,'shared-43','shared-43-25935-41700'),
@@ -25,7 +30,13 @@ JOBS={
 
 def setup(k):
     n,case,source,ledger=JOBS[k]
-    if k==3586:
+    if k==2465:
+        assert n==2465023201 and factors(n)==[131,379]
+    elif k==2473:
+        assert n==2472973441 and factors(n)==[223]
+    elif k==3263:
+        assert n==3262808641 and factors(n)==[239]
+    elif k==3586:
         assert n==3586477781 and factors(n)==[59,101]
     elif k==2348:
         assert (case-1)%n==0 and factors(n)==[29,80986039]
@@ -40,7 +51,9 @@ def setup(k):
         ledger=f"shared-3574-{doc['blocks'][0][0]}-48000"
     last=doc['blocks'][-1]
     assert doc['meeting']<=last[0]*B and last[3:5]==last[5:7]
-    plan=Plan(last[0]+1,(n+B-1)//B,0,WORK/f'adjacent-{k}.jsonl',
+    # Continue through the gap to the first confirmed endpoint of singleton-1.
+    stop=24770 if k==2473 else (n+B-1)//B
+    plan=Plan(last[0]+1,stop,0,WORK/f'adjacent-{k}.jsonl',
               tuple(n+j for j in (-2,-1,0,1)))
     return plan,last[4],WORK/(ledger+'.jsonl')
 
@@ -67,6 +80,20 @@ def audit(k,plan,sig,doc):
         assert prime_counts(b)[0]-prime_counts(a)[0]==count
     t=audit_suffix(plan,doc)
     n,case=JOBS[k][:2]
+    if k in (2465,2473,3263):
+        ds=[n//p for p in factors(n)]
+        a=lookup(ds)
+        u=lcm(*(a[d] for d in ds))
+        assert t[n]==u*(1+t[n-1]//u)
+        if k==2473:
+            old=json.loads((HERE/'singleton-1.json').read_text())
+            end=next(r for r in old['blocks'] if r[0]==plan.stop-1)
+            assert old['meeting']<=plan.stop*B
+            assert doc['blocks'][-1][4]==end[4]==end[6]
+        print('Smooth divisor',n,'bits',t[n].bit_length(),'mod 72',t[n]%72,
+              'including first block',lo+1,plan.stop*B,
+              'composites',sum(B-r[1] for r in doc['blocks']))
+        return
     if k==3586:
         prev=json.loads((HERE/'shared-3574.json').read_text())
         e=3574057633
@@ -79,12 +106,15 @@ def audit(k,plan,sig,doc):
               'including first block',lo+1,plan.stop*B,
               'composites',sum(B-r[1] for r in doc['blocks']))
         return
-    if k in (2348,2661):
-        from audit_cutoffs import terms
+    if k in (2348,2661,3209,3667):
+        from audit_cutoffs import terms,read
         a=terms()
+        if k==3667:
+            a[n//2]=int(read('operand-1833439859')['terms'][str(n//2)],16)
+            assert n//2==1833439859 and (case-1)%(n//2)==0
         modulus=lcm(*(a[n//p] for p in factors(n)))
         assert t[n]==modulus*(1+t[n-1]//modulus) and (case-1)%n==0
-        ds=[59**5] if k==2348 else [73**5,11*73**4]
+        ds=[59**5] if k in (2348,3667) else [73**5,(17 if k==3209 else 11)*73**4]
         assert all(case%d==0 for d in ds)
         print('Predecessor divisor',n,'bits',t[n].bit_length(),'mod 72',t[n]%72,
               'gcds',[(d,gcd(t[n],a[d])) for d in ds],
@@ -159,7 +189,7 @@ def main(mode,k):
         return recover(plan,datetime.fromisoformat(argv[3]),initial)
     assert mode in ('write','match')
     doc=trajectory(plan,*initial)
-    if k not in (2348,2514,2515,2661,2956,3017,3024,3586):
+    if k in (2124,2510):
         d=plan.points[2]//2
         doc['half']=hex(lookup([d])[d])
     audit(k,plan,sig,doc)

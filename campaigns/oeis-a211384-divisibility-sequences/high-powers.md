@@ -161,3 +161,68 @@ million terms and a different truncation of the logarithm series.
 These are finite numerical inputs and an informal proof. See the
 [reproduction commands](reproduce.md). No Lean check of these
 lists or of the asymptotic calculation is claimed.
+
+## Removing 26 sets of four primes
+
+The [37 additional divisors](quartic-extra.csv) give two improvements
+over the calculations above. Conditional on the checked numerical inputs,
+\[
+ J_{643}(X)=O((\log X)^3),\qquad
+ J_{997}(X)\le 0.000077648(\log X)^4+O((\log X)^3).
+\]
+For each listed \(d\), \(3\mid A(d)\). Consequently an odd multiple of
+\(d\) cannot have a unit jump, because its even predecessor has a term
+divisible by \(A(2)=3\). The new list includes \(197^4\) and \(233^4\).
+
+The [search](quartic_extend.py) took the earlier 174 pairs \((S,m)\),
+testing divisors of \(m(\prod_{p\in S}p)^{20}\) in available blocks.
+It skipped candidates when all pairs that would be removed by a hit
+had already been removed. The run used 286 terms in 248 blocks.
+The [replay](check_quartic_extra.py) checked all 37 positive
+witnesses in the opposite factor order. Both paths matched the earlier
+whole-block digests and the same term bytes. The second residue test
+uses \(256\equiv1\bmod3\) and the sum of the bytes. The paths use
+earlier stored operands and seeds. No negative result depends on
+completeness of this search.
+
+With the 37 divisors added to the original 1,806, the allowed
+sets of sizes one to four number 61, 490, 471 and 22. The smallest
+maximum primes are 37, 101, 331 and 647. All four of the old
+four-prime sets below 647 have specific obstructions.
+
+| Four primes | Divisor \(d\) |
+| --- | ---: |
+| 109, 211, 379, 521 | 3,560,299,849 |
+| 127, 239, 359, 401 | 1,733,793,713 |
+| 131, 379, 401, 641 | 1,441,026,331 |
+| 197, 479, 547, 599 | 1,506,138,481 |
+
+For the leading term through 997 we may retain the original
+partition and the assumption \(k_p\ge20\), since smaller exponents
+already cost \(O((\log X)^3)\). Discard each of the 174 pairs for
+which one new divisor divides \(m(\prod_{p\in S}p)^{20}\).
+There are 31 pairs left on the 22 sets. The same 60-period
+calculation gives 30 positive fractions and the displayed upper
+coefficient. The exact-rational and GPU calculations agree on
+the upward rounding per billion and on the digest of the 31
+fractions rounded upward to 12 decimals. The extra term at
+\(131^2\cdot401\cdot523=3\,599\,056\,403\) gave 56 modulo 72,
+so it did not give another factor of 3.
+
+### Formal scope and additional terms
+
+For 26 eliminated sets, write \(b\) for the product of the four primes.
+In each case one of just eleven of the new witnesses divides \(b^4\).
+The [Lean theorem](lean-audit.md#excluded_quartets) checks these
+divisibilities and proves that **every odd multiple of \(b^4\)** fails
+the unit-jump test, assuming \(3\mid A(d)\) at those eleven divisors.
+This works already when all four exponents are at least four.
+The [general implication](lean-audit.md#odd_multiple_exclusion)
+needs just one such witness. The recurrence calculations at the
+large indices, the enumeration of the original sets and the volume
+estimate remain outside these proofs.
+
+The [later terms](bridges.md#the-five-continuations-on-december-20-and-21)
+at \(239^4\), \((131\cdot379)^2\) and \(223^4\) give respectively
+16, 8 and 16 modulo 72. None adds another obstruction by 3.
+The first remaining set by maximum prime is \(239,401,641,647\).

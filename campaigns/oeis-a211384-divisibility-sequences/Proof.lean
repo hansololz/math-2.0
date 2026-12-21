@@ -6918,3 +6918,49 @@ theorem eleven_73_progression (he : 2 ∣ a 2661218842) (j : ℕ) :
 #print eleven_73_progression
 #print axioms eleven_73_progression
 end Lowell
+
+namespace Lowell
+open OMA.S_oeis_a211384 OMA.A211384
+open OMA.R_oeis_a211384_R1_H1_R1 OMA.R_oeis_a211384_R1_H1_R1_H2_R1
+
+/-- A factor of three at any divisor excludes every odd multiple. -/
+theorem odd_multiple_exclusion {n d : ℕ} (ho : ¬ 2 ∣ n)
+    (hd : d ∣ n) (h : 3 ∣ a d) : a n ≠ a (n-1) + 1 := by
+  have h₁ : 3 ∣ a n := dvd_trans h (term_dvd hd)
+  have h₂ := three_dvd_of_even (show 2 ∣ n-1 by omega)
+  omega
+
+def quartetDivisors : List ℕ :=
+  [543657379, 548185367, 553363367, 576134563,
+   1441026331, 1506138481, 1728781979, 1733793713, 2049368341,
+   2947295521, 3560299849]
+
+def quartetProducts : List ℕ :=
+  [59*503*797*907, 109*211*379*521, 127*239*359*401,
+   131*379*401*641, 131*401*523*769, 131*401*599*769, 131*401*769*887,
+   131*641*647*839, 137*379*401*797, 137*401*797*887, 197*449*479*839,
+   197*479*547*599, 197*479*599*839, 197*479*797*863, 197*599*617*839,
+   197*617*797*887, 197*691*797*887, 223*613*743*863, 223*727*743*863,
+   227*613*797*863, 233*479*743*941, 233*479*751*883, 233*743*751*941,
+   379*479*797*863, 401*691*797*887, 691*733*797*907]
+
+/- Four copies of each base already suffice in the 26 cases.
+    The eleven large term residues are numerical hypotheses. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem excluded_quartets {n b : ℕ} (ho : ¬ 2 ∣ n)
+    (h : ∀ d ∈ quartetDivisors, 3 ∣ a d)
+    (hb : b ∈ quartetProducts)
+    (hd : b^4 ∣ n) : a n ≠ a (n-1) + 1 := by
+  have cover : ∀ t ∈ quartetProducts,
+      ∃ d ∈ quartetDivisors, d ∣ t^4 := by decide +kernel
+  obtain ⟨d,hm,ht⟩ := cover b hb
+  exact odd_multiple_exclusion ho (dvd_trans ht hd) (h d hm)
+
+#print quartetDivisors
+#print quartetProducts
+#print odd_multiple_exclusion
+#print axioms odd_multiple_exclusion
+#print excluded_quartets
+#print axioms excluded_quartets
+end Lowell

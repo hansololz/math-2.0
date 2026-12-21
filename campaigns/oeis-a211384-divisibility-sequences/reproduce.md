@@ -1481,3 +1481,112 @@ by 30243 in the partial command, retaining 32092 as the upper end.
 This continues the existing ledger toward earlier blocks. Inspect
 its final complete row before restarting. These modulus checks alone
 give no term at the target and add no composite jump checks.
+
+## December 20 and 21 continuations
+
+Use the PowerShell environment above with affinity 15 and single-thread
+libraries. Set $until to the intended UTC cutoff. The historical run
+used 2026-12-21T07:14:10Z for the long continuations. Use a later date
+when reproducing. The local base cache, continuation ledger, paired
+checkpoints and the four earlier library sizes remain necessary.
+Compiled libraries and working ledgers stay under .local. Keep a
+single heavy process active at a time. Check capacity again before
+every launch and stop on any nonzero exit code.
+
+The new cap is 38,635 blocks of 100,000. Its largest index plus
+a prime stride is below 2^32. The largest required sieve factor
+is at most 62,157 and the prime table ends at 62,191. No index has
+ten different prime factors since the first ten primes multiply to
+6,469,693,230. A cofactor with divisor prime at least 79 is below
+50 million. The dependencies above the raw cache therefore include
+73. The prefix ledger supplies the required half-endpoints. The
+largest block executed here was 36,669.
+
+~~~powershell
+$t="$HOME/.elan/toolchains/leanprover--lean4---v4.36.0"
+$env:PATH="$t/bin;$env:PATH"
+$w='.local/a211384-dec16'
+foreach ($src in 'wide','auditstream') {
+    $flags = if ($src -eq 'auditstream') {'-DSEGMENTED'} else {'-DDIRECT_LIMBS'}
+    clang $flags -DWIDE_BLOCKS=38635 -O3 -ffreestanding -isystem "$t/include/clang" -Wall -Wextra -shared "$dir/$src.c" -o "$w/$($src)38635.dll" -L "$t/lib" -lgmp -fuse-ld=lld
+    if ($LASTEXITCODE) { throw "Build failed for $src" }
+}
+foreach ($k in 3209,3667,3263,2465,2473) {
+    .\lab.cmd Memory -PlannedGiB 47
+    .\lab.cmd GPU -PlannedGiB 1
+    & $py "$dir/adjacent101.py" seed $k
+    if ($LASTEXITCODE) { throw $k }
+    & $py "$dir/adjacent101.py" recover $k $until
+    if ($LASTEXITCODE) { throw $k }
+    foreach ($mode in 'write','match','check') {
+        & $py "$dir/adjacent101.py" $mode $k
+        if ($LASTEXITCODE) { throw $mode }
+    }
+    & $py "$dir/replay101.py" $until $k
+    if ($LASTEXITCODE) { throw $k }
+}
+& $py "$dir/check_ranges.py" --latest
+& $py "$dir/next_cutoffs.py" 6
+& $py "$dir/audit_cutoffs.py" --latest
+~~~
+
+The replay option `--range JOB BLOCK` following $until uses a
+**one-based** block number. For example `--range 2465 24218`
+checks the smallest new composite gap. These replays factor and
+round in Python using the earlier seed and authenticated lower data.
+The final job 2473 also checks its endpoint at 2,477,000,000
+against the two original trajectories in singleton-1.
+
+### Additional four-prime witnesses
+
+Run the original high-powers and quartic checks first. The original
+174 cases retain their case numbers. The search uses the same
+old prefix and the completed 3209 archive. The independent replay
+also needs 3667. Its supplementary check at 3,599,056,403 does
+not add a witness.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 47
+.\lab.cmd GPU -PlannedGiB 1
+foreach ($mode in 'plan','run','write','check') {
+    & $py "$dir/quartic_extend.py" $mode $until
+    if ($LASTEXITCODE) { throw $mode }
+}
+.\lab.cmd Memory -PlannedGiB 47
+.\lab.cmd GPU -PlannedGiB 1
+foreach ($mode in 'sets','replay','gpu','table') {
+    & $py "$dir/check_quartic_extra.py" $mode $until
+    if ($LASTEXITCODE) { throw $mode }
+}
+~~~
+
+The GPU and table modes gave a rounded upper coefficient of 77,648
+per billion. The rounded per-case digest was
+`c885e104b7e86886069765a00b0ca3aca3d8f556bcc4d6c845e1da873dcced4b`.
+
+### Selected block replays
+
+In addition to the five target replays above, the following 16 blocks
+were checked with Python integers. The table uses one-based numbers.
+All blocks matched. This is a sample of the 4,026 new blocks.
+
+| Job | Target block | Additional blocks |
+| ---: | ---: | --- |
+| 2465 | 24,651 | 23,935, 24,218, 24,518 |
+| 2473 | 24,730 | 24,652, 24,728, 24,770 |
+| 3209 | 32,092 | 30,244, 30,252 |
+| 3263 | 32,629 | 32,093, 32,283, 32,346 |
+| 3667 | 36,669 | 35,866, 35,991, 36,500, 36,501, 36,650 |
+
+The first, last and minimum-gap blocks are included for every job.
+The last two jobs above include the 182-bit increase at block 32,283
+and both sides of the dependency transition at block 36,501.
+For the last four single-block replays the planned host allocation
+was 45 GiB. They use a half-length sieve and release it before the
+Python loop. The paired recovery uses the full-length sieve.
+
+~~~powershell
+.\lab.cmd Memory -PlannedGiB 45
+.\lab.cmd GPU -PlannedGiB 1
+& $py "$dir/replay101.py" $until --range 3667 36501
+~~~

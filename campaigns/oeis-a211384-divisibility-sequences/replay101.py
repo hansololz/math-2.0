@@ -43,9 +43,13 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
             plan=make_plan(new,doc['blocks'][0][0])
         else:
             from adjacent101 import setup
-            plan,_,_=setup(new)
+            plan,initial_hash,initial_ledger=setup(new)
             doc=json.loads((HERE/f'adjacent-{new}.json').read_text())
         target=plan.points[2]
+    selected=new is not None and block is not None
+    if selected:
+        assert new in (2465,2473,3209,3263,3667) and plan.first<block<=plan.stop
+        target=block*B
     i=(target-1)//B
     if paired or outer or shared or new:
         from binary_bridge import PAIR,BINARY
@@ -55,14 +59,23 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
         elif not new:
             plan=BINARY if outer else PAIR
             doc=json.loads((HERE/('bridge-records.json' if outer else 'pair101-records.json')).read_text())
-        assert doc['meeting']<i*B
-        previous=next(r for r in lines(plan.file) if r['i']==i-1)
-        assert previous['direct']['last']==previous['reverse']['last']
-        seed=bytes.fromhex(previous['direct']['last'])
-        a,b=doc['blocks'][i-plan.first-1:i-plan.first+1]
-        assert a[0]==i-1 and b[0]==i and a[4]==a[6] and b[3:5]==b[5:7]
-        record=dict(seed=a[4],last=b[4],sha256=b[3],primes=b[1],
-                    min_index=b[8],min_gap=int(b[9],16))
+        if selected and i==plan.first:
+            from adjacent101 import seeds
+            assert doc['meeting']==i*B+1 and doc['bounds']['previous']==initial_hash
+            seed,_,_=seeds(plan,initial_hash,initial_ledger)
+            sig=initial_hash
+        else:
+            assert doc['meeting']<i*B
+            previous=next(r for r in lines(plan.file) if r['i']==i-1)
+            assert previous['direct']['last']==previous['reverse']['last']
+            seed=bytes.fromhex(previous['direct']['last'])
+            a=doc['blocks'][i-plan.first-1]
+            assert a[0]==i-1 and a[4]==a[6]
+            sig=a[4]
+        b=doc['blocks'][i-plan.first]
+        assert b[0]==i and b[3:5]==b[5:7]
+        record=dict(seed=sig,last=b[4],sha256=b[3],primes=b[1],
+                    min_index=b[8],min_gap=int(b[9],16),bits=b[7])
     else:
         record=records('continuation')[i-LIMIT]
         assert int(record['end'])==(i+1)*B
@@ -71,7 +84,9 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
         doc={} if last else json.loads((HERE/'continuation-101.json').read_text())
     assert sha256(seed).hexdigest()==record['seed']
     x=int.from_bytes(seed,'little')
-    if outer or last:
+    if selected:
+        terms={int(k):int(v,16) for k,v in doc['terms'].items() if i*B<int(k)<=target}
+    elif outer or last:
         terms={}
         if last:
             for n in DIVISORS:
@@ -133,7 +148,7 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
         assert sha256(data).hexdigest()==record['sha256']
         assert sha256(raw).hexdigest()==record['last']
         assert seen==terms.keys()
-        if last:
+        if last or selected:
             assert high==target and x.bit_length()==int(record['bits'])
         else:
             assert sorted(terms)==list(range(target-2,target+2))
@@ -141,7 +156,7 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
             assert terms[target]%72==(8 if shared else 44 if paired else 16)
         assert count==int(record['primes'])
         assert best==(int(record['min_gap']),int(record['min_index']))
-        if last:
+        if last or selected:
             print('Minimum gap and index',*best,flush=True)
         if outer:
             path=HERE/'front-outer.json'
@@ -157,12 +172,16 @@ def replay(until,paired,outer=False,shared=False,new=None,last=False,block=None)
 
 if __name__=='__main__':
     assert __debug__
+    if len(argv)==5 and argv[2]=='--range':
+        replay(datetime.fromisoformat(argv[1]),False,new=int(argv[3]),block=int(argv[4]))
+        raise SystemExit(0)
     if len(argv)==4 and argv[2]=='--block':
         replay(datetime.fromisoformat(argv[1]),False,last=True,block=int(argv[3]))
         raise SystemExit(0)
     assert argv[2:] in ([],['--pair'],['--outer'],['--shared'],['--last'],
                                      ['23'],['43'],['2124'],['2510'],['2322'],['2956'],['3017'],['3024'],
-                                     ['2348'],['2514'],['2515'],['2661'],['3574'],['3586'])
+                                     ['2348'],['2465'],['2473'],['2514'],['2515'],['2661'],['3209'],
+                                     ['3263'],['3574'],['3586'],['3667'])
     new=int(argv[2]) if len(argv)==3 and argv[2].isdigit() else None
     replay(datetime.fromisoformat(argv[1]),'--pair' in argv,'--outer' in argv,'--shared' in argv,
            new,'--last' in argv)

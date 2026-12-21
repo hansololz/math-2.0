@@ -32,7 +32,8 @@ def main(current,extra_prime=False,extension=0,latest=False):
             extra.extend(['adjacent-2514','adjacent-2515'])
         if latest:
             assert extra_prime and extension==4
-            for name in ['shared-3574','adjacent-3586','adjacent-2348','adjacent-2661']:
+            for name in ['shared-3574','adjacent-3586','adjacent-2348','adjacent-2661',
+                         'adjacent-3209','adjacent-3263','adjacent-3667','adjacent-2465','adjacent-2473']:
                 path=HERE/(name+'.json')
                 if path.exists():
                     data=json.loads(path.read_text())

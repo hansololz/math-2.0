@@ -65,10 +65,11 @@ The first remaining powers for the 59 and 2 families are
 settle multiples of binary exponents 37, 53 and 73 and all multiples
 of 43 in the 59 family. For the [50 cases](cutoff97.md#the-exponent-74)
 still open through exponent 100, the smallest missing divisor is
-3,209,158,922 in the test at \(17\cdot73^{99}\). This is
-\(2\cdot1604579461\). Both proper cofactor terms are known.
-Compare its term with those at \(17\cdot73^4\) and \(73^5\).
-The latter two are odd, so parity alone cannot give an exclusion.
+3,863,418,497 in the test at \(23\cdot73^{84}\). Compare
+its term with those at \(23\cdot73^4\) and \(73^5\).
+The [two earlier terms](cutoff97.md#two-more-predecessor-terms)
+gave no common factors. The predecessor at 3,666,879,718 now
+has a checked continuation through 3,666,900,000.
 Both-divisor
 cutoffs through 42180533640 and 4294967295 respectively miss the
 two remaining test cases. The next larger index divisors are
@@ -106,11 +107,13 @@ at 3,574,057,633 and 3,586,477,781 are now known. Their gcd is one.
 The earliest missing operand in the [103 cases](tail101-results.md)
 is \(37\cdot101^4=3\,850\,234\,837\), needed for 13 cases.
 The prefix covers all required cofactors, and the most recent
-matching trajectories end at 3,586,500,000. Review the native limits,
-factor tables and cache plan for this larger range. Blocks above
-36,500 need the prime 73, and those above 38,500 still need all
-primes through 73 since 79 is the next one. Check memory before
-allocating the direct sieve and budget for temporary buffers.
+matching trajectories end at 3,666,900,000. A direct continuation
+needs 1,834 blocks to reach 3,850,300,000, then another 132
+to reach 3,863,500,000. The 38635 builds now include the required
+prime table and dependency on 73. The highest executed block is
+36,669. Budget for the larger sieve, cache and temporary buffers.
+The [four-prime analysis](high-powers.md#removing-26-sets-of-four-primes)
+still has the set \(239,401,641,647\) after testing \(239^4\).
 
 ## 3. From sparsity to exclusion
 

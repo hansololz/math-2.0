@@ -14,6 +14,8 @@ TRIALS = [
     ('operand-1850633683', 1850633683, 11, 73, 74),
     ('adjacent-2348', 2348595131, 1, 59, 29),
     ('adjacent-2661', 2661218842, 11, 73, 74),
+    ('adjacent-3209', 3209158922, 17, 73, 99),
+    ('adjacent-3667', 3666879718, 1, 59, 67),
 ]
 
 
@@ -85,13 +87,13 @@ def main(stage):
         if result != (c,d,e,g,t):
             assert not g and (result[0] > c or (result[0] == c and result[3] > 1))
             print('Changed',m,p,k,'old cutoff',c,'new cutoff and witness',result)
-        if stage==4 and (m,p,k)==(11,73,74):
+        if stage>=4 and (m,p,k)==(11,73,74):
             assert result==(2661218841,11,2661218842,2,665304710)
         if result[3] == 0:
             unknown.append(result[0])
     print('Unresolved', len(unknown), 'first cutoffs', sorted(unknown)[:6])
-    if stage==4:
-        assert len(unknown)==50 and min(unknown)==3209158921
+    if stage>=4:
+        assert len(unknown)==50 and min(unknown)==[3209158921,3666879717,3863418496][stage-4]
         print('At least 2^32-1 and 59^6-1',sum(c>=2**32-1 for c in unknown),
               sum(c>=LIMIT for c in unknown))
 

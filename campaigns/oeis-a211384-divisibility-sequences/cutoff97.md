@@ -171,3 +171,27 @@ negative gcds and all 20 witnesses. Of the 50 unresolved cases,
 all fail the test through 3,209,158,921, 47 through \(2^{32}-1\)
 and 18 through \(59^6-1\). The next missing divisor is 3,209,158,922
 at \(17\cdot73^{99}\).
+
+## Two more predecessor terms
+
+For \(17\cdot73^{99}\) the [new term](adjacent-3209.json) at
+\(e=3\,209\,158\,922\) has 46,906 bits and is 6 modulo 72.
+Its gcd with each of \(A(73^5)\) and \(A(17\cdot73^4)\) is 1.
+For \(59^{67}\), the [new term](adjacent-3667.json) at
+\(e=3\,666\,879\,718\) has 49,413 bits and is 27 modulo 72.
+Its gcd with \(A(59^5)\) is 1. In each case \(e\) divides
+the predecessor and is twice a prime. Both terms were recovered
+from a known earlier endpoint by two recurrences using shared
+lower terms. Python integer replays of the two final blocks matched
+all four saved terms, the block digest and prime and minimum gap counts.
+
+Using [stage 6](next_cutoffs.py) and the [latest audit](audit_cutoffs.py),
+the first index now fails the paired-divisor test through 6,418,317,843
+and the second through 5,115,833,776. This means every available pair
+up to the stated threshold gives gcd 1, with divisor coverage checked
+using the previous factor lists. A unit jump remains undecided.
+The total over the 70 cases is 2,158 negative comparisons, 20 first
+successful cutoffs and 50 unresolved. Of those 50, 49 have no witness
+through \(2^{32}-1\), and 18 have none through \(59^6-1\).
+The earliest missing operand is now the prime 3,863,418,497
+at \(23\cdot73^{84}\).

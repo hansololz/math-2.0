@@ -1,8 +1,8 @@
 # Local Lean statement audit
 
-Generated from the successful 2026-12-20 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
+Generated from the successful 2026-12-21 UTC run of `.\lab.cmd Verify oeis-a211384` with Lean 4.36.0. See [Proof.lean](Proof.lean) for proofs and source credits and [reproduce.md](reproduce.md) for the verification procedure.
 
-LF source SHA-256 `231d642eb96b3ff66f56246a5f7fa6f2252822870309a5ddee32182d60bd78d5`.
+LF source SHA-256 `0fc653fa32e06f13f48ced8fb2374547c6ea2e84481382c9e3be09e85f80f6eb`.
 
 These are the types reported by Lean, with proof bodies omitted. Each heading uses the name in namespace `Lowell`. The symbol `a` denotes `OMA.S_oeis_a211384.a`. Definitions used to state the results appear below. In particular, the finite screens are hypotheses and H3 is a proposition. The theorem `h3_iff` proves an equivalence. The conjecture is still open.
 
@@ -10,9 +10,24 @@ These are the types reported by Lean, with proof bodies omitted. Each heading us
 
 * `value625` uses no axioms.
 * `small_three_blocks` and `covered_progression` use only `propext`.
-* The other 146 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+* The other 148 theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Definitions
+
+The two lists used in the [four-prime exclusion](high-powers.md#removing-26-sets-of-four-primes) are printed below. The 11 divisibilities by 3 are hypotheses.
+
+```lean
+def Lowell.quartetDivisors : List ℕ :=
+[543657379, 548185367, 553363367, 576134563, 1441026331, 1506138481, 1728781979, 1733793713, 2049368341, 2947295521,
+  3560299849]
+def Lowell.quartetProducts : List ℕ :=
+[59 * 503 * 797 * 907, 109 * 211 * 379 * 521, 127 * 239 * 359 * 401, 131 * 379 * 401 * 641, 131 * 401 * 523 * 769,
+  131 * 401 * 599 * 769, 131 * 401 * 769 * 887, 131 * 641 * 647 * 839, 137 * 379 * 401 * 797, 137 * 401 * 797 * 887,
+  197 * 449 * 479 * 839, 197 * 479 * 547 * 599, 197 * 479 * 599 * 839, 197 * 479 * 797 * 863, 197 * 599 * 617 * 839,
+  197 * 617 * 797 * 887, 197 * 691 * 797 * 887, 223 * 613 * 743 * 863, 223 * 727 * 743 * 863, 227 * 613 * 797 * 863,
+  233 * 479 * 743 * 941, 233 * 479 * 751 * 883, 233 * 743 * 751 * 941, 379 * 479 * 797 * 863, 401 * 691 * 797 * 887,
+  691 * 733 * 797 * 907]
+```
 
 ```lean
 def Lowell.residueMass : (ℕ → Finset ℕ) → ℕ → ℝ :=
@@ -1518,4 +1533,18 @@ H3 ↔
 ```lean
 2 ∣ a 2661218842 →
   ∀ (j : ℕ), a (11 * 73 ^ (74 + 665304710 * j)) ≠ a (11 * 73 ^ (74 + 665304710 * j) - 1) + 1
+```
+
+### odd_multiple_exclusion
+
+```lean
+∀ {n d : ℕ}, ¬2 ∣ n → d ∣ n → 3 ∣ a d → a n ≠ a (n - 1) + 1
+```
+
+### excluded_quartets
+
+```lean
+∀ {n b : ℕ},
+  ¬2 ∣ n →
+    (∀ d ∈ quartetDivisors, 3 ∣ OMA.S_oeis_a211384.a d) → b ∈ quartetProducts → b ^ 4 ∣ n → a n ≠ a (n - 1) + 1
 ```

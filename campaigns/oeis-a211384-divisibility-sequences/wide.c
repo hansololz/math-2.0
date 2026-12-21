@@ -10,7 +10,7 @@ typedef struct { int alloc, size; void *limbs; } Z;
 #ifndef WIDE_BLOCKS
 #define WIDE_BLOCKS 30000
 #endif
-#if WIDE_BLOCKS < 1 || WIDE_BLOCKS > 35865
+#if WIDE_BLOCKS < 1 || WIDE_BLOCKS > 38635
 #error "Check index capacity and prime coverage before increasing WIDE_BLOCKS"
 #endif
 void __gmpz_init(Z*);

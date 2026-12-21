@@ -243,17 +243,50 @@ All endpoints are inclusive.
 | First index | Last index | Composites |
 | ---: | ---: | ---: |
 | 2,290,800,001 | 2,348,600,000 | 55,120,217 |
-| 2,358,800,001 | 2,393,400,000 | 32,997,358 |
-| 2,477,000,001 | 2,515,900,000 | 37,102,398 |
+| 2,358,800,001 | 2,515,900,000 | 149,832,071 |
 | 2,593,600,001 | 2,661,300,000 | 64,579,602 |
-| 2,862,300,001 | 3,024,300,000 | 154,570,772 |
-| 3,550,100,001 | 3,586,500,000 | 34,745,109 |
+| 2,862,300,001 | 3,262,900,000 | 382,260,051 |
+| 3,550,100,001 | 3,666,900,000 | 111,492,250 |
 
-These 3,974 blocks contain 379,115,456 composites. The continuous
+These 8,000 blocks contain 763,284,191 composites. The continuous
 scan through 2,147,500,000 supplies another 2,042,401,644, giving
-**2,421,517,100** distinct composite indices. The two native passes
+**2,805,685,835** distinct composite indices. The two native passes
 share earlier terms. The prime recount does not independently establish
 the term values. The gaps between the listed intervals remain open.
+
+### The five continuations on December 20 and 21
+
+Each starts immediately after a checked endpoint. The rounded endpoints
+are inclusive. All five use the first block, since both calculations
+started from the same value. There were no composite unit jumps.
+
+| Target | First index | Last index | Composites | \(A(\mathrm{target})\bmod72\) |
+| --- | ---: | ---: | ---: | ---: |
+| [\((131\cdot379)^2\)](adjacent-2465.json) | 2,393,400,001 | 2,465,100,000 | 68,383,130 | 8 |
+| [\(223^4\)](adjacent-2473.json) | 2,465,100,001 | 2,477,000,000 | 11,349,185 | 16 |
+| [3,209,158,922](adjacent-3209.json) | 3,024,300,001 | 3,209,200,000 | 176,441,070 | 6 |
+| [\(239^4\)](adjacent-3263.json) | 3,209,200,001 | 3,262,900,000 | 51,248,209 | 16 |
+| [3,666,879,718](adjacent-3667.json) | 3,586,500,001 | 3,666,900,000 | 76,747,141 | 27 |
+
+The first two calculations fill the gap between [shared-23](shared-23.json)
+and the complete blocks of [singleton-1](singleton-1.json). The last
+value of block 24,770 matched both earlier trajectories. That block
+contained their first meeting, so it had previously been excluded
+from the count. No overlap is counted twice.
+
+The 4,026 added blocks contribute **384,168,735** composites beyond
+the previous 2,421,517,100. The smallest new composite step is
+\[
+ 4571263083253952462477526746449387840143081946459437772453983
+ \quad\text{at } n=2421722521 .
+\]
+The [21 Python replays](reproduce.md#selected-block-replays) included
+the first, last, target and minimum-gap blocks in each continuation.
+The three odd targets gave no extra factor of 3 for the
+[four-prime count](high-powers.md#removing-26-sets-of-four-primes).
+The two even targets raise the [predecessor cutoffs](cutoff97.md#two-more-predecessor-terms).
+
+### Earlier extension through 2,147,500,000
 
 The extension from 1,703,300,000 adds 4,442 prefix blocks. Two
 earlier ranges beginning at 2,043,100,001 and 2,135,000,001 fall

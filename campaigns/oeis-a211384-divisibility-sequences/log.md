@@ -11096,3 +11096,1992 @@ is conditional on one numerically checked parity. The prefix ends at
 2147500000. There are 2421517100 distinct composite indices covered
 including the six later ranges. No jobs scheduled. See resume.md for
 recheck commands and queue.md for the next questions.
+
+### 2026-12-20 08:37:50 UTC — Short theorem and note capability check
+
+OpenAI Codex, self-review. Read the current handoff and queue,
+Proof.lean (unit_iff_prime_cofactors) and lean-audit.md
+(crossed_divisors and eleven_73_progression). For n = 9 mod 12,
+3 divides n and 4 divides n-1. Since A(3)=4 and A(4)=6 the adjacent
+terms are even. This informal instance rules out a whole class.
+A general proof still needs a reason for some prime p dividing each
+other composite n outside 10 and 25 to have A(n/p) not dividing
+A(n-1)+1. The exponent 74 progression still needs the numerical
+parity input. No new Lean run. Checked https://oeis.org/A211384,
+https://lefttosolve.com/p/oeis-a211384 and the team note protocol
+at https://lefttosolve.com/join. No active desk lease identified in
+the workspace. No assignment requested or note posted.
+
+### 2026-12-20 08:40:19 UTC - Left to Solve team note
+
+At the user's request, OpenAI Codex verified that GitHub commit
+b65ce12ba54945fa20e110042e54a1a01f2ed56e is public in hansololz/math-2.0.
+Checked the team board for duplication and used the documented desk
+protocol (https://lefttosolve.com/join) for oeis-a211384 under hansololz.
+The desk accepted note 2922089 and the team readback matched the entire
+text. Release acknowledged. No proof submission. The note identifies
+the computed parity premise, finite ranges, open gaps and next target.
+Note lookup https://lefttosolve.com/api/desk/board?problem=oeis-a211384&since=2922088
+
+### 2026-12-20 08:46:08 UTC (119 s elapsed, 82681 s left)
+
+23 more hours on A211384. Start 2026-12-20 08:44:10 UTC, duration
+82,800 seconds, deadline 2026-12-21 07:44:10 UTC. OpenAI Codex,
+self-review, no external actions beyond read-only public lookups.
+Read List, CURRENT, problem, log, resume and queue. The negation still
+to test is a composite n >= 26 with A(n)-A(n-1)=1. Check and Local
+passed, Test in progress. Get-Date -AsUTC unsupported in this shell,
+used DateTime.UtcNow. Awake confirmed to deadline. OEIS internal #29
+https://oeis.org/A211384/internal retains the Lowell conjecture.
+Reviewed singleton_bridge.recover, check_pair, adjacent101 and the
+prior pilot. Prefer direct continuation for full coverage in this
+window. Added 3209 job and checked adjacent101.py seed 3209 at
+3024300000, hash 01411e13f98ece6e9c0161218843adaebe120400ca8de4fc87e2853dc555a792.
+Both cofactor and comparison pairs are in audit_cutoffs.terms().
+Plan 47 GiB held until demo Lean finishes. RTX 5080 14.33 GiB free,
+NVRTC present, no nvcc on PATH. Use CPU for the dependent GMP passes,
+mask 15 on 16 logical processors. See resume.md for the restart command.
+Next, compare A(3209158922) with A(17*73^4), A(73^5) and pursue H3.
+
+### 2026-12-20 08:47:54 UTC (224 s elapsed, 82576 s left)
+
+setup.cmd Test exit 0, demo consecutive_even reported propext,
+Classical.choice and Quot.sound. https://wiki.lefttosolve.com/api/frontier/oeis-a211384
+listed five leaves, https://lefttosolve.com/api/problems/ for root and each
+leaf returned null solution and /api/failures?target= on Wiki returned
+zero items for root and H3. No proof identified. After demo, 53.69 GiB
+RAM and 56.14 GiB commit headroom, 47 planned. No other research worker.
+Started adjacent101.py recover 3209 2026-12-21T07:14:10Z with project
+Python and affinity 15. Both native paths share prior data. Registered
+3209 in check_ranges.py --latest and replay101.py for follow-up. First
+target block is numbered 30243 (zero-based), last 32091. For H3, the
+first ratio argument still lacks large common factors at coprime indices.
+Read common-bound.md, progressions.md, product.md, sparse-scales.md and
+multipliers.md. Explore the tiny gaps between the two scaled endpoints.
+
+### 2026-12-20 08:50:11 UTC (362 s elapsed, 82438 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T08:49:58+00:00 30245 45258 45258 meet 3024500001 wall 133.77 cpu 238.94
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 12.81 40.28 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.29 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 270.2 s
+
+### 2026-12-20 08:54:34 UTC (624 s elapsed, 82176 s left)
+
+By 08:52:22 block 30253 complete and hashes equal, CPU 621 s in
+279 s on 16 logical processors. 12.09 GiB free RAM and 39.7 GiB
+commit at 08:54. Awake active. No new H3 proof from the short
+intervals at 2t or 3t. The 2t approach still needs a common factor
+at coprime indices, and the order bounds at predecessor divisors
+do not control their overlaps. Revisited the 2026-12-18 12:15
+997-smooth result. Pilot with check_high_powers.evaluate and
+continuation-gcd.csv shows 197^4=1506138481, residue 449715 mod
+A(196), gcd 105, removing seven of the 48 four-prime supports
+and 13 of 174 pairs including the outside part. The other seven
+odd prime powers with p<1000 and gcd divisible by 3 were redundant.
+In the surviving pairs a pilot found 496 distinct mixed divisors
+above 200 million through 2147500000 absent from sparse-three.jsonl,
+including 471 below the old endpoint. Additional isolated intervals
+can supply more. Next reconstruct selectively from authenticated
+seeds, check residues and recompute the upper coefficient. Defer
+heavy replay until the 3209 continuation releases its memory.
+
+### 2026-12-20 08:57:13 UTC (784 s elapsed, 82016 s left)
+
+Two independent combinatorial enumerations (quartic60.families and
+check_quartic60.cases) agree on 174 starting pairs. Literal recurrence
+gives A(196)=1146600, gcd with 449715 is 105. In a preliminary pass
+the flags at the 1213 divisors through 200 million gave no additional
+factor of 3. Added quartic_extend.py to replay the larger divisors,
+including some earlier inputs. Pilot without the still pending 3209
+archive found 741 targets in 682 blocks before pruning. The first
+exploratory interval script omitted the HERE import and was rerun.
+The first seed test compared direct raw last bytes with the other
+pass's SHA-256. Corrected to check the digest plus whole block and
+the next seed. All 25 high seeds then matched. The full run needs
+adjacent101.py write/match/check 3209, then quartic_extend.py plan
+and run with a UTC cutoff, 47 GiB available for the heavy calculation.
+Use the single-worker settings in resume.md. No new coverage claimed yet.
+
+### 2026-12-20 08:59:41 UTC (932 s elapsed, 81868 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T08:59:40+00:00 30278 45258 45258 meet 3027800001 wall 715.98 cpu 1752.03
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.59 40.19 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.29 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 1763.5 s
+
+### 2026-12-20 09:09:06 UTC (1497 s elapsed, 81303 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T09:09:06+00:00 30310 45258 45258 meet 3031000001 wall 1281.86 cpu 3214.50
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.77 39.88 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.29 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 3237 s
+
+### 2026-12-20 09:18:32 UTC (2062 s elapsed, 80738 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T09:18:31+00:00 30342 45258 45258 meet 3034200001 wall 1847.34 cpu 4684.55
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.22 40.4 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 4689 s
+
+### 2026-12-20 09:27:56 UTC (2627 s elapsed, 80173 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T09:27:40+00:00 30372 45258 45258 meet 3037200001 wall 2396.28 cpu 6043.16
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.99 39.97 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 6101.6 s
+
+### 2026-12-20 09:37:21 UTC (3192 s elapsed, 79608 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T09:37:15+00:00 30404 45258 45258 meet 3040400001 wall 2971.19 cpu 7513.59
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.37 40.31 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 7536.1 s
+
+### 2026-12-20 09:46:46 UTC (3756 s elapsed, 79044 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T09:46:35+00:00 30435 45258 45258 meet 3043500001 wall 3531.58 cpu 8920.09
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.73 40.68 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 8953 s
+
+### 2026-12-20 09:56:11 UTC (4321 s elapsed, 78479 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T09:56:07+00:00 30467 45258 45258 meet 3046700001 wall 4102.69 cpu 10386.42
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.9 40.87 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 10395.6 s
+
+### 2026-12-20 10:05:36 UTC (4887 s elapsed, 77913 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T10:05:31+00:00 30498 45258 45258 meet 3049800001 wall 4667.03 cpu 11779.05
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.32 39.27 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 11823.6 s
+
+### 2026-12-20 10:06:10 UTC (4920 s elapsed, 77880 s left)
+
+Read harmonic.md, interval-sieve.md, covers.md, deficit.md,
+jump-mass.md, varying-bases.md and related logs. The qualitative
+alternative for mixed reciprocal mass was already proved. The
+new [loss moment argument](loss-moments.md) gives an unconditional
+tradeoff (3) and, if coprime pairs have positive upper Banach
+density, a uniform tail o(1/sqrt(h log h)) after h-th roots for
+losses among all terms. Mixed prime-power terms with k distinct
+index factors then have total reciprocal weight <= C^k/k!.
+Self-reviewed informal proof. Rechecked the prime 2, probabilities,
+the change from finite to full classes and the use of a prefix at
+(5). The log product for a large class costs at most z*t, so no
+quadratic mass assumption is used in (3). Exact Fraction controls
+on all 255 nonempty subsets of the first eight primes at z=2,3,10,100
+passed the class bound and all 1020 subset comparisons. No Lean
+verification of this argument. No proof that the density is positive.
+Writing the note took several minutes while the worker was active and
+succeeded. Next let the two-pass worker proceed with regular checks.
+
+### 2026-12-20 10:15:01 UTC (5452 s elapsed, 77348 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T10:15:01+00:00 30530 45258 45258 meet 3053000001 wall 5236.95 cpu 13248.00
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.38 40.39 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 13252.3 s
+
+### 2026-12-20 10:24:26 UTC (6017 s elapsed, 76783 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T10:24:18+00:00 30561 45365 45365 meet 3056100001 wall 5794.39 cpu 14682.20
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.6 40.6 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 14711.3 s
+
+### 2026-12-20 10:33:52 UTC (6582 s elapsed, 76218 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T10:33:44+00:00 30592 45444 45444 meet 3059200001 wall 6359.90 cpu 16080.75
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.68 39.69 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 16120.7 s
+
+### 2026-12-20 10:43:16 UTC (7147 s elapsed, 75653 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T10:43:08+00:00 30623 45514 45514 meet 3062300001 wall 6924.37 cpu 17494.08
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.93 39.91 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 17521.3 s
+
+### 2026-12-20 10:52:41 UTC (7711 s elapsed, 75089 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T10:52:25+00:00 30654 45582 45582 meet 3065400001 wall 7481.18 cpu 18938.64
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.64 39.63 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 18984.1 s
+
+### 2026-12-20 11:02:06 UTC (8277 s elapsed, 74523 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T11:02:02+00:00 30685 45725 45725 meet 3068500001 wall 8057.97 cpu 20347.67
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.33 40.34 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 20375.5 s
+
+### 2026-12-20 11:11:31 UTC (8841 s elapsed, 73959 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T11:11:23+00:00 30716 45725 45725 meet 3071600001 wall 8618.78 cpu 21788.59
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.42 40.38 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 21817.1 s
+
+### 2026-12-20 11:20:56 UTC (9407 s elapsed, 73393 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T11:20:51+00:00 30746 45725 45725 meet 3074600001 wall 9187.11 cpu 23151.75
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.12 40.07 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 23185.3 s
+
+### 2026-12-20 11:30:21 UTC (9972 s elapsed, 72828 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T11:30:18+00:00 30778 45725 45725 meet 3077800001 wall 9754.54 cpu 24622.20
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.78 40.74 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 24630.5 s
+
+### 2026-12-20 11:39:46 UTC (10536 s elapsed, 72264 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T11:39:42+00:00 30808 45725 45725 meet 3080800001 wall 10317.94 cpu 25979.78
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.02 38.98 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 26022.2 s
+
+### 2026-12-20 11:49:11 UTC (11102 s elapsed, 71698 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T11:48:54+00:00 30839 45725 45725 meet 3083900001 wall 10870.33 cpu 27428.34
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.72 40.71 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 27458.2 s
+
+### 2026-12-20 11:58:36 UTC (11666 s elapsed, 71134 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T11:57:57+00:00 30869 45725 45725 meet 3086900001 wall 11413.64 cpu 28785.08
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.99 39.99 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 28875.6 s
+
+### 2026-12-20 12:08:01 UTC (12232 s elapsed, 70568 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T12:07:54+00:00 30900 45750 45750 meet 3090000001 wall 12009.95 cpu 30235.83
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.34 40.33 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 30261.7 s
+
+### 2026-12-20 12:17:26 UTC (12796 s elapsed, 70004 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T12:17:19+00:00 30931 45750 45750 meet 3093100001 wall 12575.27 cpu 31653.83
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.85 39.85 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 31692 s
+
+### 2026-12-20 12:26:51 UTC (13362 s elapsed, 69438 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T12:26:42+00:00 30961 45750 45750 meet 3096100001 wall 13138.03 cpu 33038.69
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.36 40.38 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 33065.5 s
+
+### 2026-12-20 12:36:16 UTC (13927 s elapsed, 68873 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T12:36:09+00:00 30993 45750 45750 meet 3099300001 wall 13705.28 cpu 34523.00
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.44 40.45 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 34554.1 s
+
+### 2026-12-20 12:45:41 UTC (14492 s elapsed, 68308 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T12:45:31+00:00 31023 45750 45750 meet 3102300001 wall 14266.85 cpu 35896.06
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.08 40.1 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 35922.1 s
+
+### 2026-12-20 12:55:06 UTC (15056 s elapsed, 67744 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T12:55:05+00:00 31055 45750 45750 meet 3105500001 wall 14841.45 cpu 37387.97
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.84 41.88 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 37394 s
+
+### 2026-12-20 13:04:32 UTC (15622 s elapsed, 67178 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T13:04:15+00:00 31085 45750 45750 meet 3108500001 wall 15391.63 cpu 38780.61
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.34 40.39 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 38816.5 s
+
+### 2026-12-20 13:13:56 UTC (16186 s elapsed, 66614 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T13:13:42+00:00 31116 45774 45774 meet 3111600001 wall 15958.00 cpu 40216.67
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.74 39.78 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 40275.5 s
+
+### 2026-12-20 13:23:21 UTC (16752 s elapsed, 66048 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T13:23:11+00:00 31147 45774 45774 meet 3114700001 wall 16527.19 cpu 41659.77
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.02 40.07 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 41694.3 s
+
+### 2026-12-20 13:32:46 UTC (17316 s elapsed, 65484 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T13:32:36+00:00 31178 45774 45774 meet 3117800001 wall 17091.80 cpu 43111.33
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.3 39.34 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 43168.6 s
+
+### 2026-12-20 13:42:11 UTC (17882 s elapsed, 64918 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T13:42:11+00:00 31209 45774 45774 meet 3120900001 wall 17666.78 cpu 44547.27
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.33 40.39 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 44552.5 s
+
+### 2026-12-20 13:51:37 UTC (18447 s elapsed, 64353 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T13:51:17+00:00 31239 45774 45774 meet 3123900001 wall 18212.82 cpu 45956.86
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.2 40.26 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 46009.6 s
+
+### 2026-12-20 14:01:01 UTC (19011 s elapsed, 63789 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T14:00:50+00:00 31270 45774 45774 meet 3127000001 wall 18785.78 cpu 47369.17
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.52 39.58 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 47418.2 s
+
+### 2026-12-20 14:10:26 UTC (19577 s elapsed, 63223 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T14:10:15+00:00 31301 45926 45926 meet 3130100001 wall 19351.17 cpu 48844.48
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.65 39.72 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 48884.2 s
+
+### 2026-12-20 14:19:51 UTC (20142 s elapsed, 62658 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T14:19:33+00:00 31331 45926 45926 meet 3133100001 wall 19909.51 cpu 50245.00
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.5 40.59 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 50276.9 s
+
+### 2026-12-20 14:29:16 UTC (20706 s elapsed, 62094 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T14:29:04+00:00 31362 45926 45926 meet 3136200001 wall 20479.70 cpu 51670.41
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.75 41.85 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 51719.9 s
+
+### 2026-12-20 14:38:41 UTC (21271 s elapsed, 61529 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T14:38:33+00:00 31393 45926 45926 meet 3139300001 wall 21049.13 cpu 53127.45
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.28 39.37 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 53167.2 s
+
+### 2026-12-20 14:48:06 UTC (21837 s elapsed, 60963 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T14:48:00+00:00 31424 45926 45926 meet 3142400001 wall 21615.99 cpu 54575.52
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.83 39.93 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 54613 s
+
+### 2026-12-20 14:57:31 UTC (22402 s elapsed, 60398 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T14:57:30+00:00 31455 46051 46051 meet 3145500001 wall 22186.62 cpu 56013.17
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.73 41.83 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 56015 s
+
+### 2026-12-20 15:06:56 UTC (22967 s elapsed, 59833 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T15:06:41+00:00 31484 46051 46051 meet 3148400001 wall 22737.05 cpu 57360.59
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.23 40.34 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 57423.9 s
+
+### 2026-12-20 15:16:21 UTC (23532 s elapsed, 59268 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T15:16:03+00:00 31514 46051 46051 meet 3151400001 wall 23299.55 cpu 58757.58
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.34 40.47 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 58806.9 s
+
+### 2026-12-20 15:25:46 UTC (24096 s elapsed, 58704 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T15:25:28+00:00 31544 46051 46051 meet 3154400001 wall 23863.72 cpu 60163.70
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.34 40.47 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 60217.3 s
+
+### 2026-12-20 15:35:12 UTC (24662 s elapsed, 58138 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T15:35:04+00:00 31575 46051 46051 meet 3157500001 wall 24439.68 cpu 61597.05
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.94 40.07 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 61619.3 s
+
+### 2026-12-20 15:44:36 UTC (25226 s elapsed, 57574 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T15:44:18+00:00 31604 46051 46051 meet 3160400001 wall 24994.63 cpu 62939.25
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.3 40.45 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 62991.5 s
+
+### 2026-12-20 15:54:01 UTC (25791 s elapsed, 57009 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T15:53:42+00:00 31634 46051 46051 meet 3163400001 wall 25558.52 cpu 64327.97
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.14 40.3 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 64386.5 s
+
+### 2026-12-20 16:03:26 UTC (26357 s elapsed, 56443 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T16:03:20+00:00 31666 46051 46051 meet 3166600001 wall 26136.03 cpu 65813.86
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.29 40.45 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 65837.9 s
+
+### 2026-12-20 16:12:51 UTC (26922 s elapsed, 55878 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T16:12:38+00:00 31695 46051 46051 meet 3169500001 wall 26694.34 cpu 67179.00
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.12 40.31 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 67201.5 s
+
+### 2026-12-20 16:22:17 UTC (27487 s elapsed, 55313 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T16:22:03+00:00 31726 46051 46051 meet 3172600001 wall 27259.32 cpu 68624.80
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.27 38.46 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 68695 s
+
+### 2026-12-20 16:31:41 UTC (28052 s elapsed, 54748 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T16:31:28+00:00 31756 46051 46051 meet 3175600001 wall 27824.27 cpu 70027.12
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.31 39.5 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 70079.6 s
+
+### 2026-12-20 16:41:06 UTC (28616 s elapsed, 54184 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T16:40:55+00:00 31787 46051 46051 meet 3178700001 wall 28391.52 cpu 71520.64
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.23 40.42 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 71551 s
+
+### 2026-12-20 16:50:31 UTC (29181 s elapsed, 53619 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T16:50:21+00:00 31817 46051 46051 meet 3181700001 wall 28957.29 cpu 72924.22
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.12 40.34 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 72946 s
+
+### 2026-12-20 16:59:56 UTC (29747 s elapsed, 53053 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T16:59:48+00:00 31847 46175 46175 meet 3184700001 wall 29524.65 cpu 74338.00
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.2 40.41 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 74363.5 s
+
+### 2026-12-20 17:09:21 UTC (30312 s elapsed, 52488 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T17:09:03+00:00 31877 46175 46175 meet 3187700001 wall 30078.84 cpu 75711.03
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.66 41.87 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 75745.5 s
+
+### 2026-12-20 17:18:46 UTC (30877 s elapsed, 51923 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T17:18:36+00:00 31907 46187 46187 meet 3190700001 wall 30652.14 cpu 77180.64
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.04 40.27 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 77211.7 s
+
+### 2026-12-20 17:28:11 UTC (31442 s elapsed, 51358 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T17:28:07+00:00 31937 46255 46255 meet 3193700001 wall 31222.67 cpu 78582.34
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.95 40.19 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 78595.6 s
+
+### 2026-12-20 17:37:37 UTC (32007 s elapsed, 50793 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T17:37:17+00:00 31967 46333 46333 meet 3196700001 wall 31773.11 cpu 79978.86
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.41 41.65 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 80014.8 s
+
+### 2026-12-20 17:47:01 UTC (32572 s elapsed, 50228 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T17:46:57+00:00 31997 46434 46434 meet 3199700001 wall 32353.39 cpu 81432.16
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.94 40.21 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.26 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 81445.3 s
+
+### 2026-12-20 17:56:26 UTC (33136 s elapsed, 49664 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T17:56:09+00:00 32026 46539 46539 meet 3202600001 wall 32904.70 cpu 82786.31
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.36 41.6 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 82857.3 s
+
+### 2026-12-20 18:05:52 UTC (33702 s elapsed, 49098 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T18:05:47+00:00 32056 46713 46713 meet 3205600001 wall 33483.14 cpu 84209.58
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.31 39.54 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 84235.5 s
+
+### 2026-12-20 18:15:17 UTC (34267 s elapsed, 48533 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T18:15:00+00:00 32085 46906 46906 meet 3208500001 wall 34036.61 cpu 85613.50
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.04 40.29 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 8064 affinity 15 CPU 0 s, pid 18532 affinity 15 CPU 85657.4 s
+
+### 2026-12-20 18:17:05 UTC (34376 s elapsed, 48424 s left)
+
+Continuing to 3,209,200,000, both paths from the same checked endpoint. Project Python, affinity 15. Worker exited 0. Command
+adjacent101.py recover 3209 2026-12-21T07:14:10Z
+2026-12-20T18:16:11+00:00 32088 46906 46906 meet 3208800001 wall 34107.12 cpu 85740.20
+2026-12-20T18:16:30+00:00 32089 46906 46906 meet 3208900001 wall 34126.49 cpu 85795.62
+2026-12-20T18:16:48+00:00 32090 46906 46906 meet 3209000001 wall 34143.68 cpu 85838.66
+2026-12-20T18:17:03+00:00 32091 46906 46906 meet 3209100001 wall 34159.07 cpu 85866.39
+Complete 32092 wall 34159.08 cpu 85866.39
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.89 55.79 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-20 18:20:40 UTC (34591 s elapsed, 48209 s left)
+
+adjacent101.py recover 3209 exit 0, 34159.08 s wall, 85866.39 s
+CPU (15.7% on 16 logical processors). Write, match, check and
+check_ranges.py --latest passed. 1849 blocks, 176441070 additional
+composites, none unit. New minimum gap 215 bits at 3025110001.
+Union 2597958170 distinct composites, still six later intervals
+and unchanged continuous prefix. replay101.py 2026-12-20T18:45:00Z
+3209 succeeded using Python arithmetic, earlier seed and cofactor
+data. All 100000 steps agreed including the four selected terms.
+At 3209158922 the term has 46906 bits and residue 6 mod 72. Both
+gcds with terms at 73^5 and 17*73^4 are one. next_cutoffs.py 5
+and audit_cutoffs.py --latest passed. 2153 negative comparisons,
+20 successes and 50 unresolved, including 17*73^99 through 6418317843.
+The earliest missing divisor is now 3666879718 at 59^67. Pilot
+quartic_extend.py plan found 742 targets, 683 candidate blocks,
+17 later blocks. After Python replay 54.94 GiB RAM and 55.87 GiB
+commit, 14.22 free device, Awake active. Started project Python
+quartic_extend.py run 2026-12-21T06:30:00Z, affinity 15, 47 GiB
+host plan. Next review upper native limits for 3666879718.
+
+### 2026-12-20 18:22:46 UTC (34717 s elapsed, 48083 s left)
+
+quartic replay matched block 15061 including 197^4, confirming
+3 divides its term. No claim yet for the full witness search.
+Reviewed wide.c and auditstream.c to a cap of 38635 blocks,
+including the extra sieve stride, unsigned final indices, uint16
+factors and the ten-prime limit (first ten product 6469693230).
+Added 73 to Inputs.deps and extended PS to 62200, last prime 62191
+above isqrt(3863500000)=62157. Verified table of 19318 blocks,
+36674 final bits. Compiled wide38635.dll (-DDIRECT_LIMBS) and
+auditstream38635.dll (-DSEGMENTED) using the documented Lean
+clang and GMP command. Hashes in that order
+ad4e070dc36632c6830c92fa2cf759cc639bbd7bef345f291af84075274c934f
+15c273d9eeede5433d1ddf312b9e541b19a167e5190630a80db9ce7d47ff6a38.
+The actual target needs stop 36669. Raw mappings 25.48 GiB,
+6.84 GiB sieve, max single dependency cache 9.24 GiB, prefetch
+cap 10.5 GiB, 2 x 740400004 bytes for paired outputs plus
+temporaries and ledgers. Check 47 GiB host and 1 GiB GPU before
+launch. adjacent101.py seed 3667 matched 3586500000, 804 blocks
+to target. Keep serial with the 997-smooth replay.
+
+### 2026-12-20 18:32:14 UTC (35285 s elapsed, 47515 s left)
+
+Replaying products for the 997-smooth coefficient. Project Python, affinity 15. Restart after an interruption only
+quartic_extend.py run 2026-12-21T06:30:00Z
+2026-12-20T18:32:10+00:00 6745 hits [] excluded 88 wall 702.79 cpu 878.17
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 18.23 45.24 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 11224 affinity 15 CPU 0 s, pid 18416 affinity 15 CPU 896.1 s
+
+### 2026-12-20 18:41:39 UTC (35850 s elapsed, 46950 s left)
+
+Replaying products for the 997-smooth coefficient. Project Python, affinity 15. Restart after an interruption only
+quartic_extend.py run 2026-12-21T06:30:00Z
+2026-12-20T18:41:37+00:00 3732 hits [] excluded 111 wall 1270.19 cpu 1561.45
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 20.64 47.19 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 11224 affinity 15 CPU 0 s, pid 18416 affinity 15 CPU 1566.4 s
+
+### 2026-12-20 18:51:04 UTC (36414 s elapsed, 46386 s left)
+
+Replaying products for the 997-smooth coefficient. Project Python, affinity 15. Restart after an interruption only
+quartic_extend.py run 2026-12-21T06:30:00Z
+2026-12-20T18:49:50+00:00 19821 hits [] excluded 112 wall 1762.52 cpu 2218.69
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 19.56 45.81 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 11224 affinity 15 CPU 0 s, pid 18416 affinity 15 CPU 2288.3 s
+
+### 2026-12-20 18:58:04 UTC (36834 s elapsed, 45966 s left)
+
+Replaying products for the 997-smooth coefficient. Project Python, affinity 15. Worker exited 0. Command
+quartic_extend.py run 2026-12-21T06:30:00Z
+2026-12-20T18:56:50+00:00 4857 hits [] excluded 140 wall 2182.94 cpu 2680.67
+2026-12-20T18:56:57+00:00 4964 hits [] excluded 140 wall 2189.86 cpu 2689.48
+2026-12-20T18:57:04+00:00 5073 hits [507333031] excluded 141 wall 2196.81 cpu 2698.50
+2026-12-20T18:57:13+00:00 5630 hits [563015003] excluded 142 wall 2206.15 cpu 2709.67
+2026-12-20T18:58:01+00:00 26075 hits [2607516529] excluded 143 wall 2253.75 cpu 2778.47
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.94 55.6 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-20 18:59:04 UTC (36894 s elapsed, 45906 s left)
+
+quartic_extend.py run exited 0 in about 2254 s (CPU 2778 s).
+Write and check passed. Saved 37 positive witnesses in
+quartic-extra.csv after 286 term checks on 248 blocks. Skipping
+already removed pairs leaves 31 pairs on 22 four-prime sets.
+Provisional check_high_powers.evaluate on high-powers.txt plus
+the 37 divisors gave sizes 61,490,471,22 with first possible
+maxima 37,101,331,647. Need independently replay all positive
+witnesses and recompute bounds. Among the surviving supports
+239^4=3262808641 would test the first one. The continuation
+also covers 3599056403, useful for one support. At 18:58:40 UTC
+54.94/55.61 GiB host, 14.22 device, Awake active. Checked deps
+at 35864,36499,36500,36668,38634 against all primes. At block
+36500 the new dependency on block 500 begins. New job project
+Python, mask 15, adjacent101.py recover 3667 2026-12-21T07:14:10Z.
+
+### 2026-12-20 19:01:36 UTC (37047 s elapsed, 45753 s left)
+
+The first two blocks from 35865 under 38635 DLLs matched by
+19:00:47 UTC. Memory guard 3 GiB passed between small checks
+(11.99 then 15.44 available), RTX 5080 14.22 free, 0% load.
+check_quartic_extra.py sets, gpu and table succeeded on mask 15
+with the same deadline 19:11:00 UTC or earlier. GPU pilot 523 masks
+14.2 ms vs CPU 19.9 ms including transfers. Both approaches verified
+22 supports, 31 pairs, 30 active, upper coefficient 77648 per billion
+and digest c885e104b7e86886069765a00b0ca3aca3d8f556bcc4d6c845e1da873dcced4b.
+The table pass matched 947 operands in 165 blocks for the existing
+90295 tests. The second check of the 37 new terms still needs
+check_quartic_extra.py replay with no other heavy worker. The command
+adjacent101.py seed 3263 matched 3209200000 for 537 blocks up to
+239^4, the first remaining class with maximum prime 647. Do not
+combine the two large processes.
+
+### 2026-12-20 19:11:05 UTC (37616 s elapsed, 45184 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T19:10:51+00:00 35893 48914 48914 meet 3589300001 wall 722.47 cpu 1552.77
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 11.1 37.24 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.22 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 1608.2 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 19:20:30 UTC (38180 s elapsed, 44620 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T19:20:27+00:00 35919 48914 48914 meet 3591900001 wall 1299.26 cpu 2791.88
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.35 40.55 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 2797.5 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 19:29:55 UTC (38746 s elapsed, 44054 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T19:29:53+00:00 35945 48914 48914 meet 3594500001 wall 1865.34 cpu 4147.62
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 11.79 37.98 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 4162.8 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 19:39:20 UTC (39311 s elapsed, 43489 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T19:39:04+00:00 35970 48914 48914 meet 3597000001 wall 2415.75 cpu 5365.88
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 10.52 36.71 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 5418.9 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 19:48:46 UTC (39876 s elapsed, 42924 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T19:48:35+00:00 35996 48914 48914 meet 3599600001 wall 2987.16 cpu 6660.53
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.3 37.45 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 6704.6 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 19:58:10 UTC (40441 s elapsed, 42359 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T19:57:58+00:00 36022 48995 48995 meet 3602200001 wall 3550.28 cpu 7945.12
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.84 37.88 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 7971.5 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 20:07:35 UTC (41005 s elapsed, 41795 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T20:07:10+00:00 36047 48995 48995 meet 3604700001 wall 4101.88 cpu 9143.83
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.47 37.54 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 9203 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 20:17:01 UTC (41571 s elapsed, 41229 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T20:16:44+00:00 36072 48995 48995 meet 3607200001 wall 4676.39 cpu 10404.05
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.15 37.21 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 10452.2 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 20:26:25 UTC (42135 s elapsed, 40665 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T20:26:24+00:00 36098 49108 49108 meet 3609800001 wall 5255.78 cpu 11679.03
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.74 37.86 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 11692.6 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 20:35:50 UTC (42700 s elapsed, 40100 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T20:35:34+00:00 36122 49234 49234 meet 3612200001 wall 5806.21 cpu 12846.86
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.56 36.69 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 12903.4 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 20:45:15 UTC (43266 s elapsed, 39534 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T20:45:08+00:00 36148 49234 49234 meet 3614800001 wall 6380.05 cpu 14131.05
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.85 37.84 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 14156.9 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 20:54:40 UTC (43831 s elapsed, 38969 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T20:54:36+00:00 36173 49234 49234 meet 3617300001 wall 6948.26 cpu 15367.12
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.47 37.47 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 15382.4 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 21:04:05 UTC (44395 s elapsed, 38405 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T21:03:54+00:00 36198 49325 49325 meet 3619800001 wall 7505.77 cpu 16599.34
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.82 37.86 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 16629.8 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 21:13:31 UTC (44961 s elapsed, 37839 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T21:13:16+00:00 36223 49325 49325 meet 3622300001 wall 8068.32 cpu 17850.22
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.8 37.85 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 17878.4 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 21:22:55 UTC (45525 s elapsed, 37275 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T21:22:44+00:00 36247 49325 49325 meet 3624700001 wall 8635.56 cpu 19007.89
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.34 37.41 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 19046.4 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 21:32:20 UTC (46090 s elapsed, 36710 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T21:32:01+00:00 36271 49325 49325 meet 3627100001 wall 9192.64 cpu 20185.28
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.43 37.51 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 20228.3 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 21:41:45 UTC (46656 s elapsed, 36144 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T21:41:45+00:00 36298 49325 49325 meet 3629800001 wall 9776.61 cpu 21531.47
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.74 37.84 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 21543.8 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 21:51:10 UTC (47221 s elapsed, 35579 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T21:50:49+00:00 36323 49325 49325 meet 3632300001 wall 10320.72 cpu 22795.44
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.61 37.73 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 22833 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 22:00:35 UTC (47786 s elapsed, 35014 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T22:00:09+00:00 36347 49364 49364 meet 3634700001 wall 10881.01 cpu 23957.64
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.7 37.84 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 24011 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 22:10:00 UTC (48351 s elapsed, 34449 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T22:09:56+00:00 36373 49364 49364 meet 3637300001 wall 11467.72 cpu 25287.69
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.79 36.92 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 25317.5 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 22:19:25 UTC (48916 s elapsed, 33884 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T22:19:20+00:00 36398 49364 49364 meet 3639800001 wall 12032.28 cpu 26506.12
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.68 37.83 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 26526.8 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 22:28:50 UTC (49480 s elapsed, 33320 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T22:28:49+00:00 36423 49364 49364 meet 3642300001 wall 12600.62 cpu 27766.14
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.05 39.22 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 27768.5 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 22:38:15 UTC (50046 s elapsed, 32754 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T22:38:11+00:00 36448 49364 49364 meet 3644800001 wall 13162.61 cpu 28996.64
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.55 37.95 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 29017.5 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 22:47:40 UTC (50611 s elapsed, 32189 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T22:47:25+00:00 36472 49364 49364 meet 3647200001 wall 13717.20 cpu 30174.48
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.57 36.84 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 30235 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 22:57:08 UTC (51178 s elapsed, 31622 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T22:57:02+00:00 36498 49364 49364 meet 3649800001 wall 14296.85 cpu 31489.23
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.5 37.83 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 31512 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 23:06:33 UTC (51743 s elapsed, 31057 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T23:06:06+00:00 36521 49364 49364 meet 3652100001 wall 14840.98 cpu 32582.12
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.42 37.78 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 32631.8 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 23:15:58 UTC (52309 s elapsed, 30491 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T23:15:39+00:00 36547 49364 49364 meet 3654700001 wall 15413.40 cpu 33924.06
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.4 37.77 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 33981.8 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 23:25:23 UTC (52874 s elapsed, 29926 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T23:25:18+00:00 36571 49364 49364 meet 3657100001 wall 15992.18 cpu 35071.67
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.98 37.36 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 35088.3 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 23:34:49 UTC (53439 s elapsed, 29361 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T23:34:39+00:00 36595 49364 49364 meet 3659500001 wall 16553.52 cpu 36259.02
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.71 37.1 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 36303.8 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 23:44:13 UTC (54004 s elapsed, 28796 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T23:43:47+00:00 36619 49379 49379 meet 3661900001 wall 17101.30 cpu 37405.36
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.48 36.91 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 37466.3 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-20 23:53:38 UTC (54568 s elapsed, 28232 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-20T23:53:19+00:00 36644 49413 49413 meet 3664400001 wall 17673.93 cpu 38648.73
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.8 37.25 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 9048 affinity 15 CPU 38701.5 s, pid 16260 affinity 15 CPU 0 s
+
+### 2026-12-21 00:02:49 UTC (55120 s elapsed, 27680 s left)
+
+Direct and reverse continuation to block 36669. Project Python, affinity 15. Worker exited 0. Command
+adjacent101.py recover 3667 2026-12-21T07:14:10Z
+2026-12-21T00:01:31+00:00 36665 49413 49413 meet 3666500001 wall 18165.77 cpu 39673.67
+2026-12-21T00:02:09+00:00 36666 49413 49413 meet 3666600001 wall 18204.08 cpu 39740.36
+2026-12-21T00:02:30+00:00 36667 49413 49413 meet 3666700001 wall 18224.55 cpu 39794.05
+2026-12-21T00:02:47+00:00 36668 49413 49413 meet 3666800001 wall 18241.18 cpu 39824.31
+Complete 36669 wall 18241.18 cpu 39824.31
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.93 55.56 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-21 00:03:42 UTC (55173 s elapsed, 27627 s left)
+
+3667 worker finished 00:02:47 UTC, wall 18241.18 s CPU 39824.31
+(13.6% of machine). Write, match and check passed. The next
+804 blocks add 76747141 composites with no new unit jumps.
+check_ranges.py --latest reports 2674705311 distinct composites.
+A(3666879718) has 49413 bits and residue 27 modulo 72, coprime
+to A(59^5). Thus no exclusion. next_cutoffs.py 6 and
+audit_cutoffs.py --latest give 2158 negative comparisons, 20
+successes, 50 open, first missing divisor at 3863418497.
+A 47 GiB plan passed after the extension. Started replay101.py
+2026-12-21T00:30:00Z 3667 on the same affinity pool. Then
+check_quartic_extra.py replay and adjacent101.py recover 3263.
+
+### 2026-12-21 00:07:37 UTC (55407 s elapsed, 27393 s left)
+
+Python replay of block 36669 reproduced all four terms, 4517
+primes and block hash in 179.55 s. After this check, 54.89 and
+55.57 GiB host, RTX 5080 14.19 free at 1%, Awake active. Started
+check_quartic_extra.py replay 2026-12-21T00:55:00Z for a direct
+factor replay of the 37 positive witnesses plus direct and reverse
+replay of 3599056403. Prepared additional 997-smooth operands at
+(131*379)^2 and 223^4. Seed 2465 matched 2393400000. Together
+2465 and 2473 would fill the gap from the end of shared-23 to
+2477000000, with an endpoint comparison against singleton-1.
+These should follow the 239^4 run if time permits.
+
+### 2026-12-21 00:15:56 UTC (55906 s elapsed, 26894 s left)
+
+Independent check of additional 997-smooth exclusions. Project Python, affinity 15. Worker exited 0. Command
+check_quartic_extra.py replay 2026-12-21T00:55:00Z
+Replayed 20493 confirmed 34 of 37
+Replayed 26075 confirmed 35 of 37
+Replayed 29472 confirmed 36 of 37
+Replayed 35602 confirmed 37 of 37
+Supplement 3599056403 mod 72 56 block digest 2d3ccb41e31e3a3dd538c2884887dc796361bd51a5dfa8dde8ea892a3f100918
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.88 55.55 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-21 00:18:09 UTC (56040 s elapsed, 26760 s left)
+
+All 37 witnesses confirmed by check_quartic_extra.py replay. The
+supplement at 3599056403 gives 56 modulo 72, hence no added exclusion.
+Documented the cubic bound through 643 and the improvement for
+997-smooth odd composite jumps in high-powers.md. See cutoff97.md
+for 3209 and 3667. Capacity at restart 54.88/55.55 GiB RAM/commit,
+14.19 device. 3263 started at 00:16:11 UTC on affinity 15. A status
+query before the first output saw no file, then 32092 matched with
+46906 bits. Next check the 239^4 residue. A conditional Lean proof
+using 11 witnesses to rule out odd multiples of the fourth powers
+of 26 products is drafted, pending a separate verification window.
+
+### 2026-12-21 00:27:38 UTC (56609 s elapsed, 26191 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T00:27:37+00:00 32123 47008 47008 meet 3212300001 wall 685.09 cpu 1633.19
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.37 39.5 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 1637.8 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 00:37:03 UTC (57173 s elapsed, 25627 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T00:36:51+00:00 32152 47008 47008 meet 3215200001 wall 1238.91 cpu 2998.17
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 12.54 38.68 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 3059.7 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 00:46:28 UTC (57739 s elapsed, 25061 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T00:46:24+00:00 32182 47008 47008 meet 3218200001 wall 1812.08 cpu 4414.05
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 12.94 39.07 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 4433.8 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 00:55:53 UTC (58303 s elapsed, 24497 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T00:55:42+00:00 32210 47008 47008 meet 3221000001 wall 2370.47 cpu 5755.02
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.03 39.16 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 2 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 5803 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 01:05:18 UTC (58868 s elapsed, 23932 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T01:05:17+00:00 32240 47008 47008 meet 3224000001 wall 2944.70 cpu 7192.05
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.46 39.6 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 7199 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 01:14:43 UTC (59434 s elapsed, 23366 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T01:14:29+00:00 32269 47016 47016 meet 3226900001 wall 3497.27 cpu 8582.72
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.28 39.42 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 8624.7 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 01:24:08 UTC (59999 s elapsed, 22801 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T01:24:06+00:00 32298 47212 47212 meet 3229800001 wall 4074.15 cpu 9934.92
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.13 39.28 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 9948.5 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 01:33:34 UTC (60564 s elapsed, 22236 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T01:33:12+00:00 32327 47218 47218 meet 3232700001 wall 4619.72 cpu 11361.62
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.44 39.58 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 11417 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 01:42:59 UTC (61129 s elapsed, 21671 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T01:42:49+00:00 32357 47218 47218 meet 3235700001 wall 5196.70 cpu 12809.53
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.68 39.84 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 12831.7 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 01:52:23 UTC (61693 s elapsed, 21107 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T01:52:18+00:00 32387 47218 47218 meet 3238700001 wall 5765.69 cpu 14278.22
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.38 39.53 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 14303.1 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 02:01:48 UTC (62258 s elapsed, 20542 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T02:01:28+00:00 32416 47218 47218 meet 3241600001 wall 6316.27 cpu 15652.11
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.61 40.47 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 15722.9 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 02:11:13 UTC (62824 s elapsed, 19976 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T02:10:59+00:00 32446 47218 47218 meet 3244600001 wall 6887.27 cpu 17083.45
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.59 42.74 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 17118.4 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 02:20:38 UTC (63389 s elapsed, 19411 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T02:20:30+00:00 32475 47218 47218 meet 3247500001 wall 7457.77 cpu 18488.53
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.61 39.77 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 18506.2 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 02:30:04 UTC (63954 s elapsed, 18846 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T02:29:52+00:00 32504 47218 47218 meet 3250400001 wall 8019.63 cpu 19878.25
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.22 39.37 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 19920.7 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 02:39:28 UTC (64519 s elapsed, 18281 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T02:39:18+00:00 32533 47218 47218 meet 3253300001 wall 8586.46 cpu 21229.77
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 12.48 38.62 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 21273.9 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 02:48:53 UTC (65084 s elapsed, 17716 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T02:48:46+00:00 32562 47218 47218 meet 3256200001 wall 9154.25 cpu 22606.14
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 12.42 38.56 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 22654.4 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 02:58:18 UTC (65649 s elapsed, 17151 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T02:57:54+00:00 32591 47218 47218 meet 3259100001 wall 9702.44 cpu 23973.95
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 14.87 41.02 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 24017.2 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 03:07:43 UTC (66214 s elapsed, 16586 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T03:07:20+00:00 32619 47218 47218 meet 3261900001 wall 10267.67 cpu 25320.55
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 13.37 39.51 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 5664 affinity 15 CPU 25377.4 s, pid 6364 affinity 15 CPU 0 s
+
+### 2026-12-21 03:10:11 UTC (66362 s elapsed, 16438 s left)
+
+Computing the fourth power of 239 as an index, paired paths toward block 32629. Project Python, affinity 15. Worker exited 0. Command
+adjacent101.py recover 3263 2026-12-21T07:14:10Z
+2026-12-21T03:09:15+00:00 32625 47218 47218 meet 3262500001 wall 10382.97 cpu 25620.81
+2026-12-21T03:09:31+00:00 32626 47218 47218 meet 3262600001 wall 10399.31 cpu 25654.48
+2026-12-21T03:09:50+00:00 32627 47218 47218 meet 3262700001 wall 10418.38 cpu 25723.44
+2026-12-21T03:10:09+00:00 32628 47218 47218 meet 3262800001 wall 10436.76 cpu 25755.23
+Complete 32629 wall 10436.76 cpu 25755.23
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.84 55.54 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-21 03:11:18 UTC (66428 s elapsed, 16372 s left)
+
+3263 finished after 10436.76 s wall and 25755.23 CPU (15.4%).
+Write, match and check passed. No composite unit jumps among
+51248209 new composites through 3262900000. The term at 239^4
+has 47218 bits and residue 16 modulo 72, not divisible by 3.
+This support therefore remains. Python replay pending. Host
+54.84/55.54 GiB, device 14.19 GiB, awake active. At 03:10:32
+started adjacent101.py recover 2465 2026-12-21T07:14:10Z with
+project Python and affinity 15. Appended two candidate theorems
+to Proof.lean using the successful setup Test demo as readiness
+check. Neither verified yet. Run lab.cmd Verify oeis-a211384
+-PlannedGiB 22 after the heavy jobs and inspect both declarations,
+their defining lists and both axiom reports.
+
+### 2026-12-21 03:20:49 UTC (66999 s elapsed, 15801 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T03:20:36+00:00 23970 40517 40517 meet 2397000001 wall 603.77 cpu 1476.77
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.72 42.88 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 2 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 1518.2 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 03:30:14 UTC (67565 s elapsed, 15235 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T03:30:06+00:00 24008 40669 40669 meet 2400800001 wall 1173.43 cpu 2922.39
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.26 42.43 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 2972.5 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 03:39:39 UTC (68130 s elapsed, 14670 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T03:39:33+00:00 24046 40717 40717 meet 2404600001 wall 1740.37 cpu 4369.75
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.24 42.39 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 4404.2 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 03:49:04 UTC (68695 s elapsed, 14105 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T03:48:57+00:00 24083 40772 40772 meet 2408300001 wall 2304.67 cpu 5814.56
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.19 43.36 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 5843.6 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 03:58:29 UTC (69260 s elapsed, 13540 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T03:58:15+00:00 24120 40772 40772 meet 2412000001 wall 2862.75 cpu 7228.22
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.74 42.91 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 7271 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 04:07:54 UTC (69825 s elapsed, 12975 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T04:07:48+00:00 24158 40777 40777 meet 2415800001 wall 3435.58 cpu 8688.39
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.17 42.34 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 8732.1 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 04:17:19 UTC (70389 s elapsed, 12411 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T04:17:14+00:00 24195 40918 40918 meet 2419500001 wall 4002.20 cpu 10128.73
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.41 43.58 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 10139.1 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 04:26:44 UTC (70955 s elapsed, 11845 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T04:26:36+00:00 24232 40933 40933 meet 2423200001 wall 4563.58 cpu 11539.39
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.24 42.41 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 11591.8 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 04:36:10 UTC (71520 s elapsed, 11280 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T04:36:09+00:00 24270 40933 40933 meet 2427000001 wall 5136.33 cpu 13008.45
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.18 43.36 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 13014.9 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 04:45:34 UTC (72084 s elapsed, 10716 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T04:45:25+00:00 24307 40933 40933 meet 2430700001 wall 5692.38 cpu 14435.88
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.83 43 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 14472 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 04:54:59 UTC (72649 s elapsed, 10151 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T04:54:51+00:00 24344 40933 40933 meet 2434400001 wall 6258.40 cpu 15876.31
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.54 42.72 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 15908.5 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 05:04:24 UTC (73215 s elapsed, 9585 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T05:04:20+00:00 24382 40933 40933 meet 2438200001 wall 6827.34 cpu 17323.27
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 15.88 42.06 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 17370.7 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 05:13:49 UTC (73780 s elapsed, 9020 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T05:13:45+00:00 24419 40933 40933 meet 2441900001 wall 7392.37 cpu 18767.20
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 18.53 44.72 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 18776.8 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 05:23:15 UTC (74345 s elapsed, 8455 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T05:23:12+00:00 24456 40933 40933 meet 2445600001 wall 7959.82 cpu 20188.22
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.68 42.87 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 20217.3 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 05:32:40 UTC (74910 s elapsed, 7890 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T05:32:33+00:00 24493 40933 40933 meet 2449300001 wall 8520.56 cpu 21615.72
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.58 42.79 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 21645.8 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 05:42:04 UTC (75475 s elapsed, 7325 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T05:42:03+00:00 24530 41084 41084 meet 2453000001 wall 9091.06 cpu 23067.25
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.64 42.84 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 23087.4 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 05:51:29 UTC (76040 s elapsed, 6760 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T05:51:24+00:00 24567 41084 41084 meet 2456700001 wall 9651.37 cpu 24509.17
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.26 43.47 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 24520.5 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 06:00:55 UTC (76605 s elapsed, 6195 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T06:00:49+00:00 24604 41084 41084 meet 2460400001 wall 10216.33 cpu 25945.94
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.1 42.3 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 25994.8 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 06:10:19 UTC (77170 s elapsed, 5630 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T06:10:10+00:00 24640 41084 41084 meet 2464000001 wall 10778.17 cpu 27353.08
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.04 42.24 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 6660 affinity 15 CPU 27397.5 s, pid 10424 affinity 15 CPU 0 s
+
+### 2026-12-21 06:12:43 UTC (77313 s elapsed, 5487 s left)
+
+Checking the gap after 2,393,400,000 through block 24651. Project Python, affinity 15. Worker exited 0. Command
+adjacent101.py recover 2465 2026-12-21T07:14:10Z
+2026-12-21T06:11:54+00:00 24647 41084 41084 meet 2464700001 wall 10882.06 cpu 27633.45
+2026-12-21T06:12:12+00:00 24648 41084 41084 meet 2464800001 wall 10899.53 cpu 27663.89
+2026-12-21T06:12:28+00:00 24649 41084 41084 meet 2464900001 wall 10915.38 cpu 27712.36
+2026-12-21T06:12:40+00:00 24650 41084 41084 meet 2465000001 wall 10927.85 cpu 27735.09
+Complete 24651 wall 10927.85 cpu 27735.11
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.79 55.53 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-21 06:14:25 UTC (77416 s elapsed, 5384 s left)
+
+2465 completed 06:12:40, 10927.85 s wall and 27735.11 CPU
+(15.9% of host). Write, match, check passed for 717 blocks,
+68383130 composites, no hits. A((131*379)^2) has 41084 bits
+and residue 8 modulo 72. At 06:12:56 UTC 54.79/55.54 GiB host,
+14.19 GiB GPU, awake active. Started adjacent101.py recover 2473
+2026-12-21T07:14:10Z for the remaining 119 blocks with checked
+seed d200fd679752b872928b9a8e2a2a6cfb1fa8c0bae4d78b831fecb28e5e0cc8e4.
+First progress query preceded file creation, ledger now present.
+Added replay101.py --range JOB BLOCK (after the deadline argument)
+for independent Python checks of first, minimum-gap and end blocks.
+Prioritize the 3 remaining targets, the joined endpoint and Lean.
+
+### 2026-12-21 06:23:55 UTC (77986 s elapsed, 4814 s left)
+
+Closing the gap to the endpoint at 2,477,000,000. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2473 2026-12-21T07:14:10Z
+2026-12-21T06:23:43+00:00 24688 41238 41238 meet 2468800001 wall 642.74 cpu 1553.06
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 18.35 44.56 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 3424 affinity 15 CPU 1610.7 s, pid 8864 affinity 15 CPU 0 s
+
+### 2026-12-21 06:33:20 UTC (78551 s elapsed, 4249 s left)
+
+Closing the gap to the endpoint at 2,477,000,000. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2473 2026-12-21T07:14:10Z
+2026-12-21T06:33:17+00:00 24725 41500 41500 meet 2472500001 wall 1216.73 cpu 3020.84
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 17.2 43.41 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 3424 affinity 15 CPU 3029.9 s, pid 8864 affinity 15 CPU 0 s
+
+### 2026-12-21 06:42:46 UTC (79116 s elapsed, 3684 s left)
+
+Closing the gap to the endpoint at 2,477,000,000. Project Python, affinity 15. Restart after an interruption only
+adjacent101.py recover 2473 2026-12-21T07:14:10Z
+2026-12-21T06:42:34+00:00 24761 41504 41504 meet 2476100001 wall 1773.70 cpu 4444.02
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 16.85 43.05 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+pid 3424 affinity 15 CPU 4481.6 s, pid 8864 affinity 15 CPU 0 s
+
+### 2026-12-21 06:44:40 UTC (79230 s elapsed, 3570 s left)
+
+Closing the gap to the endpoint at 2,477,000,000. Project Python, affinity 15. Worker exited 0. Command
+adjacent101.py recover 2473 2026-12-21T07:14:10Z
+2026-12-21T06:43:46+00:00 24766 41504 41504 meet 2476600001 wall 1845.53 cpu 4621.17
+2026-12-21T06:44:00+00:00 24767 41504 41504 meet 2476700001 wall 1860.34 cpu 4672.41
+2026-12-21T06:44:25+00:00 24768 41504 41504 meet 2476800001 wall 1884.49 cpu 4713.36
+2026-12-21T06:44:37+00:00 24769 41630 41630 meet 2476900001 wall 1897.09 cpu 4736.39
+Complete 24770 wall 1897.09 cpu 4736.39
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.76 55.5 True
+Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True
+Active for oeis-a211384-divisibility-sequences
+
+### 2026-12-21 06:45:22 UTC (79272 s elapsed, 3528 s left)
+
+At 06:44:37 UTC 2473 completed, 1897.09 s wall, 4736.39 CPU
+(15.6%). Write, match and check passed, 11349185 composites.
+A(223^4) has 41500 bits and residue 16 modulo 72. At 2477000000
+both endpoint hashes equal both earlier singleton-1 endpoint hashes
+8b86561412339c950fa7b40547cedd9985695be12e15a42c72d3393d5c5291c8.
+check_ranges.py --latest merges the gap and gives five later
+ranges of 8000 blocks comprising 763284191 composites. Distinct
+total 2805685835 including 2042401644 continuous. Recounted using
+prime_counts at the endpoints of all five new ranges, 4026 new
+blocks and 384168735 additional composites. No new composite unit
+step found. Started demo then full verification with 22 GiB plan
+and mask 15. Next Python replays and documentation.
+
+### 2026-12-21 06:49:24 UTC (79514 s elapsed, 3286 s left)
+
+At 06:46:21 to 06:46:30 UTC five leaves still listed at
+https://wiki.lefttosolve.com/api/frontier/oeis-a211384. Root and
+five leaf APIs still had null solution. Wiki failure lists for
+root and H3 were empty. Updated bridges.md and the reproduction
+commands. Demo passed with standard three axioms. First full
+lab.cmd Verify oeis-a211384 -PlannedGiB 22 report dec21-0645.txt
+failed at line 6928, unknown term_dvd in the new namespace. Rejected
+both declarations in that run (sorryAx). Opened the same reduction
+namespaces as the earlier section. Rerunning the full file.
+
+### 2026-12-21 06:51:41 UTC (79651 s elapsed, 3149 s left)
+
+Verify exit 0 at 06:50:33 UTC. Reviewed dec21-0649.txt.
+Lowell.odd_multiple_exclusion and Lowell.excluded_quartets use
+only propext, Classical.choice, Quot.sound. Printed definitions
+matched exactly 11 checked witnesses and 26 sets removed from the
+earlier list. For each product b a listed d divides b^4. The Lean
+statement assumes the 11 term divisibilities and excludes the unit
+jump for all odd multiples of the listed fourth powers. No theorem
+about the asymptotic count was formalized. Updated lean-audit.md
+and audit_types.py .local/a211384-dec16/dec21-0649.txt matched all
+151 printed types and axiom reports, source hash
+0fc653fa32e06f13f48ced8fb2374547c6ea2e84481382c9e3be09e85f80f6eb.
+Started sequential Python replay of targets, boundary blocks, minimum
+gaps and the transition to dependency 73. Each launch has the 47 GiB
+guard, affinity 15, AwakeStatus and a cutoff of 07:39:40 UTC.
+
+### 2026-12-21 06:53:39 UTC (79769 s elapsed, 3031 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z 3263 exit 0
+2026-12-21T06:50:54.8502387Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.14 55.12 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 32628 wall 22.96 cpu 22.83
+Done 3262900000 4485 primes 4 selected terms wall 160.85 cpu 192.66
+
+### 2026-12-21 06:55:52 UTC (79902 s elapsed, 2898 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z 2465 exit 0
+2026-12-21T06:53:39.6015501Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.12 55.11 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 24650 wall 21.49 cpu 21.48
+Done 2465100000 4609 primes 4 selected terms wall 129.34 cpu 147.89
+
+### 2026-12-21 06:58:06 UTC (80037 s elapsed, 2763 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z 2473 exit 0
+2026-12-21T06:55:52.6348281Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.12 55.11 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 24729 wall 21.45 cpu 21.34
+Done 2473000000 4737 primes 4 selected terms wall 130.58 cpu 148.92
+
+### 2026-12-21 07:00:21 UTC (80171 s elapsed, 2629 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 2473 24770 exit 0
+2026-12-21T06:58:06.8365780Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.11 55.1 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 24769 wall 21.47 cpu 21.39
+Minimum gap and index 140998376806754197382298459994367050341886246782280253964373513256604954549425442224185390206767007279294074826009183034856 2476944499
+Done 2477000000 4683 primes 0 selected terms wall 130.72 cpu 149.16
+
+### 2026-12-21 07:02:37 UTC (80307 s elapsed, 2493 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 2465 24218 exit 0
+2026-12-21T07:00:21.3281025Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.11 55.09 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 24217 wall 21.38 cpu 21.28
+Minimum gap and index 4571263083253952462477526746449387840143081946459437772453983 2421722521
+Done 2421800000 4623 primes 0 selected terms wall 128.03 cpu 146.36
+
+### 2026-12-21 07:05:38 UTC (80489 s elapsed, 2311 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3667 36501 exit 0
+2026-12-21T07:02:37.5908340Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.08 55.07 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 36500 wall 23.64 cpu 23.56
+Minimum gap and index 39448047988624987549444717078961083245298480463619696446219647705259598176186258497938310806740598235628907117175361855362152734276119 3650072513
+Done 3650100000 4500 primes 0 selected terms wall 177.36 cpu 212.86
+
+### 2026-12-21 07:08:37 UTC (80667 s elapsed, 2133 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3667 35866 exit 0
+2026-12-21T07:05:38.8404176Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.16 55.15 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 35865 wall 23.51 cpu 23.42
+Minimum gap and index 4506612398564988850898969572260170801657615185027755707571564017415490386811131123655081801752654242744201257814069457617034259463421 3586519061
+Done 3586600000 4523 primes 0 selected terms wall 174.65 cpu 207.95
+
+### 2026-12-21 07:11:14 UTC (80825 s elapsed, 1975 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3209 30244 exit 0
+2026-12-21T07:08:37.4116410Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.16 55.14 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 30243 wall 22.45 cpu 22.41
+Minimum gap and index 2244493028803923687973461117462914772884875997136834674596786429944537896418073561204664955375938961852381851452223862508532450 3024332981
+Done 3024400000 4568 primes 0 selected terms wall 153.85 cpu 177.98
+
+### 2026-12-21 07:13:23 UTC (80953 s elapsed, 1847 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 2465 23935 exit 0
+2026-12-21T07:11:14.9241379Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.18 55.17 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 23934 wall 21.35 cpu 21.25
+Minimum gap and index 29549900533236868697374828972587803574371682760892309659472151389604256252042228260264238607519274370075388519497130785112 2393450933
+Done 2393500000 4603 primes 0 selected terms wall 124.72 cpu 143.39
+
+### 2026-12-21 07:16:09 UTC (81120 s elapsed, 1680 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3263 32093 exit 0
+2026-12-21T07:13:23.5611612Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.02 55.13 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 32092 wall 22.85 cpu 22.78
+Minimum gap and index 607438671944826533202532443332491216748783818104883821091323915427632411935715409027945637244742600790723602128426755951309991276 3209214431
+Done 3209300000 4481 primes 0 selected terms wall 162.80 cpu 189.45
+
+### 2026-12-21 07:18:22 UTC (81253 s elapsed, 1547 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 2473 24652 exit 0
+2026-12-21T07:16:10.0435288Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.2 55.3 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 24651 wall 21.40 cpu 21.34
+Minimum gap and index 95342912279529502297422554226669653512503081663009258794708417687336729316458695320994292030957402489080495520482138450210 2465117761
+Done 2465200000 4704 primes 0 selected terms wall 129.38 cpu 147.83
+
+### 2026-12-21 07:21:04 UTC (81415 s elapsed, 1385 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3209 30252 exit 0
+2026-12-21T07:18:23.0679342Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.21 55.3 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 30251 wall 22.37 cpu 22.27
+Minimum gap and index 49971043319790199140492582887693258231892790257124930579918608350 3025110001
+Done 3025200000 4523 primes 0 selected terms wall 153.78 cpu 177.78
+
+### 2026-12-21 07:23:49 UTC (81579 s elapsed, 1221 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3263 32346 exit 0
+2026-12-21T07:21:05.1036278Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.2 55.29 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 32345 wall 22.72 cpu 22.58
+Minimum gap and index 101836105352662849267922453720908620339518827308928780229027368198 3234538129
+Done 3234600000 4550 primes 0 selected terms wall 160.47 cpu 191.41
+
+### 2026-12-21 07:26:50 UTC (81761 s elapsed, 1039 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3667 36650 exit 0
+2026-12-21T07:23:49.4332888Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.22 55.31 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 36649 wall 23.55 cpu 23.44
+Minimum gap and index 1366352822462774880492144044873610327971144069319914047417143168070 3664970521
+Done 3665000000 4577 primes 0 selected terms wall 177.87 cpu 213.31
+
+### 2026-12-21 07:29:10 UTC (81901 s elapsed, 899 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 2473 24728 exit 0
+2026-12-21T07:26:51.1617181Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 54.25 55.33 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 14.19 LoadPercent : 0 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 24727 wall 21.69 cpu 21.55
+Minimum gap and index 8550130832663260638580599856106693557854841548547636156615769 2472774529
+Done 2472800000 4671 primes 0 selected terms wall 135.87 cpu 153.83
+
+### 2026-12-21 07:29:12 UTC (81902 s elapsed, 898 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3667 36500 exit 1
+                                                                                                            ~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\david\math-2.0\campaigns/oeis-a211384-divisibility-sequences\memory_guard.py", line 45, in check_memory
+    raise MemoryError(
+    ...<3 lines>...
+        'Retry from the last completed checkpoint when memory is available.')
+MemoryError: Stopping at memory check. Available RAM 53.59 GiB, commit headroom 54.52 GiB. Need 53.00 and 55.00 GiB respectively. Retry from the last completed checkpoint when memory is available.
+memory
+At line:2 char:827
++ ... ; m.check_memory(47*m.GIB)"; if($LASTEXITCODE){throw 'memory'}; & $py ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (memory:String) [], RuntimeException
+    + FullyQualifiedErrorId : memory
+
+### 2026-12-21 07:29:48 UTC (81938 s elapsed, 862 s left)
+
+The first 15 replays in this batch all passed, including the
+three remaining target blocks, five starts, five minima, final
+endpoint of 2473 and block 36501. Before the extra replay of 36500
+the conservative 47 GiB plan stopped on 54.52 GiB commit headroom,
+0.48 GiB short for that plan. No mathematical test failed.
+Reassessed the single Python replay. Unlike the paired recovery
+it uses a half-length sieve (3.4 GiB) and one input snapshot
+(under 9.24 GiB) with 25.48 GiB of mappings. It releases the
+sieve and indirect cache before storing the replay output.
+For the last two extra replays 45 GiB including temporaries was
+ready at 53.58 RAM and 54.48 commit. Retain the full headroom
+requirements and in-process memory checks. No other research
+workers. GPU 13.92 free, 1%, awake active.
+
+### 2026-12-21 07:32:38 UTC (82109 s elapsed, 691 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3667 36500 exit 0
+2026-12-21T07:29:35.5997753Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 53.58 54.48 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 13.92 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 36499 wall 23.66 cpu 23.66
+Minimum gap and index 5370929618507225155375739695909465070795958509538587880242593954010577535335634636216261085162979161246214952318083392506663699670561 3649991641
+Done 3650000000 4485 primes 0 selected terms wall 179.75 cpu 215.80
+
+### 2026-12-21 07:35:53 UTC (82303 s elapsed, 497 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:39:40Z --range 3667 35991 exit 0
+2026-12-21T07:32:39.1546223Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 53.69 54.57 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 13.89 LoadPercent : 3 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 35990 wall 23.60 cpu 23.55
+Minimum gap and index 7690423521618180829471965830617242165416055212652952275677196481010694270344673932598253870686688409081074823900666284687933528145402 3599065579
+Done 3599100000 4561 primes 0 selected terms wall 190.41 cpu 235.94
+
+### 2026-12-21 07:36:28 UTC (82338 s elapsed, 462 s left)
+
+The remaining two extra replays of blocks 36500 and 35991 passed,
+including the block containing the supplemental divisor. With the
+first block using the new dependency at 36501 this checks both
+sides of the transition. Validated syntax of the eight changed
+Python files and local file links in the nine research notes.
+All five selected term sizes and residues agree. Running the two
+additional checks of blocks 32283 and 24518 at large bit-length
+increases, using the same single-pass plan, ending by 07:42:30 UTC.
+
+### 2026-12-21 07:39:09 UTC (82499 s elapsed, 301 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:42:30Z --range 3263 32283 exit 0
+2026-12-21T07:36:11.5612944Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 53.74 54.6 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 13.89 LoadPercent : 3 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 32282 wall 22.91 cpu 22.88
+Minimum gap and index 65087477361352191170828887559299608087695495827754128974091255570398475865911932695057259820719710968401383883371620912361568020 3228288737
+Done 3228300000 4556 primes 0 selected terms wall 173.94 cpu 215.83
+
+### 2026-12-21 07:41:29 UTC (82640 s elapsed, 160 s left)
+
+Project Python, mask 15. replay101.py 2026-12-21T07:42:30Z --range 2465 24518 exit 0
+2026-12-21T07:39:09.2822307Z
+AvailableRamGiB CommitHeadroomGiB WorkerReady --------------- ----------------- ----------- 53.72 54.55 True Index : 0 Device : NVIDIA GeForce RTX 5080 FreeGiB : 13.87 LoadPercent : 1 MemoryReady : True Active for oeis-a211384-divisibility-sequences
+Prefix ready 24517 wall 21.57 cpu 21.50
+Minimum gap and index 30984689568351704396562047624628778014505599007283914033494438503799112435229684819914871389367770729382600464165001303974 2451743267
+Done 2451800000 4733 primes 0 selected terms wall 136.57 cpu 160.94
+
+### 2026-12-21 07:43:04 UTC (82735 s elapsed, 65 s left)
+
+Final review. Replays of 32283 and 24518 matched. Confirmed
+21 distinct Python blocks, including first, last, target and minimum
+for all five new continuations. The single failed preflight on
+36500 was recovered. Final adjacent101.py match on all five, full
+prime recount, next_cutoffs.py 6, audit_cutoffs.py --latest, exact
+quartic table and 151-statement audit passed. Rechecked 37 positive
+divisors and 31 cases, exact upper coefficient 77648 per billion
+after upward rounding. No assertion of independent lower data.
+The 07:42:47 to 07:42:52 UTC public API refresh found no change
+to the five open leaves or root, both failure lists empty. Updated
+problem.md, queue.md, resume.md, reproduction and proof notes. No
+claim of novelty or public submission. No active research workers.
+
+## 2026-12-21 07:44 UTC — Close of the 23-hour run
+
+The 82,800-second window ran from 2026-12-20 08:44:10 UTC to
+2026-12-21 07:44:10 UTC. The five runs added 384,168,735 composite
+indices in 4,026 blocks. Total coverage is 2,805,685,835 composites
+with a continuous prefix through 2,147,500,000. No new composite
+unit jumps appeared. Lowell's conjecture and H3 remain open.
+
+The final 07:43:35 UTC checks passed for all five adjacent101.py
+runs, range accounting, the rounded coefficient of 77,648 per
+billion, digest agreement and git diff --check. All 21 Python
+block replays passed. At 07:44:26 UTC StopAwake and AwakeStatus
+both reported inactive. No research workers remained.

@@ -21,12 +21,14 @@ from twin import LEDGER,OUT
 from wide import HERE,elapsed,value,reblock
 
 CAP=4*(B+1)+6200*B
-MAX_STOP=35865
-PS=primes_to(60000)
+MAX_STOP=38635
+PS=primes_to(62200)
 
 
 def suffix(stop):
     assert stop<=MAX_STOP
+    if stop>35865:
+        return '38635'
     if stop>30243:
         return '35865'
     return '30243' if stop>30178 else '30178' if stop>30000 else '3000'
@@ -72,11 +74,11 @@ class Inputs(Lower):
 
     def deps(self,i):
         assert 0<=i<MAX_STOP
-        return {i//p for p in PS[:20] if i//p>=500}
+        return {i//p for p in PS[:21] if i//p>=500}
 
     def __init__(self,stop,guard,full):
         assert stop<=MAX_STOP and PS[-1]**2>stop*B
-        assert PS[19]==71 and PS[20]*500>=MAX_STOP
+        assert PS[20]==73 and PS[21]*500>=MAX_STOP
         self.rows,_=table(stop)
         extra=list(lines(LEDGER))+[r for r,_ in lines(OUT)]
         extra.extend(r for r,_ in islice(lines(LOG),len(self.rows)-10740))
@@ -110,7 +112,7 @@ def collect(which,ns,until,probe=False):
     n,q,stop=parameters(which)
     if probe:
         assert which==2 and ns and all(1<x<=MAX_STOP*B for x in ns)
-        stop=next(limit for limit in (28800,29562,MAX_STOP) if max(ns)<=limit*B)
+        stop=next(limit for limit in (28800,29562,35865,MAX_STOP) if max(ns)<=limit*B)
     indices=ns if probe else ns+[q-1]
     rows,_=table(stop)
     file,terms=read_terms(rows)
@@ -248,6 +250,8 @@ def recover(plan,until,initial=None):
     # The Inputs ledger includes at least the original 10740 blocks.
     z=Inputs(max(plan.stop,21500),guard,True)
     capacity=CAP if plan.stop<=30243 else 4*(B+1)+6800*B
+    if plan.stop>35865:
+        capacity=4*(B+1)+7400*B
     rev=Reverse('auditstream'+suffix(plan.stop)+'.dll',PS,capacity)
     print('Ready',first,'through',plan.stop,'upper seed bits',int.from_bytes(y,'little').bit_length(),
           elapsed(t,cpu),flush=True)

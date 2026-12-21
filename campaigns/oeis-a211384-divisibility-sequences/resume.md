@@ -1,5 +1,73 @@
 # Resume A211384
 
+## 23 hours starting 2026-12-20 08:44:10 UTC
+
+The 82,800-second window ended 2026-12-21 07:44:10 UTC. All jobs finished and the temporary sleep request is inactive.
+A211384 only. The conjecture and H3 remain open. At 07:42 UTC
+the public tracker still listed five needed leaves and no solution
+for them or the root. See the [research log](log.md).
+
+### Results
+
+* The continuous scan through **2,147,500,000** has 2,042,401,644
+  composite indices. The only unit jumps among them are 10 and 25.
+  [Five later ranges](bridges.md#combined-count-of-complete-blocks)
+  contain **763,284,191** more composites, none with a unit jump.
+  The total is **2,805,685,835** distinct composites, up **384,168,735**.
+  The last endpoint is 3,666,900,000. Gaps remain. The 836 new
+  blocks ending at 2,477,000,000 close one earlier gap and reproduce
+  the endpoint of both old trajectories. [Python replays of 21 blocks](reproduce.md#selected-block-replays) use the same earlier seeds and lower terms as the native runs.
+* The [four-prime argument](high-powers.md#removing-26-sets-of-four-primes)
+  gives an upper count of \(O((\log X)^3)\) for odd 643-smooth composite
+  jumps. The fourth-power coefficient for 997-smooth jumps is at most
+  0.000077648. Two paths checked the 37 new witnesses. The local
+  [Lean audit](lean-audit.md#excluded_quartets) now has 151 statements
+  verified against Mathlib 4.36.0. The exclusion of 26 sets of four
+  primes uses 11 numerical divisibility assumptions. The asymptotic
+  counts and the [loss estimates](loss-moments.md) are informal.
+* The [70 tests](cutoff97.md#two-more-predecessor-terms) have 20
+  successes and 50 unresolved cases. The two new predecessor terms
+  only improve the cutoffs. All 50 unresolved cases have no witness
+  through 3,863,418,496. The H3 test at \(5q\) still requires
+  \(q>2147500000,\ A(q)=7^j,\ j\ge13871,\ A(5q)=7^t,\ t\ge j+13\).
+
+### Where to continue
+
+Read the [queue](queue.md) and the [build and replay notes](reproduce.md#december-20-and-21-continuations).
+For H3 the simultaneous prime powers at \(q,5q\) remain a priority.
+For the 101-smooth tests the term at 3,850,234,837 is needed in
+13 cases. For the earlier 70 tests the next term is 3,863,418,497.
+The [3667 endpoint](adjacent-3667.json) is the closest lower seed.
+The native builds cover both targets but need new job entries and
+capacity checks. The prefix screen still ends at its configured cap.
+
+### Recheck
+
+Run the readiness checks in [README](../../README.md) first.
+Keep the local working ledgers and compiled libraries. From the project root
+use the following commands with no other heavy worker.
+
+~~~powershell
+$dir = 'campaigns/oeis-a211384-divisibility-sequences'
+$py = '.\.local\venv\Scripts\python.exe'
+(Get-Process -Id $PID).ProcessorAffinity = 15
+$env:OMP_NUM_THREADS = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+.\lab.cmd Memory -PlannedGiB 4
+.\lab.cmd GPU -PlannedGiB 1
+foreach ($k in 3209,3667,3263,2465,2473) {
+    & $py "$dir/adjacent101.py" check $k
+    if ($LASTEXITCODE) { throw $k }
+}
+& $py "$dir/check_ranges.py" --latest
+& $py "$dir/next_cutoffs.py" 6
+& $py "$dir/audit_cutoffs.py" --latest
+& $py "$dir/quartic_extend.py" check ([DateTime]::UtcNow.AddMinutes(3).ToString('yyyy-MM-ddTHH:mm:ssZ'))
+& $py "$dir/check_quartic_extra.py" table ([DateTime]::UtcNow.AddMinutes(3).ToString('yyyy-MM-ddTHH:mm:ssZ'))
+& $py "$dir/audit_types.py" .local/a211384-dec16/dec21-0649.txt
+~~~
+
 ## 24 hours starting 2026-12-19 08:12:15 UTC
 
 The 86,400-second session ran to 2026-12-20 08:12:15 UTC.
