@@ -1,0 +1,4 @@
+Case	Public target	Archive path	Bytes	SHA-256	Local proof seconds	Peak working set bytes	Terminal contradictions
+431	Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H2.R1.H4	reductions/Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H2.R1.H4.R2.H1.R1.lean	6880	b4b30ceb3212dffc437d9f82b778c1c24baf59c5a4faf349a72bbb4e4c76e8d7			
+432	Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H2.R1.H4	reductions/Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H2.R1.H4.R2.H2.R1.lean	7991	af9a84cef5b1973861c8be17a3af7da451623ea493b8b6b9ecb82b07bcfc0846			
+433	Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H2.R1.H4	reductions/Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H2.R1.H4.R2.H3.R1.lean	9521	94b91d87227b4e3371f9e41e55bf7c73faa91da3995bc909120f2eebebe75c63			

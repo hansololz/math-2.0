@@ -1,0 +1,36 @@
+proofs/Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H3.R1.H4.R2.H2.R1.H4.R1.H1.lean
+SHA-256 dea39f29f52dbad2bfb561335d2950bdefdc0c3274a422e6a5daf3d952c1737e
+Reduction SHA-256 bfa9d5a078238b5f7de543baa472624c8da59b81912b801cbc7d7864f4985764
+2026-12-21 21:02 UTC, Windows, Lean and Mathlib 4.36.0, exit code 0, 546.39 seconds.
+Exact published definition via a local interface and all local ancestors. Peak working set 5332652032 bytes.
+Upstream Lean 4.33.1 has not been run.
+Independent replay 168502 terminal contradictions. Invalid first hint rejected.
+
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H3_R1_H4_R2_H2_R1_H4_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 111) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 111 → r i = false) →
+        r (Fin.ofNat 217 100) = false →
+          r (Fin.ofNat 217 104) = false →
+            r (Fin.ofNat 217 98) = false →
+              r (Fin.ofNat 217 106) = false →
+                r (Fin.ofNat 217 102) = true →
+                  r (Fin.ofNat 217 128) = false →
+                    r (Fin.ofNat 217 112) = false →
+                      r (Fin.ofNat 217 116) = false →
+                        r (Fin.ofNat 217 124) = true →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d →
+                                  ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                              ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.solution : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H3_R1_H4_R2_H2_R1_H4_R1.H1 :=
+OMA.EndpointCertificate.finish
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H3_R1_H4_R2_H2_R1_H4_R1.main :
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H3_R1_H4_R2_H2_R1_H4_R1.H1 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H3_R1_H4_R2_H2_R1_H4_R1.H2 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H3_R1_H4_R2_H2_R1.H4
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H3_R1_H4_R2_H2_R1_H4_R1.main' depends on axioms: [propext]

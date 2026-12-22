@@ -1,0 +1,29 @@
+{
+  "631": {
+    "id": "Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H1",
+    "module": "OMAReductions.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H3_R1_H4_R1_H4_R1",
+    "k": 1,
+    "statement": "∀ r : Fin 217 → Bool, r 108 = false → r (Fin.ofNat 217 115) = true →\n    (∀ i : Fin 217, 108 < i.val → i.val < 115 → r i = false) →\n    r (Fin.ofNat 217 102) = false →\n    r (Fin.ofNat 217 104) = false →\n    r (Fin.ofNat 217 106) = false →\n    r (Fin.ofNat 217 100) = false →\n    r (Fin.ofNat 217 105) = false →\n    r (Fin.ofNat 217 107) = false →\n    r (Fin.ofNat 217 116) = true →\n    (∀ a d : Fin 217, 0 < d.val → a.val + 2 * d.val < 217 →\n      ¬ ∀ t : Fin 3, r (Fin.ofNat 217 (a.val + t.val * d.val)) = true) →\n    (∀ a d : Fin 217, 0 < d.val → a.val + 14 * d.val < 217 →\n      ¬ ∀ t : Fin 15, r (Fin.ofNat 217 (a.val + t.val * d.val)) = false) →\n    ∃ d : Fin 16, 0 < d.val ∧ ∀ t : Fin 14,\n      r (Fin.ofNat 217 (217 - (14 - t.val) * d.val)) = false",
+    "proofFile": "proofs/Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H1.lean",
+    "reduction": "Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1",
+    "origin": "local split"
+  },
+  "632": {
+    "id": "Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H2",
+    "module": "OMAReductions.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H3_R1_H4_R1_H4_R1",
+    "k": 2,
+    "statement": "∀ r : Fin 217 → Bool, r 108 = false → r (Fin.ofNat 217 115) = true →\n    (∀ i : Fin 217, 108 < i.val → i.val < 115 → r i = false) →\n    r (Fin.ofNat 217 102) = false →\n    r (Fin.ofNat 217 104) = false →\n    r (Fin.ofNat 217 106) = false →\n    r (Fin.ofNat 217 100) = false →\n    r (Fin.ofNat 217 105) = false →\n    r (Fin.ofNat 217 107) = false →\n    r (Fin.ofNat 217 116) = false →\n    r (Fin.ofNat 217 101) = true →\n    (∀ a d : Fin 217, 0 < d.val → a.val + 2 * d.val < 217 →\n      ¬ ∀ t : Fin 3, r (Fin.ofNat 217 (a.val + t.val * d.val)) = true) →\n    (∀ a d : Fin 217, 0 < d.val → a.val + 14 * d.val < 217 →\n      ¬ ∀ t : Fin 15, r (Fin.ofNat 217 (a.val + t.val * d.val)) = false) →\n    ∃ d : Fin 16, 0 < d.val ∧ ∀ t : Fin 14,\n      r (Fin.ofNat 217 (217 - (14 - t.val) * d.val)) = false",
+    "proofFile": "proofs/Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H2.lean",
+    "reduction": "Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1",
+    "origin": "local split"
+  },
+  "633": {
+    "id": "Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3",
+    "module": "OMAReductions.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H3_R1_H4_R1_H4_R1",
+    "k": 3,
+    "statement": "∀ r : Fin 217 → Bool, r 108 = false → r (Fin.ofNat 217 115) = true →\n    (∀ i : Fin 217, 108 < i.val → i.val < 115 → r i = false) →\n    r (Fin.ofNat 217 102) = false →\n    r (Fin.ofNat 217 104) = false →\n    r (Fin.ofNat 217 106) = false →\n    r (Fin.ofNat 217 100) = false →\n    r (Fin.ofNat 217 105) = false →\n    r (Fin.ofNat 217 107) = false →\n    r (Fin.ofNat 217 116) = false →\n    r (Fin.ofNat 217 101) = false →\n    (∀ a d : Fin 217, 0 < d.val → a.val + 2 * d.val < 217 →\n      ¬ ∀ t : Fin 3, r (Fin.ofNat 217 (a.val + t.val * d.val)) = true) →\n    (∀ a d : Fin 217, 0 < d.val → a.val + 14 * d.val < 217 →\n      ¬ ∀ t : Fin 15, r (Fin.ofNat 217 (a.val + t.val * d.val)) = false) →\n    ∃ d : Fin 16, 0 < d.val ∧ ∀ t : Fin 14,\n      r (Fin.ofNat 217 (217 - (14 - t.val) * d.val)) = false",
+    "proofFile": "proofs/Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1.H3.lean",
+    "reduction": "Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H3.R1.H4.R1.H4.R1",
+    "origin": "local split"
+  }
+}

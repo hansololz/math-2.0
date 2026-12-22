@@ -1,0 +1,1 @@
+Paused. Check the status of #225672. H1 has a paper proof in README.md. H2 remains open beyond layer 7. Look for a uniform continuation invariant before growing layers. Replay using the commands in README.md.

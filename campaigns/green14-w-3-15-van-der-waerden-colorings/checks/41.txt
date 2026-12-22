@@ -1,0 +1,20 @@
+proofs/Green14.W_3_15.R1.H2.R1.H3.R1.H4.R1.H1.R2.H4.R1.H2.lean
+SHA-256 0a5e527e446c9bfc8e0e904583333422840e497df6ad14c2cc62853b6be13e86
+2026-12-21, Windows, Lean and Mathlib 4.36.0, exit code 0, 141.01 seconds.
+Local interface with the exact published definition. Peak working set 4547760128 bytes.
+Upstream Lean 4.33.1 has not been run.
+
+def OMA.R_Green14_W_3_15_R1_H2_R1_H3_R1_H4_R1_H1_R2_H4_R1.H2 : Prop :=
+∀ (c : ℕ → Bool),
+  c 108 = true →
+    c 121 = true →
+      c 217 = false →
+        (∀ (p : ℕ), 108 < p → p < 121 → c p = false) →
+          c 91 = false ∧ c 93 = false ∧ c 97 = false ∧ c 99 = false ∧ c 101 = true →
+            ∃ b a d,
+              0 < d ∧
+                a + (if b = true then 2 else 14) * d < 218 ∧
+                  ∀ (t : Fin 15), (↑t ≤ if b = true then 2 else 14) → c (a + ↑t * d) = b
+theorem OMA.solution : OMA.R_Green14_W_3_15_R1_H2_R1_H3_R1_H4_R1_H1_R2_H4_R1.H2 :=
+OMA.EndpointCertificate.finish
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]

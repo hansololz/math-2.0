@@ -1,0 +1,41 @@
+proofs/Green14.W_3_15.R1.H2.R1.H4.R1.H1.R1.H1.R1.H4.R2.H3.R1.H2.R1.H4.lean
+SHA-256 79e98bb4e1549bb8e1bb086fbdd7fab7c9f7e9d2770a01dfc34d1642196f7e45
+Reduction SHA-256 e87045a44d053276b31055cc1e3f2388c55f70923eac68a7502ada75da6d9d84
+2026-12-22 01:04 UTC, Windows, Lean and Mathlib 4.36.0, exit code 0, 1173.52 seconds.
+Exact published definition via a local interface and all local ancestors. Peak working set 5023092736 bytes.
+Upstream Lean 4.33.1 has not been run.
+Independent replay 309277 terminal contradictions. Invalid first hint rejected.
+
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.H4 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 109) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 109 → r i = false) →
+        r (Fin.ofNat 217 96) = false →
+          r (Fin.ofNat 217 120) = false →
+            r (Fin.ofNat 217 102) = false →
+              r (Fin.ofNat 217 114) = false →
+                r (Fin.ofNat 217 126) = false →
+                  r (Fin.ofNat 217 90) = false →
+                    r (Fin.ofNat 217 132) = false →
+                      r (Fin.ofNat 217 84) = true →
+                        r (Fin.ofNat 217 138) = false →
+                          r (Fin.ofNat 217 123) = false →
+                            r (Fin.ofNat 217 117) = false →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                                (∀ (a d : Fin 217),
+                                    0 < ↑d →
+                                      ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                  ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.solution : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.H4 :=
+OMA.EndpointCertificate.finish
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.main :
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.H1 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.H2 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.H3 →
+        OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.H4 →
+          OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1.H2
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H1_R1_H4_R2_H3_R1_H2_R1.main' depends on axioms: [propext]

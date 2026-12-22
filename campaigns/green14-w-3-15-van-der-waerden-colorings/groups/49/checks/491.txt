@@ -1,0 +1,46 @@
+proofs/Green14.W_3_15.R1.H2.R1.H4.R1.H2.R1.H1.R1.H4.R1.H1.R1.H1.lean
+SHA-256 e24b0a9b05abfa090c940df1f18f3fd2181b75e29686c23ffac8ccad4a132683
+Reduction SHA-256 398a32401b72842b592341648c4e314d08d27aaae33cec87cc22c40c4e56335a
+2026-12-21, Windows, Lean and Mathlib 4.36.0, exit code 0, 805.43 seconds.
+Local interface with the exact published parent definition and full local reduction. Peak working set 4926046208 bytes.
+Upstream Lean 4.33.1 has not been run.
+
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 113) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 113 → r i = false) →
+        r (Fin.ofNat 217 100) = false →
+          r (Fin.ofNat 217 106) = false →
+            r (Fin.ofNat 217 104) = false →
+              r (Fin.ofNat 217 102) = true →
+                r (Fin.ofNat 217 88) = true →
+                  (∀ (a d : Fin 217),
+                      0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                    (∀ (a d : Fin 217),
+                        0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                      ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.solution : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.H1 :=
+OMA.EndpointCertificate.finish
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 113) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 113 → r i = false) →
+        r (Fin.ofNat 217 100) = false →
+          r (Fin.ofNat 217 106) = false →
+            r (Fin.ofNat 217 104) = false →
+              r (Fin.ofNat 217 102) = true →
+                (∀ (a d : Fin 217),
+                    0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                  (∀ (a d : Fin 217),
+                      0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                    ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.main :
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.H1 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.H2 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.H3 →
+        OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.H4 →
+          OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1.H1
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H2_R1_H1_R1_H4_R1_H1_R1.main' depends on axioms: [propext]

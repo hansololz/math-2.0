@@ -1,0 +1,766 @@
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1.H4 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              (∀ (a d : Fin 217),
+                  0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                (∀ (a d : Fin 217),
+                    0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                  ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = true →
+                (∀ (a d : Fin 217),
+                    0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                  (∀ (a d : Fin 217),
+                      0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                    ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H4 → OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1.H4 :=
+fun p1 p2 p3 p4 r h108 h112 gap h99 h105 h117 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 101) = true then p1 r h108 h112 gap h99 h105 h117 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 103) = true then p2 r h108 h112 gap h99 h105 h117 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      if q3 : r (Fin.ofNat 217 107) = true then p3 r h108 h112 gap h99 h105 h117 b1 b2 q3 noRed noBlue
+      else
+        have b3 := Bool.eq_false_iff.mpr q3;
+        p4 r h108 h112 gap h99 h105 h117 b1 b2 b3 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = true →
+                r (Fin.ofNat 217 93) = true →
+                  (∀ (a d : Fin 217),
+                      0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                    (∀ (a d : Fin 217),
+                        0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                      ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H4 →
+        OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H1 :=
+fun p1 p2 p3 p4 r h108 h112 gap h99 h105 h117 h101 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 93) = true then p1 r h108 h112 gap h99 h105 h117 h101 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 102) = true then p2 r h108 h112 gap h99 h105 h117 h101 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      if q3 : r (Fin.ofNat 217 114) = true then p3 r h108 h112 gap h99 h105 h117 h101 b1 b2 q3 noRed noBlue
+      else
+        have b3 := Bool.eq_false_iff.mpr q3;
+        p4 r h108 h112 gap h99 h105 h117 h101 b1 b2 b3 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = true →
+                r (Fin.ofNat 217 93) = false →
+                  r (Fin.ofNat 217 102) = true →
+                    (∀ (a d : Fin 217),
+                        0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                        ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = true →
+                r (Fin.ofNat 217 93) = false →
+                  r (Fin.ofNat 217 102) = false →
+                    r (Fin.ofNat 217 114) = true →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                          ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H4 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = true →
+                r (Fin.ofNat 217 93) = false →
+                  r (Fin.ofNat 217 102) = false →
+                    r (Fin.ofNat 217 114) = false →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                          ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1_H4_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = true →
+                r (Fin.ofNat 217 93) = false →
+                  r (Fin.ofNat 217 102) = false →
+                    r (Fin.ofNat 217 114) = false →
+                      r (Fin.ofNat 217 96) = true →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1_H4_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1_H4_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1_H4_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1.H4 :=
+fun p1 p2 r h108 h112 gap h99 h105 h117 h101 h93 h102 h114 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 96) = true then p1 r h108 h112 gap h99 h105 h117 h101 h93 h102 h114 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    p2 r h108 h112 gap h99 h105 h117 h101 h93 h102 h114 b1 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1_H4_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H1_R1_H4_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = true →
+                r (Fin.ofNat 217 93) = false →
+                  r (Fin.ofNat 217 102) = false →
+                    r (Fin.ofNat 217 114) = false →
+                      r (Fin.ofNat 217 96) = false →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = true →
+                  (∀ (a d : Fin 217),
+                      0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                    (∀ (a d : Fin 217),
+                        0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                      ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = true →
+                  r (Fin.ofNat 217 93) = true →
+                    (∀ (a d : Fin 217),
+                        0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                        ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H4 →
+        OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H2 :=
+fun p1 p2 p3 p4 r h108 h112 gap h99 h105 h117 h101 h103 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 93) = true then p1 r h108 h112 gap h99 h105 h117 h101 h103 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 129) = true then p2 r h108 h112 gap h99 h105 h117 h101 h103 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      if q3 : r (Fin.ofNat 217 125) = true then p3 r h108 h112 gap h99 h105 h117 h101 h103 b1 b2 q3 noRed noBlue
+      else
+        have b3 := Bool.eq_false_iff.mpr q3;
+        p4 r h108 h112 gap h99 h105 h117 h101 h103 b1 b2 b3 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = true →
+                  r (Fin.ofNat 217 93) = false →
+                    r (Fin.ofNat 217 129) = true →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                          ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = true →
+                  r (Fin.ofNat 217 93) = false →
+                    r (Fin.ofNat 217 129) = false →
+                      r (Fin.ofNat 217 125) = true →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H2_R1.H4 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = true →
+                  r (Fin.ofNat 217 93) = false →
+                    r (Fin.ofNat 217 129) = false →
+                      r (Fin.ofNat 217 125) = false →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = true →
+                    (∀ (a d : Fin 217),
+                        0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                        ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = true →
+                    r (Fin.ofNat 217 93) = true →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                          ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H3 :=
+fun p1 p2 p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 93) = true then p1 r h108 h112 gap h99 h105 h117 h101 h103 h107 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 96) = true then p2 r h108 h112 gap h99 h105 h117 h101 h103 h107 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 b1 b2 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = true →
+                    r (Fin.ofNat 217 93) = false →
+                      r (Fin.ofNat 217 96) = true →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H3_R1.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = true →
+                    r (Fin.ofNat 217 93) = false →
+                      r (Fin.ofNat 217 96) = false →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H4 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    (∀ (a d : Fin 217),
+                        0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                        ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = true →
+                      (∀ (a d : Fin 217),
+                          0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                          ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H4 →
+        OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2.H4 :=
+fun p1 p2 p3 p4 r h108 h112 gap h99 h105 h117 h101 h103 h107 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 97) = true then p1 r h108 h112 gap h99 h105 h117 h101 h103 h107 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 95) = true then p2 r h108 h112 gap h99 h105 h117 h101 h103 h107 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      if q3 : r (Fin.ofNat 217 113) = true then p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 b1 b2 q3 noRed noBlue
+      else
+        have b3 := Bool.eq_false_iff.mpr q3;
+        p4 r h108 h112 gap h99 h105 h117 h101 h103 h107 b1 b2 b3 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = true →
+                      r (Fin.ofNat 217 119) = true →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H4 →
+        OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H1 :=
+fun p1 p2 p3 p4 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 119) = true then p1 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 113) = true then p2 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      if q3 : r (Fin.ofNat 217 123) = true then
+        p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 b1 b2 q3 noRed noBlue
+      else
+        have b3 := Bool.eq_false_iff.mpr q3;
+        p4 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 b1 b2 b3 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = true →
+                      r (Fin.ofNat 217 119) = false →
+                        r (Fin.ofNat 217 113) = true →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d →
+                                  ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                              ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = true →
+                      r (Fin.ofNat 217 119) = false →
+                        r (Fin.ofNat 217 113) = false →
+                          r (Fin.ofNat 217 123) = true →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H1_R1.H4 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = true →
+                      r (Fin.ofNat 217 119) = false →
+                        r (Fin.ofNat 217 113) = false →
+                          r (Fin.ofNat 217 123) = false →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = true →
+                        (∀ (a d : Fin 217),
+                            0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                            ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = true →
+                        r (Fin.ofNat 217 104) = true →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d →
+                                  ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                              ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H2 :=
+fun p1 p2 p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 104) = true then p1 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 100) = true then p2 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 b1 b2 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = true →
+                        r (Fin.ofNat 217 104) = false →
+                          r (Fin.ofNat 217 100) = true →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H2_R1.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = true →
+                        r (Fin.ofNat 217 104) = false →
+                          r (Fin.ofNat 217 100) = false →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = false →
+                        r (Fin.ofNat 217 113) = true →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d →
+                                  ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                              ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H3_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = false →
+                        r (Fin.ofNat 217 113) = true →
+                          r (Fin.ofNat 217 100) = true →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H3_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H3_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H3_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H3 :=
+fun p1 p2 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 h113 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 100) = true then p1 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 h113 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    p2 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 h113 b1 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H3_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H3_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = false →
+                        r (Fin.ofNat 217 113) = true →
+                          r (Fin.ofNat 217 100) = false →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H4 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = false →
+                        r (Fin.ofNat 217 113) = false →
+                          (∀ (a d : Fin 217),
+                              0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d →
+                                  ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                              ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = false →
+                        r (Fin.ofNat 217 113) = false →
+                          r (Fin.ofNat 217 115) = true →
+                            (∀ (a d : Fin 217),
+                                0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.main : OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.H1 →
+  OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.H2 →
+    OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.H3 →
+      OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1.H4 :=
+fun p1 p2 p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 h113 noRed noBlue =>
+  if q1 : r (Fin.ofNat 217 115) = true then p1 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 h113 q1 noRed noBlue
+  else
+    have b1 := Bool.eq_false_iff.mpr q1;
+    if q2 : r (Fin.ofNat 217 93) = true then
+      p2 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 h113 b1 q2 noRed noBlue
+    else
+      have b2 := Bool.eq_false_iff.mpr q2;
+      p3 r h108 h112 gap h99 h105 h117 h101 h103 h107 h97 h95 h113 b1 b2 noRed noBlue
+'OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.main' depends on axioms: [propext]
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = false →
+                        r (Fin.ofNat 217 113) = false →
+                          r (Fin.ofNat 217 115) = false →
+                            r (Fin.ofNat 217 93) = true →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                                (∀ (a d : Fin 217),
+                                    0 < ↑d →
+                                      ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                  ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+def OMA.R_Green14_W_3_15_R1_H2_R1_H4_R1_H1_R1_H4_R1_H4_R2_H4_R1_H4_R1.H3 : Prop :=
+∀ (r : Fin 217 → Bool),
+  r 108 = false →
+    r (Fin.ofNat 217 112) = true →
+      (∀ (i : Fin 217), 108 < ↑i → ↑i < 112 → r i = false) →
+        r (Fin.ofNat 217 99) = false →
+          r (Fin.ofNat 217 105) = false →
+            r (Fin.ofNat 217 117) = false →
+              r (Fin.ofNat 217 101) = false →
+                r (Fin.ofNat 217 103) = false →
+                  r (Fin.ofNat 217 107) = false →
+                    r (Fin.ofNat 217 97) = false →
+                      r (Fin.ofNat 217 95) = false →
+                        r (Fin.ofNat 217 113) = false →
+                          r (Fin.ofNat 217 115) = false →
+                            r (Fin.ofNat 217 93) = false →
+                              (∀ (a d : Fin 217),
+                                  0 < ↑d →
+                                    ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+                                (∀ (a d : Fin 217),
+                                    0 < ↑d →
+                                      ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+                                  ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
