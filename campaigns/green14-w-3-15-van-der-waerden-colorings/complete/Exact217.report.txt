@@ -1,0 +1,4 @@
+theorem W217.exactly_two : ∀ (c : Nat → Bool),
+  NoRedTriples c ∧ NoBlueRuns c ↔ SamePrefix c representative ∨ SamePrefix c (flip representative) :=
+fun c => characterize classified c
+'W217.exactly_two' depends on axioms: [propext, Classical.choice, Quot.sound]

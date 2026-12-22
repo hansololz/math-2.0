@@ -1,0 +1,63 @@
+
+/-- No part of the hint stream is trusted. Zero is the failure return.
+A nonzero return means the state cannot be extended to a valid coloring. -/
+theorem walk_sound (fuel : Nat) (s : State) (x : Nat)
+    (ok : walk s fuel x ≠ 0) : Closed s := by
+  intro c hr hb hc
+  induction fuel generalizing s x with
+  | zero => exact ok rfl
+  | succ f ih =>
+    rw [walk] at ok
+    dsimp only at ok
+    by_cases hd : dOf x = 0
+    · rw [ite_eq_left (Nat.beq_eq.mpr hd)] at ok
+      cases hl : walk (quickChoose s (pOf x)) f (Nat.shiftRight x 12) with
+      | zero => rw [hl] at ok; exact ok rfl
+      | succ j =>
+        by_cases hp : HasRed c (pOf x)
+        · apply ih (quickChoose s (pOf x)) (Nat.shiftRight x 12)
+          · rw [hl]; exact Nat.succ_ne_zero _
+          · rw [quickChoose_eq]; exact choose_compatible hc hr hp
+        · rw [hl] at ok
+          apply ih (quickErase s (pOf x)) (j+1) ok
+          rw [quickErase_eq]
+          exact erase_compatible hc hp
+    · rw [ite_eq_right (fun e => hd (Nat.beq_eq.mp e))] at ok
+      by_cases ha : Nat.add (aOf x) (Nat.mul 14 (dOf x)) ≤ 217
+      · rw [ite_eq_left (Nat.ble_eq.mpr ha)] at ok
+        change aOf x + 14*dOf x ≤ 217 at ha
+        obtain ⟨q,hq,hbit⟩ := hits (a := aOf x) (d := dOf x) hc hb
+          (by omega) (by omega) (by unfold board; omega)
+        have hn : remaining s (aOf x) (dOf x) ≠ 0 := by
+          intro e
+          rw [e] at hbit
+          simp at hbit
+        rw [ite_eq_right (fun e => hn (Nat.beq_eq.mp e))] at ok
+        by_cases hs : remaining s (aOf x) (dOf x) = quickPoint (pOf x)
+        · rw [ite_eq_left (Nat.beq_eq.mpr hs)] at ok
+          rw [hs] at hbit
+          change (point (pOf x)).testBit (stride*q) = true at hbit
+          rw [pointBit, decide_eq_true_eq] at hbit
+          have same : pOf x = q := Nat.eq_of_mul_eq_mul_left (by decide : stride > 0) hbit
+          apply ih (quickChoose s (pOf x)) (Nat.shiftRight x 20) ok
+          rw [quickChoose_eq, same]
+          exact choose_compatible hc hr hq
+        · rw [ite_eq_right (fun e => hs (Nat.beq_eq.mp e))] at ok
+          exact ok rfl
+      · rw [ite_eq_right (fun e => ha (Nat.ble_eq.mp e))] at ok
+        exact ok rfl
+
+theorem block {s : State} (x : Nat) (cert : walk s 96 x = 1) : Closed s :=
+  walk_sound 96 s x (by rw [cert]; exact Nat.succ_ne_zero _)
+
+theorem fork {s : State} (p : Nat)
+    (red : Closed (choose s p)) (blue : Closed (erase s p)) : Closed s := by
+  intro c hr hb hc
+  by_cases hp : HasRed c p
+  · exact red c hr hb (choose_compatible hc hr hp)
+  · exact blue c hr hb (erase_compatible hc hp)
+
+#print axioms walk_sound
+#print axioms block
+#print axioms fork
+end W218

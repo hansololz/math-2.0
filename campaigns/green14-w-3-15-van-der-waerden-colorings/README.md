@@ -1,5 +1,7 @@
 # Endpoint cases for W(3,15)
 
+**Two local Lean proofs now give W(3,15) = 218.** The [length-217 proof](complete/Guide217.md) also establishes [exactly two avoiding colorings](complete/Finite217.report.txt) on positions 1 through 217. They are reversals of each other. The [review and downloads](complete/README.md) include both proofs. Checked on Lean 4.36.0 on 22 December 2026. Site credit remains unconfirmed.
+
 The [root problem](https://lefttosolve.com/p/Green14.W_3_15) asks for the van der Waerden number W(3,15). The value 218 was known before this work. These files address individual steps below its first reduction. Each has a nominal price of one point, held until the relevant tree closes up to the root. The [research log](log.md) records local checks, failures and status. Nothing here submits a proof.
 
 **[Current review package](REVIEW.md)** covers 23 targets after the latest overlap check. The inventories below are historical.

@@ -1,0 +1,107 @@
+'W218.walk_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'W218.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'W218.fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem W218.walk_sound : ∀ (fuel : Nat) (s : W218.State) (x : Nat), W218.walk s fuel x ≠ 0 → W218.Closed s :=
+fun fuel s x ok c hr hb hc =>
+  Nat.recAux (motive := fun fuel => ∀ (s : W218.State) (x : Nat), W218.walk s fuel x ≠ 0 → W218.Compatible s c → False)
+    (fun s x ok hc => ok rfl)
+    (fun f ih s x ok hc =>
+      if hd : W218.dOf x = 0 then
+        Nat.casesAuxOn (motive := fun a => W218.walk (W218.quickChoose s (W218.pOf x)) f (x.shiftRight 12) = a → False)
+          (W218.walk (W218.quickChoose s (W218.pOf x)) f (x.shiftRight 12))
+          (fun h =>
+            Eq.ndrec (motive := fun x_1 =>
+              W218.walk (W218.quickChoose s (W218.pOf x)) f (x.shiftRight 12) = x_1 → False)
+              (fun hl =>
+                Eq.mp
+                  (congrArg
+                    (fun _a =>
+                      (match _a with
+                        | 0 => 0
+                        | y.succ => W218.walk (W218.quickErase s (W218.pOf x)) f (y + 1)) ≠
+                        0)
+                    hl)
+                  (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_left (Eq.mpr Nat.beq_eq hd)))
+                    (Eq.mp (congrArg (fun _a => _a ≠ 0) (W218.walk.eq_2 s x f)) ok))
+                  rfl)
+              (Eq.symm h) (Eq.refl (W218.walk (W218.quickChoose s (W218.pOf x)) f (x.shiftRight 12))))
+          (fun j h =>
+            Eq.ndrec (motive := fun x_1 =>
+              W218.walk (W218.quickChoose s (W218.pOf x)) f (x.shiftRight 12) = x_1 → False)
+              (fun hl =>
+                if hp : W218.HasRed c (W218.pOf x) then
+                  ih (W218.quickChoose s (W218.pOf x)) (x.shiftRight 12)
+                    (Eq.mpr (id (congrArg (fun _a => _a ≠ 0) hl)) (Nat.succ_ne_zero j))
+                    (Eq.mpr (id (congrArg (fun _a => W218.Compatible _a c) (W218.quickChoose_eq s (W218.pOf x))))
+                      (W218.choose_compatible hc hr hp))
+                else
+                  ih (W218.quickErase s (W218.pOf x)) (j + 1)
+                    (Eq.mp
+                      (congrArg
+                        (fun _a =>
+                          (match _a with
+                            | 0 => 0
+                            | y.succ => W218.walk (W218.quickErase s (W218.pOf x)) f (y + 1)) ≠
+                            0)
+                        hl)
+                      (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_left (Eq.mpr Nat.beq_eq hd)))
+                        (Eq.mp (congrArg (fun _a => _a ≠ 0) (W218.walk.eq_2 s x f)) ok)))
+                    (Eq.mpr (id (congrArg (fun _a => W218.Compatible _a c) (W218.quickErase_eq s (W218.pOf x))))
+                      (W218.erase_compatible hc hp)))
+              (Eq.symm h) (Eq.refl (W218.walk (W218.quickChoose s (W218.pOf x)) f (x.shiftRight 12))))
+          (Eq.refl (W218.walk (W218.quickChoose s (W218.pOf x)) f (x.shiftRight 12)))
+      else
+        if ha : (W218.aOf x).add (Nat.mul 14 (W218.dOf x)) ≤ 217 then
+          id
+            (fun ha_1 =>
+              Exists.casesOn
+                (W218.hits hc hb (Decidable.byContradiction fun a => W218.walk_sound._proof_1_3 x hd a)
+                  (Decidable.byContradiction fun a => W218.walk_sound._proof_1_4 x ha_1 a)
+                  (id (Decidable.byContradiction fun a => W218.walk_sound._proof_1_5 x ha_1 a)))
+                fun q h =>
+                And.casesOn h fun hq hbit =>
+                  have hn := fun e =>
+                    False.elim
+                      (Eq.mp
+                        (Eq.trans (congrFun' (congrArg Eq (Nat.zero_testBit (W218.stride * q))) true)
+                          Bool.false_eq_true)
+                        (Eq.mp (congrArg (fun _a => _a.testBit (W218.stride * q) = true) e) hbit));
+                  if hs : W218.remaining s (W218.aOf x) (W218.dOf x) = W218.quickPoint (W218.pOf x) then
+                    id
+                      (fun hbit =>
+                        have same :=
+                          Nat.eq_of_mul_eq_mul_left (of_decide_eq_true (id (Eq.refl true)))
+                            (Eq.mp (congrArg (fun _a => _a) decide_eq_true_eq)
+                              (Eq.mp (congrArg (fun _a => _a = true) (W218.pointBit (W218.pOf x) (W218.stride * q)))
+                                hbit));
+                        ih (W218.quickChoose s (W218.pOf x)) (x.shiftRight 20)
+                          (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_left (Eq.mpr Nat.beq_eq hs)))
+                            (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_right fun e => hn (Eq.mp Nat.beq_eq e)))
+                              (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_left (Eq.mpr Nat.ble_eq ha)))
+                                (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_right fun e => hd (Eq.mp Nat.beq_eq e)))
+                                  (Eq.mp (congrArg (fun _a => _a ≠ 0) (W218.walk.eq_2 s x f)) ok)))))
+                          (Eq.mpr (id (congrArg (fun _a => W218.Compatible _a c) (W218.quickChoose_eq s (W218.pOf x))))
+                            (Eq.mpr (id (congrArg (fun _a => W218.Compatible (W218.choose s _a) c) same))
+                              (W218.choose_compatible hc hr hq))))
+                      (Eq.mp (congrArg (fun _a => _a.testBit (W218.stride * q) = true) hs) hbit)
+                  else
+                    Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_right fun e => hs (Eq.mp Nat.beq_eq e)))
+                      (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_right fun e => hn (Eq.mp Nat.beq_eq e)))
+                        (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_left (Eq.mpr Nat.ble_eq ha)))
+                          (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_right fun e => hd (Eq.mp Nat.beq_eq e)))
+                            (Eq.mp (congrArg (fun _a => _a ≠ 0) (W218.walk.eq_2 s x f)) ok))))
+                      rfl)
+            ha
+        else
+          Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_right fun e => ha (Eq.mp Nat.ble_eq e)))
+            (Eq.mp (congrArg (fun _a => _a ≠ 0) (ite_eq_right fun e => hd (Eq.mp Nat.beq_eq e)))
+              (Eq.mp (congrArg (fun _a => _a ≠ 0) (W218.walk.eq_2 s x f)) ok))
+            rfl)
+    fuel s x ok hc
+theorem W218.block : ∀ {s : W218.State} (x : Nat), W218.walk s 96 x = 1 → W218.Closed s :=
+fun {s} x cert => W218.walk_sound 96 s x (Eq.mpr (id (congrArg (fun _a => _a ≠ 0) cert)) (Nat.succ_ne_zero 0))
+theorem W218.fork : ∀ {s : W218.State} (p : Nat),
+  W218.Closed (W218.choose s p) → W218.Closed (W218.erase s p) → W218.Closed s :=
+fun {s} p red blue c hr hb hc =>
+  if hp : W218.HasRed c p then red c hr hb (W218.choose_compatible hc hr hp)
+  else blue c hr hb (W218.erase_compatible hc hp)

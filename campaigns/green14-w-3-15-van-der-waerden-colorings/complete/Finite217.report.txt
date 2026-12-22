@@ -1,0 +1,9 @@
+@[reducible] def W217.Coloring : Type :=
+↑(Set.Icc 1 217) → Fin 2
+def W217.Avoids : Coloring → Prop :=
+fun c =>
+  ¬((∃ s, {x | ∃ x_1 ∈ s, ↑x_1 = x}.IsAPOfLength ↑3 ∧ ∀ x ∈ s, c x = 0) ∨
+      ∃ s, {x | ∃ x_1 ∈ s, ↑x_1 = x}.IsAPOfLength ↑15 ∧ ∀ x ∈ s, c x = 1)
+theorem W217.number_of_colorings : Nat.card { c // Avoids c } = 2 :=
+count_from_classification exactly_two
+'W217.number_of_colorings' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,5 +1,9 @@
 ﻿# Green14.W_3_15
 
+## Full theorem verified locally
+
+**Two local Lean proofs now give W(3,15) = 218.** The [length-217 proof](complete/Guide217.md) also establishes [exactly two avoiding colorings](complete/Finite217.report.txt) on positions 1 through 217. They are reversals of each other. The [review and downloads](complete/README.md) include both proofs. Checked on Lean 4.36.0 on 22 December 2026. Site credit remains unconfirmed.
+
 [Left to Solve](https://lefttosolve.com/p/Green14.W_3_15) asks for W(3,15) = 218. This is a known result, see [Ahmed, Kullmann and Snevily, Table 1](https://arxiv.org/pdf/1102.5433) and [the pinned definition](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/GreensOpenProblems/14.lean). The least N forcing a red triple or blue progression of length 15 in every coloring of [1,N] is 218. R1 handles the lower bound and asks for both endpoint colors.
 
 ## Selected [one-point step](https://lefttosolve.com/p/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H4.R1.H4.R1.H3)

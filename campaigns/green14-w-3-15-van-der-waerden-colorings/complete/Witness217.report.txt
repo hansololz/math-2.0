@@ -1,0 +1,48 @@
+theorem W217.distinct : ¬SamePrefix representative (flip representative) :=
+fun h => distinct._proof_1_1 (h 9 (of_decide_eq_true (id (Eq.refl true))))
+'W217.distinct' depends on axioms: [propext]
+theorem W217.example_valid : NoRedTriples representative ∧ NoBlueRuns representative :=
+have red := example_valid._proof_1_1;
+have blue := example_valid._proof_1_2;
+⟨fun a d hd bound =>
+  red ⟨a, Decidable.byContradiction fun a_1 => example_valid._proof_1_3 a d hd bound a_1⟩
+    ⟨d, Decidable.byContradiction fun a_1 => example_valid._proof_1_4 a d bound a_1⟩ hd bound,
+  fun a d hd bound =>
+  blue ⟨a, Decidable.byContradiction fun a_1 => example_valid._proof_1_5 a d hd bound a_1⟩
+    ⟨d, Decidable.byContradiction fun a_1 => example_valid._proof_1_6 a d bound a_1⟩ hd bound⟩
+'W217.example_valid' depends on axioms: [propext, Quot.sound]
+theorem W217.characterize : (∀ (c : Nat → Bool),
+    NoRedTriples c → NoBlueRuns c → Listed catalogue c ∨ Listed catalogue (flip c)) →
+  ∀ (c : Nat → Bool),
+    NoRedTriples c ∧ NoBlueRuns c ↔ SamePrefix c representative ∨ SamePrefix c (flip representative) :=
+fun complete c =>
+  {
+    mp := fun ok =>
+      Or.casesOn (complete c ok.left ok.right)
+        (fun h =>
+          Exists.casesOn h fun m h =>
+            And.casesOn h fun hm h =>
+              Eq.ndrec (motive := fun m =>
+                Agrees c m → SamePrefix c representative ∨ SamePrefix c (flip representative)) (fun h => Or.inl h)
+                (Eq.symm hm) h)
+        fun h =>
+        Exists.casesOn h fun m h =>
+          And.casesOn h fun hm h =>
+            Eq.ndrec (motive := fun m =>
+              Agrees (flip c) m → SamePrefix c representative ∨ SamePrefix c (flip representative))
+              (fun h =>
+                Or.inr fun i hi =>
+                  have h' := h (216 - i) (Decidable.byContradiction fun a => characterize._proof_1_1 i hi a);
+                  id
+                    (Eq.mp
+                      (congrArg
+                        (fun _a =>
+                          c _a = Nat.testBit 218598523185509621821817874583214560124694353652624827612660736 (216 - i))
+                        (have this := Decidable.byContradiction fun a => characterize._proof_1_2 i hi a;
+                        this))
+                      h'))
+              (Eq.symm hm) h,
+    mpr := fun same =>
+      Or.casesOn same (fun h => preserve h example_valid) fun h =>
+        preserve h ⟨flipRed example_valid.left, flipBlue example_valid.right⟩ }
+'W217.characterize' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,5 @@
+theorem Green14.W_3_15 : W 3 15 = 218 :=
+conclude
+  (coverage CL CL10 CT1010 CL100 CT1001 CT1000 CL0 CL01 CT0110 CL010 CT0101 CT0100 CL00 CL001 CT0011 CT0010 CL000 CT0001
+    CT0000)
+'Green14.W_3_15' depends on axioms: [propext, Classical.choice, Quot.sound]

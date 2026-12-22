@@ -1,0 +1,197 @@
+def Set.IsAPOfLengthWith.{u_1} : {α : Type u_1} → [AddCommMonoid α] → Set α → ℕ∞ → α → α → Prop :=
+fun {α} [AddCommMonoid α] s l a d => ENat.card ↑s = l ∧ s = {x | ∃ n, ∃ (_ : ↑n < l), a + n • d = x}
+def Set.IsAPOfLength.{u_1} : {α : Type u_1} → [AddCommMonoid α] → Set α → ℕ∞ → Prop :=
+fun {α} [AddCommMonoid α] s l => ∃ a d, s.IsAPOfLengthWith l a d
+def Green14.mixedMonoAPGuaranteeSet : ℕ → ℕ → Set ℕ :=
+fun k r =>
+  {N |
+    ∀ (coloring : ↑(Icc 1 N) → Fin 2),
+      (∃ s, {x | ∃ s' ∈ s, ↑s' = x}.IsAPOfLength ↑k ∧ ∀ x ∈ s, coloring x = 0) ∨
+        ∃ s, {x | ∃ s' ∈ s, ↑s' = x}.IsAPOfLength ↑r ∧ ∀ x ∈ s, coloring x = 1}
+def Green14.W : ℕ → ℕ → ℕ :=
+fun k r => sInf (mixedMonoAPGuaranteeSet k r)
+theorem W218.lower_witness : 217 ∉ mixedMonoAPGuaranteeSet 3 15 :=
+let q := fun i => if Nat.testBit 103145372507926687044356730570295414831043391984298955720630784 i = true then 0 else 1;
+have red := W218.lower_witness._proof_1_1;
+have blue := W218.lower_witness._proof_1_2;
+fun h =>
+Or.casesOn (h fun x => q (↑x - 1))
+  (fun hr =>
+    Exists.casesOn (W218.extract_progression (of_decide_eq_true (id (Eq.refl true))) q 0 hr) fun a h =>
+      Exists.casesOn h fun d h => And.casesOn h fun hd right => And.casesOn right fun hbound hc => red a d hd hbound hc)
+  fun hb =>
+  Exists.casesOn (W218.extract_progression (of_decide_eq_true (id (Eq.refl true))) q 1 hb) fun a h =>
+    Exists.casesOn h fun d h => And.casesOn h fun hd right => And.casesOn right fun hbound hc => blue a d hd hbound hc
+'W218.lower_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem W218.conclude : (∀ (c : ℕ → Bool), W218.NoRedTriples c → W218.NoBlueRuns c → False) → W 3 15 = 218 :=
+fun closed =>
+  have upper := fun c =>
+    Decidable.byContradiction fun bad =>
+      let color := fun n =>
+        c
+          ⟨n % 218 + 1,
+            have this := Nat.mod_lt n (of_decide_eq_true (id (Eq.refl true)));
+            ⟨Decidable.byContradiction fun a => W218.conclude._proof_1_1 n this a,
+              Decidable.byContradiction fun a => W218.conclude._proof_1_2 n this a⟩⟩;
+      let red := fun n => decide (color n = 0);
+      have liftAP := fun {k a d} v hd he h =>
+        W218.progression_at hd c v
+          (fun i =>
+            have this :=
+              Nat.mul_le_mul_right d
+                (have this := Decidable.byContradiction fun a_1 => W218.conclude._proof_1_3 i a_1;
+                this);
+            Decidable.byContradiction fun a_1 => W218.conclude._proof_1_4 he i this a_1)
+          fun i hi =>
+          Eq.mp
+            (congrFun'
+              (congrArg Eq
+                (congrArg c
+                  (Subtype.mk.congr_simp ((a + ↑i * d) % 218 + 1) (a + ↑i * d + 1)
+                    (congrFun' (congrArg HAdd.hAdd (Nat.mod_eq_of_lt hi)) 1)
+                    (have this := Nat.mod_lt (a + ↑i * d) (of_decide_eq_true (id (Eq.refl true)));
+                    ⟨Decidable.byContradiction fun a_1 => W218.conclude._proof_1_1 (a + ↑i * d) this a_1,
+                      Decidable.byContradiction fun a_1 => W218.conclude._proof_1_2 (a + ↑i * d) this a_1⟩))))
+              v)
+            (h i);
+      have noRed := fun a d hd he h => bad (Or.inl (liftAP 0 hd he fun t => of_decide_eq_true (h t)));
+      have noBlue := fun a d hd he h =>
+        bad
+          (Or.inr
+            (liftAP 1 hd he fun t =>
+              have hn := of_decide_eq_false (h t);
+              (have this := of_decide_eq_true (id (Eq.refl true));
+                this)
+                (color (a + ↑t * d)) hn));
+      closed red
+        (fun a d hd he h =>
+          noRed a d hd he fun t =>
+            List.Mem.casesOn (motive := fun a_1 x =>
+              List.finRange 3 = a_1 → Fintype.complete t ≍ x → red (a + ↑t * d) = true) (Fintype.complete t)
+              (fun as h_1 =>
+                List.cons.noConfusion h_1 fun head_eq =>
+                  Eq.ndrec (motive := fun t =>
+                    ∀ (this : t ∈ Fintype.elems),
+                      (fun x1 x2 => (fun i => i) x1 :: x2) ⟨1, Nat.le_of_lt (Nat.le_refl 3)⟩
+                            ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ []) ≍
+                          as →
+                        this ≍ List.Mem.head as → red (a + ↑t * d) = true)
+                    (fun this tail_eq =>
+                      Eq.ndrec (motive := fun as =>
+                        this ≍ List.Mem.head as →
+                          red (a + ↑((fun i => i) ⟨0, Nat.le_of_lt (Nat.le_of_lt (Nat.le_refl 3))⟩) * d) = true)
+                        (fun h_2 =>
+                          Eq.mpr
+                            (id
+                              (congrFun'
+                                (congrArg Eq
+                                  (congrArg red (Eq.trans (congrArg (HAdd.hAdd a) (zero_mul d)) (add_zero a))))
+                                true))
+                            h.left)
+                        (eq_of_heq tail_eq))
+                    (eq_of_heq head_eq) (Fintype.complete t))
+              (fun b {as} a_1 h_1 =>
+                List.cons.noConfusion h_1 fun head_eq =>
+                  Eq.ndrec (motive := fun b =>
+                    (fun x1 x2 => (fun i => i) x1 :: x2) ⟨1, Nat.le_of_lt (Nat.le_refl 3)⟩
+                          ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ []) ≍
+                        as →
+                      Fintype.complete t ≍ List.Mem.tail b a_1 → red (a + ↑t * d) = true)
+                    (fun tail_eq =>
+                      Eq.ndrec (motive := fun {as} =>
+                        ∀ (a_2 : List.Mem t as),
+                          Fintype.complete t ≍
+                              List.Mem.tail ((fun i => i) ⟨0, Nat.le_of_lt (Nat.le_of_lt (Nat.le_refl 3))⟩) a_2 →
+                            red (a + ↑t * d) = true)
+                        (fun a_2 h_2 =>
+                          List.Mem.casesOn (motive := fun a_3 x =>
+                            (fun x1 x2 => (fun i => i) x1 :: x2) ⟨1, Nat.le_of_lt (Nat.le_refl 3)⟩
+                                  ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ []) =
+                                a_3 →
+                              a_2 ≍ x → red (a + ↑t * d) = true)
+                            a_2
+                            (fun as h_3 =>
+                              List.cons.noConfusion h_3 fun head_eq =>
+                                Eq.ndrec (motive := fun t =>
+                                  ∀
+                                    (a_3 :
+                                      List.Mem t
+                                        ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨1, Nat.le_of_lt (Nat.le_refl 3)⟩
+                                          ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ []))),
+                                    (fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ [] ≍ as →
+                                      a_3 ≍ List.Mem.head as → red (a + ↑t * d) = true)
+                                  (fun a_3 tail_eq =>
+                                    Eq.ndrec (motive := fun as =>
+                                      a_3 ≍ List.Mem.head as →
+                                        red (a + ↑((fun i => i) ⟨1, Nat.le_of_lt (Nat.le_refl 3)⟩) * d) = true)
+                                      (fun h_4 =>
+                                        Eq.mpr
+                                          (id
+                                            (congrFun' (congrArg Eq (congrArg red (congrArg (HAdd.hAdd a) (one_mul d))))
+                                              true))
+                                          h.right.left)
+                                      (eq_of_heq tail_eq))
+                                  (eq_of_heq head_eq) a_2)
+                            (fun b {as} a_3 h_3 =>
+                              List.cons.noConfusion h_3 fun head_eq =>
+                                Eq.ndrec (motive := fun b =>
+                                  (fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ [] ≍ as →
+                                    a_2 ≍ List.Mem.tail b a_3 → red (a + ↑t * d) = true)
+                                  (fun tail_eq =>
+                                    Eq.ndrec (motive := fun {as} =>
+                                      ∀ (a_4 : List.Mem t as),
+                                        a_2 ≍ List.Mem.tail ((fun i => i) ⟨1, Nat.le_of_lt (Nat.le_refl 3)⟩) a_4 →
+                                          red (a + ↑t * d) = true)
+                                      (fun a_4 h_4 =>
+                                        List.Mem.casesOn (motive := fun a_5 x =>
+                                          (fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ [] = a_5 →
+                                            a_4 ≍ x → red (a + ↑t * d) = true)
+                                          a_4
+                                          (fun as h_5 =>
+                                            List.cons.noConfusion h_5 fun head_eq =>
+                                              Eq.ndrec (motive := fun t =>
+                                                ∀
+                                                  (a_5 :
+                                                    List.Mem t
+                                                      ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ [])),
+                                                  [] ≍ as → a_5 ≍ List.Mem.head as → red (a + ↑t * d) = true)
+                                                (fun a_5 tail_eq =>
+                                                  Eq.ndrec (motive := fun as =>
+                                                    a_5 ≍ List.Mem.head as →
+                                                      red (a + ↑((fun i => i) ⟨2, Nat.le_refl 3⟩) * d) = true)
+                                                    (fun h_6 => id h.right.right) (eq_of_heq tail_eq))
+                                                (eq_of_heq head_eq) a_4)
+                                          (fun b {as} a_5 h =>
+                                            List.cons.noConfusion h fun head_eq =>
+                                              Eq.ndrec (motive := fun b =>
+                                                [] ≍ as → a_4 ≍ List.Mem.tail b a_5 → red (a + ↑t * d) = true)
+                                                (fun tail_eq =>
+                                                  Eq.ndrec (motive := fun {as} =>
+                                                    ∀ (a_6 : List.Mem t as),
+                                                      a_4 ≍ List.Mem.tail ((fun i => i) ⟨2, Nat.le_refl 3⟩) a_6 →
+                                                        red (a + ↑t * d) = true)
+                                                    (fun a_6 h =>
+                                                      List.Mem.casesOn (motive := fun a_7 x =>
+                                                        [] = a_7 → a_6 ≍ x → red (a + ↑t * d) = true) a_6
+                                                        (fun as h => False.elim (noConfusion_of_Nat List.ctorIdx h))
+                                                        (fun b {as} a_7 h =>
+                                                          False.elim (noConfusion_of_Nat List.ctorIdx h))
+                                                        (Eq.refl []) (HEq.refl a_6))
+                                                    (eq_of_heq tail_eq) a_5)
+                                                (eq_of_heq head_eq))
+                                          (Eq.refl ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ []))
+                                          (HEq.refl a_4))
+                                      (eq_of_heq tail_eq) a_3)
+                                  (eq_of_heq head_eq))
+                            (Eq.refl
+                              ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨1, Nat.le_of_lt (Nat.le_refl 3)⟩
+                                ((fun x1 x2 => (fun i => i) x1 :: x2) ⟨2, Nat.le_refl 3⟩ [])))
+                            (HEq.refl a_2))
+                        (eq_of_heq tail_eq) a_1)
+                    (eq_of_heq head_eq))
+              (Eq.refl (List.finRange 3)) (HEq.refl (Fintype.complete t)))
+        fun a d hd he =>
+        Decidable.byContradiction fun miss =>
+          noBlue a d hd he fun t => Bool.eq_false_iff.mpr fun hw => miss (Exists.intro t hw);
+  le_antisymm (Nat.sInf_le upper) (W218.W_ge_succ_of_not_mem 3 15 217 (Exists.intro 218 upper) W218.lower_witness)
+'W218.conclude' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+theorem Green14.W_3_15 : W 3 15 = 218 :=
+W218.conclude (W217.no_218 W217.classified)
+'Green14.W_3_15' depends on axioms: [propext, Classical.choice, Quot.sound]

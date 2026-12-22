@@ -1,0 +1,77 @@
+theorem W217.catalogue_blocks : ∀ {m : Nat}, catalogue m → Blocked m.testBit ∧ Blocked (flip m.testBit) :=
+fun {m} hm => Eq.symm hm ▸ id catalogue_blocks._proof_1_1
+'W217.catalogue_blocks' depends on axioms: [propext, Quot.sound]
+theorem W217.cannot_extend : ∀ {c : Nat → Bool}, Listed catalogue c ∨ Listed catalogue (flip c) → Blocked c :=
+fun {c} bad =>
+  Or.casesOn bad
+    (fun h => Exists.casesOn h fun m h => And.casesOn h fun hm ok => transport ok (catalogue_blocks hm).left) fun h =>
+    Exists.casesOn h fun m h =>
+      And.casesOn h fun hm ok =>
+        transport
+          (fun i hi =>
+            have h := ok (216 - i) (Decidable.byContradiction fun a => cannot_extend._proof_1_1 m i hi a);
+            id
+              (Eq.mp
+                (congrArg (fun _a => c _a = m.testBit (216 - i))
+                  (have this := Decidable.byContradiction fun a => cannot_extend._proof_1_2 m i hi a;
+                  this))
+                h))
+          (catalogue_blocks hm).right
+'W217.cannot_extend' depends on axioms: [propext, Quot.sound]
+theorem W217.no_218 : (∀ (c : Nat → Bool),
+    NoRedTriples c → NoBlueRuns c → Listed catalogue c ∨ Listed catalogue (flip c)) →
+  ∀ (c : Nat → Bool), W218.NoRedTriples c → W218.NoBlueRuns c → False :=
+fun cover c hr hb =>
+  have r := fun a d hd h => hr a d hd (Nat.lt_trans h (of_decide_eq_true (id (Eq.refl true))));
+  have b := fun a d hd h => hb a d hd (Nat.lt_trans h (of_decide_eq_true (id (Eq.refl true))));
+  And.casesOn (cannot_extend (cover c r b)) fun left right =>
+    Exists.casesOn left fun d h =>
+      And.casesOn h fun hd right_1 =>
+        And.casesOn right_1 fun x y =>
+          Exists.casesOn right fun e h =>
+            And.casesOn h fun he run =>
+              Bool.casesOn (motive := fun t => c 217 = t → False) (c 217)
+                (fun h =>
+                  Eq.ndrec (motive := fun x => c 217 = x → False)
+                    (fun last =>
+                      Exists.casesOn
+                        (hb (217 - 14 * ↑e) (↑e) he
+                          (id (Decidable.byContradiction fun a => no_218._proof_1_4 d e he a)))
+                        fun t hit =>
+                        if stop : ↑t = 14 then
+                          False.elim
+                            (noConfusion_of_Nat Bool.ctorIdx
+                              (Eq.mp (congrArg (fun _a => _a = true) last)
+                                (Eq.mp
+                                  (congrArg (fun _a => c _a = true)
+                                    (have this := Decidable.byContradiction fun a => no_218._proof_1_5 d e he t a;
+                                    this))
+                                  (Eq.mp (congrArg (fun _a => c (217 - 14 * ↑e + _a * ↑e) = true) stop) hit))))
+                        else
+                          have bound :=
+                            Nat.mul_le_mul_right (↑e)
+                              (have this := Decidable.byContradiction fun a => no_218._proof_1_6 d e t a;
+                              this);
+                          have eq :=
+                            Eq.mpr (id (congrArg (fun _a => 217 - _a = 217 - 14 * ↑e + ↑t * ↑e) (Nat.sub_mul 14 ↑t ↑e)))
+                              (Decidable.byContradiction fun a => no_218._proof_1_7 d e he t bound a);
+                          have miss :=
+                            run ⟨↑t, Decidable.byContradiction fun a => no_218._proof_1_8 d e he t stop eq a⟩;
+                          id
+                            (fun miss =>
+                              False.elim
+                                (noConfusion_of_Nat Bool.ctorIdx
+                                  (Eq.mp (congrArg (fun _a => _a = false) hit)
+                                    (Eq.mp (congrArg (fun _a => c _a = false) eq) miss))))
+                            miss)
+                    (Eq.symm h) (Eq.refl (c 217)))
+                (fun h =>
+                  Eq.ndrec (motive := fun x => c 217 = x → False)
+                    (fun last =>
+                      have fin := Decidable.byContradiction fun a => no_218._proof_1_1 d hd e a;
+                      have mid := Decidable.byContradiction fun a => no_218._proof_1_2 d hd e fin a;
+                      hr (217 - 2 * ↑d) (↑d) hd (id (Decidable.byContradiction fun a => no_218._proof_1_3 d e fin a))
+                        ⟨x, ⟨Eq.symm mid ▸ y, Eq.symm fin ▸ last⟩⟩)
+                    (Eq.symm h) (Eq.refl (c 217)))
+                (Eq.refl (c 217))
+'W217.no_218' depends on axioms: [propext, Quot.sound]

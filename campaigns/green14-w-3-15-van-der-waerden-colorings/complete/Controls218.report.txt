@@ -1,0 +1,3 @@
+'W218.Tests.twoBranches' depends on axioms: [propext]
+'W218.Tests.wrongSingleton' depends on axioms: [propext]
+'W218.Tests.avoidPartners' depends on axioms: [propext]

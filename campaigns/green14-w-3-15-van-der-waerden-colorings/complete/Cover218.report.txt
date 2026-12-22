@@ -1,0 +1,613 @@
+theorem W218.coverage : Closed
+    (choose
+      { candidates := 421249166674228746791672110734681080238473064748742878705202757631, reflected := 0, doubled := 0,
+        evenHalf := 0, oddHalf := 0 }
+      108) →
+  Closed
+      (choose
+        (choose
+          (choose
+            { candidates := 421249166674228746791672110734677672793659651268111655566986706943, reflected := 0,
+              doubled := 0, evenHalf := 0, oddHalf := 0 }
+            106)
+          108)
+        109) →
+    Closed
+        (choose
+          (choose
+            (choose
+              (choose
+                { candidates := 421249166674228746791672110734675036080411176550956542424319524863, reflected := 0,
+                  doubled := 0, evenHalf := 0, oddHalf := 0 }
+                106)
+              108)
+            109)
+          111) →
+      Closed
+          (choose
+            (choose
+              (choose
+                { candidates := 421249166674228746791672110734672399367162701833801429281652342783, reflected := 0,
+                  doubled := 0, evenHalf := 0, oddHalf := 0 }
+                105)
+              108)
+            109) →
+        Closed
+            (choose
+              (choose
+                (choose
+                  (choose
+                    { candidates := 421249166674228746791672110734677591664021236661429959777981562879, reflected := 0,
+                      doubled := 0, evenHalf := 0, oddHalf := 0 }
+                    105)
+                  108)
+                109)
+              112) →
+          Closed
+              (choose
+                (choose
+                  { candidates := 421249166674228746791672110734672358802343494530460581387149770751, reflected := 0,
+                    doubled := 0, evenHalf := 0, oddHalf := 0 }
+                  108)
+                109) →
+            Closed
+                (choose
+                  { candidates := 421249166674228746791672110734679457645704772615108962925099876351, reflected := 0,
+                    doubled := 0, evenHalf := 0, oddHalf := 0 }
+                  107) →
+              Closed
+                  (choose
+                    (choose
+                      (choose
+                        { candidates := 421249166674228746791672110734678159571490138908201830301017571327,
+                          reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                        106)
+                      107)
+                    110) →
+                Closed
+                    (choose
+                      (choose
+                        (choose
+                          (choose
+                            { candidates := 421249166674228746791672110734675522858241664191046717158350389247,
+                              reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                            106)
+                          107)
+                        110)
+                      111) →
+                  Closed
+                      (choose
+                        (choose
+                          (choose
+                            { candidates := 421249166674228746791672110734672886144993189473891604015683207167,
+                              reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                            105)
+                          107)
+                        110) →
+                    Closed
+                        (choose
+                          (choose
+                            (choose
+                              (choose
+                                { candidates := 421249166674228746791672110734678078441851724301520134512012427263,
+                                  reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                105)
+                              107)
+                            110)
+                          112) →
+                      Closed
+                          (choose
+                            (choose
+                              { candidates := 421249166674228746791672110734672845580173982170550756121180635135,
+                                reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                              107)
+                            110) →
+                        Closed
+                            (choose
+                              { candidates := 421249166674228746791672110734676699237998675987931306098924978175,
+                                reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                              106) →
+                          Closed
+                              (choose
+                                (choose
+                                  (choose
+                                    { candidates := 421249166674228746791672110734674103089569408574117040850760368127,
+                                      reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                    105)
+                                  106)
+                                111) →
+                            Closed
+                                (choose
+                                  (choose
+                                    (choose
+                                      (choose
+                                        {
+                                          candidates :=
+                                            421249166674228746791672110734679295386427943401745571347089588223,
+                                          reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                        105)
+                                      106)
+                                    111)
+                                  112) →
+                              Closed
+                                  (choose
+                                    (choose
+                                      {
+                                        candidates :=
+                                          421249166674228746791672110734674062524750201270776192956257796095,
+                                        reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                      106)
+                                    111) →
+                                Closed
+                                    (choose
+                                      {
+                                        candidates :=
+                                          421249166674228746791672110734671425811501726553621079813590614015,
+                                        reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                      105) →
+                                  Closed
+                                      (choose
+                                        (choose
+                                          {
+                                            candidates :=
+                                              421249166674228746791672110734676618108360261381249610309919834111,
+                                            reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                          105)
+                                        112) →
+                                    Closed
+                                        {
+                                          candidates :=
+                                            421249166674228746791672110734671385246682519250280231919088041983,
+                                          reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 } →
+                                      ∀ (c : Nat → Bool), NoRedTriples c → NoBlueRuns c → False :=
+fun closedL closedL10 closedT1010 closedL100 closedT1001 closedT1000 closedL0 closedL01 closedT0110 closedL010
+    closedT0101 closedT0100 closedL00 closedL001 closedT0011 closedT0010 closedL000 closedT0001 closedT0000 c hr hb =>
+  Bool.casesOn (motive := fun t => c 108 = t → False) (c 108)
+    (fun h =>
+      Eq.ndrec (motive := fun x => c 108 = x → False)
+        (fun h108 =>
+          Bool.casesOn (motive := fun t => c 109 = t → False) (c 109)
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 109 = x → False)
+                (fun h109 =>
+                  Bool.casesOn (motive := fun t => c 107 = t → False) (c 107)
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 107 = x → False)
+                        (fun h107 =>
+                          Bool.casesOn (motive := fun t => c 110 = t → False) (c 110)
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 =>
+                                  Bool.casesOn (motive := fun t => c 106 = t → False) (c 106)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x => c 106 = x → False)
+                                        (fun h106 =>
+                                          Bool.casesOn (motive := fun t => c 111 = t → False) (c 111)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  Bool.casesOn (motive := fun t => c 105 = t → False) (c 105)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT0000 c hr hb
+                                                                    (stateT0000 c hr h108 h109 h107 h110 h106 h111 h105
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL000 (flip c) (flipRed hr) (flipBlue hb)
+                                                                    (stateL000 (flip c) (flipRed hr) h112 h109 h108 h110
+                                                                      h107 h111 h106 h105))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL000 c hr hb
+                                                                    (stateL000 c hr h105 h108 h109 h107 h110 h106 h111
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT0001 c hr hb
+                                                                    (stateT0001 c hr h105 h112 h108 h109 h107 h110 h106
+                                                                      h111))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (Eq.refl (c 105)))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  closedL00 (flip c) (flipRed hr) (flipBlue hb)
+                                                    (stateL00 (flip c) (flipRed hr) h111 h109 h108 h110 h107 h106))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (Eq.refl (c 111)))
+                                        (Eq.symm h) (Eq.refl (c 106)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x => c 106 = x → False)
+                                        (fun h106 =>
+                                          Bool.casesOn (motive := fun t => c 111 = t → False) (c 111)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  closedL00 c hr hb (stateL00 c hr h106 h108 h109 h107 h110 h111))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  Bool.casesOn (motive := fun t => c 105 = t → False) (c 105)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT0010 c hr hb
+                                                                    (stateT0010 c hr h106 h111 h108 h109 h107 h110 h105
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL001 (flip c) (flipRed hr) (flipBlue hb)
+                                                                    (stateL001 (flip c) (flipRed hr) h111 h106 h112 h109
+                                                                      h108 h110 h107 h105))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL001 c hr hb
+                                                                    (stateL001 c hr h106 h111 h105 h108 h109 h107 h110
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT0011 c hr hb
+                                                                    (stateT0011 c hr h106 h111 h105 h112 h108 h109 h107
+                                                                      h110))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (Eq.refl (c 105)))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (Eq.refl (c 111)))
+                                        (Eq.symm h) (Eq.refl (c 106)))
+                                    (Eq.refl (c 106)))
+                                (Eq.symm h) (Eq.refl (c 110)))
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 =>
+                                  closedL0 (flip c) (flipRed hr) (flipBlue hb)
+                                    (stateL0 (flip c) (flipRed hr) h110 h109 h108 h107))
+                                (Eq.symm h) (Eq.refl (c 110)))
+                            (Eq.refl (c 110)))
+                        (Eq.symm h) (Eq.refl (c 107)))
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 107 = x → False)
+                        (fun h107 =>
+                          Bool.casesOn (motive := fun t => c 110 = t → False) (c 110)
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 => closedL0 c hr hb (stateL0 c hr h107 h108 h109 h110)) (Eq.symm h)
+                                (Eq.refl (c 110)))
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 =>
+                                  Bool.casesOn (motive := fun t => c 106 = t → False) (c 106)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x => c 106 = x → False)
+                                        (fun h106 =>
+                                          Bool.casesOn (motive := fun t => c 111 = t → False) (c 111)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  Bool.casesOn (motive := fun t => c 105 = t → False) (c 105)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT0100 c hr hb
+                                                                    (stateT0100 c hr h107 h110 h108 h109 h106 h111 h105
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL010 (flip c) (flipRed hr) (flipBlue hb)
+                                                                    (stateL010 (flip c) (flipRed hr) h110 h107 h112 h109
+                                                                      h108 h111 h106 h105))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL010 c hr hb
+                                                                    (stateL010 c hr h107 h110 h105 h108 h109 h106 h111
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT0101 c hr hb
+                                                                    (stateT0101 c hr h107 h110 h105 h112 h108 h109 h106
+                                                                      h111))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (Eq.refl (c 105)))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  closedL01 (flip c) (flipRed hr) (flipBlue hb)
+                                                    (stateL01 (flip c) (flipRed hr) h110 h107 h111 h109 h108 h106))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (Eq.refl (c 111)))
+                                        (Eq.symm h) (Eq.refl (c 106)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x => c 106 = x → False)
+                                        (fun h106 =>
+                                          Bool.casesOn (motive := fun t => c 111 = t → False) (c 111)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  closedL01 c hr hb (stateL01 c hr h107 h110 h106 h108 h109 h111))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  Bool.casesOn (motive := fun t => c 105 = t → False) (c 105)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT0110 c hr hb
+                                                                    (stateT0110 c hr h107 h110 h106 h111 h108 h109 h105
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  hr 110 1 (of_decide_eq_true (id (Eq.refl true)))
+                                                                    (of_decide_eq_true (id (Eq.refl true)))
+                                                                    ⟨h110, ⟨h111, h112⟩⟩)
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  hr 105 1 (of_decide_eq_true (id (Eq.refl true)))
+                                                                    (of_decide_eq_true (id (Eq.refl true)))
+                                                                    ⟨h105, ⟨h106, h107⟩⟩)
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  hr 105 1 (of_decide_eq_true (id (Eq.refl true)))
+                                                                    (of_decide_eq_true (id (Eq.refl true)))
+                                                                    ⟨h105, ⟨h106, h107⟩⟩)
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (Eq.refl (c 105)))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (Eq.refl (c 111)))
+                                        (Eq.symm h) (Eq.refl (c 106)))
+                                    (Eq.refl (c 106)))
+                                (Eq.symm h) (Eq.refl (c 110)))
+                            (Eq.refl (c 110)))
+                        (Eq.symm h) (Eq.refl (c 107)))
+                    (Eq.refl (c 107)))
+                (Eq.symm h) (Eq.refl (c 109)))
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 109 = x → False)
+                (fun h109 => closedL (flip c) (flipRed hr) (flipBlue hb) (stateL (flip c) (flipRed hr) h109 h108))
+                (Eq.symm h) (Eq.refl (c 109)))
+            (Eq.refl (c 109)))
+        (Eq.symm h) (Eq.refl (c 108)))
+    (fun h =>
+      Eq.ndrec (motive := fun x => c 108 = x → False)
+        (fun h108 =>
+          Bool.casesOn (motive := fun t => c 109 = t → False) (c 109)
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 109 = x → False) (fun h109 => closedL c hr hb (stateL c hr h108 h109))
+                (Eq.symm h) (Eq.refl (c 109)))
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 109 = x → False)
+                (fun h109 =>
+                  Bool.casesOn (motive := fun t => c 107 = t → False) (c 107)
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 107 = x → False)
+                        (fun h107 =>
+                          Bool.casesOn (motive := fun t => c 110 = t → False) (c 110)
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 =>
+                                  Bool.casesOn (motive := fun t => c 106 = t → False) (c 106)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x => c 106 = x → False)
+                                        (fun h106 =>
+                                          Bool.casesOn (motive := fun t => c 111 = t → False) (c 111)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  Bool.casesOn (motive := fun t => c 105 = t → False) (c 105)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT1000 c hr hb
+                                                                    (stateT1000 c hr h108 h109 h107 h110 h106 h111 h105
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL100 (flip c) (flipRed hr) (flipBlue hb)
+                                                                    (stateL100 (flip c) (flipRed hr) h109 h108 h112 h110
+                                                                      h107 h111 h106 h105))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedL100 c hr hb
+                                                                    (stateL100 c hr h108 h109 h105 h107 h110 h106 h111
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT1001 c hr hb
+                                                                    (stateT1001 c hr h108 h109 h105 h112 h107 h110 h106
+                                                                      h111))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (Eq.refl (c 105)))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  closedL10 (flip c) (flipRed hr) (flipBlue hb)
+                                                    (stateL10 (flip c) (flipRed hr) h109 h108 h111 h110 h107 h106))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (Eq.refl (c 111)))
+                                        (Eq.symm h) (Eq.refl (c 106)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x => c 106 = x → False)
+                                        (fun h106 =>
+                                          Bool.casesOn (motive := fun t => c 111 = t → False) (c 111)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  closedL10 c hr hb (stateL10 c hr h108 h109 h106 h107 h110 h111))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x => c 111 = x → False)
+                                                (fun h111 =>
+                                                  Bool.casesOn (motive := fun t => c 105 = t → False) (c 105)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  closedT1010 c hr hb
+                                                                    (stateT1010 c hr h108 h109 h106 h111 h107 h110 h105
+                                                                      h112))
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  hr 106 3 (of_decide_eq_true (id (Eq.refl true)))
+                                                                    (of_decide_eq_true (id (Eq.refl true)))
+                                                                    ⟨h106, ⟨h109, h112⟩⟩)
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x => c 105 = x → False)
+                                                        (fun h105 =>
+                                                          Bool.casesOn (motive := fun t => c 112 = t → False) (c 112)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  hr 105 3 (of_decide_eq_true (id (Eq.refl true)))
+                                                                    (of_decide_eq_true (id (Eq.refl true)))
+                                                                    ⟨h105, ⟨h108, h111⟩⟩)
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x => c 112 = x → False)
+                                                                (fun h112 =>
+                                                                  hr 105 3 (of_decide_eq_true (id (Eq.refl true)))
+                                                                    (of_decide_eq_true (id (Eq.refl true)))
+                                                                    ⟨h105, ⟨h108, h111⟩⟩)
+                                                                (Eq.symm h) (Eq.refl (c 112)))
+                                                            (Eq.refl (c 112)))
+                                                        (Eq.symm h) (Eq.refl (c 105)))
+                                                    (Eq.refl (c 105)))
+                                                (Eq.symm h) (Eq.refl (c 111)))
+                                            (Eq.refl (c 111)))
+                                        (Eq.symm h) (Eq.refl (c 106)))
+                                    (Eq.refl (c 106)))
+                                (Eq.symm h) (Eq.refl (c 110)))
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 =>
+                                  hr 108 1 (of_decide_eq_true (id (Eq.refl true)))
+                                    (of_decide_eq_true (id (Eq.refl true))) ⟨h108, ⟨h109, h110⟩⟩)
+                                (Eq.symm h) (Eq.refl (c 110)))
+                            (Eq.refl (c 110)))
+                        (Eq.symm h) (Eq.refl (c 107)))
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 107 = x → False)
+                        (fun h107 =>
+                          Bool.casesOn (motive := fun t => c 110 = t → False) (c 110)
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 =>
+                                  hr 107 1 (of_decide_eq_true (id (Eq.refl true)))
+                                    (of_decide_eq_true (id (Eq.refl true))) ⟨h107, ⟨h108, h109⟩⟩)
+                                (Eq.symm h) (Eq.refl (c 110)))
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 110 = x → False)
+                                (fun h110 =>
+                                  hr 107 1 (of_decide_eq_true (id (Eq.refl true)))
+                                    (of_decide_eq_true (id (Eq.refl true))) ⟨h107, ⟨h108, h109⟩⟩)
+                                (Eq.symm h) (Eq.refl (c 110)))
+                            (Eq.refl (c 110)))
+                        (Eq.symm h) (Eq.refl (c 107)))
+                    (Eq.refl (c 107)))
+                (Eq.symm h) (Eq.refl (c 109)))
+            (Eq.refl (c 109)))
+        (Eq.symm h) (Eq.refl (c 108)))
+    (Eq.refl (c 108))
+'W218.coverage' depends on axioms: [propext, Quot.sound]

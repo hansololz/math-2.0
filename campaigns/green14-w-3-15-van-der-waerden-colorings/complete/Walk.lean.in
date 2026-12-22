@@ -1,0 +1,23 @@
+def pOf (x : Nat) := Nat.land x 255
+def dOf (x : Nat) := Nat.land (Nat.shiftRight x 8) 15
+def aOf (x : Nat) := Nat.land (Nat.shiftRight x 12) 255
+
+def walk (s : State) : Nat → Nat → Nat
+  | 0, _ => 0
+  | fuel+1, x =>
+    let p := pOf x
+    let d := dOf x
+    if Nat.beq d 0 then
+      match walk (quickChoose s p) fuel (Nat.shiftRight x 12) with
+      | 0 => 0
+      | y+1 => walk (quickErase s p) fuel (y+1)
+    else
+      let a := aOf x
+      if Nat.ble (Nat.add a (Nat.mul 14 d)) 217 then
+        let row := remaining s a d
+        if Nat.beq row 0 then Nat.shiftRight x 20
+        else if Nat.beq row (quickPoint p) then
+          walk (quickChoose s p) fuel (Nat.shiftRight x 20)
+        else 0
+      else 0
+

@@ -203,3 +203,6 @@ fr443a/b one-step screen continued. A284027 unbounded CA, first diagonal scale 4
 
 ### 04:56 UTC | 1252 min elapsed and 15h08 remaining
 W16 reassessed via arXiv 1102.5433 Table 9. 1.46 billion nodes even in tawSolver-2.6 vs 194 million for W15. Our Lean kernel rate insufficient at those scales. 408 missing headers extra2. gh456 A194696 pending, A395976 solved Nov 25 2026 per current raw OEIS entry oa395976. Website direct inaccessible. No research workers, pausing to answer owner about publication readiness. Resume via .\lab.cmd Awake starter-shortlist -UntilUtc 2026-12-22T20:03:57Z if before deadline, continue fresh counterexample search.
+
+### 2026-12-22 05:45 UTC | Read-only cross-campaign status
+Reviewed seven substantive attempts in the Dec 21–22 session. Public Left to Solve API records G544, mo544s and five *status545 responses showed no root solution on any of them. Green14 and Erdos23 n5 are known results, remaining five classed open. GitHub pr544 showed #334287 open with 56 files and zero comments, mo544 showed #225672 open, unmerged. Green14 route coverage refers to the 04:57 snapshot. MO358934 has an informal proof of localization and eight finite continuation certificates, still no uniform continuation. A211384 remained paused. No new research or public actions.

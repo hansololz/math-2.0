@@ -1,0 +1,114 @@
+RootReduction.lean:203:21: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+RootReduction.lean:203:21: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+def OMA.R_Green14_W_3_15_R1.H1 : Prop :=
+∀ (r : Fin 217 → Bool),
+  (∀ (a d : Fin 217), 0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+    (∀ (a d : Fin 217), 0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+      ∃ d, 0 < ↑d ∧ ∀ (t : Fin 2), r (Fin.ofNat 217 (217 - (2 - ↑t) * ↑d)) = true
+def OMA.R_Green14_W_3_15_R1.H2 : Prop :=
+∀ (r : Fin 217 → Bool),
+  (∀ (a d : Fin 217), 0 < ↑d → ↑a + 2 * ↑d < 217 → ¬∀ (t : Fin 3), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = true) →
+    (∀ (a d : Fin 217), 0 < ↑d → ↑a + 14 * ↑d < 217 → ¬∀ (t : Fin 15), r (Fin.ofNat 217 (↑a + ↑t * ↑d)) = false) →
+      ∃ d, 0 < ↑d ∧ ∀ (t : Fin 14), r (Fin.ofNat 217 (217 - (14 - ↑t) * ↑d)) = false
+theorem OMA.R_Green14_W_3_15_R1.main : OMA.R_Green14_W_3_15_R1.H1 → OMA.R_Green14_W_3_15_R1.H2 → W 3 15 = 218 :=
+fun blockRed blockBlue =>
+  have upper := fun c =>
+    Decidable.byContradiction fun bad =>
+      let color := fun n =>
+        c
+          ⟨n % 218 + 1,
+            have this := Nat.mod_lt n (of_decide_eq_true (id (Eq.refl true)));
+            ⟨Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_1 n this a,
+              Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_2 n this a⟩⟩;
+      let red := fun n => decide (color n = 0);
+      let initialColors := fun i => red ↑i;
+      have liftAP := fun {k a d} v hd he h =>
+        OMA.R_Green14_W_3_15_R1.progression_at hd c v
+          (fun i =>
+            have this :=
+              Nat.mul_le_mul_right d
+                (have this := Decidable.byContradiction fun a_1 => OMA.R_Green14_W_3_15_R1.main._proof_1_3 i a_1;
+                this);
+            Decidable.byContradiction fun a_1 => OMA.R_Green14_W_3_15_R1.main._proof_1_4 he i this a_1)
+          fun i hi =>
+          Eq.mp
+            (congrFun'
+              (congrArg Eq
+                (congrArg c
+                  (Subtype.mk.congr_simp ((a + ↑i * d) % 218 + 1) (a + ↑i * d + 1)
+                    (congrFun' (congrArg HAdd.hAdd (Nat.mod_eq_of_lt hi)) 1)
+                    (have this := Nat.mod_lt (a + ↑i * d) (of_decide_eq_true (id (Eq.refl true)));
+                    ⟨Decidable.byContradiction fun a_1 => OMA.R_Green14_W_3_15_R1.main._proof_1_1 (a + ↑i * d) this a_1,
+                      Decidable.byContradiction fun a_1 =>
+                        OMA.R_Green14_W_3_15_R1.main._proof_1_2 (a + ↑i * d) this a_1⟩))))
+              v)
+            (h i);
+      have noRed := fun a d hd he h => bad (Or.inl (liftAP 0 hd he fun t => of_decide_eq_true (h t)));
+      have noBlue := fun a d hd he h =>
+        bad
+          (Or.inr
+            (liftAP 1 hd he fun t =>
+              have hn := of_decide_eq_false (h t);
+              (have this := of_decide_eq_true (id (Eq.refl true));
+                this)
+                (color (a + ↑t * d)) hn));
+      have restrict := fun {k} {b} avoid a d hd he h =>
+        avoid (↑a) (↑d) hd (Decidable.byContradiction fun a_1 => OMA.R_Green14_W_3_15_R1.main._proof_1_5 a d he a_1)
+          fun t =>
+          have this :=
+            Nat.mul_le_mul_right (↑d)
+              (have this := Decidable.byContradiction fun a_1 => OMA.R_Green14_W_3_15_R1.main._proof_1_6 a d t a_1;
+              this);
+          have hi := Decidable.byContradiction fun a_1 => OMA.R_Green14_W_3_15_R1.main._proof_1_7 a d he t this a_1;
+          have ht := h t;
+          id (fun ht => Eq.mp (congrArg (fun _a => red _a = b) (Nat.mod_eq_of_lt hi)) ht) ht;
+      have extend := fun {m d} {b} hd hb prior last t =>
+        if eq : ↑t = m then
+          Eq.mpr (id (congrArg (fun _a => red (217 - m * d + _a * d) = b) eq))
+            (Eq.mpr (id (congrArg (fun _a => red _a = b) (Nat.sub_add_cancel hb))) last)
+        else
+          have lt := Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_8 t eq a;
+          have hmul := Nat.mul_lt_mul_of_pos_right lt hd;
+          have hi :=
+            Eq.mpr (id (congrArg (fun _a => 217 - _a < 217) (Nat.sub_mul m (↑t) d)))
+              (Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_9 t hmul a);
+          have hx := prior ⟨↑t, lt⟩;
+          id
+            (fun hx =>
+              Eq.mp
+                (congrArg (fun _a => red _a = b)
+                  (have this := Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_10 hb t hmul a;
+                  this))
+                (Eq.mp (congrArg (fun _a => red (217 - _a) = b) (Nat.sub_mul m (↑t) d))
+                  (Eq.mp (congrArg (fun _a => red _a = b) (Nat.mod_eq_of_lt hi)) hx)))
+            hx;
+      Bool.casesOn (motive := fun t => red 217 = t → False) (red 217)
+        (fun h =>
+          Eq.ndrec (motive := fun x => red 217 = x → False)
+            (fun last =>
+              Exists.casesOn (blockBlue initialColors (restrict noRed) (restrict noBlue)) fun d h =>
+                And.casesOn h fun hd prev =>
+                  have hb := Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_13 d hd a;
+                  noBlue (217 - 14 * ↑d) (↑d) hd
+                    (Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_14 d hd a)
+                    (extend hd hb prev last))
+            (Eq.symm h) (Eq.refl (red 217)))
+        (fun h =>
+          Eq.ndrec (motive := fun x => red 217 = x → False)
+            (fun last =>
+              Exists.casesOn (blockRed initialColors (restrict noRed) (restrict noBlue)) fun d h =>
+                And.casesOn h fun hd prev =>
+                  have hb := Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_11 d hd a;
+                  noRed (217 - 2 * ↑d) (↑d) hd
+                    (Decidable.byContradiction fun a => OMA.R_Green14_W_3_15_R1.main._proof_1_12 d hd a)
+                    (extend hd hb prev last))
+            (Eq.symm h) (Eq.refl (red 217)))
+        (Eq.refl (red 217));
+  le_antisymm (Nat.sInf_le upper)
+    (OMA.R_Green14_W_3_15_R1.W_ge_succ_of_not_mem 3 15 217 (Exists.intro 218 upper)
+      OMA.R_Green14_W_3_15_R1.lower_witness)
+'OMA.R_Green14_W_3_15_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]

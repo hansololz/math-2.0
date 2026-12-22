@@ -1,0 +1,74 @@
+theorem Local218.crossing : ∀ {r : Fin 217 → Bool} {m : ℕ},
+  0 < m →
+    ∀ {last b : Bool},
+      Avoid r m b →
+        ∀ {a d : ℕ},
+          0 < d →
+            a + m * d < 218 → (∀ (t : Fin (m + 1)), appendColor r last (a + ↑t * d) = b) → last = b ∧ Ends r m b :=
+fun {r} {m} hm {last b} prior {a d} hd he mono =>
+  have md :=
+    Nat.mul_le_mul_right d
+      (have this := hm;
+      this);
+  have eq :=
+    Decidable.byContradiction fun ne =>
+      have lt := Decidable.byContradiction fun a_1 => crossing._proof_1_1 he ne a_1;
+      prior
+        ⟨a,
+          Decidable.byContradiction fun a_1 =>
+            crossing._proof_1_2 hd (Eq.mp (congrArg (fun _a => _a ≤ m * d) (one_mul d)) md) lt a_1⟩
+        ⟨d,
+          Decidable.byContradiction fun a_1 =>
+            crossing._proof_1_3 (Eq.mp (congrArg (fun _a => _a ≤ m * d) (one_mul d)) md) lt a_1⟩
+        hd lt fun t =>
+        have mt :=
+          Nat.mul_le_mul_right d
+            (have this := Decidable.byContradiction fun a_1 => crossing._proof_1_4 t a_1;
+            this);
+        have small := Decidable.byContradiction fun a_1 => crossing._proof_1_5 lt t mt a_1;
+        id
+          (Eq.mp
+            (congrFun' (congrArg Eq (ite_eq_left_of_eq_true (r (Fin.ofNat 217 (a + ↑t * d))) last (eq_true small))) b)
+            (mono t));
+  ⟨have ht := mono ⟨m, Decidable.byContradiction fun a_1 => crossing._proof_1_7 a_1⟩;
+    Eq.mp
+      (congrFun'
+        (congrArg Eq
+          (ite_eq_right_of_eq_false (r (Fin.ofNat 217 (a + m * d))) last
+            (Eq.trans (congrFun' (congrArg LT.lt eq) 217) (lt_self_iff_false._simp_1 217))))
+        b)
+      ht,
+    have lim :=
+      (Nat.le_div_iff_mul_le hm).mpr
+        (Eq.mpr (id (congrArg (fun _a => _a ≤ 217) (mul_comm d m)))
+          (Decidable.byContradiction fun a_1 => crossing._proof_1_8 eq a_1));
+    Exists.intro ⟨d, Decidable.byContradiction fun a_1 => crossing._proof_1_9 lim a_1⟩
+      ⟨hd, fun t =>
+        have mt := Nat.mul_lt_mul_of_pos_right t.isLt hd;
+        have small := Decidable.byContradiction fun a_1 => crossing._proof_1_10 eq t mt a_1;
+        have ht := mono ⟨↑t, Decidable.byContradiction fun a_1 => crossing._proof_1_11 t a_1⟩;
+        id
+          (Eq.mpr (id (congrArg (fun _a => r (Fin.ofNat 217 (217 - _a)) = b) (Nat.sub_mul m (↑t) d)))
+            (Eq.mpr
+              (id
+                (congrArg (fun _a => r (Fin.ofNat 217 _a) = b)
+                  (have this :=
+                    Decidable.byContradiction fun a_1 =>
+                      crossing._proof_1_12 hd (Eq.mp (congrArg (fun _a => _a ≤ m * d) (one_mul d)) md) eq t mt a_1;
+                  this)))
+              (id
+                (Eq.mp
+                  (congrFun'
+                    (congrArg Eq (ite_eq_left_of_eq_true (r (Fin.ofNat 217 (a + ↑t * d))) last (eq_true small))) b)
+                  ht))))⟩⟩
+'Local218.crossing' depends on axioms: [propext, Quot.sound]
+theorem Local218.steps : (∀ (c : ℕ → Bool), W218.NoRedTriples c → W218.NoBlueRuns c → False) → H1 ∧ H2 :=
+fun closed =>
+  ⟨fun r hr hb =>
+    Or.casesOn (forced closed r hr hb true) (fun h => And.casesOn h fun left h => h) fun h =>
+      And.casesOn h fun h right => False.elim (noConfusion_of_Nat Bool.ctorIdx h),
+    fun r hr hb =>
+    Or.casesOn (forced closed r hr hb false)
+      (fun h => And.casesOn h fun h right => False.elim (noConfusion_of_Nat Bool.ctorIdx h)) fun h =>
+      And.casesOn h fun left h => h⟩
+'Local218.steps' depends on axioms: [propext, Classical.choice, Quot.sound]

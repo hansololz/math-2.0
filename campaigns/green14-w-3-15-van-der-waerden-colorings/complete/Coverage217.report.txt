@@ -1,0 +1,1164 @@
+theorem W217.coverage : Accounted catalogue
+    (choose
+      { candidates := 210624583337114373395836055367339891082129215520917873040560226303, reflected := 0, doubled := 0,
+        evenHalf := 0, oddHalf := 0 }
+      107) →
+  Accounted catalogue
+      (choose
+        { candidates := 210624583337114373395836055367338430748637752600647348838467633151, reflected := 0,
+          doubled := 0, evenHalf := 0, oddHalf := 0 }
+        106) →
+    Accounted catalogue
+        (choose
+          { candidates := 210624583337114373395836055367335753470570070580151387801297879039, reflected := 0,
+            doubled := 0, evenHalf := 0, oddHalf := 0 }
+          105) →
+      Accounted catalogue
+          (choose
+            { candidates := 210624583337114373395836055367330520608892328449182009410466086911, reflected := 0,
+              doubled := 0, evenHalf := 0, oddHalf := 0 }
+            104) →
+        Accounted catalogue
+            { candidates := 210624583337114373395836055367330500326482724797511585463214800895, reflected := 0,
+              doubled := 0, evenHalf := 0, oddHalf := 0 } →
+          Accounted catalogue
+              (choose
+                (choose
+                  { candidates := 210624583337114373395836055367335712905750863276810539906795307007, reflected := 0,
+                    doubled := 0, evenHalf := 0, oddHalf := 0 }
+                  104)
+                112) →
+            Accounted catalogue
+                (choose
+                  (choose
+                    (choose
+                      { candidates := 210624583337114373395836055367333157322140803166337122553133268991,
+                        reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                      104)
+                    105)
+                  111) →
+              Accounted catalogue
+                  (choose
+                    (choose
+                      { candidates := 210624583337114373395836055367333137039731199514666698605881982975,
+                        reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                      105)
+                    111) →
+                Accounted catalogue
+                    (choose
+                      (choose
+                        (choose
+                          (choose
+                            { candidates := 210624583337114373395836055367338349618999337993965653049462489087,
+                              reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                            104)
+                          105)
+                        111)
+                      112) →
+                  Accounted catalogue
+                      (choose
+                        (choose
+                          (choose
+                            { candidates := 210624583337114373395836055367337132674423118893740216214385328127,
+                              reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                            105)
+                          106)
+                        110) →
+                    Accounted catalogue
+                        (choose
+                          (choose
+                            (choose
+                              { candidates := 210624583337114373395836055367331899812745376762770837823553535999,
+                                reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                              104)
+                            106)
+                          110) →
+                      Accounted catalogue
+                          (choose
+                            (choose
+                              { candidates := 210624583337114373395836055367331879530335773111100413876302249983,
+                                reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                              106)
+                            110) →
+                        Accounted catalogue
+                            (choose
+                              (choose
+                                (choose
+                                  (choose
+                                    { candidates := 210624583337114373395836055367337092109603911590399368319882756095,
+                                      reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                    104)
+                                  106)
+                                110)
+                              112) →
+                          Accounted catalogue
+                              (choose
+                                (choose
+                                  (choose
+                                    (choose
+                                      {
+                                        candidates :=
+                                          210624583337114373395836055367334516243584247828255527018969432063,
+                                        reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                      105)
+                                    106)
+                                  110)
+                                111) →
+                            Accounted catalogue
+                                (choose
+                                  (choose
+                                    (choose
+                                      {
+                                        candidates :=
+                                          210624583337114373395836055367339242045021898667464306728519073791,
+                                        reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                      106)
+                                    107)
+                                  109) →
+                              Accounted catalogue
+                                  (choose
+                                    (choose
+                                      (choose
+                                        {
+                                          candidates :=
+                                            210624583337114373395836055367331331905276474515998967300517527551,
+                                          reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                        104)
+                                      107)
+                                    109) →
+                                Accounted catalogue
+                                    (choose
+                                      (choose
+                                        {
+                                          candidates :=
+                                            210624583337114373395836055367331311622866870864328543353266241535,
+                                          reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                        107)
+                                      109) →
+                                  Accounted catalogue
+                                      (choose
+                                        (choose
+                                          (choose
+                                            (choose
+                                              {
+                                                candidates :=
+                                                  210624583337114373395836055367336524202135009343627497796846747647,
+                                                reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                              104)
+                                            107)
+                                          109)
+                                        112) →
+                                    Accounted catalogue
+                                        (choose
+                                          (choose
+                                            (choose
+                                              (choose
+                                                {
+                                                  candidates :=
+                                                    210624583337114373395836055367332690826719919177917371766353690623,
+                                                  reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                                106)
+                                              107)
+                                            109)
+                                          110) →
+                                      Accounted catalogue
+                                          (choose
+                                            (choose
+                                              {
+                                                candidates :=
+                                                  210624583337114373395836055367340215600682873947644656196580802559,
+                                                reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                              107)
+                                            108) →
+                                        Accounted catalogue
+                                            (choose
+                                              (choose
+                                                {
+                                                  candidates :=
+                                                    210624583337114373395836055367338755267191411027374131994488209407,
+                                                  reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                                106)
+                                              108) →
+                                          Accounted catalogue
+                                              (choose
+                                                (choose
+                                                  {
+                                                    candidates :=
+                                                      210624583337114373395836055367336077989123729006878170957318455295,
+                                                    reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                                  105)
+                                                108) →
+                                            Accounted catalogue
+                                                (choose
+                                                  (choose
+                                                    {
+                                                      candidates :=
+                                                        210624583337114373395836055367330845127445986875908792566486663167,
+                                                      reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                                    104)
+                                                  108) →
+                                              Accounted catalogue
+                                                  (choose
+                                                    {
+                                                      candidates :=
+                                                        210624583337114373395836055367330824845036383224238368619235377151,
+                                                      reflected := 0, doubled := 0, evenHalf := 0, oddHalf := 0 }
+                                                    108) →
+                                                ∀ (c : Nat → Bool),
+                                                  NoRedTriples c →
+                                                    NoBlueRuns c → Listed catalogue c ∨ Listed catalogue (flip c) :=
+fun seenD0 seenD00 seenD000 seenD0000 seenE00000 seenE00001 seenD0001 seenE00010 seenE00011 seenD001 seenD0010
+    seenE00100 seenE00101 seenE00110 seenD01 seenD0100 seenE01000 seenE01001 seenE01100 seenD1 seenD10 seenD100
+    seenD1000 seenE10000 c hr hb =>
+  Bool.casesOn (motive := fun t => c 108 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 108)
+    (fun h =>
+      Eq.ndrec (motive := fun x => c 108 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+        (fun h108 =>
+          Bool.casesOn (motive := fun t => c 107 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 107)
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 107 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                (fun h107 =>
+                  Bool.casesOn (motive := fun t => c 109 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 109)
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 =>
+                          Bool.casesOn (motive := fun t => c 106 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                            (c 106)
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 106 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                (fun h106 =>
+                                  Bool.casesOn (motive := fun t =>
+                                    c 110 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 110)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Bool.casesOn (motive := fun t =>
+                                            c 105 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 105)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Bool.casesOn (motive := fun t =>
+                                                            c 104 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                            (c 104)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE00000 c hr hb
+                                                                              (startE00000 c hr h108 h107 h109 h106 h110
+                                                                                h105 h111 h104 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inr
+                                                                            (seenD0000 (flip c) (flipRed hr)
+                                                                              (flipBlue hb)
+                                                                              (startD0000 (flip c) (flipRed hr) h112
+                                                                                h108 h109 h107 h110 h106 h111 h105
+                                                                                h104)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenD0000 c hr hb
+                                                                              (startD0000 c hr h104 h108 h107 h109 h106
+                                                                                h110 h105 h111 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE00001 c hr hb
+                                                                              (startE00001 c hr h104 h112 h108 h107 h109
+                                                                                h106 h110 h105 h111)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (Eq.refl (c 104)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Or.inr
+                                                            (seenD000 (flip c) (flipRed hr) (flipBlue hb)
+                                                              (startD000 (flip c) (flipRed hr) h111 h108 h109 h107 h110
+                                                                h106 h105)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Or.inl
+                                                            (seenD000 c hr hb
+                                                              (startD000 c hr h105 h108 h107 h109 h106 h110 h111)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Bool.casesOn (motive := fun t =>
+                                                            c 104 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                            (c 104)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE00010 c hr hb
+                                                                              (startE00010 c hr h105 h111 h108 h107 h109
+                                                                                h106 h110 h104 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inr
+                                                                            (seenD0001 (flip c) (flipRed hr)
+                                                                              (flipBlue hb)
+                                                                              (startD0001 (flip c) (flipRed hr) h111
+                                                                                h105 h112 h108 h109 h107 h110 h106
+                                                                                h104)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenD0001 c hr hb
+                                                                              (startD0001 c hr h105 h111 h104 h108 h107
+                                                                                h109 h106 h110 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE00011 c hr hb
+                                                                              (startE00011 c hr h105 h111 h104 h112 h108
+                                                                                h107 h109 h106 h110)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (Eq.refl (c 104)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (Eq.refl (c 105)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Or.inr
+                                            (seenD00 (flip c) (flipRed hr) (flipBlue hb)
+                                              (startD00 (flip c) (flipRed hr) h110 h108 h109 h107 h106)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (Eq.refl (c 110)))
+                                (Eq.symm h) (Eq.refl (c 106)))
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 106 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                (fun h106 =>
+                                  Bool.casesOn (motive := fun t =>
+                                    c 110 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 110)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 => Or.inl (seenD00 c hr hb (startD00 c hr h106 h108 h107 h109 h110)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Bool.casesOn (motive := fun t =>
+                                            c 105 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 105)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Bool.casesOn (motive := fun t =>
+                                                            c 104 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                            (c 104)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE00100 c hr hb
+                                                                              (startE00100 c hr h106 h110 h108 h107 h109
+                                                                                h105 h111 h104 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inr
+                                                                            (seenD0010 (flip c) (flipRed hr)
+                                                                              (flipBlue hb)
+                                                                              (startD0010 (flip c) (flipRed hr) h110
+                                                                                h106 h112 h108 h109 h107 h111 h105
+                                                                                h104)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenD0010 c hr hb
+                                                                              (startD0010 c hr h106 h110 h104 h108 h107
+                                                                                h109 h105 h111 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE00101 c hr hb
+                                                                              (startE00101 c hr h106 h110 h104 h112 h108
+                                                                                h107 h109 h105 h111)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (Eq.refl (c 104)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Or.inr
+                                                            (seenD001 (flip c) (flipRed hr) (flipBlue hb)
+                                                              (startD001 (flip c) (flipRed hr) h110 h106 h111 h108 h109
+                                                                h107 h105)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Or.inl
+                                                            (seenD001 c hr hb
+                                                              (startD001 c hr h106 h110 h105 h108 h107 h109 h111)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Bool.casesOn (motive := fun t =>
+                                                            c 104 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                            (c 104)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE00110 c hr hb
+                                                                              (startE00110 c hr h106 h110 h105 h111 h108
+                                                                                h107 h109 h104 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          False.elim
+                                                                            (hr 110 1
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              ⟨h110, ⟨h111, h112⟩⟩))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          False.elim
+                                                                            (hr 104 1
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              ⟨h104, ⟨h105, h106⟩⟩))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          False.elim
+                                                                            (hr 104 1
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              ⟨h104, ⟨h105, h106⟩⟩))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (Eq.refl (c 104)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (Eq.refl (c 105)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (Eq.refl (c 110)))
+                                (Eq.symm h) (Eq.refl (c 106)))
+                            (Eq.refl (c 106)))
+                        (Eq.symm h) (Eq.refl (c 109)))
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 =>
+                          Or.inr
+                            (seenD0 (flip c) (flipRed hr) (flipBlue hb) (startD0 (flip c) (flipRed hr) h109 h108 h107)))
+                        (Eq.symm h) (Eq.refl (c 109)))
+                    (Eq.refl (c 109)))
+                (Eq.symm h) (Eq.refl (c 107)))
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 107 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                (fun h107 =>
+                  Bool.casesOn (motive := fun t => c 109 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 109)
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 => Or.inl (seenD0 c hr hb (startD0 c hr h107 h108 h109))) (Eq.symm h)
+                        (Eq.refl (c 109)))
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 =>
+                          Bool.casesOn (motive := fun t => c 106 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                            (c 106)
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 106 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                (fun h106 =>
+                                  Bool.casesOn (motive := fun t =>
+                                    c 110 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 110)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Bool.casesOn (motive := fun t =>
+                                            c 105 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 105)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Bool.casesOn (motive := fun t =>
+                                                            c 104 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                            (c 104)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE01000 c hr hb
+                                                                              (startE01000 c hr h107 h109 h108 h106 h110
+                                                                                h105 h111 h104 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inr
+                                                                            (seenD0100 (flip c) (flipRed hr)
+                                                                              (flipBlue hb)
+                                                                              (startD0100 (flip c) (flipRed hr) h109
+                                                                                h107 h112 h108 h110 h106 h111 h105
+                                                                                h104)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenD0100 c hr hb
+                                                                              (startD0100 c hr h107 h109 h104 h108 h106
+                                                                                h110 h105 h111 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE01001 c hr hb
+                                                                              (startE01001 c hr h107 h109 h104 h112 h108
+                                                                                h106 h110 h105 h111)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (Eq.refl (c 104)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          False.elim
+                                                            (hr 107 2 (of_decide_eq_true (id (Eq.refl true)))
+                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                              ⟨h107, ⟨h109, h111⟩⟩))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          False.elim
+                                                            (hr 105 2 (of_decide_eq_true (id (Eq.refl true)))
+                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                              ⟨h105, ⟨h107, h109⟩⟩))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          False.elim
+                                                            (hr 105 2 (of_decide_eq_true (id (Eq.refl true)))
+                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                              ⟨h105, ⟨h107, h109⟩⟩))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (Eq.refl (c 105)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Or.inr
+                                            (seenD01 (flip c) (flipRed hr) (flipBlue hb)
+                                              (startD01 (flip c) (flipRed hr) h109 h107 h110 h108 h106)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (Eq.refl (c 110)))
+                                (Eq.symm h) (Eq.refl (c 106)))
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 106 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                (fun h106 =>
+                                  Bool.casesOn (motive := fun t =>
+                                    c 110 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 110)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 => Or.inl (seenD01 c hr hb (startD01 c hr h107 h109 h106 h108 h110)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Bool.casesOn (motive := fun t =>
+                                            c 105 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 105)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Bool.casesOn (motive := fun t =>
+                                                            c 104 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                            (c 104)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE01100 c hr hb
+                                                                              (startE01100 c hr h107 h109 h106 h110 h108
+                                                                                h105 h111 h104 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          False.elim
+                                                                            (hr 106 3
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              ⟨h106, ⟨h109, h112⟩⟩))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          False.elim
+                                                                            (hr 104 3
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              ⟨h104, ⟨h107, h110⟩⟩))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          False.elim
+                                                                            (hr 104 3
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              ⟨h104, ⟨h107, h110⟩⟩))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (Eq.refl (c 104)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          False.elim
+                                                            (hr 107 2 (of_decide_eq_true (id (Eq.refl true)))
+                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                              ⟨h107, ⟨h109, h111⟩⟩))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          False.elim
+                                                            (hr 105 1 (of_decide_eq_true (id (Eq.refl true)))
+                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                              ⟨h105, ⟨h106, h107⟩⟩))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          False.elim
+                                                            (hr 105 1 (of_decide_eq_true (id (Eq.refl true)))
+                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                              ⟨h105, ⟨h106, h107⟩⟩))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (Eq.refl (c 105)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (Eq.refl (c 110)))
+                                (Eq.symm h) (Eq.refl (c 106)))
+                            (Eq.refl (c 106)))
+                        (Eq.symm h) (Eq.refl (c 109)))
+                    (Eq.refl (c 109)))
+                (Eq.symm h) (Eq.refl (c 107)))
+            (Eq.refl (c 107)))
+        (Eq.symm h) (Eq.refl (c 108)))
+    (fun h =>
+      Eq.ndrec (motive := fun x => c 108 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+        (fun h108 =>
+          Bool.casesOn (motive := fun t => c 107 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 107)
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 107 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                (fun h107 =>
+                  Bool.casesOn (motive := fun t => c 109 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 109)
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 =>
+                          Bool.casesOn (motive := fun t => c 106 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                            (c 106)
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 106 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                (fun h106 =>
+                                  Bool.casesOn (motive := fun t =>
+                                    c 110 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 110)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Bool.casesOn (motive := fun t =>
+                                            c 105 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 105)
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Bool.casesOn (motive := fun t =>
+                                                            c 104 = t → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                            (c 104)
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenE10000 c hr hb
+                                                                              (startE10000 c hr h108 h107 h109 h106 h110
+                                                                                h105 h111 h104 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inr
+                                                                            (seenD1000 (flip c) (flipRed hr)
+                                                                              (flipBlue hb)
+                                                                              (startD1000 (flip c) (flipRed hr) h108
+                                                                                h112 h109 h107 h110 h106 h111 h105
+                                                                                h104)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (fun h =>
+                                                              Eq.ndrec (motive := fun x =>
+                                                                c 104 = x →
+                                                                  Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                (fun h104 =>
+                                                                  Bool.casesOn (motive := fun t =>
+                                                                    c 112 = t →
+                                                                      Listed catalogue c ∨ Listed catalogue (flip c))
+                                                                    (c 112)
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          Or.inl
+                                                                            (seenD1000 c hr hb
+                                                                              (startD1000 c hr h108 h104 h107 h109 h106
+                                                                                h110 h105 h111 h112)))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (fun h =>
+                                                                      Eq.ndrec (motive := fun x =>
+                                                                        c 112 = x →
+                                                                          Listed catalogue c ∨
+                                                                            Listed catalogue (flip c))
+                                                                        (fun h112 =>
+                                                                          False.elim
+                                                                            (hr 104 4
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                                              ⟨h104, ⟨h108, h112⟩⟩))
+                                                                        (Eq.symm h) (Eq.refl (c 112)))
+                                                                    (Eq.refl (c 112)))
+                                                                (Eq.symm h) (Eq.refl (c 104)))
+                                                            (Eq.refl (c 104)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Or.inr
+                                                            (seenD100 (flip c) (flipRed hr) (flipBlue hb)
+                                                              (startD100 (flip c) (flipRed hr) h108 h111 h109 h107 h110
+                                                                h106 h105)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (fun h =>
+                                              Eq.ndrec (motive := fun x =>
+                                                c 105 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                (fun h105 =>
+                                                  Bool.casesOn (motive := fun t =>
+                                                    c 111 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 111)
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          Or.inl
+                                                            (seenD100 c hr hb
+                                                              (startD100 c hr h108 h105 h107 h109 h106 h110 h111)))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (fun h =>
+                                                      Eq.ndrec (motive := fun x =>
+                                                        c 111 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                                        (fun h111 =>
+                                                          False.elim
+                                                            (hr 105 3 (of_decide_eq_true (id (Eq.refl true)))
+                                                              (of_decide_eq_true (id (Eq.refl true)))
+                                                              ⟨h105, ⟨h108, h111⟩⟩))
+                                                        (Eq.symm h) (Eq.refl (c 111)))
+                                                    (Eq.refl (c 111)))
+                                                (Eq.symm h) (Eq.refl (c 105)))
+                                            (Eq.refl (c 105)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          Or.inr
+                                            (seenD10 (flip c) (flipRed hr) (flipBlue hb)
+                                              (startD10 (flip c) (flipRed hr) h108 h110 h109 h107 h106)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (Eq.refl (c 110)))
+                                (Eq.symm h) (Eq.refl (c 106)))
+                            (fun h =>
+                              Eq.ndrec (motive := fun x => c 106 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                (fun h106 =>
+                                  Bool.casesOn (motive := fun t =>
+                                    c 110 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 110)
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 => Or.inl (seenD10 c hr hb (startD10 c hr h108 h106 h107 h109 h110)))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (fun h =>
+                                      Eq.ndrec (motive := fun x =>
+                                        c 110 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                                        (fun h110 =>
+                                          False.elim
+                                            (hr 106 2 (of_decide_eq_true (id (Eq.refl true)))
+                                              (of_decide_eq_true (id (Eq.refl true))) ⟨h106, ⟨h108, h110⟩⟩))
+                                        (Eq.symm h) (Eq.refl (c 110)))
+                                    (Eq.refl (c 110)))
+                                (Eq.symm h) (Eq.refl (c 106)))
+                            (Eq.refl (c 106)))
+                        (Eq.symm h) (Eq.refl (c 109)))
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 =>
+                          Or.inr
+                            (seenD1 (flip c) (flipRed hr) (flipBlue hb) (startD1 (flip c) (flipRed hr) h108 h109 h107)))
+                        (Eq.symm h) (Eq.refl (c 109)))
+                    (Eq.refl (c 109)))
+                (Eq.symm h) (Eq.refl (c 107)))
+            (fun h =>
+              Eq.ndrec (motive := fun x => c 107 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                (fun h107 =>
+                  Bool.casesOn (motive := fun t => c 109 = t → Listed catalogue c ∨ Listed catalogue (flip c)) (c 109)
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 => Or.inl (seenD1 c hr hb (startD1 c hr h108 h107 h109))) (Eq.symm h)
+                        (Eq.refl (c 109)))
+                    (fun h =>
+                      Eq.ndrec (motive := fun x => c 109 = x → Listed catalogue c ∨ Listed catalogue (flip c))
+                        (fun h109 =>
+                          False.elim
+                            (hr 107 1 (of_decide_eq_true (id (Eq.refl true))) (of_decide_eq_true (id (Eq.refl true)))
+                              ⟨h107, ⟨h108, h109⟩⟩))
+                        (Eq.symm h) (Eq.refl (c 109)))
+                    (Eq.refl (c 109)))
+                (Eq.symm h) (Eq.refl (c 107)))
+            (Eq.refl (c 107)))
+        (Eq.symm h) (Eq.refl (c 108)))
+    (Eq.refl (c 108))
+'W217.coverage' depends on axioms: [propext, Quot.sound]
