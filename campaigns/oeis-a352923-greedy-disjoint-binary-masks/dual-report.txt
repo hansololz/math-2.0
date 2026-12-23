@@ -1,0 +1,37 @@
+Binary.column_iff {n i : ℕ} (hn : 1 ≤ n) (hi : c i < 2 ^ n) (k : ℕ) :
+  k ≤ c (i + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q + opp n (c i))
+'Binary.column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.mersenne_column {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (k : ℕ) :
+  k ≤ c (s + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q)
+'Binary.mersenne_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.rank_step {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (q k : ℕ) :
+  #(positions n s q) * (k + 1) + #(ball n k) * (n - k) ≤
+    #(positions n s (q + 1)) * (n - k + (k + 1)) + #(ball n (k + 1)) * (k + 1)
+'Binary.rank_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.one_size {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) : #(positions n s 1) + #(positions n s 1) = 2 ^ n
+'Binary.one_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.last_size {n s : ℕ} (hs : c s = 2 ^ n - 1) : #(positions n s (c (s + 1) / 2 ^ n)) ≤ 1
+'Binary.last_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.previous_size {n s : ℕ} (hn : 2 ≤ n) (hs : c s = 2 ^ n - 1) : #(positions n s (c (s - 1) / 2 ^ n)) ≤ 2
+'Binary.previous_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.successor_third {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) : n < 3 * (c (s + 1) / 2 ^ n)
+'Binary.successor_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.predecessor_third {n s : ℕ} (hn : 2 ≤ n) (hs : c s = 2 ^ n - 1) : n < 3 * (c (s - 1) / 2 ^ n)
+'Binary.predecessor_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.rise_iff (i n : ℕ) : c i / 2 ^ n < c (i + 2) / 2 ^ n ↔ c i < c (i + 2) ∧ c i % 2 ^ n = opp n (c (i + 1) % 2 ^ n)
+'Binary.rise_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.strict_column_iff {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (k : ℕ) :
+  k ≤ min (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n) ↔ ∀ q < k, ∃ j, c j = 2 ^ n * q ∧ c (j + 1) < 2 ^ n - 1
+'Binary.strict_column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.last_proper_iff {n s t : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (ht : c t < 2 ^ n - 1)
+  (last : ∀ (i : ℕ), c i < 2 ^ n - 1 → i ≤ t) (k : ℕ) :
+  k ≤ min (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n) ↔ ∀ q < k, ∃ j < t, c j = 2 ^ n * q
+'Binary.last_proper_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.sufficient_cut {n s t : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (ht : c t < 2 ^ n - 1)
+  (cut : ∀ q < n - 1, ∃ j < t, c j = 2 ^ n * q) : n ≤ max (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n)
+'Binary.sufficient_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.entropy_step {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (q : ℕ) {a : ℝ} (ha : 0 ≤ a) :
+  have w := ↑(#(positions n s q));
+  have v := ↑(#(positions n s (q + 1)));
+  w * (log w - (↑n + 1) * log (1 + rexp (-a))) ≤ a * (↑n + 1) * v
+'Binary.entropy_step' depends on axioms: [propext, Classical.choice, Quot.sound]

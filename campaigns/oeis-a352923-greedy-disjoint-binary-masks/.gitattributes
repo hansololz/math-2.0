@@ -1,0 +1,4 @@
+# Preserve the recorded checksums and Windows encodings of the research transcripts.
+*.txt -text whitespace=cr-at-eol
+# The exact file verified by Lean has mixed line endings.
+Proof.lean -text !eol whitespace=cr-at-eol

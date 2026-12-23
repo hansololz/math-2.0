@@ -1,0 +1,256 @@
+namespace Binary.Trace
+open OMA.S_oeis_a352923
+
+def free (x : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | k+1 =>
+    let a := free x k
+    if x.testBit k then a else a ||| (a <<< (2^k : ℕ))
+
+lemma covers (x z w : ℕ) (h : z < 2^w) (e : z &&& x = 0) :
+    (free x w).testBit z = true := by
+  induction w generalizing z with
+  | zero =>
+    rw [pow_zero] at h
+    obtain rfl : z = 0 := by omega
+    simp [free]
+  | succ w ih =>
+    simp only [free]
+    by_cases hz : z < 2^w
+    · split <;> simp [ih z hz e]
+    have bit := Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt (le_of_not_gt hz) h
+    have hx := congrArg (fun v : ℕ => v.testBit w) e
+    simp [bit] at hx
+    have hp : 0 < 2^w := Nat.two_pow_pos w
+    have he : (z % 2^w) &&& x = 0 := by
+      apply Nat.eq_of_testBit_eq
+      intro j
+      have g := congrArg (fun v : ℕ => v.testBit j) e
+      simp only [Nat.testBit_and,Nat.zero_testBit] at g
+      simp [Bool.and_assoc,g]
+    have a := ih _ (Nat.mod_lt z hp) he
+    rw [Nat.mod_eq_sub_mod (by omega)] at a
+    rw [pow_succ] at h
+    rw [Nat.mod_eq_of_lt (by omega)] at a
+    simp [hx,Nat.testBit_or,Nat.testBit_shiftLeft,le_of_not_gt hz,a]
+
+/-- Proposed position and two neighbour quotients. The checker verifies them. -/
+def table : ℕ → ℕ × ℕ × ℕ
+  | 1 => (1,0,1)
+  | 2 => (4,1,2)
+  | 3 => (16,4,3)
+  | 4 => (28,3,4)
+  | 5 => (76,6,5)
+  | 6 => (162,6,7)
+  | 7 => (418,8,7)
+  | 8 => (650,8,9)
+  | 9 => (1892,10,9)
+  | 10 => (3555,10,11)
+  | 11 => (7252,11,12)
+  | 12 => (20059,14,13)
+  | 13 => (39786,14,13)
+  | 14 => (84653,16,15)
+  | 15 => (174566,18,15)
+  | 16 => (343911,18,17)
+  | 17 => (690189,18,17)
+  | 18 => (1688099,20,19)
+  | _ => (0,0,0)
+
+def valid (w x a y : ℕ) : Bool :=
+  decide (y < 2^w) && (y &&& x == 0) && !(a.testBit y) &&
+    (let below := free x w &&& (((1 : ℕ) <<< y) - 1)
+     (below &&& a) == below)
+
+def hit (n i prev y : ℕ) : Bool :=
+  (i == (table n).1) && (prev == (table n).2.1 * 2^n) &&
+    (y == (table n).2.2 * 2^n) && decide (n ≤ y / 2^n) && decide (n ≤ prev / 2^n + 1)
+
+/-- Each 28-bit packet has a 23-bit proposed next term and a 5-bit width. -/
+def run (stop target prior last bits : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+  | 0, i, n, prev, x, a, _ =>
+    (i == stop) && (n == target) && (prev == prior) && (x == last) && (a == bits)
+  | l+1, i, n, prev, x, a, code =>
+    let y := code % 8388608
+    if valid ((code >>> 23) % 32) x a y then
+      if x+1 == 2^n then
+        if hit n i prev y then
+          run stop target prior last bits l (i+1) (n+1) x y (a ||| ((1 : ℕ) <<< y)) (code >>> 28)
+        else false
+      else run stop target prior last bits l (i+1) n x y (a ||| ((1 : ℕ) <<< y)) (code >>> 28)
+    else false
+
+def Seen (i a : ℕ) : Prop :=
+  ∀ z, a.testBit z = true ↔ ∃ j ≤ i, c j = z
+
+lemma insert {i a : ℕ} (ha : Seen i a) :
+    Seen (i+1) (a ||| ((1 : ℕ) <<< c (i+1))) := by
+  intro z
+  simp only [Nat.shiftLeft_eq,one_mul,Nat.testBit_or,Bool.or_eq_true,ha z,
+    Nat.testBit_two_pow,decide_eq_true_eq]
+  constructor
+  · rintro (⟨j,h,e⟩|e)
+    · exact ⟨j,by omega,e⟩
+    · exact ⟨i+1,le_rfl,by omega⟩
+  · rintro ⟨j,h,rfl⟩
+    rcases Nat.eq_or_lt_of_le h with rfl | h
+    · right; rfl
+    · exact Or.inl ⟨_,by omega,rfl⟩
+
+lemma correct {i w a y : ℕ} (ha : Seen i a)
+    (h : valid w (c i) a y = true) : y = c (i+1) := by
+  simp only [valid,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq,
+    Bool.not_eq_true',Nat.shiftLeft_eq,one_mul] at h
+  obtain ⟨⟨⟨less,dis⟩,absent⟩,complete⟩ := h
+  have le : c (i+1) ≤ y := by
+    apply (step i).2
+    refine ⟨?_,dis⟩
+    intro j hj eq
+    have present := (ha y).mpr ⟨j,hj,eq⟩
+    rw [absent] at present
+    contradiction
+  by_contra! ne
+  have lt := lt_of_le_of_ne le ne.symm
+  have ok := covers (c i) _ w (lt.trans less) (step i).1.2
+  have e := congrArg (fun v : ℕ => v.testBit (c (i+1))) complete
+  simp [ok,lt] at e
+  obtain ⟨j,hj,eq⟩ := (ha _).mp e
+  exact fresh hj eq
+
+def Holds (n : ℕ) : Prop :=
+  let s := (table n).1
+  c s = 2^n - 1 ∧ c (s-1) = (table n).2.1 * 2^n ∧ c (s+1) = (table n).2.2 * 2^n ∧
+    n ≤ c (s+1) / 2^n ∧ n ≤ c (s-1) / 2^n + 1
+
+def State (i n prev x a : ℕ) : Prop :=
+  c (i-1) = prev ∧ c i = x ∧ Seen i a ∧ ∀ k, 1 ≤ k → k < n → Holds k
+
+theorem sound {stop target prior last bits l i n prev x a code : ℕ}
+    (st : State i n prev x a)
+    (h : run stop target prior last bits l i n prev x a code = true) :
+    State stop target prior last bits := by
+  induction l generalizing i n prev x a code with
+  | zero =>
+    simp only [run,Bool.and_eq_true,beq_iff_eq] at h
+    obtain ⟨⟨⟨⟨rfl,rfl⟩,rfl⟩,rfl⟩,rfl⟩ := h
+    exact st
+  | succ l ih =>
+    obtain ⟨rfl,rfl,ha,old⟩ := st
+    rw [run] at h
+    split at h
+    · rename_i good
+      rw [correct ha good] at h
+      have next := insert ha
+      split at h
+      · rename_i isM
+        split at h
+        · rename_i check
+          simp only [hit,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at check
+          have key : c i = 2^n-1 := by
+            simp only [beq_iff_eq] at isM
+            omega
+          refine ih ⟨rfl,rfl,next,?_⟩ h
+          intro k hk hg
+          by_cases eq : k = n
+          · subst k
+            obtain ⟨⟨⟨⟨pos,left⟩,right⟩,succ⟩,pred⟩ := check
+            unfold Holds
+            rw [← pos]
+            exact ⟨key,left,right,succ,pred⟩
+          · exact old k hk (by omega)
+        · contradiction
+      · exact ih ⟨rfl,rfl,next,old⟩ h
+    · contradiction
+
+lemma initial : Seen 0 1 := by
+  intro z
+  have bit : (2^0 : ℕ).testBit z = decide (0 = z) := Nat.testBit_two_pow
+  simp [show (1 : ℕ).testBit z = decide (0 = z) by simpa using bit]
+
+theorem start : State 0 1 0 0 1 :=
+  ⟨rfl,rfl,initial,fun k hk h => by omega⟩
+
+theorem finish {i n prev x a : ℕ} (st : State i n prev x a) :
+    ∀ k, 1 ≤ k → k < n → Holds k := by
+  obtain ⟨_,_,_,h⟩ := st
+  exact h
+
+open Lean Meta Elab Tactic in
+/-- The metaprogram proposes a final state per batch. The kernel checks
+    the whole batch by reduction, exactly as for decide +kernel. -/
+elab "checkGreedy " steps:num batch:num : tactic => do
+  let mut left := steps.getNat
+  let mut n := 1
+  let mut prev := 0
+  let mut x := 0
+  let mut a := 1
+  let mut st := mkConst ``start
+  if batch.getNat == 0 then throwError "empty batch"
+  while left > 0 do
+    let size := min left batch.getNat
+    let old := #[steps.getNat-left,n,prev,x,a]
+    let mut code := 0
+    for j in [:size] do
+      let width := a.log2.log2 + 1
+      let b := free x width
+      let u := b ^^^ (b &&& a)
+      let y := if u == 0 then 2^width else (u ^^^ (u &&& (u-1))).log2
+      if y ≥ 8388608 then throwError "increase packet width"
+      code := code ||| ((y + (y.log2+1)*8388608) <<< (28*j))
+      if x+1 == 2^n then n := n+1
+      prev := x
+      x := y
+      a := a ||| ((1 : ℕ) <<< y)
+    let args := (#[steps.getNat-left+size,n,prev,x,a,size] ++ old ++ #[code]).map mkRawNatLit
+    let e ← mkEq (mkAppN (mkConst ``run) args) (mkConst ``Bool.true)
+    let pf ← mkEqRefl (mkConst ``Bool.true)
+    let verified ← withOptions (Elab.async.set · false) do
+      mkAuxLemma [] e pf
+    st := mkApp2 (mkAppN (mkConst ``sound) args) st (mkConst verified)
+    left := left-size
+  let result := mkApp (mkAppN (mkConst ``finish) (#[steps.getNat,n,prev,x,a].map mkRawNatLit)) st
+  closeMainGoalUsing `checkGreedy fun _ _ => pure result
+
+set_option maxHeartbeats 1500000000 in
+set_option maxRecDepth 12000 in
+theorem passed : ∀ k, 1 ≤ k → k < 19 → Holds k := by checkGreedy 1688100 512
+
+theorem neighbours {n s : ℕ} (hn : 1 ≤ n) (le : n ≤ 18) (hs : c s = 2^n-1) :
+    s = (table n).1 ∧ c (s-1) = (table n).2.1 * 2^n ∧ c (s+1) = (table n).2.2 * 2^n ∧
+    n ≤ c (s+1) / 2^n ∧ n ≤ c (s-1) / 2^n + 1 := by
+  have e := passed n hn (by omega)
+  have pos := injective (hs.trans e.1.symm)
+  exact ⟨pos,by rw [pos]; exact e.2⟩
+
+theorem finite : ∀ n : ℕ, 1 ≤ n → n ≤ 18 → ∀ s : ℕ, 1 ≤ s → c s = 2 ^ n - 1 →
+    n ≤ max (c (s-1) / 2^n) (c (s+1) / 2^n) := by
+  intro n hn le s _ hs
+  exact (neighbours hn le hs).2.2.2.1.trans (le_max_right _ _)
+
+theorem reduce : Goal ↔
+    ∀ n : ℕ, 19 ≤ n → ∀ s : ℕ, 1 ≤ s → c s = 2 ^ n - 1 →
+      n ≤ max (c (s-1) / 2^n) (c (s+1) / 2^n) := by
+  constructor
+  · intro h n hn
+    exact h n (by omega)
+  · intro h n hn
+    by_cases small : n ≤ 18
+    · exact finite n hn small
+    · exact h n (by omega)
+
+#print Holds
+#check sound
+#print axioms sound
+#check passed
+#print axioms passed
+#check neighbours
+#print neighbours
+#print axioms neighbours
+#check finite
+#print finite
+#print axioms finite
+#check reduce
+#print reduce
+#print axioms reduce
+
+end Binary.Trace
+

@@ -1,0 +1,74 @@
+theorem Binary.column_iff : ∀ {n i : ℕ},
+  1 ≤ n → c i < 2 ^ n → ∀ (k : ℕ), k ≤ c (i + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q + opp n (c i)) :=
+fun {n i} hn hi k =>
+  {
+    mp := fun hk q hq =>
+      have hm := column_mod hi q;
+      have lt :=
+        have h2 :=
+          (Nat.le_div_iff_mul_le (Decidable.byContradiction fun a => column_iff._proof_1_1 hi k q a)).mp
+            (have this := LT.lt.trans_le hq hk;
+            this);
+        lt_of_lt_of_le (Nat.add_lt_add_left (opp_lt hi) (2 ^ n * q))
+          (Eq.mp (congrArg (fun _a => _a ≤ c (i + 1)) (Nat.mul_succ (2 ^ n) q))
+            (Eq.mp (congrArg (fun _a => _a ≤ c (i + 1)) (Nat.mul_comm (q + 1) (2 ^ n))) h2));
+      Exists.casesOn (before (Eq.trans (Nat.and_comm (2 ^ n * q + opp n (c i)) (c i)) (disjoint_residue hi hm)) lt)
+        fun j h =>
+        And.casesOn h fun hj e =>
+          have e' := Eq.mpr (id (congrArg (fun _a => _a % 2 ^ n = opp n (c i)) e)) hm;
+          Exists.intro j
+            ⟨e,
+              (return_iff hi e').mpr
+                (lt_of_le_of_ne hj fun hji =>
+                  Eq.ndrec (motive := fun j =>
+                    j ≤ i → c j = 2 ^ n * q + opp n (c i) → c j % 2 ^ n = opp n (c i) → False)
+                    (fun hj e e' =>
+                      have h0 := disjoint_residue hi e';
+                      have z :=
+                        injective (Eq.trans (Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_self (c i))) h0) (Eq.symm c0));
+                      Eq.ndrec (motive := fun {i} =>
+                        c i < 2 ^ n →
+                          k ≤ c (i + 1) / 2 ^ n →
+                            (2 ^ n * q + opp n (c i)) % 2 ^ n = opp n (c i) →
+                              2 ^ n * q + opp n (c i) < c (i + 1) →
+                                i ≤ i → c i = 2 ^ n * q + opp n (c i) → c i % 2 ^ n = opp n (c i) → c i = 0 → False)
+                        (fun hi hk hm lt hj e e' h0 =>
+                          have this := Nat.pow_le_pow_right (of_decide_eq_true (id (Eq.refl true))) hn;
+                          column_iff._proof_1_3 k q (Eq.mp (congrArg (Eq 0) (Nat.xor_zero (2 ^ n - 1))) e')
+                            (Eq.mp (congrFun' (congrArg LE.le (pow_one 2)) (2 ^ n)) this))
+                        (Eq.symm z) hi hk hm lt hj e e' (Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_self (c i))) h0))
+                    (Eq.symm hji) hj e e')⟩,
+    mpr := fun hall =>
+      Decidable.byContradiction fun h =>
+        Exists.casesOn (hall (c (i + 1) / 2 ^ n) (Eq.mp not_le._simp_1 h)) fun j h =>
+          And.casesOn h fun e r =>
+            have earlier :=
+              (return_iff hi
+                    (Eq.mpr (id (congrArg (fun _a => _a % 2 ^ n = opp n (c i)) e))
+                      (Eq.mpr (id (congrArg (fun _a => _a = opp n (c i)) (column_mod hi (c (i + 1) / 2 ^ n))))
+                        (Eq.refl (opp n (c i)))))).mp
+                r;
+            have later :=
+              submask
+                (Eq.mpr (id (congrArg (fun _a => c (i + 1) &&& _a = c (i + 1)) e))
+                  (high_subset hi (step i).left.right));
+            column_iff._proof_1_4 k j earlier later }
+'Binary.column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.mersenne_column : ∀ {n s : ℕ},
+  1 ≤ n → c s = 2 ^ n - 1 → ∀ (k : ℕ), k ≤ c (s + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q) :=
+fun {n s} hn hs k =>
+  have pos := Nat.pow_pos (of_decide_eq_true (id (Eq.refl true)));
+  have h :=
+    column_iff hn
+      (have this := Decidable.byContradiction fun a => mersenne_column._proof_1_1 hs pos a;
+      this)
+      k;
+  Eq.mp
+    (congrArg (Iff (k ≤ c (s + 1) / 2 ^ n))
+      (forall_congr fun q =>
+        implies_congr (Eq.refl (q < k))
+          (congrArg (Returns n)
+            (congrArg (HAdd.hAdd (2 ^ n * q))
+              (Eq.trans (congrArg (HXor.hXor (2 ^ n - 1)) hs) (Nat.xor_self (2 ^ n - 1)))))))
+    h
+'Binary.mersenne_column' depends on axioms: [propext, Classical.choice, Quot.sound]

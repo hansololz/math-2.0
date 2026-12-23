@@ -6,6 +6,16 @@
 
 The OEIS entry calls this a conjecture. The site lists it as open at retrieval (29 nominal points). The merged R1 gives initial cases, submask order and parity reduction. Wiki frontier contains even n>=6 and odd n>=7. A linear bound n<4p(n) reported in notes is weaker. No prior exact proof seen in source, recent agent brief, wiki, public PR search, or indexed searches of arXiv, GitHub and Zenodo. This does not establish novelty.
 
+### December 23 review
+
+At 06:50 UTC the [OEIS entry](https://oeis.org/A352923) still called
+this a conjecture and [Left to Solve](https://lefttosolve.com/p/oeis-a352923)
+showed both R1 steps open. The local campaign has partial results and
+no complete proof or counterexample. See [Results.md](Results.md)
+for the latest evidence, scope, and remaining question. The declaration
+quoted below is the external target. The checked local results are in
+[Proof.lean](Proof.lean).
+
 ## Exact published declaration and definitions
 
 ~~~lean

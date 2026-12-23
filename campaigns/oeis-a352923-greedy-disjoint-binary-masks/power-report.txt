@@ -1,0 +1,100 @@
+Binary.column_iff {n i : ℕ} (hn : 1 ≤ n) (hi : c i < 2 ^ n) (k : ℕ) :
+  k ≤ c (i + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q + opp n (c i))
+'Binary.column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.mersenne_column {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (k : ℕ) :
+  k ≤ c (s + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q)
+'Binary.mersenne_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.rank_step {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (q k : ℕ) :
+  #(positions n s q) * (k + 1) + #(ball n k) * (n - k) ≤
+    #(positions n s (q + 1)) * (n - k + (k + 1)) + #(ball n (k + 1)) * (k + 1)
+'Binary.rank_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.one_size {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) : #(positions n s 1) + #(positions n s 1) = 2 ^ n
+'Binary.one_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.last_size {n s : ℕ} (hs : c s = 2 ^ n - 1) : #(positions n s (c (s + 1) / 2 ^ n)) ≤ 1
+'Binary.last_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.previous_size {n s : ℕ} (hn : 2 ≤ n) (hs : c s = 2 ^ n - 1) : #(positions n s (c (s - 1) / 2 ^ n)) ≤ 2
+'Binary.previous_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.successor_third {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) : n < 3 * (c (s + 1) / 2 ^ n)
+'Binary.successor_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.predecessor_third {n s : ℕ} (hn : 2 ≤ n) (hs : c s = 2 ^ n - 1) : n < 3 * (c (s - 1) / 2 ^ n)
+'Binary.predecessor_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.rise_iff (i n : ℕ) : c i / 2 ^ n < c (i + 2) / 2 ^ n ↔ c i < c (i + 2) ∧ c i % 2 ^ n = opp n (c (i + 1) % 2 ^ n)
+'Binary.rise_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.strict_column_iff {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (k : ℕ) :
+  k ≤ min (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n) ↔ ∀ q < k, ∃ j, c j = 2 ^ n * q ∧ c (j + 1) < 2 ^ n - 1
+'Binary.strict_column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.last_proper_iff {n s t : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (ht : c t < 2 ^ n - 1)
+  (last : ∀ (i : ℕ), c i < 2 ^ n - 1 → i ≤ t) (k : ℕ) :
+  k ≤ min (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n) ↔ ∀ q < k, ∃ j < t, c j = 2 ^ n * q
+'Binary.last_proper_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.sufficient_cut {n s t : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (ht : c t < 2 ^ n - 1)
+  (cut : ∀ q < n - 1, ∃ j < t, c j = 2 ^ n * q) : n ≤ max (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n)
+'Binary.sufficient_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.entropy_step {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) (q : ℕ) {a : ℝ} (ha : 0 ≤ a) :
+  have w := ↑(#(positions n s q));
+  have v := ↑(#(positions n s (q + 1)));
+  w * (log w - (↑n + 1) * log (1 + rexp (-a))) ≤ a * (↑n + 1) * v
+'Binary.entropy_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.large_entropy_bound {n s t : ℕ} (hn : 1100 ≤ n) (hs : c s = 2 ^ n - 1) (ht : #(positions n s t) ≤ 2) :
+  7 * n < 20 * t
+'Binary.large_entropy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.covered_small : Covered 3 1100
+'Binary.covered_small' depends on axioms: [propext, Quot.sound]
+Binary.successor_bound {n s : ℕ} (hn : 1 ≤ n) (hs : c s = 2 ^ n - 1) : 7 * n < 20 * (c (s + 1) / 2 ^ n)
+theorem Binary.successor_bound : ∀ {n s : ℕ}, 1 ≤ n → c s = 2 ^ n - 1 → 7 * n < 20 * (c (s + 1) / 2 ^ n) :=
+fun {n s} hn hs =>
+  if h : n < 3 then
+    have e := successor_third hn hs;
+    Decidable.byContradiction fun a => successor_bound._proof_1_1 hn h e a
+  else
+    entropy_bound (Decidable.byContradiction fun a => successor_bound._proof_1_2 h a) hs
+      (LE.le.trans (last_size hs) (of_decide_eq_true (id (Eq.refl true))))
+'Binary.successor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.predecessor_bound {n s : ℕ} (hn : 2 ≤ n) (hs : c s = 2 ^ n - 1) : 7 * n < 20 * (c (s - 1) / 2 ^ n)
+theorem Binary.predecessor_bound : ∀ {n s : ℕ}, 2 ≤ n → c s = 2 ^ n - 1 → 7 * n < 20 * (c (s - 1) / 2 ^ n) :=
+fun {n s} hn hs =>
+  if h : n < 3 then
+    have e := predecessor_third hn hs;
+    Decidable.byContradiction fun a => predecessor_bound._proof_1_1 hn h e a
+  else entropy_bound (Decidable.byContradiction fun a => predecessor_bound._proof_1_2 h a) hs (previous_size hn hs)
+'Binary.predecessor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.both_bound {n s : ℕ} (hn : 2 ≤ n) (hs : c s = 2 ^ n - 1) :
+  7 * n < 20 * min (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n)
+theorem Binary.both_bound : ∀ {n s : ℕ},
+  2 ≤ n → c s = 2 ^ n - 1 → 7 * n < 20 * min (c (s - 1) / 2 ^ n) (c (s + 1) / 2 ^ n) :=
+fun {n s} hn hs =>
+  have a := predecessor_bound hn hs;
+  have b := successor_bound (Decidable.byContradiction fun a => both_bound._proof_1_1 hn a) hs;
+  Decidable.byContradiction fun a_1 => both_bound._proof_1_2 a b a_1
+'Binary.both_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.arbitrary_neighbours {s : ℕ} (h : 2 ≤ #(bits (c s))) :
+  7 * #(bits (c s)) < 20 * min (ordinal (c s) (c (s - 1))) (ordinal (c s) (c (s + 1)))
+theorem Binary.arbitrary_neighbours : ∀ {s : ℕ},
+  2 ≤ #(bits (c s)) → 7 * #(bits (c s)) < 20 * min (ordinal (c s) (c (s - 1))) (ordinal (c s) (c (s + 1))) :=
+fun {s} h =>
+  have hs := index_of_support h;
+  if many : 3 ≤ #(bits (c s)) then
+    have a := Growth.bound many (maskGrowth s) (mask_previous_size hs);
+    have b := Growth.bound many (maskGrowth s) (LE.le.trans (mask_last_size s) (of_decide_eq_true (id (Eq.refl true))));
+    Decidable.byContradiction fun a_1 => arbitrary_neighbours._proof_1_1 a b a_1
+  else
+    have pos := fun i hi =>
+      have a := Nat.pos_of_ne_zero fun e => LT.lt.ne' hi (injective (Eq.trans e (Eq.symm c0)));
+      have z := ordinal_strict (of_eq_true (Eq.trans (congrFun' (congrArg Eq (Nat.zero_and (c s))) 0) (eq_self 0))) a;
+      lt_of_le_of_lt (Nat.zero_le (ordinal (c s) 0)) z;
+    have a := pos (s - 1) (Decidable.byContradiction fun a => arbitrary_neighbours._proof_1_2 hs a);
+    have b := pos (s + 1) (Decidable.byContradiction fun a => arbitrary_neighbours._proof_1_3 hs a);
+    Decidable.byContradiction fun a_1 => arbitrary_neighbours._proof_1_4 h many a b a_1
+'Binary.arbitrary_neighbours' depends on axioms: [propext, Classical.choice, Quot.sound]
+Binary.Cut.potential_bound {n s t : ℕ} (hn : 3 ≤ n) (hs : c s = 2 ^ n - 1) (ts : t ≤ s) (ht : c t < 2 ^ n) :
+  2 ^ (7 * n / 20 + 1) ≤ power n s t
+theorem Binary.Cut.potential_bound : ∀ {n s t : ℕ},
+  3 ≤ n → c s = 2 ^ n - 1 → t ≤ s → c t < 2 ^ n → 2 ^ (7 * n / 20 + 1) ≤ power n s t :=
+fun {n s t} hn hs ts ht =>
+  Decidable.byContradiction fun h =>
+    have sm := at_gap hs ts ht (Eq.mp not_le._simp_1 h);
+    have u := LE.le.trans (min_le_left (size n s t (7 * n / 20)) (2 ^ (n - 1))) sm;
+    have this :=
+      Growth.bound hn (profile (Decidable.byContradiction fun a => potential_bound._proof_1_2 hn hs a) hs t) u;
+    potential_bound._proof_1_3 hn hs this
+'Binary.Cut.potential_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

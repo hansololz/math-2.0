@@ -1,0 +1,652 @@
+theorem Binary.column_iff : ∀ {n i : ℕ},
+  1 ≤ n → c i < 2 ^ n → ∀ (k : ℕ), k ≤ c (i + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q + opp n (c i)) :=
+fun {n i} hn hi k =>
+  {
+    mp := fun hk q hq =>
+      have hm := column_mod hi q;
+      have lt :=
+        have h2 :=
+          (Nat.le_div_iff_mul_le (Decidable.byContradiction fun a => column_iff._proof_1_1 hi k q a)).mp
+            (have this := LT.lt.trans_le hq hk;
+            this);
+        lt_of_lt_of_le (Nat.add_lt_add_left (opp_lt hi) (2 ^ n * q))
+          (Eq.mp (congrArg (fun _a => _a ≤ c (i + 1)) (Nat.mul_succ (2 ^ n) q))
+            (Eq.mp (congrArg (fun _a => _a ≤ c (i + 1)) (Nat.mul_comm (q + 1) (2 ^ n))) h2));
+      Exists.casesOn (before (Eq.trans (Nat.and_comm (2 ^ n * q + opp n (c i)) (c i)) (disjoint_residue hi hm)) lt)
+        fun j h =>
+        And.casesOn h fun hj e =>
+          have e' := Eq.mpr (id (congrArg (fun _a => _a % 2 ^ n = opp n (c i)) e)) hm;
+          Exists.intro j
+            ⟨e,
+              (return_iff hi e').mpr
+                (lt_of_le_of_ne hj fun hji =>
+                  Eq.ndrec (motive := fun j =>
+                    j ≤ i → c j = 2 ^ n * q + opp n (c i) → c j % 2 ^ n = opp n (c i) → False)
+                    (fun hj e e' =>
+                      have h0 := disjoint_residue hi e';
+                      have z :=
+                        injective (Eq.trans (Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_self (c i))) h0) (Eq.symm c0));
+                      Eq.ndrec (motive := fun {i} =>
+                        c i < 2 ^ n →
+                          k ≤ c (i + 1) / 2 ^ n →
+                            (2 ^ n * q + opp n (c i)) % 2 ^ n = opp n (c i) →
+                              2 ^ n * q + opp n (c i) < c (i + 1) →
+                                i ≤ i → c i = 2 ^ n * q + opp n (c i) → c i % 2 ^ n = opp n (c i) → c i = 0 → False)
+                        (fun hi hk hm lt hj e e' h0 =>
+                          have this := Nat.pow_le_pow_right (of_decide_eq_true (id (Eq.refl true))) hn;
+                          column_iff._proof_1_3 k q (Eq.mp (congrArg (Eq 0) (Nat.xor_zero (2 ^ n - 1))) e')
+                            (Eq.mp (congrFun' (congrArg LE.le (pow_one 2)) (2 ^ n)) this))
+                        (Eq.symm z) hi hk hm lt hj e e' (Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_self (c i))) h0))
+                    (Eq.symm hji) hj e e')⟩,
+    mpr := fun hall =>
+      Decidable.byContradiction fun h =>
+        Exists.casesOn (hall (c (i + 1) / 2 ^ n) (Eq.mp not_le._simp_1 h)) fun j h =>
+          And.casesOn h fun e r =>
+            have earlier :=
+              (return_iff hi
+                    (Eq.mpr (id (congrArg (fun _a => _a % 2 ^ n = opp n (c i)) e))
+                      (Eq.mpr (id (congrArg (fun _a => _a = opp n (c i)) (column_mod hi (c (i + 1) / 2 ^ n))))
+                        (Eq.refl (opp n (c i)))))).mp
+                r;
+            have later :=
+              submask
+                (Eq.mpr (id (congrArg (fun _a => c (i + 1) &&& _a = c (i + 1)) e))
+                  (high_subset hi (step i).left.right));
+            column_iff._proof_1_4 k j earlier later }
+'Binary.column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.mersenne_column : ∀ {n s : ℕ},
+  1 ≤ n → c s = 2 ^ n - 1 → ∀ (k : ℕ), k ≤ c (s + 1) / 2 ^ n ↔ ∀ q < k, Returns n (2 ^ n * q) :=
+fun {n s} hn hs k =>
+  have pos := Nat.pow_pos (of_decide_eq_true (id (Eq.refl true)));
+  have h :=
+    column_iff hn
+      (have this := Decidable.byContradiction fun a => mersenne_column._proof_1_1 hs pos a;
+      this)
+      k;
+  Eq.mp
+    (congrArg (Iff (k ≤ c (s + 1) / 2 ^ n))
+      (forall_congr fun q =>
+        implies_congr (Eq.refl (q < k))
+          (congrArg (Returns n)
+            (congrArg (HAdd.hAdd (2 ^ n * q))
+              (Eq.trans (congrArg (HXor.hXor (2 ^ n - 1)) hs) (Nat.xor_self (2 ^ n - 1)))))))
+    h
+'Binary.mersenne_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.rank_step : ∀ {n s : ℕ},
+  1 ≤ n →
+    c s = 2 ^ n - 1 →
+      ∀ (q k : ℕ),
+        #(positions n s q) * (k + 1) + #(ball n k) * (n - k) ≤
+          #(positions n s (q + 1)) * (n - k + (k + 1)) + #(ball n (k + 1)) * (k + 1) :=
+fun {n s} hn hs q k =>
+  let A := positions n s q;
+  let H := {i ∈ A | q < blk n i ∨ remFace n i = face n i};
+  let C := image (face n) H;
+  let D := masks n s (q + 1);
+  have ha := fun i e => (mem_pos.mp e).right.left;
+  have hc := fun x hx =>
+    Exists.casesOn (mem_image.mp hx) fun i h =>
+      And.casesOn h fun hi right =>
+        Eq.ndrec (motive := fun x => x ∈ C → x ⊆ range n) (fun hx => bits_low (opp_lt (ha i (mem_filter.mp hi).left)))
+          right hx;
+  have hd := fun x hx =>
+    Exists.casesOn (mem_image.mp hx) fun i h =>
+      And.casesOn h fun hi right =>
+        Eq.ndrec (motive := fun x => x ∈ D → x ⊆ range n) (fun hx => bits_low (opp_lt (mem_pos.mp hi).right.left)) right
+          hx;
+  have closed := fun x hx y hy =>
+    Exists.casesOn (mem_image.mp hx) fun i h =>
+      And.casesOn h fun hi right =>
+        Eq.ndrec (motive := fun x => x ∈ C → y ⋖ x → y ∈ D)
+          (fun hx hy =>
+            And.casesOn (mem_filter.mp hi) fun ia choice =>
+              Exists.casesOn
+                (face_exists hn hs (LE.le.trans (CovBy.le hy) (hc (face n i) (mem_image_of_mem (face n) hi))))
+                fun j h =>
+                And.casesOn h fun js right =>
+                  And.casesOn right fun jl right =>
+                    Eq.ndrec (motive := fun y => y ⋖ face n i → y ∈ D)
+                      (fun hy =>
+                        have le := CovBy.le hy;
+                        have ne := CovBy.ne hy;
+                        mem_image.mpr
+                          (Exists.intro j
+                            ⟨mem_pos.mpr
+                                ⟨js,
+                                  ⟨jl,
+                                    Or.casesOn choice
+                                      (fun above =>
+                                        LT.lt.trans_le above
+                                          (Nat.div_le_div_right (LT.lt.le (next_of_face (ha i ia) le ne))))
+                                      fun exactFace =>
+                                      have e := jump (ha i ia) le ne (Eq.symm exactFace ▸ le);
+                                      lt_of_le_of_lt (mem_pos.mp ia).right.right e⟩⟩,
+                              rfl⟩))
+                      right hy)
+          right hx hy;
+  have strict := fun {i} e =>
+    And.casesOn (mem_sdiff.mp e) fun ia neg =>
+      have hh := fun h => neg (mem_filter.mpr ⟨ia, h⟩);
+      ⟨le_antisymm (le_of_not_gt fun h => hh (Or.inl h)) (mem_pos.mp ia).right.right, fun h => hh (Or.inr h)⟩;
+  have bound :=
+    card_le_card_of_injOn (remFace n)
+      (fun ⦃i⦄ hi =>
+        have hl := ha i (mem_sdiff.mp hi).left;
+        have hsub := rem_sub hl;
+        Exists.casesOn (face_exists hn hs (LE.le.trans hsub (bits_low (opp_lt hl)))) fun j h =>
+          And.casesOn h fun js right =>
+            And.casesOn right fun jl e =>
+              And.casesOn (strict hi) fun eq ne =>
+                have hlt :=
+                  jump hl (Eq.mpr (id (congrArg (fun _a => _a ⊆ face n i) e)) hsub)
+                    (Eq.mpr (id (congrArg (fun _a => _a ≠ face n i) e)) ne)
+                    (Eq.mpr (id (congrArg (fun _a => _a ⊆ remFace n i) e)) (le_refl (remFace n i)));
+                mem_image.mpr
+                  (Exists.intro j ⟨mem_pos.mpr ⟨js, ⟨jl, Eq.mp (congrArg (fun _a => _a < blk n j) eq) hlt⟩⟩, e⟩))
+      fun ⦃i⦄ hi ⦃j⦄ hj he => inject_by_rem (strict hi).left (strict hj).left he;
+  have key := rank_compare hc hd closed k;
+  have count := card_image_of_injective H (face_inj n);
+  have partition :=
+    card_sdiff_add_card_eq_card
+      (have this := filter_subset (fun i => q < blk n i ∨ remFace n i = face n i) A;
+      this);
+  have expand := congrArg (fun x => x * (k + 1)) partition;
+  have bound' := Nat.mul_le_mul_right (k + 1) bound;
+  have sizes := masks_size n s (q + 1);
+  Eq.mpr
+    (id
+      (congrArg (fun _a => #(positions n s q) * (k + 1) + #(ball n k) * (n - k) ≤ _a + #(ball n (k + 1)) * (k + 1))
+        (Nat.mul_add (#(positions n s (q + 1))) (n - k) (k + 1))))
+    (id
+      (Decidable.byContradiction fun a =>
+        rank_step._proof_1_1 q k
+          (Eq.mp
+            (congrArg (fun _a => #H * (k + 1) + #(ball n k) * (n - k) ≤ _a * (n - k) + #(ball n (k + 1)) * (k + 1))
+              sizes)
+            (Eq.mp
+              (congrArg (fun _a => _a * (k + 1) + #(ball n k) * (n - k) ≤ #D * (n - k) + #(ball n (k + 1)) * (k + 1))
+                count)
+              key))
+          (Eq.mp (congrFun' (congrArg Eq (Nat.add_mul (#(A \ H)) (#H) (k + 1))) (#A * (k + 1))) expand)
+          (Eq.mp (congrArg (fun _a => #(A \ H) * (k + 1) ≤ _a * (k + 1)) sizes) bound') a))
+'Binary.rank_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.one_size : ∀ {n s : ℕ}, 1 ≤ n → c s = 2 ^ n - 1 → #(positions n s 1) + #(positions n s 1) = 2 ^ n :=
+fun {n s} hn hs =>
+  let A := positions n s 1;
+  let X := image (face n) A;
+  let Y := image (fun i => bits (c i)) A;
+  have hp := Nat.pow_pos (of_decide_eq_true (id (Eq.refl true)));
+  have large := fun i =>
+    Eq.mpr (id (congrArg (fun _a => 1 ≤ _a ↔ 2 ^ n ≤ c (i + 1)) (blk.eq_1 n i)))
+      (Eq.mpr (id (congrArg (fun _a => _a ↔ 2 ^ n ≤ c (i + 1)) (propext (Nat.le_div_iff_mul_le hp))))
+        (Eq.mpr (id (congrArg (fun _a => _a ≤ c (i + 1) ↔ 2 ^ n ≤ c (i + 1)) (Nat.one_mul (2 ^ n)))) Iff.rfl));
+  have opposite := fun {i j} hi hj =>
+    have h1 :=
+      Eq.mpr (id (congrArg (fun _a => _a % 2 ^ n = opp n (c i)) hj))
+        (Eq.mpr (id (congrArg (fun _a => _a = opp n (c i)) (Nat.mod_eq_of_lt (opp_lt hi)))) (Eq.refl (opp n (c i))));
+    Eq.mpr (id (congrArg (fun _a => _a ↔ j ≤ i) (propext (large i))))
+      (Eq.mpr (id (congrArg (fun _a => _a ↔ j ≤ i) (Eq.symm (propext not_lt))))
+        (Eq.mpr
+          (id
+            (congrArg (fun _a => ¬_a ↔ j ≤ i)
+              (propext
+                (return_iff (Eq.mpr (id (congrArg (fun _a => _a < 2 ^ n) hj)) (opp_lt hi))
+                  (Eq.mpr (id (congrArg (fun _a => c i % 2 ^ n = opp n _a) hj))
+                    (Eq.mpr (id (congrArg (fun _a => c i % 2 ^ n = _a) (opp_opp n (c i))))
+                      (Eq.mpr (id (congrArg (fun _a => _a = c i) (Nat.mod_eq_of_lt hi))) (Eq.refl (c i)))))))))
+          (have ne := fun e =>
+            Eq.ndrec (motive := fun {j} => c j = opp n (c i) → c j % 2 ^ n = opp n (c i) → False)
+              (fun hj h1 =>
+                have z := disjoint_residue hi h1;
+                have he := Nat.pow_le_pow_right (of_decide_eq_true (id (Eq.refl true))) hn;
+                one_size._proof_1_3
+                  (Eq.mp (congrArg (Eq 0) (Nat.xor_zero (2 ^ n - 1)))
+                    (Eq.mp
+                      (congrArg (fun _a => _a = opp n _a) (Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_self (c i))) z))
+                      hj))
+                  (Eq.mp (congrFun' (congrArg LE.le (pow_one 2)) (2 ^ n)) he))
+              e hj h1;
+          Decidable.byContradiction fun a => one_size._proof_1_4 a)));
+  have dis :=
+    disjoint_left.mpr fun ⦃z⦄ hx hy =>
+      Exists.casesOn (mem_image.mp hx) fun i h =>
+        And.casesOn h fun hi right =>
+          Eq.ndrec (motive := fun ⦃z⦄ => z ∈ X → z ∈ Y → False)
+            (fun hx hy =>
+              Exists.casesOn (mem_image.mp hy) fun j h =>
+                And.casesOn h fun hj ej =>
+                  And.casesOn (mem_pos.mp hi) fun left right =>
+                    And.casesOn right fun il ig =>
+                      And.casesOn (mem_pos.mp hj) fun left right =>
+                        And.casesOn right fun jl jg =>
+                          have e := bits_inj ej;
+                          have h1 := (opposite il e).mp ig;
+                          have h2 :=
+                            (opposite jl
+                                  (Eq.mpr (id (congrArg (fun _a => c i = opp n _a) e))
+                                    (Eq.mpr (id (congrArg (fun _a => c i = _a) (opp_opp n (c i)))) (Eq.refl (c i))))).mp
+                              jg;
+                          have eq := LE.le.antisymm h2 h1;
+                          Eq.ndrec (motive := fun j =>
+                            j ∈ A →
+                              bits (c j) = face n i →
+                                j ≤ s → c j < 2 ^ n → 1 ≤ blk n j → c j = opp n (c i) → j ≤ i → i ≤ j → False)
+                            (fun hj ej left jl jg e h1 h2 =>
+                              have z :=
+                                disjoint_residue il
+                                  (Eq.mpr (id (congrArg (fun _a => _a = opp n (c i)) (Nat.mod_eq_of_lt il))) e);
+                              have he := Nat.pow_le_pow_right (of_decide_eq_true (id (Eq.refl true))) hn;
+                              one_size._proof_1_3
+                                (Eq.mp (congrArg (Eq 0) (Nat.xor_zero (2 ^ n - 1)))
+                                  (Eq.mp
+                                    (congrArg (fun _a => _a = opp n _a)
+                                      (Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_self (c i))) z))
+                                    e))
+                                (Eq.mp (congrFun' (congrArg LE.le (pow_one 2)) (2 ^ n)) he))
+                            eq hj ej left jl jg e h1 h2)
+            right hx hy;
+  have eq :=
+    Subset.antisymm
+      (fun ⦃z⦄ hz =>
+        mem_powerset.mpr
+          (Or.casesOn (mem_union.mp hz)
+            (fun hx =>
+              Exists.casesOn (mem_image.mp hx) fun i h =>
+                And.casesOn h fun hi right =>
+                  Eq.ndrec (motive := fun ⦃z⦄ => z ∈ X ∪ Y → z ∈ X → z ⊆ range n)
+                    (fun hz hx => bits_low (opp_lt (mem_pos.mp hi).right.left)) right hz hx)
+            fun hy =>
+            Exists.casesOn (mem_image.mp hy) fun j h =>
+              And.casesOn h fun hj right =>
+                Eq.ndrec (motive := fun ⦃z⦄ => z ∈ X ∪ Y → z ∈ Y → z ⊆ range n)
+                  (fun hz hy => bits_low (mem_pos.mp hj).right.left) right hz hy))
+      fun ⦃z⦄ hz =>
+      Exists.casesOn (face_exists hn hs (mem_powerset.mp hz)) fun i h =>
+        And.casesOn h fun is' right =>
+          And.casesOn right fun il right =>
+            Eq.ndrec (motive := fun ⦃z⦄ => z ∈ (range n).powerset → z ∈ X ∪ Y)
+              (fun hz =>
+                Exists.casesOn (appears hn hs (opp_lt il)) fun j h =>
+                  And.casesOn h fun js e =>
+                    Or.casesOn (le_total j i)
+                      (fun le =>
+                        mem_union_left Y
+                          (mem_image.mpr (Exists.intro i ⟨mem_pos.mpr ⟨is', ⟨il, (opposite il e).mpr le⟩⟩, rfl⟩)))
+                      fun le =>
+                      have jl := Eq.mpr (id (congrArg (fun _a => _a < 2 ^ n) e)) (opp_lt il);
+                      have e' :=
+                        Eq.mpr (id (congrArg (fun _a => c i = opp n _a) e))
+                          (Eq.mpr (id (congrArg (fun _a => c i = _a) (opp_opp n (c i)))) (Eq.refl (c i)));
+                      mem_union_right X
+                        (mem_image.mpr
+                          (Exists.intro j ⟨mem_pos.mpr ⟨js, ⟨jl, (opposite jl e').mpr le⟩⟩, congrArg bits e⟩)))
+              right hz;
+  have hx := card_image_of_injective A (face_inj n);
+  have hy := card_image_of_injective A (Function.Injective.comp bits_inj injective);
+  have cnt := congrArg card eq;
+  Eq.mp (congrArg (fun _a => #A + #A = 2 ^ _a) (card_range n))
+    (Eq.mp (congrArg (fun _a => #A + #A = _a) (card_powerset (range n)))
+      (Eq.mp (congrArg (fun _a => #A + _a = #(range n).powerset) hy)
+        (Eq.mp (congrArg (fun _a => _a + #Y = #(range n).powerset) hx)
+          (Eq.mp (congrArg (fun _a => _a = #(range n).powerset) (card_union_of_disjoint dis)) cnt))))
+'Binary.one_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.last_size : ∀ {n s : ℕ}, c s = 2 ^ n - 1 → #(positions n s (c (s + 1) / 2 ^ n)) ≤ 1 :=
+fun {n s} hs =>
+  have hp := Nat.pow_pos (of_decide_eq_true (id (Eq.refl true)));
+  card_le_one.mpr
+    (have only := fun i hi =>
+      And.casesOn (mem_pos.mp hi) fun left right =>
+        And.casesOn right fun il ig =>
+          Decidable.byContradiction fun ne =>
+            have sub :=
+              Eq.mpr (id (congrArg (fun _a => c i &&& _a = c i) hs))
+                (Eq.mpr (id (congrArg (fun _a => _a = c i) (Nat.and_two_pow_sub_one_of_lt_two_pow il)))
+                  (Eq.refl (c i)));
+            have lt := next_lt sub ne;
+            have h := (Nat.le_div_iff_mul_le hp).mp ig;
+            last_size._proof_1_1 i lt
+              (Eq.mp (congrArg (fun _a => _a ≤ c (i + 1)) (Eq.symm (top_mult hs (step s).left.right))) h);
+    fun x ha x_1 hb => Eq.trans (only x ha) (Eq.symm (only x_1 hb)))
+'Binary.last_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.previous_size : ∀ {n s : ℕ}, 2 ≤ n → c s = 2 ^ n - 1 → #(positions n s (c (s - 1) / 2 ^ n)) ≤ 2 :=
+fun {n s} hn hs =>
+  have hp := Nat.pow_pos (of_decide_eq_true (id (Eq.refl true)));
+  have hn4 := Nat.pow_le_pow_right (of_decide_eq_true (id (Eq.refl true))) hn;
+  have hs2 :=
+    Decidable.byContradiction fun h =>
+      have this := Decidable.byContradiction fun a => previous_size._proof_1_1 (Eq.mp not_le._simp_1 h) a;
+      Or.casesOn this (fun e => previous_size._proof_1_2 (Eq.mp (congrArg (fun _a => c _a = 2 ^ n - 1) e) hs) hn4)
+        fun e => previous_size._proof_1_3 (Eq.mp (congrArg (fun _a => c _a = 2 ^ n - 1) e) hs) hn4;
+  have dis :=
+    have h := (step (s - 1)).left.right;
+    Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_comm (c s) (c (s - 1))))
+      (Eq.mp
+        (congrArg (fun _a => c _a &&& c (s - 1) = 0)
+          (have this := Decidable.byContradiction fun a => previous_size._proof_1_4 hs2 a;
+          this))
+        h);
+  have eq := top_mult hs dis;
+  have lower :=
+    have h0 := fun he =>
+      have this := injective (Eq.trans he (Eq.symm c0));
+      previous_size._proof_1_5 hs2 this;
+    have pos :=
+      Decidable.byContradiction fun h =>
+        False.elim
+          (h0
+            (Eq.mp (congrArg (fun _a => c (s - 1) = _a) (zero_mul (2 ^ n)))
+              (Eq.mp
+                (congrArg (fun _a => c (s - 1) = _a * 2 ^ n)
+                  (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ (Eq.mp not_le._simp_1 h))))
+                eq)));
+    LE.le.trans' ((Nat.le_div_iff_mul_le hp).mp pos)
+      (Eq.mpr (id (congrArg (fun _a => 2 ^ n ≤ _a) (one_mul (2 ^ n)))) (le_refl (2 ^ n)));
+  LE.le.trans
+    (card_le_card fun ⦃i⦄ hi =>
+      And.casesOn (mem_pos.mp hi) fun le right =>
+        And.casesOn right fun il ig =>
+          Eq.mpr (id (Eq.trans previous_size._simp_1_6 (congrArg (Or (i = s - 2)) previous_size._simp_1_7)))
+            (have e := fun he => previous_size._proof_1_8 eq lower (Eq.mp (congrArg (fun _a => c _a < 2 ^ n) he) il);
+            Decidable.byContradiction fun h =>
+              have before_last :=
+                Decidable.byContradiction fun a => previous_size._proof_1_9 hs2 le e (Eq.mp not_or._simp_2 h) a;
+              have av :=
+                ⟨fun j hj hj' =>
+                  have this := injective hj';
+                  previous_size._proof_1_10 before_last j hj this,
+                  have small :=
+                    Eq.mpr (id (congrArg (fun _a => c i &&& _a = c i) hs))
+                      (Eq.mpr (id (congrArg (fun _a => _a = c i) (Nat.and_two_pow_sub_one_of_lt_two_pow il)))
+                        (Eq.refl (c i)));
+                  Eq.mpr (id (congrArg (fun _a => c (s - 1) &&& _a = 0) (Eq.symm small)))
+                    (Eq.mpr (id (congrArg (fun _a => c (s - 1) &&& _a = 0) (Nat.and_comm (c i) (c s))))
+                      (Eq.mpr (id (congrArg (fun _a => _a = 0) (Eq.symm (Nat.and_assoc (c (s - 1)) (c s) (c i)))))
+                        (Eq.mpr (id (congrArg (fun _a => _a &&& c i = 0) dis))
+                          (Eq.mpr (id (congrArg (fun _a => _a = 0) (Nat.zero_and (c i)))) (Eq.refl 0)))))⟩;
+              have l := (step i).right av;
+              have g := (Nat.le_div_iff_mul_le hp).mp ig;
+              have this := injective (LE.le.antisymm l (Eq.mp (congrArg (fun _a => _a ≤ c (i + 1)) (Eq.symm eq)) g));
+              previous_size._proof_1_11 before_last this))
+    (Eq.mp (congrArg (LE.le #{s - 2, s}) (congrFun' (congrArg HAdd.hAdd (card_singleton s)) 1))
+      (card_insert_le (s - 2) {s}))
+'Binary.previous_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.successor_bound : ∀ {n s : ℕ}, 1 ≤ n → c s = 2 ^ n - 1 → 16 * n < 49 * (c (s + 1) / 2 ^ n) + 15 :=
+fun {n s} hn hs =>
+  have pos :=
+    Decidable.byContradiction fun h =>
+      have e := top_mult hs (step s).left.right;
+      fresh (Nat.zero_le s)
+        (Eq.trans c0
+          (Eq.symm
+            (Eq.mp (congrArg (fun _a => c (s + 1) = _a) (zero_mul (2 ^ n)))
+              (Eq.mp
+                (congrArg (fun _a => c (s + 1) = _a * 2 ^ n)
+                  (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ (Eq.mp not_le._simp_1 h))))
+                e))));
+  convert_rate
+    (Mathlib.Meta.NormNum.isNat_lt_true (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)
+      (Mathlib.Meta.NormNum.IsNNRat.to_isNat
+        (Mathlib.Meta.NormNum.isNNRat_div
+          (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+            (Mathlib.Meta.NormNum.IsNNRat.to_isNat
+              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                  (Mathlib.Meta.NormNum.isNat_add (Eq.refl HAdd.hAdd)
+                    (Mathlib.Meta.NormNum.isNat_mul (Eq.refl HMul.hMul) (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2))
+                      (Mathlib.Meta.NormNum.isNat_natCast 1 1 (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 1)))
+                      (Eq.refl 2))
+                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one) (Eq.refl 3)))
+                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 3))))
+                (Eq.refl (Nat.mul 3 1)) (Eq.refl 3))))))
+      (Eq.refl false))
+    (exp_estimate hn hs pos (last_size hs))
+    (Mathlib.Meta.NormNum.isRat_le_true
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+          (Mathlib.Meta.NormNum.isNat_pow (Eq.refl HPow.hPow) (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 27))
+            (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 16))
+            (Mathlib.Meta.NormNum.IsNatPowT.run
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0))))))
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.isNNRat_pow (Eq.refl HPow.hPow)
+          (Mathlib.Meta.NormNum.isNNRat_div
+            (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+              (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 8000)))
+              (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2719))))
+              (Eq.refl (Nat.mul 8000 1)) (Eq.refl 2719)))
+          (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 49))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)))))
+      (Eq.refl true))
+    (Mathlib.Meta.NormNum.isRat_le_true
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.isNNRat_pow (Eq.refl HPow.hPow)
+          (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+            (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+              (Mathlib.Meta.NormNum.isNat_pow (Eq.refl HPow.hPow)
+                (Mathlib.Meta.NormNum.IsNNRat.to_isNat
+                  (Mathlib.Meta.NormNum.isNNRat_div
+                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                      (Mathlib.Meta.NormNum.IsNNRat.to_isNat
+                        (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                          (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                            (Mathlib.Meta.NormNum.isNat_add (Eq.refl HAdd.hAdd)
+                              (Mathlib.Meta.NormNum.isNat_mul (Eq.refl HMul.hMul)
+                                (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2))
+                                (Mathlib.Meta.NormNum.isNat_natCast 1 1
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 1)))
+                                (Eq.refl 2))
+                              (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one) (Eq.refl 3)))
+                          (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                            (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 3))))
+                          (Eq.refl (Nat.mul 3 1)) (Eq.refl 3))))))
+                (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 3)) Mathlib.Meta.NormNum.one_natPow))
+            (Mathlib.Meta.NormNum.isNNRat_div
+              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2719)))
+                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 1000))))
+                (Eq.refl (Nat.mul 2719 1)) (Eq.refl 1000)))
+            (Eq.refl (Nat.mul 1 2719)) (Eq.refl 1000))
+          (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 16))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)))))
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.isNNRat_pow (Eq.refl HPow.hPow)
+          (Mathlib.Meta.NormNum.isNNRat_div
+            (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+              (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 8000)))
+              (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2719))))
+              (Eq.refl (Nat.mul 8000 1)) (Eq.refl 2719)))
+          (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 15))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)
+              Mathlib.Meta.NormNum.IsNatPowT.bit1))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)
+              Mathlib.Meta.NormNum.IsNatPowT.bit1))))
+      (Eq.refl true))
+'Binary.successor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Binary.predecessor_bound : ∀ {n s : ℕ}, 2 ≤ n → c s = 2 ^ n - 1 → 16 * n < 49 * (c (s - 1) / 2 ^ n) + 38 :=
+fun {n s} hn hs =>
+  have pos :=
+    have hn4 := Nat.pow_le_pow_right (of_decide_eq_true (id (Eq.refl true))) hn;
+    have hs2 :=
+      Decidable.byContradiction fun h =>
+        have this := Decidable.byContradiction fun a => predecessor_bound._proof_1_1 (Eq.mp not_le._simp_1 h) a;
+        Or.casesOn this (fun e => predecessor_bound._proof_1_2 (Eq.mp (congrArg (fun _a => c _a = 2 ^ n - 1) e) hs) hn4)
+          fun e => predecessor_bound._proof_1_3 (Eq.mp (congrArg (fun _a => c _a = 2 ^ n - 1) e) hs) hn4;
+    have d := (step (s - 1)).left.right;
+    Decidable.byContradiction fun h =>
+      have e :=
+        top_mult hs
+          (Eq.mp (congrArg (fun _a => _a = 0) (Nat.and_comm (c s) (c (s - 1))))
+            (Eq.mp
+              (congrArg (fun _a => c _a &&& c (s - 1) = 0)
+                (have this := Decidable.byContradiction fun a => predecessor_bound._proof_1_4 hs2 a;
+                this))
+              d));
+      have this :=
+        injective
+          (Eq.trans
+            (Eq.mp (congrArg (fun _a => c (s - 1) = _a) (zero_mul (2 ^ n)))
+              (Eq.mp
+                (congrArg (fun _a => c (s - 1) = _a * 2 ^ n)
+                  (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ (Eq.mp not_le._simp_1 h))))
+                e))
+            (Eq.symm c0));
+      predecessor_bound._proof_1_5 hs2 this;
+  convert_rate
+    (Mathlib.Meta.NormNum.isNNRat_lt_true
+      (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero))
+      (Mathlib.Meta.NormNum.isNNRat_div
+        (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+          (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+            (Mathlib.Meta.NormNum.isNat_add (Eq.refl HAdd.hAdd)
+              (Mathlib.Meta.NormNum.isNat_mul (Eq.refl HMul.hMul) (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2))
+                (Mathlib.Meta.NormNum.isNat_natCast 2 2 (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 2))) (Eq.refl 4))
+              (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one) (Eq.refl 5)))
+          (Mathlib.Meta.NormNum.isNNRat_inv_pos
+            (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 3))))
+          (Eq.refl (Nat.mul 5 1)) (Eq.refl 3)))
+      (Eq.refl true))
+    (exp_estimate (Decidable.byContradiction fun a => predecessor_bound._proof_1_6 hn a) hs pos (previous_size hn hs))
+    (Mathlib.Meta.NormNum.isRat_le_true
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+          (Mathlib.Meta.NormNum.isNat_pow (Eq.refl HPow.hPow) (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 27))
+            (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 16))
+            (Mathlib.Meta.NormNum.IsNatPowT.run
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0))))))
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.isNNRat_pow (Eq.refl HPow.hPow)
+          (Mathlib.Meta.NormNum.isNNRat_div
+            (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+              (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 8000)))
+              (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2719))))
+              (Eq.refl (Nat.mul 8000 1)) (Eq.refl 2719)))
+          (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 49))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)))))
+      (Eq.refl true))
+    (Mathlib.Meta.NormNum.isRat_le_true
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.isNNRat_pow (Eq.refl HPow.hPow)
+          (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+            (Mathlib.Meta.NormNum.isNNRat_pow (Eq.refl HPow.hPow)
+              (Mathlib.Meta.NormNum.isNNRat_div
+                (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                    (Mathlib.Meta.NormNum.isNat_add (Eq.refl HAdd.hAdd)
+                      (Mathlib.Meta.NormNum.isNat_mul (Eq.refl HMul.hMul)
+                        (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2))
+                        (Mathlib.Meta.NormNum.isNat_natCast 2 2 (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 2)))
+                        (Eq.refl 4))
+                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one) (Eq.refl 5)))
+                  (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 3))))
+                  (Eq.refl (Nat.mul 5 1)) (Eq.refl 3)))
+              (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 3))
+              (Mathlib.Meta.NormNum.IsNatPowT.run Mathlib.Meta.NormNum.IsNatPowT.bit1)
+              (Mathlib.Meta.NormNum.IsNatPowT.run Mathlib.Meta.NormNum.IsNatPowT.bit1))
+            (Mathlib.Meta.NormNum.isNNRat_div
+              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2719)))
+                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 1000))))
+                (Eq.refl (Nat.mul 2719 1)) (Eq.refl 1000)))
+            (Eq.refl (Nat.mul 125 2719)) (Eq.refl 27000))
+          (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 16))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)))))
+      (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+        (Mathlib.Meta.NormNum.isNNRat_pow (Eq.refl HPow.hPow)
+          (Mathlib.Meta.NormNum.isNNRat_div
+            (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+              (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 8000)))
+              (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2719))))
+              (Eq.refl (Nat.mul 8000 1)) (Eq.refl 2719)))
+          (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 38))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)))
+          (Mathlib.Meta.NormNum.IsNatPowT.run
+            (Mathlib.Meta.NormNum.IsNatPowT.trans
+              (Mathlib.Meta.NormNum.IsNatPowT.trans
+                (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit0
+                  Mathlib.Meta.NormNum.IsNatPowT.bit0)
+                Mathlib.Meta.NormNum.IsNatPowT.bit1)
+              (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+                Mathlib.Meta.NormNum.IsNatPowT.bit0)))))
+      (Eq.refl true))
+'Binary.predecessor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
