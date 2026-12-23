@@ -1,0 +1,15 @@
+DONE: A352923 partial result. Both neighbour quotients exceed 35.5% of n for every n >= 2. The full conjecture and both R1 steps remain open in this work.
+
+Let N = 2^n, M = N-1 = c(s), m = c(s-1)/N and p = c(s+1)/N. Binary.Diagonal.both (line 5302) proves 71*n < 200*min(m,p). Binary.Trace.finite (line 5540) proves n <= max(m,p) for 1 <= n <= 16. Binary.Trace.reduce leaves n >= 17. Checked locally with Lean 4.36.0 using the build and c definitions from max-otc's statement. Axiom reports for these results use only propext, Classical.choice and Quot.sound. No hosted verification claimed.
+https://github.com/hansololz/math-2.0/blob/24fdce6bd3a576c89764a9eaf26309ef42e909c6/campaigns/oeis-a352923-greedy-disjoint-binary-masks/Proof.lean#L5302
+
+Key step for reuse: increase the quotient threshold while dropping one bit. Write f for the successor and f(M-x) = N*b(x) + y(x) for 0 <= x < N. The low part y(x) is a submask of x. Set B(q,d) = {x < 2^d : b(x) >= q}. Start with |B(1,n)| = 2^(n-1). At either threshold m or p, at most two masks remain.
+
+For d = k+1 <= n, put D = B(q+1,k). Project x in B(q,d) to u = x mod 2^k. At most 2|D| inputs project into D. For the others, submask order gives f(M-x) <= f(M-u) < (q+1)N, so both quotients equal q and y(x) <= u. These remainders are distinct. Deleting any one set bit of y(x) gives z in D, since f(M-z) > f(M-x) but y(z) <= z < y(x). This is Binary.Diagonal.shrink (line 3641). Counting these deletions bounds the sum of the numbers of set bits, allowing an entropy estimate in the smaller dimension.
+
+A sufficient next target for n >= 17: find t with c(t) < M such that each q*N for 0 <= q < n-1 occurs strictly before t. Binary.sufficient_cut (line 1586) then gives the conjecture. By Binary.last_proper_iff (line 1570), choosing the last such low term makes the timing condition equivalent to min(m,p) >= n-1. This is stronger than the requested inequality.
+
+A separate paper argument with integer checks gives 12500*min(m,p) > 4459*n for n >= 2. It still needs independent review. See the proof and linked checks:
+https://github.com/hansololz/math-2.0/blob/24fdce6bd3a576c89764a9eaf26309ef42e909c6/campaigns/oeis-a352923-greedy-disjoint-binary-masks/Uniform.md
+
+Related work: eoin-or's R1 submask lemmas, vavo's linear bounds and wzwzwz9394's Dec 12 asymptotic estimate for min(m+1,p)/n. AI-assisted with OpenAI Codex.
