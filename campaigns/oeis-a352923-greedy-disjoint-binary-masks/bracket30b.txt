@@ -1,0 +1,1014 @@
+2026-12-23 02:12:24Z index=0 pages=0 RAM=50.76 commit=52.94
+first 1 1 1
+n=1 s=1 m=0 p=1 exact=0 longDrops=0 raw=0 mex=2
+first 2 4 3
+n=2 s=4 m=1 p=2 exact=0 longDrops=0 raw=0 mex=5
+first 3 14 14
+pair 3 1 2 1
+pair 3 1 4 1
+n=3 s=16 m=4 p=3 exact=2 longDrops=0 raw=16 mex=11
+first 4 28 15
+pair 4 1 1 1
+pair 4 2 2 1
+n=4 s=28 m=3 p=4 exact=2 longDrops=0 raw=0 mex=22
+first 5 76 31
+pair 5 1 2 3
+pair 5 2 1 1
+pair 5 2 4 1
+pair 5 3 4 1
+pair 5 3 6 1
+n=5 s=76 m=6 p=5 exact=7 longDrops=0 raw=80 mex=43
+first 6 162 63
+pair 6 1 2 8
+pair 6 2 2 2
+pair 6 3 4 2
+pair 6 5 6 1
+n=6 s=162 m=6 p=7 exact=13 longDrops=0 raw=64 mex=87
+first 7 418 127
+pair 7 1 1 1
+pair 7 1 2 10
+pair 7 2 1 2
+pair 7 2 2 2
+pair 7 2 4 1
+pair 7 3 4 5
+pair 7 3 6 1
+pair 7 4 2 1
+pair 7 5 6 2
+pair 7 5 8 1
+n=7 s=418 m=8 p=7 exact=26 longDrops=0 raw=400 mex=189
+first 8 650 255
+pair 8 1 2 21
+pair 8 2 1 3
+pair 8 2 2 6
+pair 8 3 4 8
+pair 8 3 6 1
+pair 8 4 2 1
+pair 8 4 4 2
+pair 8 5 4 1
+pair 8 5 6 3
+pair 8 7 8 1
+n=8 s=650 m=8 p=9 exact=47 longDrops=0 raw=352 mex=319
+first 9 1892 511
+pair 9 1 2 36
+pair 9 2 1 4
+pair 9 2 2 16
+pair 9 2 4 1
+pair 9 3 4 21
+pair 9 3 6 1
+pair 9 4 2 1
+pair 9 5 4 1
+pair 9 5 6 6
+pair 9 5 8 1
+pair 9 6 6 1
+pair 9 7 8 3
+pair 9 7 10 1
+n=9 s=1892 m=10 p=9 exact=93 longDrops=0 raw=1968 mex=765
+first 10 3555 1023
+pair 10 1 2 76
+pair 10 2 1 4
+pair 10 2 2 28
+pair 10 3 4 37
+pair 10 3 6 1
+pair 10 4 4 4
+pair 10 5 4 1
+pair 10 5 5 1
+pair 10 5 6 10
+pair 10 5 8 2
+pair 10 6 6 5
+pair 10 7 8 3
+pair 10 7 10 1
+pair 10 9 8 1
+n=10 s=3555 m=10 p=11 exact=174 longDrops=0 raw=2272 mex=1503
+first 11 7252 2047
+pair 11 1 2 133
+pair 11 2 1 5
+pair 11 2 2 50
+pair 11 2 4 1
+pair 11 3 4 62
+pair 11 4 2 1
+pair 11 4 4 12
+pair 11 5 4 4
+pair 11 5 6 20
+pair 11 5 8 2
+pair 11 6 6 5
+pair 11 7 8 9
+pair 11 7 10 2
+pair 11 9 8 1
+pair 11 9 9 1
+pair 11 9 10 2
+n=11 s=7252 m=11 p=12 exact=310 longDrops=0 raw=5488 mex=2943
+first 12 20059 4095
+pair 12 1 2 230
+pair 12 2 1 12
+pair 12 2 2 95
+pair 12 3 4 115
+pair 12 4 2 1
+pair 12 4 4 28
+pair 12 4 6 1
+pair 12 5 6 38
+pair 12 5 8 4
+pair 12 6 6 6
+pair 12 7 6 1
+pair 12 7 8 19
+pair 12 9 10 6
+pair 12 9 12 1
+pair 12 11 12 1
+pair 12 11 14 1
+n=12 s=20059 m=14 p=13 exact=559 longDrops=0 raw=28912 mex=6143
+first 13 39786 8191
+pair 13 1 1 1
+pair 13 1 2 438
+pair 13 2 1 14
+pair 13 2 2 173
+pair 13 3 4 224
+pair 13 4 4 57
+pair 13 4 6 1
+pair 13 5 4 2
+pair 13 5 6 88
+pair 13 5 8 1
+pair 13 6 6 13
+pair 13 6 8 3
+pair 13 7 8 37
+pair 13 7 10 2
+pair 13 8 8 1
+pair 13 9 9 1
+pair 13 9 10 11
+pair 13 9 12 1
+pair 13 11 12 3
+pair 13 11 14 1
+n=13 s=39786 m=14 p=13 exact=1072 longDrops=0 raw=42496 mex=12285
+first 14 84653 16383
+pair 14 1 2 830
+pair 14 2 1 30
+pair 14 2 2 311
+pair 14 2 4 1
+pair 14 3 4 390
+pair 14 4 2 1
+pair 14 4 4 126
+pair 14 4 6 1
+pair 14 5 4 4
+pair 14 5 6 145
+pair 14 5 8 2
+pair 14 6 6 41
+pair 14 6 8 1
+pair 14 7 6 1
+pair 14 7 8 61
+pair 14 8 6 1
+pair 14 8 8 3
+pair 14 9 8 2
+pair 14 9 10 21
+pair 14 10 10 2
+pair 14 11 12 6
+pair 14 13 14 1
+pair 14 13 16 1
+n=14 s=84653 m=16 p=15 exact=1982 longDrops=0 raw=105600 mex=24575
+first 15 174566 32767
+pair 15 1 2 1465
+pair 15 2 1 51
+pair 15 2 2 575
+pair 15 3 4 729
+pair 15 4 2 3
+pair 15 4 4 232
+pair 15 4 6 1
+pair 15 5 4 8
+pair 15 5 6 284
+pair 15 5 8 1
+pair 15 6 6 76
+pair 15 6 8 2
+pair 15 7 8 109
+pair 15 8 8 8
+pair 15 9 8 8
+pair 15 9 10 37
+pair 15 10 10 3
+pair 15 11 10 1
+pair 15 11 12 13
+pair 15 11 14 1
+pair 15 12 12 1
+pair 15 13 12 1
+pair 15 13 13 1
+pair 15 13 14 2
+pair 15 13 18 1
+pair 15 14 16 1
+n=15 s=174566 m=18 p=15 exact=3614 longDrops=0 raw=404416 mex=49151
+first 16 343911 65535
+pair 16 1 2 2735
+pair 16 2 1 51
+pair 16 2 2 1152
+pair 16 2 4 1
+pair 16 3 4 1343
+pair 16 4 2 5
+pair 16 4 4 453
+pair 16 5 4 13
+pair 16 5 6 529
+pair 16 6 6 150
+pair 16 6 8 1
+pair 16 7 8 201
+pair 16 8 8 18
+pair 16 9 8 13
+pair 16 9 10 60
+pair 16 10 10 11
+pair 16 11 10 4
+pair 16 11 12 18
+pair 16 11 14 1
+pair 16 12 12 4
+pair 16 13 12 1
+pair 16 13 14 5
+pair 16 13 16 1
+pair 16 15 16 2
+pair 16 15 18 1
+n=16 s=343911 m=18 p=17 exact=6773 longDrops=0 raw=522320 mex=98301
+first 17 690189 131071
+pair 17 1 2 5090
+pair 17 2 1 98
+pair 17 2 2 2086
+pair 17 2 4 1
+pair 17 3 4 2567
+pair 17 4 2 3
+pair 17 4 4 820
+pair 17 5 4 22
+pair 17 5 5 1
+pair 17 5 6 982
+pair 17 6 6 308
+pair 17 6 8 5
+pair 17 7 6 1
+pair 17 7 8 370
+pair 17 7 10 1
+pair 17 8 6 1
+pair 17 8 8 48
+pair 17 8 10 1
+pair 17 9 8 23
+pair 17 9 9 1
+pair 17 9 10 110
+pair 17 10 8 1
+pair 17 10 10 13
+pair 17 11 10 8
+pair 17 11 12 37
+pair 17 11 14 4
+pair 17 12 12 5
+pair 17 13 12 3
+pair 17 13 14 14
+pair 17 13 16 1
+pair 17 15 16 6
+pair 17 15 18 1
+n=17 s=690189 m=18 p=17 exact=12632 longDrops=0 raw=871616 mex=194559
+first 18 1688099 262143
+pair 18 1 2 9594
+pair 18 2 1 182
+pair 18 2 2 3836
+pair 18 2 4 1
+pair 18 3 4 4795
+pair 18 4 2 1
+pair 18 4 4 1590
+pair 18 5 4 32
+pair 18 5 5 2
+pair 18 5 6 1845
+pair 18 6 6 577
+pair 18 6 8 6
+pair 18 7 8 703
+pair 18 8 8 100
+pair 18 9 8 35
+pair 18 9 9 1
+pair 18 9 10 221
+pair 18 10 8 1
+pair 18 10 10 32
+pair 18 11 10 10
+pair 18 11 12 73
+pair 18 11 14 2
+pair 18 12 12 12
+pair 18 13 12 2
+pair 18 13 14 26
+pair 18 13 16 1
+pair 18 14 14 3
+pair 18 15 16 7
+pair 18 15 18 1
+pair 18 16 16 1
+pair 18 17 18 1
+pair 18 17 20 1
+n=18 s=1688099 m=20 p=19 exact=23694 longDrops=0 raw=2247680 mex=393215
+first 19 3366971 524287
+pair 19 1 1 1
+pair 19 1 2 18021
+pair 19 2 1 323
+pair 19 2 2 7159
+pair 19 3 4 8892
+pair 19 4 2 3
+pair 19 4 4 2978
+pair 19 5 4 60
+pair 19 5 5 2
+pair 19 5 6 3434
+pair 19 6 6 1135
+pair 19 6 8 5
+pair 19 7 6 2
+pair 19 7 8 1293
+pair 19 8 6 4
+pair 19 8 8 211
+pair 19 8 10 1
+pair 19 9 8 42
+pair 19 9 9 2
+pair 19 9 10 408
+pair 19 10 9 1
+pair 19 10 10 62
+pair 19 11 10 26
+pair 19 11 12 138
+pair 19 11 14 1
+pair 19 12 12 19
+pair 19 13 12 5
+pair 19 13 14 48
+pair 19 13 16 3
+pair 19 14 14 2
+pair 19 15 16 19
+pair 19 15 18 3
+pair 19 16 14 1
+pair 19 17 17 1
+pair 19 17 18 4
+pair 19 17 20 1
+n=19 s=3366971 m=20 p=21 exact=44310 longDrops=0 raw=4097856 mex=786399
+first 20 7131089 1048575
+pair 20 1 1 9
+pair 20 1 2 33765
+pair 20 2 1 635
+pair 20 2 2 13339
+pair 20 2 4 1
+pair 20 3 4 16860
+pair 20 4 2 4
+pair 20 4 4 5591
+pair 20 5 4 101
+pair 20 5 5 3
+pair 20 5 6 6508
+pair 20 6 6 2189
+pair 20 6 8 6
+pair 20 7 6 1
+pair 20 7 8 2493
+pair 20 8 6 2
+pair 20 8 8 427
+pair 20 8 10 5
+pair 20 9 8 72
+pair 20 9 9 4
+pair 20 9 10 775
+pair 20 10 8 2
+pair 20 10 10 119
+pair 20 10 12 1
+pair 20 11 10 38
+pair 20 11 12 268
+pair 20 11 14 3
+pair 20 12 12 48
+pair 20 13 12 5
+pair 20 13 14 97
+pair 20 13 16 3
+pair 20 14 12 1
+pair 20 14 14 8
+pair 20 14 16 1
+pair 20 15 14 1
+pair 20 15 16 32
+pair 20 16 16 1
+pair 20 17 16 1
+pair 20 17 18 9
+pair 20 19 18 1
+pair 20 19 20 3
+pair 20 19 22 1
+n=20 s=7131089 m=22 p=21 exact=83433 longDrops=0 raw=9774336 mex=1572861
+first 21 14446268 2097151
+pair 21 1 1 22
+pair 21 1 2 63734
+pair 21 2 1 1156
+pair 21 2 2 25033
+pair 21 2 4 1
+pair 21 3 4 31714
+pair 21 4 4 10543
+pair 21 5 4 168
+pair 21 5 5 11
+pair 21 5 6 12274
+pair 21 6 6 4153
+pair 21 6 8 5
+pair 21 7 6 1
+pair 21 7 8 4628
+pair 21 8 6 3
+pair 21 8 8 884
+pair 21 8 10 12
+pair 21 9 8 104
+pair 21 9 9 2
+pair 21 9 10 1463
+pair 21 10 10 281
+pair 21 11 10 45
+pair 21 11 12 476
+pair 21 11 14 3
+pair 21 12 12 102
+pair 21 13 12 16
+pair 21 13 13 1
+pair 21 13 14 170
+pair 21 13 16 4
+pair 21 14 12 1
+pair 21 14 14 20
+pair 21 15 16 67
+pair 21 15 18 2
+pair 21 17 16 3
+pair 21 17 18 23
+pair 21 18 17 1
+pair 21 19 20 6
+pair 21 19 22 1
+n=21 s=14446268 m=22 p=21 exact=157133 longDrops=0 raw=16766208 mex=3145663
+first 22 31036955 4194303
+pair 22 1 1 23
+pair 22 1 2 120737
+pair 22 2 1 2201
+pair 22 2 2 47190
+pair 22 3 4 59945
+pair 22 4 2 6
+pair 22 4 4 20037
+pair 22 5 4 239
+pair 22 5 5 1
+pair 22 5 6 23251
+pair 22 6 6 7902
+pair 22 7 8 8782
+pair 22 7 10 1
+pair 22 8 6 8
+pair 22 8 8 1704
+pair 22 8 10 19
+pair 22 9 8 142
+pair 22 9 9 1
+pair 22 9 10 2778
+pair 22 10 8 1
+pair 22 10 10 482
+pair 22 10 12 1
+pair 22 11 10 106
+pair 22 11 12 935
+pair 22 11 14 4
+pair 22 12 12 193
+pair 22 12 14 1
+pair 22 13 12 17
+pair 22 13 14 340
+pair 22 13 16 8
+pair 22 14 12 1
+pair 22 14 14 41
+pair 22 14 16 1
+pair 22 15 16 123
+pair 22 16 16 5
+pair 22 17 16 7
+pair 22 17 18 41
+pair 22 17 20 1
+pair 22 18 18 1
+pair 22 19 18 1
+pair 22 19 20 8
+pair 22 19 22 1
+pair 22 21 20 2
+pair 22 21 22 2
+pair 22 21 24 1
+n=22 s=31036955 m=24 p=23 exact=297291 longDrops=0 raw=43312896 mex=6291454
+drop 23 19 17 44455299 45010092 8388079 142606343 8388600
+first 23 62485240 8388607
+pair 23 1 1 55
+pair 23 1 2 228627
+pair 23 2 1 4203
+pair 23 2 2 89172
+pair 23 3 4 113809
+pair 23 4 2 2
+pair 23 4 4 37756
+pair 23 5 4 434
+pair 23 5 5 7
+pair 23 5 6 44179
+pair 23 6 6 14977
+pair 23 6 8 1
+pair 23 7 6 1
+pair 23 7 8 16461
+pair 23 8 6 12
+pair 23 8 8 3370
+pair 23 8 10 15
+pair 23 9 8 267
+pair 23 9 9 1
+pair 23 9 10 5335
+pair 23 9 12 1
+pair 23 10 8 3
+pair 23 10 10 925
+pair 23 11 10 167
+pair 23 11 12 1701
+pair 23 11 14 1
+pair 23 12 12 424
+pair 23 13 12 36
+pair 23 13 14 640
+pair 23 13 16 7
+pair 23 14 14 87
+pair 23 14 16 7
+pair 23 15 14 1
+pair 23 15 16 228
+pair 23 15 18 2
+pair 23 16 16 5
+pair 23 17 16 11
+pair 23 17 18 71
+pair 23 17 20 1
+pair 23 18 17 1
+pair 23 18 18 3
+pair 23 19 17 1
+pair 23 19 18 6
+pair 23 19 20 24
+pair 23 19 22 1
+pair 23 21 20 1
+pair 23 21 22 8
+pair 23 21 24 1
+n=23 s=62485240 m=24 p=23 exact=563048 longDrops=1 raw=78695424 mex=12582783
+first 24 145444358 16777215
+pair 24 1 1 61
+pair 24 1 2 434416
+pair 24 2 1 8232
+pair 24 2 2 167808
+pair 24 3 4 215727
+pair 24 4 2 2
+pair 24 4 4 71568
+pair 24 5 4 697
+pair 24 5 5 11
+pair 24 5 6 83835
+pair 24 6 6 28343
+pair 24 6 8 1
+pair 24 7 8 31101
+pair 24 7 10 1
+pair 24 8 6 26
+pair 24 8 8 6727
+pair 24 8 10 30
+pair 24 9 8 364
+pair 24 9 9 1
+pair 24 9 10 10263
+pair 24 10 8 1
+pair 24 10 10 1824
+pair 24 11 10 217
+pair 24 11 12 3249
+pair 24 11 14 2
+pair 24 12 12 890
+pair 24 12 14 1
+pair 24 13 12 61
+pair 24 13 13 2
+pair 24 13 14 1232
+pair 24 13 16 14
+pair 24 14 14 176
+pair 24 14 16 9
+pair 24 15 14 3
+pair 24 15 16 438
+pair 24 16 16 20
+pair 24 17 16 30
+pair 24 17 18 132
+pair 24 18 16 1
+pair 24 18 18 15
+pair 24 19 18 6
+pair 24 19 20 40
+pair 24 19 22 2
+pair 24 20 20 3
+pair 24 21 20 1
+pair 24 21 22 10
+pair 24 21 24 1
+pair 24 22 22 1
+pair 24 23 24 2
+pair 24 23 26 1
+n=24 s=145444358 m=26 p=25 exact=1067598 longDrops=0 raw=198252288 mex=25165819
+drop 25 19 17 182538420 182624270 33549823 570425374 33554401
+first 25 290692248 33554431
+pair 25 1 1 135
+pair 25 1 2 826680
+pair 25 2 1 15800
+pair 25 2 2 317468
+pair 25 2 4 1
+pair 25 3 4 411317
+pair 25 4 2 15
+pair 25 4 4 135659
+pair 25 5 4 906
+pair 25 5 5 17
+pair 25 5 6 159783
+pair 25 6 6 54151
+pair 25 6 8 1
+pair 25 7 8 58947
+pair 25 7 10 1
+pair 25 8 6 52
+pair 25 8 8 13194
+pair 25 8 10 42
+pair 25 9 8 584
+pair 25 9 9 1
+pair 25 9 10 19371
+pair 25 10 8 7
+pair 25 10 10 3684
+pair 25 11 10 378
+pair 25 11 12 6253
+pair 25 12 10 1
+pair 25 12 12 1806
+pair 25 13 12 103
+pair 25 13 13 8
+pair 25 13 14 2266
+pair 25 13 16 16
+pair 25 14 12 1
+pair 25 14 14 382
+pair 25 14 16 12
+pair 25 15 14 2
+pair 25 15 16 823
+pair 25 15 18 1
+pair 25 16 16 42
+pair 25 17 16 43
+pair 25 17 18 249
+pair 25 18 18 12
+pair 25 19 17 1
+pair 25 19 18 20
+pair 25 19 20 75
+pair 25 20 20 7
+pair 25 21 20 4
+pair 25 21 22 29
+pair 25 21 24 1
+pair 25 22 22 1
+pair 25 23 24 8
+pair 25 23 26 1
+n=25 s=290692248 m=26 p=25 exact=2030361 longDrops=1 raw=347195904 mex=50331391
+drop 26 19 17 360959150 361352912 67096575 1140850719 67108832
+2026-12-23 02:14:24Z index=432250009 pages=21 RAM=45.97 commit=39.33
+first 26 624275567 67108863
+pair 26 1 1 287
+pair 26 1 2 1576424
+pair 26 2 1 30944
+pair 26 2 2 600890
+pair 26 3 4 782209
+pair 26 4 2 14
+pair 26 4 4 257614
+pair 26 5 4 1409
+pair 26 5 5 41
+pair 26 5 6 303969
+pair 26 6 6 103390
+pair 26 6 8 1
+pair 26 7 8 111972
+pair 26 7 10 1
+pair 26 8 6 73
+pair 26 8 8 25743
+pair 26 8 10 105
+pair 26 9 8 832
+pair 26 9 9 1
+pair 26 9 10 37133
+pair 26 10 8 6
+pair 26 10 10 7216
+pair 26 10 12 13
+pair 26 11 10 538
+pair 26 11 12 12024
+pair 26 11 14 1
+pair 26 12 12 3491
+pair 26 12 14 8
+pair 26 13 12 160
+pair 26 13 13 10
+pair 26 13 14 4317
+pair 26 13 16 31
+pair 26 14 13 1
+pair 26 14 14 816
+pair 26 14 16 19
+pair 26 15 14 8
+pair 26 15 16 1546
+pair 26 15 18 3
+pair 26 16 16 94
+pair 26 17 16 86
+pair 26 17 18 483
+pair 26 18 16 3
+pair 26 18 18 42
+pair 26 18 20 1
+pair 26 19 17 1
+pair 26 19 18 14
+pair 26 19 20 157
+pair 26 19 22 1
+pair 26 20 20 12
+pair 26 21 20 6
+pair 26 21 22 46
+pair 26 22 22 2
+pair 26 23 22 1
+pair 26 23 24 9
+pair 26 23 26 1
+pair 26 25 24 1
+pair 26 25 26 3
+pair 26 25 28 1
+n=26 s=624275567 m=28 p=27 exact=3864224 longDrops=1 raw=843859968 mex=100663295
+2026-12-23 02:16:25Z index=653635696 pages=32 RAM=46.52 commit=39.75
+2026-12-23 02:18:25Z index=859156592 pages=39 RAM=47.4 commit=43.76
+2026-12-23 02:20:30Z index=1085649008 pages=48 RAM=47.23 commit=43.66
+first 27 1249228894 134217727
+pair 27 1 1 558
+pair 27 1 2 3008996
+pair 27 2 1 60642
+pair 27 2 2 1139765
+pair 27 3 4 1490777
+pair 27 4 2 25
+pair 27 4 4 489335
+pair 27 5 4 2122
+pair 27 5 5 57
+pair 27 5 6 579470
+pair 27 6 6 196993
+pair 27 7 8 213326
+pair 27 7 10 2
+pair 27 8 6 189
+pair 27 8 8 50080
+pair 27 8 10 95
+pair 27 9 8 1241
+pair 27 9 10 70715
+pair 27 9 12 1
+pair 27 10 8 7
+pair 27 10 9 1
+pair 27 10 10 14175
+pair 27 10 12 9
+pair 27 11 10 774
+pair 27 11 12 23200
+pair 27 11 14 1
+pair 27 12 10 4
+pair 27 12 12 6814
+pair 27 12 14 4
+pair 27 13 12 220
+pair 27 13 13 15
+pair 27 13 14 8345
+pair 27 13 16 21
+pair 27 14 13 1
+pair 27 14 14 1663
+pair 27 14 16 27
+pair 27 15 14 11
+pair 27 15 16 2898
+pair 27 16 14 1
+pair 27 16 16 229
+pair 27 17 16 168
+pair 27 17 18 831
+pair 27 18 16 2
+pair 27 18 18 113
+pair 27 19 18 48
+pair 27 19 20 270
+pair 27 19 22 1
+pair 27 20 20 24
+pair 27 21 20 12
+pair 27 21 22 94
+pair 27 22 22 4
+pair 27 23 22 3
+pair 27 23 24 35
+pair 27 23 26 1
+pair 27 25 24 1
+pair 27 25 26 9
+pair 27 25 28 1
+n=27 s=1249228894 m=28 p=27 exact=7364426 longDrops=0 raw=1585622528 mex=201325567
+2026-12-23 02:22:31Z index=1288026207 pages=57 RAM=47.15 commit=43.59
+2026-12-23 02:24:31Z index=1453701215 pages=69 RAM=46.87 commit=43
+2026-12-23 02:26:32Z index=1639299167 pages=70 RAM=46.81 commit=43.01
+2026-12-23 02:28:32Z index=1835382879 pages=79 RAM=47.48 commit=43.87
+2026-12-23 02:30:33Z index=2027272287 pages=88 RAM=46.52 commit=42.72
+2026-12-23 02:32:34Z index=2206578783 pages=90 RAM=46.41 commit=41.73
+2026-12-23 02:34:34Z index=2353379423 pages=94 RAM=44.94 commit=38.11
+2026-12-23 02:36:39Z index=2538977375 pages=105 RAM=44.77 commit=37.93
+first 28 2543827507 268435455
+pair 28 1 1 1083
+pair 28 1 2 5749307
+pair 28 2 1 118917
+pair 28 2 2 2168848
+pair 28 3 4 2842360
+pair 28 4 2 41
+pair 28 4 4 933422
+pair 28 5 4 3432
+pair 28 5 5 113
+pair 28 5 6 1105334
+pair 28 6 6 375093
+pair 28 6 8 1
+pair 28 7 8 406122
+pair 28 8 6 287
+pair 28 8 8 97783
+pair 28 8 10 148
+pair 28 9 8 1832
+pair 28 9 10 135541
+pair 28 10 8 4
+pair 28 10 10 27724
+pair 28 10 12 46
+pair 28 11 10 1174
+pair 28 11 12 44670
+pair 28 12 10 4
+pair 28 12 12 13433
+pair 28 12 14 11
+pair 28 13 12 379
+pair 28 13 13 29
+pair 28 13 14 15805
+pair 28 13 16 19
+pair 28 14 12 2
+pair 28 14 13 2
+pair 28 14 14 3393
+pair 28 14 16 47
+pair 28 15 14 14
+pair 28 15 16 5504
+pair 28 15 18 1
+pair 28 16 14 2
+pair 28 16 16 492
+pair 28 16 18 4
+pair 28 17 16 321
+pair 28 17 17 1
+pair 28 17 18 1609
+pair 28 18 16 3
+pair 28 18 18 191
+pair 28 18 20 2
+pair 28 19 18 95
+pair 28 19 20 545
+pair 28 20 20 67
+pair 28 21 20 14
+pair 28 21 22 193
+pair 28 22 22 8
+pair 28 23 22 11
+pair 28 23 24 52
+pair 28 23 26 2
+pair 28 24 24 3
+pair 28 25 24 2
+pair 28 25 26 6
+pair 28 25 28 1
+pair 28 27 26 3
+pair 28 27 28 2
+pair 28 27 30 1
+n=28 s=2543827507 m=30 p=29 exact=14055555 longDrops=0 raw=3351693824 mex=402653182
+2026-12-23 02:38:40Z index=2672802356 pages=116 RAM=46.44 commit=41.58
+2026-12-23 02:40:40Z index=2840574516 pages=128 RAM=44.07 commit=36.5
+2026-12-23 02:42:42Z index=2966403636 pages=131 RAM=44.06 commit=36.57
+2026-12-23 02:44:42Z index=3125787188 pages=134 RAM=46.23 commit=41.87
+2026-12-23 02:46:43Z index=3301947956 pages=134 RAM=45.79 commit=41.47
+2026-12-23 02:48:44Z index=3436165684 pages=137 RAM=46.05 commit=42.4
+2026-12-23 02:50:45Z index=3567237684 pages=149 RAM=45.47 commit=41.23
+2026-12-23 02:52:51Z index=3709844020 pages=153 RAM=44.69 commit=40.47
+2026-12-23 02:54:52Z index=3863984692 pages=158 RAM=44.6 commit=40.41
+2026-12-23 02:56:52Z index=4024416820 pages=166 RAM=43.75 commit=39.59
+2026-12-23 02:58:53Z index=4167023156 pages=170 RAM=42.07 commit=37.93
+2026-12-23 03:00:53Z index=4311726644 pages=172 RAM=42.01 commit=37.92
+2026-12-23 03:02:54Z index=4437555764 pages=173 RAM=42 commit=37.96
+2026-12-23 03:04:56Z index=4559190580 pages=177 RAM=41.97 commit=37.93
+2026-12-23 03:06:57Z index=4680825396 pages=180 RAM=41.89 commit=37.86
+2026-12-23 03:08:59Z index=4780440116 pages=180 RAM=42.08 commit=36.89
+2026-12-23 03:10:59Z index=4911512116 pages=180 RAM=44.61 commit=39.06
+drop 29 27 25 4984256242 5000118200 536870399 13421772810 536870901
+first 29 5050954020 536870911
+pair 29 1 1 2321
+pair 29 1 2 11000315
+pair 29 2 1 231557
+pair 29 2 2 4136436
+pair 29 3 4 5433278
+pair 29 4 2 81
+pair 29 4 4 1781473
+pair 29 5 4 5427
+pair 29 5 5 152
+pair 29 5 6 2111003
+pair 29 6 6 715168
+pair 29 7 8 777902
+pair 29 7 10 1
+pair 29 8 6 509
+pair 29 8 8 190674
+pair 29 8 10 192
+pair 29 9 8 2909
+pair 29 9 9 5
+pair 29 9 10 258560
+pair 29 10 8 8
+pair 29 10 9 3
+pair 29 10 10 53042
+pair 29 10 12 77
+pair 29 11 10 1779
+pair 29 11 12 85532
+pair 29 12 10 19
+pair 29 12 12 26001
+pair 29 12 14 11
+pair 29 13 12 567
+pair 29 13 13 64
+pair 29 13 14 30150
+pair 29 13 16 38
+pair 29 14 14 7170
+pair 29 14 16 46
+pair 29 15 14 12
+pair 29 15 16 10411
+pair 29 15 18 6
+pair 29 16 16 1046
+pair 29 16 18 6
+pair 29 17 16 493
+pair 29 17 18 2950
+pair 29 18 16 4
+pair 29 18 18 429
+pair 29 18 20 1
+pair 29 19 18 147
+pair 29 19 20 983
+pair 29 20 20 110
+pair 29 21 20 31
+pair 29 21 22 349
+pair 29 21 24 1
+pair 29 22 22 9
+pair 29 23 22 23
+pair 29 23 24 102
+pair 29 23 26 1
+pair 29 24 24 10
+pair 29 24 26 1
+pair 29 25 24 3
+pair 29 25 26 38
+pair 29 25 28 1
+pair 29 26 26 1
+pair 29 27 25 1
+pair 29 27 28 7
+pair 29 27 30 1
+pair 29 28 28 1
+n=29 s=5050954020 m=30 p=29 exact=26869648 longDrops=1 raw=6781491968 mex=805305855
+2026-12-23 03:12:59Z index=5053051173 pages=203 RAM=43.79 commit=34.92
+2026-12-23 03:15:00Z index=5175734565 pages=213 RAM=44.62 commit=38.98
+2026-12-23 03:17:01Z index=5328826661 pages=217 RAM=42.38 commit=33.75
+2026-12-23 03:19:01Z index=5475627301 pages=230 RAM=44.06 commit=37.61
+2026-12-23 03:21:02Z index=5602504997 pages=234 RAM=42.36 commit=33.85
+2026-12-23 03:23:02Z index=5734625573 pages=247 RAM=43.98 commit=38.53
+2026-12-23 03:25:08Z index=5862551845 pages=252 RAM=43.86 commit=38.42
+2026-12-23 03:27:09Z index=5998866725 pages=252 RAM=43.68 commit=37.36
+2026-12-23 03:29:10Z index=6107918629 pages=253 RAM=42.13 commit=33.67
+2026-12-23 03:31:11Z index=6237942053 pages=253 RAM=43.62 commit=38.32
+2026-12-23 03:33:12Z index=6357479717 pages=253 RAM=43.37 commit=38.09
+2026-12-23 03:35:13Z index=6458143013 pages=253 RAM=41.58 commit=33.35
+2026-12-23 03:37:15Z index=6544126245 pages=253 RAM=43.09 commit=37.86
+2026-12-23 03:39:17Z index=6640595237 pages=253 RAM=41.41 commit=33.16
+2026-12-23 03:41:18Z index=6715044133 pages=254 RAM=43.73 commit=39.65
+2026-12-23 03:43:19Z index=6841921829 pages=261 RAM=43.78 commit=39.42
+2026-12-23 03:45:19Z index=6991868197 pages=278 RAM=43.19 commit=38.23
+2026-12-23 03:47:20Z index=7123988773 pages=287 RAM=39.51 commit=30.04
+2026-12-23 03:49:21Z index=7251915045 pages=290 RAM=40.71 commit=30.42
+2026-12-23 03:51:21Z index=7370404133 pages=290 RAM=39.83 commit=30.51
+2026-12-23 03:53:22Z index=7498330405 pages=295 RAM=39.55 commit=30.86
+2026-12-23 03:55:22Z index=7630450981 pages=298 RAM=39.1 commit=29.82
+2026-12-23 03:57:27Z index=7774105893 pages=301 RAM=38.5 commit=25.16
+2026-12-23 03:59:28Z index=7892594981 pages=308 RAM=39.58 commit=30.25
+2026-12-23 04:01:28Z index=8018424101 pages=314 RAM=38.34 commit=25.11
+2026-12-23 04:03:30Z index=8120135973 pages=319 RAM=38.22 commit=25
+2026-12-23 04:05:31Z index=8261693733 pages=319 RAM=39.76 commit=30.18
+2026-12-23 04:07:32Z index=8379134245 pages=319 RAM=38.85 commit=25.58
+2026-12-23 04:09:34Z index=8495526181 pages=325 RAM=38.91 commit=25.73
+2026-12-23 04:11:34Z index=8598286629 pages=329 RAM=39.04 commit=25.89
+2026-12-23 04:13:40Z index=8709435685 pages=329 RAM=38.37 commit=25.29
+2026-12-23 04:15:41Z index=8830021925 pages=329 RAM=39.09 commit=26.31
+2026-12-23 04:17:42Z index=8940122405 pages=330 RAM=38.81 commit=26.27
+2026-12-23 04:19:42Z index=9054417189 pages=336 RAM=38.95 commit=26.49
+2026-12-23 04:21:43Z index=9189683493 pages=339 RAM=38.36 commit=26.1
+2026-12-23 04:23:44Z index=9300832549 pages=346 RAM=37.9 commit=25.67
+2026-12-23 04:25:45Z index=9414078757 pages=346 RAM=37.91 commit=25.88
+2026-12-23 04:27:46Z index=9532567845 pages=347 RAM=37.18 commit=24.72
+2026-12-23 04:29:47Z index=9639522597 pages=347 RAM=41.86 commit=36.37
+2026-12-23 04:31:47Z index=9753817381 pages=347 RAM=41.77 commit=35.09
+2026-12-23 04:33:48Z index=9927880997 pages=352 RAM=41.52 commit=35.49
+drop 30 27 25 9989634431 9992338394 1073741805 26843545729 1073741694
+2026-12-23 04:35:48Z index=10030641445 pages=364 RAM=41.24 commit=35.34
+2026-12-23 04:37:49Z index=10121867557 pages=378 RAM=41.07 commit=35.2
+2026-12-23 04:39:49Z index=10233016613 pages=384 RAM=41 commit=35.22
+first 30 10328226235 1073741823
+pair 30 1 1 4620
+pair 30 1 2 21085210
+pair 30 2 1 450766
+pair 30 2 2 7901076
+pair 30 3 4 10406000
+pair 30 4 2 150
+pair 30 4 4 3404895
+pair 30 5 4 9363
+pair 30 5 5 130
+pair 30 5 6 4032751
+pair 30 6 6 1362009
+pair 30 7 8 1489898
+pair 30 7 10 8
+pair 30 8 6 765
+pair 30 8 8 369695
+pair 30 8 10 401
+pair 30 9 8 4680
+pair 30 9 9 32
+pair 30 9 10 494964
+pair 30 9 12 6
+pair 30 10 8 7
+pair 30 10 9 3
+pair 30 10 10 103102
+pair 30 10 12 219
+pair 30 11 10 2631
+pair 30 11 12 164522
+pair 30 12 10 19
+pair 30 12 12 50089
+pair 30 12 14 20
+pair 30 13 12 914
+pair 30 13 13 104
+pair 30 13 14 57246
+pair 30 13 16 57
+pair 30 14 12 3
+pair 30 14 13 2
+pair 30 14 14 14104
+pair 30 14 16 84
+pair 30 15 14 24
+pair 30 15 16 19493
+pair 30 15 18 10
+pair 30 16 14 3
+pair 30 16 16 2202
+pair 30 16 18 36
+pair 30 17 16 805
+pair 30 17 17 1
+pair 30 17 18 5700
+pair 30 17 20 1
+pair 30 18 16 9
+pair 30 18 17 1
+pair 30 18 18 825
+pair 30 18 20 2
+pair 30 19 18 313
+pair 30 19 20 1891
+pair 30 20 18 2
+pair 30 20 20 284
+pair 30 21 20 37
+pair 30 21 22 674
+pair 30 22 22 35
+pair 30 23 22 31
+pair 30 23 24 210
+pair 30 23 26 3
+pair 30 24 24 18
+pair 30 25 24 7
+pair 30 25 26 56
+pair 30 25 28 2
+pair 30 26 26 1
+pair 30 27 25 1
+pair 30 27 26 4
+pair 30 27 28 10
+pair 30 27 30 1
+pair 30 28 28 1
+pair 30 29 29 2
+pair 30 30 30 1
+pair 30 30 32 1
+n=30 s=10328226235 m=32 p=31 exact=51443242 longDrops=1 raw=14302145280 mex=1610612735
